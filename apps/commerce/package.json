@@ -18,7 +18,7 @@
     "@medusajs/icons": "latest",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zod": "3.25.76"
+    "zod": "4.6.6"
   },
   "devDependencies": { "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0" }
 }
