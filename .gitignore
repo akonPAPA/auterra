@@ -1,0 +1,12 @@
+# Keep dependencies, generated builds, local databases and secrets out of source control.
+node_modules/
+.next/
+data/
+.env*
+!.env.example
+*.log
+*.tsbuildinfo
+.medusa/
+__pycache__/
+.venv/
+output/qa/

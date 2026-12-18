@@ -1,0 +1,19 @@
+{
+  "name": "auterra",
+  "private": true,
+  "description": "AUTERRA Medusa commerce, Next.js storefront and Corporate Brain",
+  "workspaces": ["apps/storefront", "apps/commerce"],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "npm run dev -w @auterra/storefront",
+    "dev:commerce": "npm run dev -w @auterra/commerce",
+    "db:start": "node scripts/postgres.mjs start",
+    "db:stop": "node scripts/postgres.mjs stop",
+    "setup": "node scripts/setup.mjs",
+    "build": "npm run build -w @auterra/storefront",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": { "node": ">=24.0.0" },
+  "devDependencies": { "tsx": "latest", "typescript": "latest", "@types/node": "latest", "pg": "latest", "csv-parse": "latest", "exceljs": "latest" }
+}
