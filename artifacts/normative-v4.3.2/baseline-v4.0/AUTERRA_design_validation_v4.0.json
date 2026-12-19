@@ -1,0 +1,32 @@
+{
+  "version": "4.0",
+  "scenario_count": 94,
+  "task_count": 166,
+  "priorities": {
+    "P0": 145,
+    "LATER": 2,
+    "P1": 16,
+    "R&D": 3
+  },
+  "person_hours": {
+    "P1": 100,
+    "LATER": 18,
+    "R&D": 76,
+    "P0": 1233
+  },
+  "tasks_with_scenario": 166,
+  "task_dependency_graph": "acyclic",
+  "functions": 24,
+  "workflow_templates": 20,
+  "integration_groups": 28,
+  "state_machines": 33,
+  "declared_state_rules": 234,
+  "state_test_vectors": 1856,
+  "denied_state_vectors": 1417,
+  "api_operations": 136,
+  "api_test_vectors": 1234,
+  "fault_scenarios": 36,
+  "verified": "structural checks only",
+  "execution_status": "NOT EXECUTED, no production release",
+  "deferred_capability_entries": 23
+}

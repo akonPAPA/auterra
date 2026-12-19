@@ -1,0 +1,2119 @@
+{
+  "version": "4.0",
+  "status": "LOGICAL_SPEC_NOT_EXECUTABLE_OPENAPI",
+  "operations": [
+    {
+      "action_id": "ACCESS_ME",
+      "owner": "access",
+      "method": "GET",
+      "path": "/v1/access/me",
+      "actor_scope": "staff current principal+device",
+      "required_input": "none",
+      "output": "principal_id:uuid,epoch:version,permissions:permission[],allowed_views:string[],device_state:enum",
+      "guard": "verified session, no permission from caller",
+      "emits": "none",
+      "scenario_ids": [
+        "SC01",
+        "SC02"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "ACCESS_INVITE",
+      "owner": "access",
+      "method": "POST",
+      "path": "/v1/access/employees",
+      "actor_scope": "HR invite + admin activation separated",
+      "required_input": "display_name:text,department_id:uuid,work_email:email,external_ref?:ref",
+      "output": "employee_id:uuid,version:version,state:enum",
+      "guard": "unique source mapping, initial non-active; no grant by HR",
+      "emits": "employee.created",
+      "scenario_ids": [
+        "SC01"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "ACCESS_GRANT",
+      "owner": "access",
+      "method": "POST",
+      "path": "/v1/access/grants",
+      "actor_scope": "admin delegable permission+step-up",
+      "required_input": "principal_id:uuid,permission:permission,scope:scope,field_mask:field[],valid_until:utc,reason:text,approval_ref?:uuid,expected_epoch:version",
+      "output": "grant_id:uuid,epoch:version,state:enum",
+      "guard": "exact policy scope, no self-escalation; T1 epoch",
+      "emits": "access.granted",
+      "scenario_ids": [
+        "SC01",
+        "SC03",
+        "SC04"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "ACCESS_REVOKE",
+      "owner": "access",
+      "method": "POST",
+      "path": "/v1/access/grants/{id}/revoke",
+      "actor_scope": "admin delegable revoke",
+      "required_input": "reason:text,expected_version:version",
+      "output": "epoch:version,version:version,state:enum",
+      "guard": "exclusive epoch lock, stop future permits",
+      "emits": "access.revoked",
+      "scenario_ids": [
+        "SC03",
+        "SC80"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "ACCESS_SESSIONS",
+      "owner": "access",
+      "method": "GET",
+      "path": "/v1/access/sessions",
+      "actor_scope": "own/authorized admin session metadata",
+      "required_input": "cursor?:cursor,limit?:int",
+      "output": "items:sessionSummary[],next_cursor?:cursor",
+      "guard": "no raw tokens, no other employee content",
+      "emits": "none",
+      "scenario_ids": [
+        "SC02",
+        "SC03"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "ACCESS_OFFBOARD",
+      "owner": "access",
+      "method": "POST",
+      "path": "/v1/access/employees/{id}/offboard",
+      "actor_scope": "HR request + authorized admin execution",
+      "required_input": "reason:text,expected_version:version,approval_ref:uuid",
+      "output": "operation_id:uuid,state:enum",
+      "guard": "revoke access and preserve retention, IT tasks",
+      "emits": "employee.offboarded",
+      "scenario_ids": [
+        "SC03",
+        "SC80"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "POLICY_LIST",
+      "owner": "settings",
+      "method": "GET",
+      "path": "/v1/policies",
+      "actor_scope": "scoped policy read",
+      "required_input": "scope?:scope,cursor?:cursor",
+      "output": "items:policySummary[],next_cursor?:cursor",
+      "guard": "mask sensitive conditions",
+      "emits": "none",
+      "scenario_ids": [
+        "SC04"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "POLICY_DRAFT",
+      "owner": "settings",
+      "method": "POST",
+      "path": "/v1/policies/drafts",
+      "actor_scope": "CEO/admin policy editor",
+      "required_input": "rule_set:policyAst,scope:scope,effective_at:utc,reason:text",
+      "output": "policy_id:uuid,version:version,state:enum",
+      "guard": "typed schema, no arbitrary formula/code",
+      "emits": "policy.drafted",
+      "scenario_ids": [
+        "SC04"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "POLICY_VALIDATE",
+      "owner": "settings",
+      "method": "POST",
+      "path": "/v1/policies/{id}/validate",
+      "actor_scope": "policy editor",
+      "required_input": "expected_version:version,fixture_ref:ref",
+      "output": "state:enum,diagnostics:diagnostic[],hash:hash",
+      "guard": "no live effect",
+      "emits": "policy.validated",
+      "scenario_ids": [
+        "SC04",
+        "SC79"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "POLICY_PUBLISH",
+      "owner": "settings",
+      "method": "POST",
+      "path": "/v1/policies/{id}/publish",
+      "actor_scope": "independent approver step-up",
+      "required_input": "expected_version:version,approval_ref:uuid,hash:hash",
+      "output": "version:version,state:enum,epoch:version",
+      "guard": "exact approved revision, effective time",
+      "emits": "policies.activated",
+      "scenario_ids": [
+        "SC04",
+        "SC79"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "DEVICE_LIST",
+      "owner": "workplace",
+      "method": "GET",
+      "path": "/v1/workplace/devices",
+      "actor_scope": "IT asset scope/own device",
+      "required_input": "cursor?:cursor,limit?:int",
+      "output": "items:deviceSummary[],next_cursor?:cursor",
+      "guard": "no private key/secrets, work posture only",
+      "emits": "none",
+      "scenario_ids": [
+        "SC78",
+        "SC79"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "DEVICE_ENROLL",
+      "owner": "workplace",
+      "method": "POST",
+      "path": "/v1/workplace/enrollments",
+      "actor_scope": "IT asset manager",
+      "required_input": "asset_tag:text,employee_id:uuid,os_family:enum,expires_at:utc",
+      "output": "enrollment_id:uuid,one_time_challenge:secret,expires_at:utc",
+      "guard": "issued to approved operator, do not log nonce",
+      "emits": "device.enrollment_requested",
+      "scenario_ids": [
+        "SC78"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "DEVICE_PROOF",
+      "owner": "workplace",
+      "method": "POST",
+      "path": "/v1/workplace/enrollments/{id}/proof",
+      "actor_scope": "authenticated employee enrolled challenge path",
+      "required_input": "challenge:secret,public_key_fp:hash,csr:pem,proof_signature:signature,os_version:text",
+      "output": "enrollment_id:uuid,state:enum",
+      "guard": "one-time nonce proof, asset binding, no private key",
+      "emits": "device.enrollment_challenged",
+      "scenario_ids": [
+        "SC78"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "DEVICE_APPROVE",
+      "owner": "workplace",
+      "method": "POST",
+      "path": "/v1/workplace/enrollments/{id}/approve",
+      "actor_scope": "IT+step-up for privileged device",
+      "required_input": "expected_version:version,proof_hash:hash,reason:text",
+      "output": "operation_id:uuid,state:enum",
+      "guard": "CA issue after approved exact proof, same op",
+      "emits": "device.enrollment_approved",
+      "scenario_ids": [
+        "SC78"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "DEVICE_POSTURE",
+      "owner": "workplace",
+      "method": "POST",
+      "path": "/internal/workplace/devices/{id}/posture",
+      "actor_scope": "verified device certificate+signature",
+      "required_input": "policy_revision:version,observed_at:utc,nonce:ref,posture:postureDTO,signature:signature",
+      "output": "state:enum,epoch:version,valid_until:utc",
+      "guard": "reject replay/stale/fake data, classify no-boundary secrets",
+      "emits": "device.compliant or device.noncompliant",
+      "scenario_ids": [
+        "SC79",
+        "SC87"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "DEVICE_RENEW",
+      "owner": "workplace",
+      "method": "POST",
+      "path": "/internal/workplace/devices/{id}/renew",
+      "actor_scope": "existing verified device + same asset/current scope",
+      "required_input": "csr:pem,proof_signature:signature,nonce:ref,expected_version:version",
+      "output": "operation_id:uuid,state:enum",
+      "guard": "revocation wins; old cert no broad trust after expiry",
+      "emits": "device.renewal_requested",
+      "scenario_ids": [
+        "SC87"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "DEVICE_REVOKE",
+      "owner": "workplace",
+      "method": "POST",
+      "path": "/v1/workplace/devices/{id}/revoke",
+      "actor_scope": "IT/authorized incident operator step-up",
+      "required_input": "reason:text,expected_version:version,incident_ref?:uuid",
+      "output": "operation_id:uuid,epoch:version,state:enum",
+      "guard": "revoke device/session/private route; in-flight separate",
+      "emits": "device.revoked",
+      "scenario_ids": [
+        "SC80"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "DEVICE_POLICY_ACK",
+      "owner": "workplace",
+      "method": "POST",
+      "path": "/internal/workplace/devices/{id}/policy-ack",
+      "actor_scope": "device identity",
+      "required_input": "revision:version,manifest_hash:hash,result:enum,evidence_ref?:ref,observed_at:utc,signature:signature",
+      "output": "state:enum,required_revision:version",
+      "guard": "receipt not proof compliance alone, check actual enforcement",
+      "emits": "device.policy_ack",
+      "scenario_ids": [
+        "SC79"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "EXPORT_REQUEST",
+      "owner": "workplace",
+      "method": "POST",
+      "path": "/v1/exports",
+      "actor_scope": "scoped actor export permission/current device",
+      "required_input": "dataset_id:ref,object_refs?:uuid[],query:queryAst,fields:field[],format:enum,max_rows:int,reason:text,expected_source_version?:version",
+      "output": "export_id:uuid,version:version,state:enum",
+      "guard": "classification/field limits; no raw SQL or arbitrary URL",
+      "emits": "export.requested",
+      "scenario_ids": [
+        "SC82"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "EXPORT_APPROVE",
+      "owner": "workplace",
+      "method": "POST",
+      "path": "/v1/exports/{id}/approve",
+      "actor_scope": "separate allowed reviewer step-up",
+      "required_input": "expected_version:version,request_hash:hash,approval_ref:uuid",
+      "output": "state:enum,operation_id:uuid",
+      "guard": "exact request/expiry/device/epoch and max limit",
+      "emits": "export.approved",
+      "scenario_ids": [
+        "SC82"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "EXPORT_STATUS",
+      "owner": "workplace",
+      "method": "GET",
+      "path": "/v1/exports/{id}",
+      "actor_scope": "own/export reviewer scope",
+      "required_input": "none",
+      "output": "state:enum,artifact_metadata?:artifactMeta,expires_at?:utc,version:version",
+      "guard": "no raw blob link",
+      "emits": "none",
+      "scenario_ids": [
+        "SC82"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "EXPORT_TOKEN",
+      "owner": "workplace",
+      "method": "POST",
+      "path": "/v1/exports/{id}/token",
+      "actor_scope": "original authorized actor+bound device",
+      "required_input": "expected_version:version",
+      "output": "download_token:secret,expires_at:utc",
+      "guard": "one-use scoped token no logging; no arbitrary reuse",
+      "emits": "export.token_issued",
+      "scenario_ids": [
+        "SC82"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "EXPORT_DOWNLOAD",
+      "owner": "workplace",
+      "method": "POST",
+      "path": "/v1/exports/{id}/download",
+      "actor_scope": "same actor/device fresh scope",
+      "required_input": "download_token:secret",
+      "output": "authorized byte stream or safe error",
+      "guard": "single-use token; verify before stream; audit attempted/complete",
+      "emits": "export.consumed",
+      "scenario_ids": [
+        "SC82",
+        "SC83"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "EXPORT_REVOKE",
+      "owner": "workplace",
+      "method": "POST",
+      "path": "/v1/exports/{id}/revoke",
+      "actor_scope": "actor own request/authorized data controller",
+      "required_input": "reason:text,expected_version:version",
+      "output": "state:enum,version:version",
+      "guard": "invalidate token, retention rules",
+      "emits": "export.revoked",
+      "scenario_ids": [
+        "SC82",
+        "SC89"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "CONTACT_LIST",
+      "owner": "crm",
+      "method": "GET",
+      "path": "/v1/crm/contacts",
+      "actor_scope": "customer scope+field grants",
+      "required_input": "q?:text,cursor?:cursor,limit?:int",
+      "output": "items:contactSummary[],next_cursor?:cursor",
+      "guard": "masked result, no unrestricted query",
+      "emits": "none",
+      "scenario_ids": [
+        "SC09"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "CONTACT_CREATE",
+      "owner": "crm",
+      "method": "POST",
+      "path": "/v1/crm/contacts",
+      "actor_scope": "sales/support authorized",
+      "required_input": "name:text,phone?:phone,email?:email,source_ref:ref,consent?:ref",
+      "output": "contact_id:uuid,version:version,state:enum",
+      "guard": "exact external ID dedup, ambiguity review",
+      "emits": "crm.contact_changed",
+      "scenario_ids": [
+        "SC09"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "CONTACT_MERGE",
+      "owner": "crm",
+      "method": "POST",
+      "path": "/v1/crm/contacts/{id}/merge",
+      "actor_scope": "authorized CRM merge reviewer",
+      "required_input": "other_id:uuid,expected_version:version,other_version:version,reason:text,approval_ref:uuid",
+      "output": "survivor_id:uuid,alias_ref:ref,version:version",
+      "guard": "sorted locks, preserve refs, no ERP counterpart overwrite",
+      "emits": "crm.contact_changed",
+      "scenario_ids": [
+        "SC09"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "LEAD_CREATE",
+      "owner": "crm",
+      "method": "POST",
+      "path": "/v1/crm/leads",
+      "actor_scope": "sales/support scope",
+      "required_input": "contact_id:uuid,source_ref:ref,need:text,channel:enum,due_at?:utc",
+      "output": "lead_id:uuid,version:version,state:enum",
+      "guard": "source idem, scoped ownership",
+      "emits": "crm.lead_changed",
+      "scenario_ids": [
+        "SC10"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "LEAD_TRANSITION",
+      "owner": "crm",
+      "method": "POST",
+      "path": "/v1/crm/leads/{id}/transition",
+      "actor_scope": "assigned sales+state scope",
+      "required_input": "action:enum,expected_version:version,evidence_refs?:uuid[],reason?:text",
+      "output": "version:version,state:enum",
+      "guard": "lead machine, WON only confirmed order",
+      "emits": "crm.lead_changed",
+      "scenario_ids": [
+        "SC10"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "TICKET_CREATE",
+      "owner": "crm",
+      "method": "POST",
+      "path": "/v1/tickets",
+      "actor_scope": "support/verified channel",
+      "required_input": "contact_id?:uuid,message_ref:ref,category:enum,priority:enum",
+      "output": "ticket_id:uuid,state:enum,version:version",
+      "guard": "dedup source, SLA policy",
+      "emits": "support.ticket_changed",
+      "scenario_ids": [
+        "SC31"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "TICKET_TRANSITION",
+      "owner": "crm",
+      "method": "POST",
+      "path": "/v1/tickets/{id}/transition",
+      "actor_scope": "assigned support/reviewer",
+      "required_input": "action:enum,expected_version:version,reason?:text,assignee_id?:uuid,evidence_refs?:uuid[]",
+      "output": "state:enum,version:version",
+      "guard": "ticket machine, no refund via support",
+      "emits": "support.ticket_changed",
+      "scenario_ids": [
+        "SC31"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "PRODUCT_LIST",
+      "owner": "catalog",
+      "method": "GET",
+      "path": "/v1/catalog/products",
+      "actor_scope": "public or scoped staff",
+      "required_input": "q?:text,brand?:text,category?:ref,warehouse?:ref,cursor?:cursor,limit?:int",
+      "output": "items:productPublic[],next_cursor?:cursor,as_of:utc,source_version:version",
+      "guard": "public DTO only unless extra permission/route",
+      "emits": "none",
+      "scenario_ids": [
+        "SC06",
+        "SC07",
+        "SC08"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "AVAILABILITY_READ",
+      "owner": "catalog",
+      "method": "GET",
+      "path": "/v1/catalog/availability",
+      "actor_scope": "public/authorized sales",
+      "required_input": "sku_id:uuid,warehouse_id?:uuid,qty?:decimal,unit?:unit",
+      "output": "availability:enum,as_of:utc,source_version:version",
+      "guard": "no guaranteed stock from snapshot",
+      "emits": "none",
+      "scenario_ids": [
+        "SC08",
+        "SC15"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "QUOTE_CREATE",
+      "owner": "sales",
+      "method": "POST",
+      "path": "/v1/pricing/quotes",
+      "actor_scope": "sales scoped/customer checkout delegate",
+      "required_input": "customer_ref?:ref,lines:quoteLineInput[],channel:enum,payment_term:enum,warehouse_id?:uuid,price_scope?:enum",
+      "output": "quote_id:uuid,version:version,totals:money[],valid_until:utc,state:enum",
+      "guard": "actual price rules/current source, no caller amount authority",
+      "emits": "quote.offered",
+      "scenario_ids": [
+        "SC11",
+        "SC13",
+        "SC18"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "QUOTE_REPRICE",
+      "owner": "sales",
+      "method": "POST",
+      "path": "/v1/pricing/quotes/{id}/reprice",
+      "actor_scope": "sales reprice/discount grant",
+      "required_input": "expected_version:version,lines:quoteLineInput[],discount?:decimal,reason:text,approval_ref?:uuid",
+      "output": "quote_id:uuid,version:version,totals:money[],state:enum",
+      "guard": "new immutable quote, cap/min/consent, no master price change",
+      "emits": "quote.repriced",
+      "scenario_ids": [
+        "SC12"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "QUOTE_ACCEPT",
+      "owner": "sales",
+      "method": "POST",
+      "path": "/v1/pricing/quotes/{id}/accept",
+      "actor_scope": "customer/authorized sales proof",
+      "required_input": "expected_version:version,consent_ref:ref",
+      "output": "state:enum,version:version",
+      "guard": "current valid price+consent",
+      "emits": "quote.accepted",
+      "scenario_ids": [
+        "SC11",
+        "SC18"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "ORDER_CREATE",
+      "owner": "sales",
+      "method": "POST",
+      "path": "/v1/orders",
+      "actor_scope": "authorized sales/Medusa delegate",
+      "required_input": "quote_id:uuid,quote_version:version,fulfillment_method:enum,delivery_ref?:uuid,source_ref:ref",
+      "output": "order_id:uuid,operation_id:uuid,state:enum,version:version",
+      "guard": "current quote and ERP guard, T1 intent+T4",
+      "emits": "order.reservation_requested",
+      "scenario_ids": [
+        "SC13",
+        "SC14",
+        "SC15",
+        "SC18"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "ORDER_READ",
+      "owner": "sales",
+      "method": "GET",
+      "path": "/v1/orders/{id}",
+      "actor_scope": "own customer/sales/fulfillment scoped",
+      "required_input": "none",
+      "output": "order_summary:orderDTO,available_actions:action[],source_version:version",
+      "guard": "mask pricing/PII and independent axes",
+      "emits": "none",
+      "scenario_ids": [
+        "SC18",
+        "SC23",
+        "SC41"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "RESERVE_EXTEND",
+      "owner": "inventory",
+      "method": "POST",
+      "path": "/v1/orders/{id}/reserve-extension",
+      "actor_scope": "authorized sales inventory.reserve.extend",
+      "required_input": "reservation_id:uuid,new_expiry:utc,expected_version:version,reason:text",
+      "output": "operation_id:uuid,state:enum",
+      "guard": "native reserve current, approve limit, paid protection",
+      "emits": "reservation.extended",
+      "scenario_ids": [
+        "SC16"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "ORDER_CANCEL",
+      "owner": "sales",
+      "method": "POST",
+      "path": "/v1/orders/{id}/cancel",
+      "actor_scope": "own customer/authorized sales",
+      "required_input": "expected_version:version,reason:text",
+      "output": "operation_id:uuid,state:enum",
+      "guard": "stop new sends, release confirmed only, refund separate",
+      "emits": "order.cancel_requested",
+      "scenario_ids": [
+        "SC24"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "PREORDER_CREATE",
+      "owner": "sales",
+      "method": "POST",
+      "path": "/v1/preorders",
+      "actor_scope": "sales preorder.create",
+      "required_input": "customer_ref:ref,sku_id:uuid,qty:decimal,unit:unit,consent_ref:ref,quote_ref?:uuid",
+      "output": "preorder_id:uuid,state:enum,version:version",
+      "guard": "no stock reserve/ETA guess",
+      "emits": "preorder.waiting",
+      "scenario_ids": [
+        "SC17"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "CREDIT_PREVIEW",
+      "owner": "finance",
+      "method": "GET",
+      "path": "/v1/finance/credit-preview",
+      "actor_scope": "sales credit scoped/finance",
+      "required_input": "customer_id:uuid,currency:currency,order_id?:uuid",
+      "output": "decision:enum,as_of:utc,permitted_limit?:money",
+      "guard": "mask finance, not promise hold until lock/native evidence",
+      "emits": "none",
+      "scenario_ids": [
+        "SC13"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "PICK_LIST",
+      "owner": "inventory",
+      "method": "GET",
+      "path": "/v1/warehouse/pick-list",
+      "actor_scope": "warehouse/assigned location scope",
+      "required_input": "warehouse_id:uuid,cursor?:cursor",
+      "output": "items:pickDTO[],next_cursor?:cursor",
+      "guard": "confirmed allocation only reachable",
+      "emits": "none",
+      "scenario_ids": [
+        "SC22"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "PICK_CONFIRM",
+      "owner": "inventory",
+      "method": "POST",
+      "path": "/v1/orders/{id}/pick",
+      "actor_scope": "warehouse assigned",
+      "required_input": "line_id:uuid,sku_id:uuid,qty:decimal,unit:unit,expected_version:version,scan_ref?:ref",
+      "output": "state:enum,version:version",
+      "guard": "actual qty <= allocation, exact SKU, duplicate scan safe",
+      "emits": "shipment.changed",
+      "scenario_ids": [
+        "SC22"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "PACK_CONFIRM",
+      "owner": "inventory",
+      "method": "POST",
+      "path": "/v1/orders/{id}/pack",
+      "actor_scope": "warehouse assigned",
+      "required_input": "expected_version:version,evidence_refs:uuid[]",
+      "output": "state:enum,version:version",
+      "guard": "picked actual lines and evidence",
+      "emits": "shipment.changed",
+      "scenario_ids": [
+        "SC22"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "DISPATCH",
+      "owner": "fulfillment",
+      "method": "POST",
+      "path": "/v1/orders/{id}/dispatch",
+      "actor_scope": "warehouse/logistics allowed",
+      "required_input": "expected_version:version,lines:qtyLine[],shipment_ref:ref",
+      "output": "operation_id:uuid,state:enum",
+      "guard": "term and verified reserve; T4 native dispatch",
+      "emits": "shipment.changed",
+      "scenario_ids": [
+        "SC22",
+        "SC23"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "DELIVERY_PROOF",
+      "owner": "fulfillment",
+      "method": "POST",
+      "path": "/v1/orders/{id}/delivery",
+      "actor_scope": "assigned logistics",
+      "required_input": "shipment_id:uuid,lines:qtyLine[],proof_ref:ref,expected_version:version",
+      "output": "operation_id:uuid,state:enum",
+      "guard": "actual qty and proof; ERP confirmation if required",
+      "emits": "shipment.changed",
+      "scenario_ids": [
+        "SC23"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "RETURN_REQUEST",
+      "owner": "fulfillment",
+      "method": "POST",
+      "path": "/v1/returns",
+      "actor_scope": "sales/support authorized/own customer request",
+      "required_input": "order_id:uuid,line_id:uuid,qty:decimal,unit:unit,reason:text,evidence_refs?:uuid[]",
+      "output": "return_id:uuid,version:version,state:enum",
+      "guard": "remaining return qty hold, policy",
+      "emits": "return.changed",
+      "scenario_ids": [
+        "SC25"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "RETURN_INSPECT",
+      "owner": "fulfillment",
+      "method": "POST",
+      "path": "/v1/returns/{id}/inspect",
+      "actor_scope": "warehouse authorized",
+      "required_input": "expected_version:version,actual_qty:decimal,condition:enum,evidence_refs:uuid[]",
+      "output": "state:enum,version:version",
+      "guard": "approved return, actual inspected qty; no auto refund",
+      "emits": "return.changed",
+      "scenario_ids": [
+        "SC25"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "RETURN_POST",
+      "owner": "fulfillment",
+      "method": "POST",
+      "path": "/v1/returns/{id}/post",
+      "actor_scope": "authorized operator/approved return",
+      "required_input": "expected_version:version,approval_ref?:uuid",
+      "output": "operation_id:uuid,state:enum",
+      "guard": "native ERP movement, same op",
+      "emits": "return.changed",
+      "scenario_ids": [
+        "SC25",
+        "SC26"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "TRANSFER_CREATE",
+      "owner": "inventory",
+      "method": "POST",
+      "path": "/v1/warehouse/transfers",
+      "actor_scope": "warehouse scope+approved adjustment",
+      "required_input": "from_warehouse:uuid,to_warehouse:uuid,lines:qtyLine[],reason:text,approval_ref?:uuid",
+      "output": "transfer_id:uuid,state:enum,operation_id?:uuid",
+      "guard": "native source/target stock checks, no fabricated movement",
+      "emits": "transfer.changed",
+      "scenario_ids": [
+        "SC27"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "COUNT_RECORD",
+      "owner": "inventory",
+      "method": "POST",
+      "path": "/v1/warehouse/counts",
+      "actor_scope": "warehouse count scope",
+      "required_input": "warehouse_id:uuid,lines:qtyLine[],source_version:version,evidence_ref:ref",
+      "output": "count_id:uuid,case_refs:uuid[]",
+      "guard": "record observation, adjustment separate approved native action",
+      "emits": "inventory.counted",
+      "scenario_ids": [
+        "SC27"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "PURCHASE_REQUEST",
+      "owner": "procurement",
+      "method": "POST",
+      "path": "/v1/procurement/requests",
+      "actor_scope": "purchasing scope",
+      "required_input": "supplier_id:uuid,offer_ref:ref,lines:quoteLineInput[],reason:text",
+      "output": "request_id:uuid,state:enum,version:version",
+      "guard": "source threshold/cost scope, no payment",
+      "emits": "procurement.request_changed",
+      "scenario_ids": [
+        "SC28"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "PURCHASE_APPROVE",
+      "owner": "procurement",
+      "method": "POST",
+      "path": "/v1/procurement/requests/{id}/approve",
+      "actor_scope": "independent purchasing approver",
+      "required_input": "expected_version:version,approval_ref:uuid",
+      "output": "version:version,state:enum",
+      "guard": "exact qty/offer/terms approved T1",
+      "emits": "procurement.request_changed",
+      "scenario_ids": [
+        "SC28"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "PURCHASE_RECEIPT",
+      "owner": "procurement",
+      "method": "POST",
+      "path": "/v1/procurement/receipts",
+      "actor_scope": "warehouse/procurement receipt scope",
+      "required_input": "po_ref:ref,lines:qtyLine[],supplier_doc_ref:ref,evidence_ref:ref",
+      "output": "operation_id:uuid,state:enum",
+      "guard": "native T4 receipt actual accepted qty",
+      "emits": "procurement.received",
+      "scenario_ids": [
+        "SC29"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "PAYMENT_INITIATE",
+      "owner": "payments",
+      "method": "POST",
+      "path": "/v1/payments/intents",
+      "actor_scope": "customer own/sales finance scope",
+      "required_input": "order_id:uuid,expected_version:version,method:enum",
+      "output": "intent_id:uuid,operation_id:uuid,state:enum,hosted_url?:url",
+      "guard": "amount from Core, provider capability and reservation/term",
+      "emits": "payment.intent_accepted",
+      "scenario_ids": [
+        "SC19",
+        "SC20",
+        "SC76"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "PAYMENT_CALLBACK",
+      "owner": "payments",
+      "method": "POST",
+      "path": "/callbacks/payments/{provider}",
+      "actor_scope": "provider verified raw signature/merchant",
+      "required_input": "vendor_raw_body:bytes,vendor_signature:signature",
+      "output": "receipt_ref:ref,accepted:bool",
+      "guard": "actual vendor signature schema, durable inbox, not redirect proof",
+      "emits": "payment.verified or payment.reconciliation_required",
+      "scenario_ids": [
+        "SC19",
+        "SC21"
+      ],
+      "operation_kind": "callback"
+    },
+    {
+      "action_id": "PAYMENT_STATUS",
+      "owner": "payments",
+      "method": "GET",
+      "path": "/v1/payments/intents/{id}/status",
+      "actor_scope": "own customer/finance",
+      "required_input": "none",
+      "output": "state:enum,verified_amount:money,operation_ref?:uuid,posted_state:enum",
+      "guard": "no PAN/secret, distinct capture/accounting",
+      "emits": "none",
+      "scenario_ids": [
+        "SC19",
+        "SC21"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "FIN_ALLOCATE",
+      "owner": "finance",
+      "method": "POST",
+      "path": "/v1/finance/allocations",
+      "actor_scope": "verified finance reviewer",
+      "required_input": "verified_txn_ref:ref,obligation_id:uuid,amount:money,expected_version:version",
+      "output": "allocation_id:uuid,state:enum,operation_id:uuid",
+      "guard": "verified ledger cap lock and T4 posting",
+      "emits": "finance.posting_requested",
+      "scenario_ids": [
+        "SC21"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "REFUND_REQUEST",
+      "owner": "payments",
+      "method": "POST",
+      "path": "/v1/payments/refunds",
+      "actor_scope": "separate authorized human refund grant",
+      "required_input": "intent_id:uuid,amount:money,reason:text,approval_ref:uuid,expected_version:version",
+      "output": "refund_id:uuid,operation_id:uuid,state:enum",
+      "guard": "exact approval, hold available amount",
+      "emits": "payment.refund_requested",
+      "scenario_ids": [
+        "SC26"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "FIN_REPORT",
+      "owner": "analytics",
+      "method": "GET",
+      "path": "/v1/finance/reports",
+      "actor_scope": "finance/CEO permitted fields",
+      "required_input": "period_start:utc,period_end:utc,currency:currency,definition_ref?:uuid",
+      "output": "reportDTO:report,as_of:utc,coverage:enum",
+      "guard": "no fabricated cost; posted vs pending",
+      "emits": "none",
+      "scenario_ids": [
+        "SC30",
+        "SC38"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "TASK_CREATE",
+      "owner": "tasks",
+      "method": "POST",
+      "path": "/v1/tasks",
+      "actor_scope": "human or approved Core agent R1/R2 scope",
+      "required_input": "title:text,scope:scope,assignee_id:uuid,due_at:utc,origin_ref:ref,evidence_requirements?:ref[]",
+      "output": "task_id:uuid,state:enum,version:version",
+      "guard": "calendar, dedup origin/template, no uncontrolled assignment",
+      "emits": "task.changed",
+      "scenario_ids": [
+        "SC34"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "TASK_TRANSITION",
+      "owner": "tasks",
+      "method": "POST",
+      "path": "/v1/tasks/{id}/transition",
+      "actor_scope": "assignee/reviewer scoped per action",
+      "required_input": "action:enum,expected_version:version,evidence_refs?:uuid[],reason?:text",
+      "output": "state:enum,version:version",
+      "guard": "task machine exact state and independent verify",
+      "emits": "task.changed",
+      "scenario_ids": [
+        "SC34",
+        "SC35"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "TASK_REASSIGN",
+      "owner": "tasks",
+      "method": "POST",
+      "path": "/v1/tasks/{id}/reassign",
+      "actor_scope": "authorized manager/approved Brain mode",
+      "required_input": "assignee_id:uuid,expected_version:version,reason:text,approval_ref?:uuid",
+      "output": "state:enum,version:version",
+      "guard": "same dept/ACL, workload and handoff preserve evidence",
+      "emits": "task.reassigned",
+      "scenario_ids": [
+        "SC36"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "APPROVAL_DECIDE",
+      "owner": "approvals",
+      "method": "POST",
+      "path": "/v1/approvals/{id}/decide",
+      "actor_scope": "independent authorized reviewer step-up",
+      "required_input": "decision:enum,hash:hash,expected_version:version,reason:text",
+      "output": "state:enum,version:version",
+      "guard": "bind actor/target/expiry/policy, vote dedup/consume once",
+      "emits": "approval.decided",
+      "scenario_ids": [
+        "SC37"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "METRIC_DRAFT",
+      "owner": "analytics",
+      "method": "POST",
+      "path": "/v1/metrics/definitions",
+      "actor_scope": "allowed KPI author",
+      "required_input": "name:text,dataset_id:ref,ast:metricAst,dimensions:field[],unit:unit,scope:scope",
+      "output": "metric_id:uuid,state:enum,version:version",
+      "guard": "strict AST fields/units/limits",
+      "emits": "metric.drafted",
+      "scenario_ids": [
+        "SC38",
+        "SC40"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "METRIC_PREVIEW",
+      "owner": "analytics",
+      "method": "POST",
+      "path": "/v1/metrics/{id}/preview",
+      "actor_scope": "authorized query/data scope",
+      "required_input": "definition_version:version,filters:queryAst,period_start:utc,period_end:utc",
+      "output": "result:metricResult,as_of:utc,coverage:enum",
+      "guard": "no live effect or arbitrary SQL; null if missing",
+      "emits": "none",
+      "scenario_ids": [
+        "SC40"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "METRIC_PUBLISH",
+      "owner": "analytics",
+      "method": "POST",
+      "path": "/v1/metrics/{id}/publish",
+      "actor_scope": "CEO/finance independent policy approver",
+      "required_input": "expected_version:version,approval_ref:uuid,hash:hash",
+      "output": "state:enum,version:version",
+      "guard": "official version immutable",
+      "emits": "metric.published",
+      "scenario_ids": [
+        "SC40"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "METRIC_QUERY",
+      "owner": "analytics",
+      "method": "GET",
+      "path": "/v1/metrics/{id}/query",
+      "actor_scope": "scoped actor",
+      "required_input": "definition_version?:version,period_start:utc,period_end:utc,filter_ref?:ref",
+      "output": "result:metricResult,as_of:utc,coverage:enum",
+      "guard": "bounded projection, field and aggregation authorization",
+      "emits": "none",
+      "scenario_ids": [
+        "SC30",
+        "SC38"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "LAYOUT_UPDATE",
+      "owner": "analytics",
+      "method": "PUT",
+      "path": "/v1/dashboard-layouts/{id}",
+      "actor_scope": "own settings or approved shared",
+      "required_input": "expected_version:version,widgets:widgetConfig[]",
+      "output": "version:version,layout:layoutDTO",
+      "guard": "allowed widgets/positions, no grant by UI",
+      "emits": "dashboard.layout.updated",
+      "scenario_ids": [
+        "SC39",
+        "SC40"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "DOCUMENT_UPLOAD",
+      "owner": "brain_memory",
+      "method": "POST",
+      "path": "/v1/documents",
+      "actor_scope": "authorized source work scope",
+      "required_input": "classification:enum,source_ref:ref,mime:mime,content_hash:hash,file:bytes,acl_scope:scope",
+      "output": "document_id:uuid,version_id:uuid,operation_id:uuid,state:enum",
+      "guard": "quarantine, bounded parser, no published until verified",
+      "emits": "document.uploaded",
+      "scenario_ids": [
+        "SC42"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "DOCUMENT_SEARCH",
+      "owner": "brain_memory",
+      "method": "GET",
+      "path": "/v1/documents/search",
+      "actor_scope": "scoped staff read",
+      "required_input": "q:text,cursor?:cursor,limit?:int",
+      "output": "items:documentRefDTO[],next_cursor?:cursor",
+      "guard": "ACL before text retrieval, no inaccessible citations",
+      "emits": "none",
+      "scenario_ids": [
+        "SC44",
+        "SC46"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "DOCUMENT_REVOKE",
+      "owner": "brain_memory",
+      "method": "POST",
+      "path": "/v1/documents/{id}/revoke",
+      "actor_scope": "document controller/authorized admin",
+      "required_input": "expected_version:version,reason:text",
+      "output": "state:enum,version:version",
+      "guard": "immediate deny, cascade invalidate",
+      "emits": "document.revoked",
+      "scenario_ids": [
+        "SC44",
+        "SC89"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "IMPORT_STAGE",
+      "owner": "integration_owner",
+      "method": "POST",
+      "path": "/v1/imports",
+      "actor_scope": "approved migration/channel operator",
+      "required_input": "source_ref:ref,schema_ref:ref,column_mapping:mapping,file_ref:ref,hash:hash",
+      "output": "batch_id:uuid,state:enum,version:version",
+      "guard": "safe staging, no writes target domain yet",
+      "emits": "import.staged",
+      "scenario_ids": [
+        "SC43",
+        "SC54"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "IMPORT_APPROVE",
+      "owner": "integration_owner",
+      "method": "POST",
+      "path": "/v1/imports/{id}/approve",
+      "actor_scope": "authorized reviewer",
+      "required_input": "expected_version:version,approved_row_refs:ref[],approval_ref:uuid",
+      "output": "operation_id:uuid,state:enum",
+      "guard": "exact preview, cursor/row dedup",
+      "emits": "import.approved",
+      "scenario_ids": [
+        "SC43",
+        "SC54"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "AI_RUN_START",
+      "owner": "brain_control",
+      "method": "POST",
+      "path": "/v1/ai/runs",
+      "actor_scope": "authenticated scoped staff or Core background service",
+      "required_input": "session_id:uuid,client_message_key:ref,profile_id:ref,prompt:text,attachment_refs?:uuid[]",
+      "output": "run_id:uuid,state:enum,version:version",
+      "guard": "admit and authorize only, prompt not instruction authority",
+      "emits": "run.queued",
+      "scenario_ids": [
+        "SC45",
+        "SC46",
+        "SC47",
+        "SC48"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "AI_RUN_STATUS",
+      "owner": "brain_control",
+      "method": "GET",
+      "path": "/v1/ai/runs/{id}",
+      "actor_scope": "own run/authorized metadata viewer",
+      "required_input": "none",
+      "output": "state:enum,steps:stepSummary[],result_ref?:uuid,version:version",
+      "guard": "visible trace only, ACL",
+      "emits": "none",
+      "scenario_ids": [
+        "SC46",
+        "SC47",
+        "SC50"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "AI_TOOL",
+      "owner": "brain_control",
+      "method": "POST",
+      "path": "/internal/brain/tools/{tool}/invoke",
+      "actor_scope": "Brain service ticket run actor delegated scope",
+      "required_input": "run_id:uuid,step_id:ref,ticket:secret,tool_args:typedToolArgs,expected_version?:version",
+      "output": "operation_id?:uuid,decision:enum,result?:scopedToolResult",
+      "guard": "typed tool guard and R1-R3 checks, no backend command via prompt",
+      "emits": "run.changed",
+      "scenario_ids": [
+        "SC47"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "AI_CANCEL",
+      "owner": "brain_control",
+      "method": "POST",
+      "path": "/v1/ai/runs/{id}/cancel",
+      "actor_scope": "own run/authorized supervisor",
+      "required_input": "expected_version:version,reason:text",
+      "output": "state:enum,version:version",
+      "guard": "fence future tasks, reconcile sent external op",
+      "emits": "run.changed",
+      "scenario_ids": [
+        "SC50"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "AI_MODE",
+      "owner": "brain_control",
+      "method": "POST",
+      "path": "/v1/ai/modes",
+      "actor_scope": "CEO/authorized policy approver",
+      "required_input": "scope:scope,mode:enum,caps:modeCaps,approval_ref:uuid,expected_version:version",
+      "output": "version:version,epoch:version",
+      "guard": "three modes; R3 never auto",
+      "emits": "policies.activated",
+      "scenario_ids": [
+        "SC50"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "SESSION_SYNC",
+      "owner": "brain_session",
+      "method": "POST",
+      "path": "/internal/brain/session-events",
+      "actor_scope": "verified Clefio corporate service+bound actor",
+      "required_input": "workspace_id:ref,session_id:ref,message_ref:ref,revision:version,seq:int,visible_content:text,source_hash:hash",
+      "output": "ack_seq:int,state:enum",
+      "guard": "corporate branch only, durable inbox+ACK, gap repair",
+      "emits": "agent.session_synced",
+      "scenario_ids": [
+        "SC45"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "MEMORY_VIEW",
+      "owner": "brain_session",
+      "method": "GET",
+      "path": "/v1/ai/sessions/{id}/messages",
+      "actor_scope": "own or explicit privileged memory.read_all + step-up purpose",
+      "required_input": "cursor?:cursor,limit?:int,purpose?:text",
+      "output": "items:visibleMessage[],next_cursor?:cursor,coverage:enum",
+      "guard": "no other employee or hidden rationale; privileged audit",
+      "emits": "none",
+      "scenario_ids": [
+        "SC05",
+        "SC45"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "KNOWLEDGE_REVIEW",
+      "owner": "brain_memory",
+      "method": "POST",
+      "path": "/v1/knowledge/{id}/review",
+      "actor_scope": "authorized knowledge reviewer",
+      "required_input": "expected_version:version,decision:enum,evidence_refs:uuid[],reason:text",
+      "output": "state:enum,version:version",
+      "guard": "authoritative source+scope/candidate, no private merge",
+      "emits": "knowledge.published or knowledge.rejected",
+      "scenario_ids": [
+        "SC49"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "WORKFLOW_DRAFT",
+      "owner": "workflows",
+      "method": "POST",
+      "path": "/v1/workflows/drafts",
+      "actor_scope": "scoped workflow author/manual AI proposal",
+      "required_input": "dsl:workflowAst,source_ref:ref,scope:scope",
+      "output": "workflow_id:uuid,version:version,state:enum",
+      "guard": "bounded typed DSL, no raw code",
+      "emits": "workflow.draft_proposed",
+      "scenario_ids": [
+        "SC56"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "WORKFLOW_VALIDATE",
+      "owner": "workflows",
+      "method": "POST",
+      "path": "/v1/workflows/{id}/validate",
+      "actor_scope": "workflow author",
+      "required_input": "expected_version:version",
+      "output": "state:enum,diagnostics:diagnostic[],hash:hash",
+      "guard": "DAG allowed nodes/capabilities",
+      "emits": "workflow.validated",
+      "scenario_ids": [
+        "SC56"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "WORKFLOW_DRYRUN",
+      "owner": "workflows",
+      "method": "POST",
+      "path": "/v1/workflows/{id}/dry-run",
+      "actor_scope": "workflow author",
+      "required_input": "expected_version:version,fixture_ref:ref",
+      "output": "state:enum,trace:simulationDTO",
+      "guard": "no provider write or credentials",
+      "emits": "workflow.dry_run_passed",
+      "scenario_ids": [
+        "SC56"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "WORKFLOW_PUBLISH",
+      "owner": "workflows",
+      "method": "POST",
+      "path": "/v1/workflows/{id}/publish",
+      "actor_scope": "independent authorized reviewer",
+      "required_input": "expected_version:version,approval_ref:uuid,hash:hash",
+      "output": "operation_id:uuid,state:enum",
+      "guard": "human approved checksum pinned n8n",
+      "emits": "workflow.published",
+      "scenario_ids": [
+        "SC56",
+        "SC57"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "WORKFLOW_PAUSE",
+      "owner": "workflows",
+      "method": "POST",
+      "path": "/v1/workflows/{id}/pause",
+      "actor_scope": "authorized human/incident scope",
+      "required_input": "expected_version:version,reason:text",
+      "output": "state:enum,version:version",
+      "guard": "no new tickets; pending external effects reconcile",
+      "emits": "workflow.paused",
+      "scenario_ids": [
+        "SC57"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "WORKFLOW_REPLAY",
+      "owner": "workflows",
+      "method": "POST",
+      "path": "/v1/workflows/runs/{id}/replay",
+      "actor_scope": "authorized recovery operator",
+      "required_input": "expected_version:version,reason:text,evidence_ref:ref",
+      "output": "state:enum,operation_id?:uuid",
+      "guard": "same workflow revision and step IDs, current scope",
+      "emits": "workflow.run_changed",
+      "scenario_ids": [
+        "SC57"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "WORKFLOW_STEP",
+      "owner": "workflows",
+      "method": "POST",
+      "path": "/internal/workflows/runs/{id}/steps/{step}/invoke",
+      "actor_scope": "n8n narrow service ticket",
+      "required_input": "ticket:secret,command_id:ref,args:typedCommandArgs",
+      "output": "decision:enum,operation_id?:uuid,status:enum",
+      "guard": "current version and actor capability, no SQL/URL",
+      "emits": "workflow.run_changed",
+      "scenario_ids": [
+        "SC57",
+        "SC75"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "CHANNEL_BIND",
+      "owner": "communications",
+      "method": "POST",
+      "path": "/v1/channels/bindings",
+      "actor_scope": "own staff + SSO",
+      "required_input": "channel:enum",
+      "output": "binding_challenge:secret,expires_at:utc",
+      "guard": "private confirmation via Bot API, no shared token",
+      "emits": "channel.binding_requested",
+      "scenario_ids": [
+        "SC51"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "CHANNEL_INTAKE",
+      "owner": "communications",
+      "method": "POST",
+      "path": "/internal/channels/telegram/updates",
+      "actor_scope": "verified Telegram route/polling worker",
+      "required_input": "update_id:ref,channel_chat_id:ref,actor_ref:ref,normalized_payload:channelDTO",
+      "output": "accepted:bool,receipt_ref:ref",
+      "guard": "dedup, private vs group redaction, no actor from username",
+      "emits": "channel.message_imported",
+      "scenario_ids": [
+        "SC51",
+        "SC52",
+        "SC53"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "CHANNEL_UNLINK",
+      "owner": "communications",
+      "method": "POST",
+      "path": "/v1/channels/bindings/{id}/revoke",
+      "actor_scope": "own or authorized admin",
+      "required_input": "reason:text,expected_version:version",
+      "output": "state:enum,version:version",
+      "guard": "stop future notification and privilege",
+      "emits": "channel.binding_revoked",
+      "scenario_ids": [
+        "SC51"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "OP_STATUS",
+      "owner": "integration_owner",
+      "method": "GET",
+      "path": "/v1/operations/{id}",
+      "actor_scope": "owner scoped read/authorized recovery",
+      "required_input": "none",
+      "output": "state:enum,operation_id:uuid,source_ref?:ref,last_error?:code,version:version",
+      "guard": "UNKNOWN factual uncertainty, safe status",
+      "emits": "none",
+      "scenario_ids": [
+        "SC15",
+        "SC21",
+        "SC77"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "OP_RECONCILE",
+      "owner": "integration_owner",
+      "method": "POST",
+      "path": "/v1/integrations/operations/{id}/reconcile",
+      "actor_scope": "authorized recovery",
+      "required_input": "reason:text,expected_version:version",
+      "output": "state:enum,operation_id:uuid",
+      "guard": "query existing op, no new key",
+      "emits": "operation.reconciling",
+      "scenario_ids": [
+        "SC21",
+        "SC77"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "CASE_RESOLVE",
+      "owner": "integrations",
+      "method": "POST",
+      "path": "/v1/integrations/cases/{id}/resolve",
+      "actor_scope": "authorized owner/reviewer",
+      "required_input": "reason:text,evidence_refs:ref[],expected_version:version",
+      "output": "state:enum,version:version",
+      "guard": "verified source evidence, corrections separate",
+      "emits": "integration.case_resolved",
+      "scenario_ids": [
+        "SC66",
+        "SC77"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "EVENT_DELIVERY",
+      "owner": "owner_db",
+      "method": "POST",
+      "path": "/internal/events/{consumer}",
+      "actor_scope": "registered producer audience scoped",
+      "required_input": "event:eventEnvelope,delivery_id:ref,fence:version",
+      "output": "accepted:bool,inbox_ref:ref,operation_id?:uuid",
+      "guard": "schema/hash/idempotency, ACK only commit",
+      "emits": "none",
+      "scenario_ids": [
+        "SC73",
+        "SC77",
+        "SC88"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "CAPABILITY_GET",
+      "owner": "settings",
+      "method": "GET",
+      "path": "/v1/capabilities",
+      "actor_scope": "public subset or scoped actor",
+      "required_input": "scope?:scope",
+      "output": "items:capabilityDTO[],checked_at:utc",
+      "guard": "no secrets/internal paths in public",
+      "emits": "none",
+      "scenario_ids": [
+        "SC84",
+        "SC85"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "CAPABILITY_ACTIVATE",
+      "owner": "settings",
+      "method": "POST",
+      "path": "/v1/capabilities/{id}/activate",
+      "actor_scope": "authorized owner/incident exit step-up",
+      "required_input": "expected_version:version,approval_ref:uuid,evidence_refs:ref[]",
+      "output": "mode:enum,version:version",
+      "guard": "actual gate/license/capability evidence and policy",
+      "emits": "capability.enabled",
+      "scenario_ids": [
+        "SC85",
+        "SC86"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "CAPABILITY_PAUSE",
+      "owner": "settings",
+      "method": "POST",
+      "path": "/v1/capabilities/{id}/pause",
+      "actor_scope": "authorized incident/operator policy",
+      "required_input": "expected_version:version,reason:text",
+      "output": "mode:enum,version:version",
+      "guard": "stop new effect tickets, preserve past facts",
+      "emits": "capability.paused",
+      "scenario_ids": [
+        "SC84",
+        "SC90"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "INCIDENT_TRIAGE",
+      "owner": "compliance",
+      "method": "POST",
+      "path": "/v1/incidents/{id}/transition",
+      "actor_scope": "IT/incident scope",
+      "required_input": "action:enum,expected_version:version,reason:text,evidence_refs?:ref[]",
+      "output": "state:enum,version:version",
+      "guard": "incident state machine, no autonomous release",
+      "emits": "incident.changed",
+      "scenario_ids": [
+        "SC61",
+        "SC84",
+        "SC86"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "AUDIT_QUERY",
+      "owner": "compliance",
+      "method": "GET",
+      "path": "/v1/audit/events",
+      "actor_scope": "authorized auditor purpose, scoped step-up if sensitive",
+      "required_input": "period_start:utc,period_end:utc,object_ref?:ref,cursor?:cursor,purpose:text",
+      "output": "items:auditDTO[],next_cursor?:cursor",
+      "guard": "immutable audit metadata, log privileged query",
+      "emits": "none",
+      "scenario_ids": [
+        "SC05",
+        "SC61"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "EVENT_STREAM",
+      "owner": "core",
+      "method": "GET",
+      "path": "/v1/events/stream",
+      "actor_scope": "current scoped SSE client",
+      "required_input": "cursor?:cursor",
+      "output": "event stream safe DTO/heartbeat",
+      "guard": "cursor bound actor/scope, revoke disconnect",
+      "emits": "none",
+      "scenario_ids": [
+        "SC02",
+        "SC46",
+        "SC80"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "CONTACT_UPDATE",
+      "owner": "crm",
+      "method": "PATCH",
+      "path": "/v1/crm/contacts/{id}",
+      "actor_scope": "assigned customer scope",
+      "required_input": "expected_version:version,patch:contactPatch",
+      "output": "contact_id:uuid,version:version",
+      "guard": "explicit writable fields only, consent separately tracked",
+      "emits": "crm.contact_changed",
+      "scenario_ids": [
+        "SC09"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "CONTACT_TIMELINE",
+      "owner": "crm",
+      "method": "GET",
+      "path": "/v1/crm/contacts/{id}/timeline",
+      "actor_scope": "customer scope and channel fields",
+      "required_input": "cursor?:cursor,limit?:int",
+      "output": "items:timelineDTO[],next_cursor?:cursor",
+      "guard": "no private work session content in CRM",
+      "emits": "none",
+      "scenario_ids": [
+        "SC09",
+        "SC31",
+        "SC54"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "LEAD_LIST",
+      "owner": "crm",
+      "method": "GET",
+      "path": "/v1/crm/leads",
+      "actor_scope": "sales dept/assignment scope",
+      "required_input": "stage?:enum,assignee_id?:uuid,cursor?:cursor",
+      "output": "items:leadDTO[],next_cursor?:cursor",
+      "guard": "server scope",
+      "emits": "none",
+      "scenario_ids": [
+        "SC10"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "TICKET_LIST",
+      "owner": "crm",
+      "method": "GET",
+      "path": "/v1/tickets",
+      "actor_scope": "assigned support scope",
+      "required_input": "state?:enum,cursor?:cursor",
+      "output": "items:ticketDTO[],next_cursor?:cursor",
+      "guard": "no arbitrary customer data",
+      "emits": "none",
+      "scenario_ids": [
+        "SC31"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "EMPLOYEE_PROFILE",
+      "owner": "access",
+      "method": "GET",
+      "path": "/v1/employees/{id}",
+      "actor_scope": "own/HR permitted fields",
+      "required_input": "none",
+      "output": "profile:employeeDTO,version:version",
+      "guard": "field mask, no memory/grants implicit",
+      "emits": "none",
+      "scenario_ids": [
+        "SC01",
+        "SC32"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "EMPLOYEE_UPDATE",
+      "owner": "access",
+      "method": "PATCH",
+      "path": "/v1/employees/{id}/profile",
+      "actor_scope": "HR authorized profile fields",
+      "required_input": "expected_version:version,patch:employeePatch",
+      "output": "version:version",
+      "guard": "no role grant, employment status separate lifecycle",
+      "emits": "employee.profile_changed",
+      "scenario_ids": [
+        "SC32"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "CALENDAR_UPDATE",
+      "owner": "settings",
+      "method": "PUT",
+      "path": "/v1/work-calendars/{id}",
+      "actor_scope": "HR/authorized calendar owner",
+      "required_input": "expected_version:version,working_windows:calendarWindows,absence_refs?:ref[]",
+      "output": "version:version",
+      "guard": "scope and calendar version, no silent changing existing due date",
+      "emits": "calendar.changed",
+      "scenario_ids": [
+        "SC32",
+        "SC36"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "CAMPAIGN_CREATE",
+      "owner": "analytics",
+      "method": "POST",
+      "path": "/v1/marketing/campaigns",
+      "actor_scope": "marketing scope",
+      "required_input": "name:text,channel:enum,period_start:utc,period_end:utc,budget_ref?:ref",
+      "output": "campaign_id:uuid,version:version",
+      "guard": "source taxonomy, spend not inferred",
+      "emits": "campaign.created",
+      "scenario_ids": [
+        "SC33"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "CAMPAIGN_REPORT",
+      "owner": "analytics",
+      "method": "GET",
+      "path": "/v1/marketing/campaigns/{id}/report",
+      "actor_scope": "marketing permitted aggregates",
+      "required_input": "period_start:utc,period_end:utc",
+      "output": "result:metricResult,coverage:enum,as_of:utc",
+      "guard": "no unauthorized client drill-down/from missing cost",
+      "emits": "none",
+      "scenario_ids": [
+        "SC33"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "CONTENT_DRAFT",
+      "owner": "catalog",
+      "method": "POST",
+      "path": "/v1/catalog/content-drafts",
+      "actor_scope": "marketing allowed public fields",
+      "required_input": "sku_id:uuid,fields:publicContentPatch,source_refs:ref[],expected_version:version",
+      "output": "draft_id:uuid,version:version,state:enum",
+      "guard": "public copy proposal, no price/stock/compatibility hallucination",
+      "emits": "catalog.content_drafted",
+      "scenario_ids": [
+        "SC33"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "CONTENT_PUBLISH",
+      "owner": "catalog",
+      "method": "POST",
+      "path": "/v1/catalog/content-drafts/{id}/publish",
+      "actor_scope": "authorized content approver",
+      "required_input": "expected_version:version,approval_ref:uuid",
+      "output": "state:enum,version:version",
+      "guard": "verified public claims, approved version, no master price",
+      "emits": "catalog.product_changed",
+      "scenario_ids": [
+        "SC33"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "SUPPLIER_LIST",
+      "owner": "procurement",
+      "method": "GET",
+      "path": "/v1/procurement/suppliers",
+      "actor_scope": "procurement scope",
+      "required_input": "cursor?:cursor,q?:text",
+      "output": "items:supplierDTO[],next_cursor?:cursor",
+      "guard": "purchase prices protected",
+      "emits": "none",
+      "scenario_ids": [
+        "SC28"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "SUPPLIER_WRITE",
+      "owner": "procurement",
+      "method": "POST",
+      "path": "/v1/procurement/suppliers",
+      "actor_scope": "authorized procurement",
+      "required_input": "name:text,source_ref:ref,terms_ref?:ref",
+      "output": "supplier_id:uuid,version:version",
+      "guard": "external ID dedup, approved data",
+      "emits": "procurement.supplier_changed",
+      "scenario_ids": [
+        "SC28"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "SUPPLIER_OFFER",
+      "owner": "procurement",
+      "method": "POST",
+      "path": "/v1/procurement/offers",
+      "actor_scope": "authorized offer scope",
+      "required_input": "supplier_id:uuid,sku_id:uuid,qty:decimal,unit:unit,price:money,valid_until:utc,source_ref:ref",
+      "output": "offer_id:uuid,version:version",
+      "guard": "actual documented amount/terms, no LLM fabricated price",
+      "emits": "procurement.offer_changed",
+      "scenario_ids": [
+        "SC28"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "TASK_LIST",
+      "owner": "tasks",
+      "method": "GET",
+      "path": "/v1/tasks",
+      "actor_scope": "own/authorized department",
+      "required_input": "status?:enum,assignee_id?:uuid,cursor?:cursor",
+      "output": "items:taskDTO[],next_cursor?:cursor",
+      "guard": "scope before returning count",
+      "emits": "none",
+      "scenario_ids": [
+        "SC34",
+        "SC36"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "TASK_PROPOSE_ASSIGN",
+      "owner": "tasks",
+      "method": "POST",
+      "path": "/v1/tasks/{id}/assignment-proposals",
+      "actor_scope": "authorized manager or Brain read ticket",
+      "required_input": "expected_version:version,scope:scope,horizon_end:utc",
+      "output": "proposal_id:uuid,candidates:assignmentDTO[]",
+      "guard": "calendar/skills/workload deterministic and no cross dept; no write assignment",
+      "emits": "task.assignment_proposed",
+      "scenario_ids": [
+        "SC36"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "APPROVAL_LIST",
+      "owner": "approvals",
+      "method": "GET",
+      "path": "/v1/approvals",
+      "actor_scope": "actor request/reviewer scope",
+      "required_input": "state?:enum,cursor?:cursor",
+      "output": "items:approvalDTO[],next_cursor?:cursor",
+      "guard": "only permitted metadata and approved action hash",
+      "emits": "none",
+      "scenario_ids": [
+        "SC37"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "LAYOUT_READ",
+      "owner": "analytics",
+      "method": "GET",
+      "path": "/v1/dashboard-layouts/{id}",
+      "actor_scope": "own/shared permitted",
+      "required_input": "none",
+      "output": "layout:layoutDTO,version:version,allowed_widgets:widgetRef[]",
+      "guard": "hide revoked widget and no data leakage",
+      "emits": "none",
+      "scenario_ids": [
+        "SC39"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "METRIC_LIST",
+      "owner": "analytics",
+      "method": "GET",
+      "path": "/v1/metrics/definitions",
+      "actor_scope": "authorized dataset scope",
+      "required_input": "cursor?:cursor",
+      "output": "items:metricRefDTO[],next_cursor?:cursor",
+      "guard": "mask unavailable dataset definition",
+      "emits": "none",
+      "scenario_ids": [
+        "SC38",
+        "SC40"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "DOCUMENT_STATUS",
+      "owner": "brain_memory",
+      "method": "GET",
+      "path": "/v1/documents/{id}",
+      "actor_scope": "source owner/granted reader",
+      "required_input": "none",
+      "output": "document_ref:documentRefDTO,state:enum,version:version,diagnostics?:diagnostic[]",
+      "guard": "no failed/quarantined raw text, source current ACL",
+      "emits": "none",
+      "scenario_ids": [
+        "SC42"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "IMPORT_PREVIEW",
+      "owner": "integration_owner",
+      "method": "GET",
+      "path": "/v1/imports/{id}/preview",
+      "actor_scope": "authorized migration batch reviewer",
+      "required_input": "cursor?:cursor",
+      "output": "rows:importPreviewDTO[],summary:countDTO,next_cursor?:cursor",
+      "guard": "no live effects, mask unsafe data",
+      "emits": "none",
+      "scenario_ids": [
+        "SC43"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "WORKFLOW_LIST",
+      "owner": "workflows",
+      "method": "GET",
+      "path": "/v1/workflows",
+      "actor_scope": "workflow scoped read",
+      "required_input": "cursor?:cursor,state?:enum",
+      "output": "items:workflowDTO[],next_cursor?:cursor",
+      "guard": "no credentials/raw runtime configs",
+      "emits": "none",
+      "scenario_ids": [
+        "SC56"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "WORKFLOW_RUN_STATUS",
+      "owner": "workflows",
+      "method": "GET",
+      "path": "/v1/workflows/runs/{id}",
+      "actor_scope": "authorized run owner/operator",
+      "required_input": "none",
+      "output": "state:enum,steps:stepSummary[],version:version",
+      "guard": "redacted trace and op IDs",
+      "emits": "none",
+      "scenario_ids": [
+        "SC57"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "MARKETPLACE_SYNC",
+      "owner": "integrations",
+      "method": "POST",
+      "path": "/v1/connectors/{id}/sync",
+      "actor_scope": "seller-scoped authorized pilot/live operator",
+      "required_input": "mode:enum,source_cursor?:ref,expected_version:version",
+      "output": "operation_id:uuid,state:enum",
+      "guard": "enabled capability only, dry-run default, no unauthorized scrape",
+      "emits": "connector.sync_requested",
+      "scenario_ids": [
+        "SC55",
+        "SC66"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "MARKETPLACE_CASES",
+      "owner": "integrations",
+      "method": "GET",
+      "path": "/v1/connectors/{id}/cases",
+      "actor_scope": "seller scoped reviewer",
+      "required_input": "cursor?:cursor",
+      "output": "items:caseDTO[],next_cursor?:cursor",
+      "guard": "masked references, no merchant secrets",
+      "emits": "none",
+      "scenario_ids": [
+        "SC55",
+        "SC66"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "STORE_CHECKOUT",
+      "owner": "store_bridge",
+      "method": "POST",
+      "path": "/store/auterra/checkout",
+      "actor_scope": "verified Medusa cart customer/guest",
+      "required_input": "cart_id:ref,cart_version:version,quote_id:uuid,quote_version:version,fulfillment_method:enum,delivery_ref?:ref",
+      "output": "order_id:uuid,operation_id:uuid,state:enum",
+      "guard": "narrow Core delegation, no native complete cart route",
+      "emits": "order.reservation_requested",
+      "scenario_ids": [
+        "SC18"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "STORE_TRACK",
+      "owner": "store_bridge",
+      "method": "GET",
+      "path": "/store/auterra/orders/{id}",
+      "actor_scope": "verified own customer/guest proof",
+      "required_input": "none",
+      "output": "tracking:customerOrderDTO,as_of:utc,state:enum",
+      "guard": "owner check, safe projection only",
+      "emits": "none",
+      "scenario_ids": [
+        "SC41"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "STORE_PUBLIC_SEARCH",
+      "owner": "store_bridge",
+      "method": "GET",
+      "path": "/store/auterra/catalog",
+      "actor_scope": "anonymous public",
+      "required_input": "q?:text,brand?:text,category?:ref,cursor?:cursor",
+      "output": "items:productPublic[],as_of:utc,next_cursor?:cursor",
+      "guard": "public price only, no inventory guarantee",
+      "emits": "none",
+      "scenario_ids": [
+        "SC08",
+        "SC18"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "STORE_PUBLIC_AI",
+      "owner": "brain_control",
+      "method": "POST",
+      "path": "/store/auterra/assistant",
+      "actor_scope": "anonymous bounded public profile, only own order if authenticated",
+      "required_input": "client_message_key:ref,prompt:text,session_ref?:ref",
+      "output": "run_id:uuid,state:enum",
+      "guard": "P1 flag, public-only context, no direct stock/payment tool",
+      "emits": "run.queued",
+      "scenario_ids": [
+        "SC68"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "ERP_DELTA",
+      "owner": "catalog",
+      "method": "POST",
+      "path": "/internal/erp/sync-delta",
+      "actor_scope": "registered ERP read adapter+job lease",
+      "required_input": "source_cursor:ref,source_version:version,changes:erpProjectionDTO[]",
+      "output": "ack_cursor:ref,accepted_count:int,case_refs:uuid[]",
+      "guard": "source authenticated, monotonic mapping, atomic cursor+projection",
+      "emits": "catalog.product_changed or inventory.changed",
+      "scenario_ids": [
+        "SC06",
+        "SC07"
+      ],
+      "operation_kind": "command"
+    },
+    {
+      "action_id": "BACKUP_STATUS",
+      "owner": "ops",
+      "method": "GET",
+      "path": "/v1/ops/backups",
+      "actor_scope": "authorized Ops scoped metadata",
+      "required_input": "cursor?:cursor",
+      "output": "items:backupMeta[],next_cursor?:cursor",
+      "guard": "no keys, no raw backup contents",
+      "emits": "none",
+      "scenario_ids": [
+        "SC62"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "HEALTH_STATUS",
+      "owner": "ops",
+      "method": "GET",
+      "path": "/v1/ops/health",
+      "actor_scope": "authorized Ops",
+      "required_input": "none",
+      "output": "items:healthDTO[],mode:enum,checked_at:utc",
+      "guard": "redacted resource/queue metrics, no secret endpoint",
+      "emits": "none",
+      "scenario_ids": [
+        "SC84",
+        "SC94"
+      ],
+      "operation_kind": "read_or_validation"
+    },
+    {
+      "action_id": "RELEASE_TRANSITION",
+      "owner": "ops",
+      "method": "POST",
+      "path": "/v1/ops/releases/{id}/transition",
+      "actor_scope": "authorized release owner/independent approver",
+      "required_input": "action:enum,artifact_digest:hash,expected_version:version,evidence_refs:ref[],approval_ref?:uuid",
+      "output": "state:enum,version:version",
+      "guard": "release machine, no unverified live effect",
+      "emits": "release.changed",
+      "scenario_ids": [
+        "SC86"
+      ],
+      "operation_kind": "command"
+    }
+  ]
+}

@@ -1,0 +1,1927 @@
+{
+  "version": "4.0",
+  "common_protocols": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "§30",
+    "§31"
+  ],
+  "scenarios": [
+    {
+      "id": "SC01",
+      "title": "Приём сотрудника, назначение доступа, первый вход",
+      "function_ids": [
+        "FN10",
+        "FN15"
+      ],
+      "task_ids": [
+        "SEC01",
+        "SEC03",
+        "SEC04",
+        "UI06",
+        "UI08"
+      ],
+      "preconditions": "HR создаёт профиль с рабочими данными и отделом; trusted admin с grants.manage делегируемого scope выполняет приглашение, CEO видит статус.",
+      "steps": "1) HR сохраняет PENDING_EMPLOYEE, задачи onboarding; 2) admin выбирает staff+capability template, warehouse/department/field limits, срок, reason; Core preview effective grants и запрещённые пересечения; 3) step-up/независимое подтверждение для privileged scope; T1 grant revision + audit/event; 4) Keycloak приглашение/активация с MFA и enrollment managed laptop; 5) первый вход OIDC, сопоставление issuer/sub, enabled employee/device, restricted navigation; 6) HR закрывает checklist по evidence.",
+      "exception_and_concurrency": [
+        "Состояния: INVITED → ENROLLED → ACTIVE; employee.created/access.granted/task.changed. Повтор приглашения не создаёт другого пользователя; duplicate email не считается identity, конфликт на уникальном external ID. Ошибка Keycloak = PENDING_ACTIVATION и восстановление, не active. "
+      ],
+      "acceptance": "sales не видит стоимость или чужую память, HR не назначает admin, обычный staff не расширяет доступ; два конкурентных админа не перетирают grant version."
+    },
+    {
+      "id": "SC02",
+      "title": "Единый вход локально, удалённо и с MacBook/Clefio",
+      "function_ids": [
+        "FN15",
+        "FN18"
+      ],
+      "task_ids": [
+        "SEC01",
+        "SEC02",
+        "AI07",
+        "AI08",
+        "SEC10"
+      ],
+      "preconditions": "корпоративный ноутбук/CEO MacBook с enrolled device, внутренний DNS/TLS либо Cloudflare Access, корпоративный Clefio или web fallback.",
+      "steps": "1) network zone/device проверяется; 2) OIDC redirect+PKCE и MFA; 3) backend валидирует issuer/audience/nonce/state; 4) Core resolve principal и current policy, выдаёт только разрешённые views/tools; 5) BFF session или native token, no secrets in prompt; 6) token refresh/rotation, per-call AuthZ; 7) logout/revoke, terminate SSE/tickets.",
+      "exception_and_concurrency": [
+        "Исключения: wrong realm/audience, spoofed device, stale token, WAN outage (LAN Keycloak continues), Clefio не поддерживает native path → explicit web fallback, не записывать пароль/не выдавать общую API key. "
+      ],
+      "acceptance": "один актуальный identity для Dashboard и corp Clefio; customer token не получает staff scopes, WAN offline локальные операции доступны если PC/1С живы."
+    },
+    {
+      "id": "SC03",
+      "title": "Изменение роли, отзыв доступа и увольнение во время работы",
+      "function_ids": [
+        "FN10",
+        "FN15",
+        "FN24"
+      ],
+      "task_ids": [
+        "SEC04",
+        "SEC05",
+        "SEC09",
+        "AI14",
+        "DATA03"
+      ],
+      "preconditions": "admin/CEO с delegable grant выбирает сотрудника, revoked scope, reason/effective date; HR инициирует заявку, не даёт права.",
+      "steps": "1) preview grants/dependencies и открытых задач; 2) step-up, T1 exclusive epoch/version lock, revoke, audit/outbox; 3) Keycloak sessions/refresh revoke, device cert/revoke VPN, SSE disconnect; 4) Core прекращает новые tickets, pending approvals invalidated; 5) tasks transferred через разрешённое назначение; in-flight ERP/payment -> reconcile, документы сохраняются по retention; 6) IT/HR проверяет completion checklist.",
+      "exception_and_concurrency": [
+        "Гонка с command: если revoke committed first — DENY; если обычная команда committed first, сохраняется факт и нет следующих dispatch permits. Удаление личных данных отдельно policy. "
+      ],
+      "acceptance": "старый токен, кэш, ранее открытый widget, message stream, queued run, pending workflow не дают доступа; privileged read журналируется."
+    },
+    {
+      "id": "SC04",
+      "title": "Управление правилами компании и лимитами",
+      "function_ids": [
+        "FN01",
+        "FN24"
+      ],
+      "task_ids": [
+        "FND07",
+        "SEC03",
+        "SAL08",
+        "SAL09",
+        "TASK02",
+        "FIN01"
+      ],
+      "preconditions": "CEO/доверенный policy admin + бухгалтер по финансовым полям; договорные price group, discount%, credit ceilings, taxes, возврат, графики, SLA, mode, retention.",
+      "steps": "1) draft version с units/currency/scope/effective date; 2) validation перекрытий, пропусков, min/max, precedence; deterministic preview на fixtures; 3) compare diff и impact активных quote/approvals; 4) reviewer step-up, approve/publish T1; 5) settings.activated -> invalidation, recalculation only future operations; 6) rollback новой версией, без изменения истории.",
+      "exception_and_concurrency": [
+        "Незаданный лимит deny/approval, не infinity. Старый quote требует recheck, исторический posted report не переписать. Одновременная активация CAS. "
+      ],
+      "acceptance": "продавцы в рамках лимита без CEO на каждой операции, сверх лимита запрос; AI не может активировать policy, старый approval непригоден."
+    },
+    {
+      "id": "SC05",
+      "title": "Полномочия CEO и privileged чтение истории",
+      "function_ids": [
+        "FN01",
+        "FN15",
+        "FN18"
+      ],
+      "task_ids": [
+        "SEC05",
+        "SEC09",
+        "AI02",
+        "AI08"
+      ],
+      "preconditions": "CEO или admin с явным memory.read_all, purpose, target staff/session и step-up; только корпоративные треды.",
+      "steps": "1) Core check purpose/scope/epoch; 2) issue restricted read permission для Brain agent_memory_db; 3) fetch paginated metadata, visible messages + sources, tool outcome summaries; 4) apply redaction/classification and log each privileged read/export separately; 5) show sync coverage/gaps; 6) revoke/expiry closes viewer.",
+      "exception_and_concurrency": [
+        "Staff только свои сессии, никаких прямых обменов приватными знаниями, root admin operational ≠ authorized memory reader. Personal cloud history excluded. Если sync outage — label incomplete; no covert capture."
+      ],
+      "acceptance": "access by normal admin denied; privileged view audit matches user/object/time, export needs distinct grant."
+    },
+    {
+      "id": "SC06",
+      "title": "Материальная номенклатура: начальная полная выгрузка 1С",
+      "function_ids": [
+        "FN06",
+        "FN17",
+        "FN23"
+      ],
+      "task_ids": [
+        "ERP01",
+        "ERP02",
+        "ERP03",
+        "ERP04",
+        "ERP08",
+        "WEB02"
+      ],
+      "preconditions": "разрешённый 1С test copy, actual configuration metadata, SKU ID/артикул/бренд/units/warehouses/price types/stock and version, read service principal.",
+      "steps": "1) inventory metadata and mappings, source high-water mark; 2) paged ERP read, T1 staging raw ref/hash/quality; 3) normalize names only for search; exact external IDs, reject invalid unit/duplicate aliases; 4) validate counts and sample quantities/prices, compare source reports; 5) activate versioned projection with cursor; 6) catalog.product_changed → bridge maps public DTO; 7) run follow-up delta after initial watermark.",
+      "exception_and_concurrency": [
+        "6000 names do not imply 6000 variants. Unmapped SKU quarantine no sale, no invented zero. Crash resume checkpoint, repeat upsert source_version, delete only explicit source tombstone. "
+      ],
+      "acceptance": "1С total/rows sample match, supplier price not commerce, concurrent delta catch-up no missing update."
+    },
+    {
+      "id": "SC07",
+      "title": "Дельта / webhook, пропуск и сверка каталога",
+      "function_ids": [
+        "FN06",
+        "FN17"
+      ],
+      "task_ids": [
+        "ERP04",
+        "WEB02",
+        "WEB11",
+        "DATA05",
+        "AUT04"
+      ],
+      "preconditions": "typed 1С change event if supported or polling cursor; authenticate delivery and record source sequence.",
+      "steps": "1) Core validates event/inbox; 2) fetch authoritative versioned snapshot; 3) T1 update only newer version, maintain cursor/event; 4) outbox to Medusa/Brain/freshness; 5) bridge read safe DTO and project monotonic; 6) periodic full reconciliation compare missing/mismatched mappings and tombstones; 7) alert issue & safe backfill.",
+      "exception_and_concurrency": [
+        "Duplicate and out-of-order ignore/reload; gap cannot advance watermark before data committed. ERP unavailable label last update; no checkout with unverified price/stock."
+      ],
+      "acceptance": "v12 then v11 no rollback, lost webhook restored by poll, native POS change visible after sync target measured."
+    },
+    {
+      "id": "SC08",
+      "title": "Поиск запчасти и подбор",
+      "function_ids": [
+        "FN17"
+      ],
+      "task_ids": [
+        "WEB02",
+        "WEB03",
+        "WEB07",
+        "AI03"
+      ],
+      "preconditions": "public buyer or authorized sales, article/name/brand/category/warehouse filters; exact article original preserved.",
+      "steps": "1) normalize search text, exact SKU first; 2) scoped PG FTS/trgm result (stale labels), no hidden supplier metadata; 3) filters/pagination + images; 4) open product and availability DTO with version/timestamp; 5) show alternative suggestions distinctly, customer chooses exact variant; 6) checkout revalidates ERP.",
+      "exception_and_concurrency": [
+        "VIN/compatibility P1 only verified fitment dataset/API + licensing and mapping; ask VIN explicitly, no AI guesses presented certified; insufficient data manual support. "
+      ],
+      "acceptance": "similar articles never automatically substituted; public can't view wholesale/contract/cost; no false available from stale record."
+    },
+    {
+      "id": "SC09",
+      "title": "CRM контакт, дедуп и merge",
+      "function_ids": [
+        "FN02"
+      ],
+      "task_ids": [
+        "CRM01",
+        "CRM02",
+        "DATA02",
+        "UI03"
+      ],
+      "preconditions": "sales/support permitted client scope, phone/email/source ref, consent marker; optionally company.",
+      "steps": "1) normalize fields without destroying original, external IDs and exact match; 2) candidate list scoped; 3) T1 create customer/contact or link existing id unique source; 4) assignment, notes/attachments with ACL; 5) ambiguous candidates queue human merge preview; 6) approve merge locks both customer roots sorted, preserve aliases, consent/history/orders, audit; 7) portal identity mapping separately verified.",
+      "exception_and_concurrency": [
+        "Concurrent create same exact source ref returns winner; similar phone/name alone not auto merge; merge with financial/accounting conflict manual review and ERP mapping, never silently merge native 1С counterparties. "
+      ],
+      "acceptance": "duplicate import once, historical references resolved, unauthorized search/merge denied, two editors version conflict."
+    },
+    {
+      "id": "SC10",
+      "title": "Лид, B2B/B2C сделка, распределение продаж",
+      "function_ids": [
+        "FN02",
+        "FN03",
+        "FN04"
+      ],
+      "task_ids": [
+        "CRM03",
+        "CRM06",
+        "TASK01",
+        "UI03"
+      ],
+      "preconditions": "channel message/web/physical/phone manual, assigned sales or support.",
+      "steps": "1) create/link contact T1; 2) lead NEW with source, demand, deadline; 3) qualify (need+SKU+channel), owner, deal status; 4) follow-up task linked; 5) quote as SC11; 6) deal QUOTED, WON only confirmed order, LOST with reason; 7) conversion metric uses agreed cohort and distinct IDs.",
+      "exception_and_concurrency": [
+        "Duplicate external lead merges source reference not new deal; missing part -> research task, no fabricated details. Reassign only authorized scope, old owner view revoked if policy. "
+      ],
+      "acceptance": "stalled leads reminder, order rejected not WON, channel classification and customer ownership correct."
+    },
+    {
+      "id": "SC11",
+      "title": "Коммерческое предложение и шесть типов цен",
+      "function_ids": [
+        "FN03",
+        "FN04"
+      ],
+      "task_ids": [
+        "CRM04",
+        "SAL02",
+        "SAL08",
+        "SAL09",
+        "WEB04"
+      ],
+      "preconditions": "seller authorized quote, customer/group/contract, SKU, qty, warehouse, quote validity; price types from 1С mapping (retail, wholesale, individual B2B/contract, promo, marketplace, purchase/cost field restricted; actual 1С type mapping approved).",
+      "steps": "1) Core reads price source/version and price type grant; 2) resolve contract/promo/channel priority per signed rules, conflict -> clarification; 3) deterministic totals per units/currency/tax/rounding; 4) optional discount check SC12; 5) immutable quote version, expiration, PDF/reference; 6) customer acceptance captured; 7) create order references quote and revalidates 1С.",
+      "exception_and_concurrency": [
+        "Price changed/expired -> new version and customer reconfirm; no history rewrite; public retail not cost. No configured price/tax -> block."
+      ],
+      "acceptance": "quote unchanged after master price change; 6 mapped authorized types accepted, acquisition/COGS masked."
+    },
+    {
+      "id": "SC12",
+      "title": "Скидка, смена предложения, коммерческие права продавца",
+      "function_ids": [
+        "FN03",
+        "FN04",
+        "FN24"
+      ],
+      "task_ids": [
+        "SAL08",
+        "SAL09",
+        "TASK02"
+      ],
+      "preconditions": "sales.discount.apply / sales.quote.reprice, own assigned deal, current quote/reference version and approved policy.",
+      "steps": "1) preview normalized new price under rule and cumulative discount; 2) check scope, per-line minimum, non-stackable promotions, currency, price version; 3) within human limit T1 revision, outside limit request approval with exact digest; 4) recheck when decision consumed; 5) issue new quote and require consent; 6) previous approval and quote validity closed.",
+      "exception_and_concurrency": [
+        "Model can propose, not change price master or bypass via multiple small discounts. Posted document immutable; correction through 1С authorized process. Concurrent quote versions one wins."
+      ],
+      "acceptance": "cap boundaries, stale policy, multiple discount attempts, permission missing, no cost disclosure."
+    },
+    {
+      "id": "SC13",
+      "title": "B2B продажа в долг / оплата по счёту / частичная оплата",
+      "function_ids": [
+        "FN03",
+        "FN08"
+      ],
+      "task_ids": [
+        "SAL04",
+        "SAL09",
+        "PAY02",
+        "PAY04",
+        "FIN02"
+      ],
+      "preconditions": "approved client agreement, currency, credit period/cap, seller grant, current verified exposure; not unapproved debt.",
+      "steps": "1) calculate quote and credit need deterministic; 2) verify authoritative credit policy/source, lock credit account + order sorted, create credit_hold (amount pending) T1; 3) ERP reserve SC15; 4) if rejected/expired and no exposure release hold; 5) approved invoice/term via 1С, record obligation; 6) verified partial payments allocate confirmed amount, balance and due_at; 7) dispatch allowed under approved terms and allocation, not just screenshot; 8) ERP posting/receivable and reconcile.",
+      "exception_and_concurrency": [
+        "Concurrent orders cannot overspend cap; native 1С bypass credit must be addressed before auto credit; missing policy or past due -> approval/deny. Timeout hold persists until reconciled; never release blindly. Partial payment may not auto authorize full shipment."
+      ],
+      "acceptance": "two credit orders near limit, partial and overdue payments, reversal, expired quote, verified liability totals."
+    },
+    {
+      "id": "SC14",
+      "title": "B2C физический магазин/POS и ручная продажа",
+      "function_ids": [
+        "FN04",
+        "FN06"
+      ],
+      "task_ids": [
+        "SAL01",
+        "SAL02",
+        "ERP06",
+        "ERP08"
+      ],
+      "preconditions": "seller authorized physical checkout, customer if required, exact SKU/qty, approved payment method.",
+      "steps": "1) lookup current ERP and quote; 2) choose Core assisted sale or existing native 1С sale, never both as independent posting; 3) for Core create draft and reserve/post via native ERP port; native POS already posted imported once by ERP ID; 4) verify fiscal/accounting fact from approved channel; 5) receipt and fulfillment status, stock delta; 6) link CRM contact where permitted.",
+      "exception_and_concurrency": [
+        "Race web last item: 1С native transaction wins once; PC/AI outage native 1С if available remains work path, later import; no local fake inventory. Cash manual confirmation only authorized cashier/accountant with receipt/evidence."
+      ],
+      "acceptance": "identical native receipt imported once, no double charge/post/reserve, reconciliation matches stock."
+    },
+    {
+      "id": "SC15",
+      "title": "Создание заказа и атомарный резерв всех каналов",
+      "function_ids": [
+        "FN03",
+        "FN04",
+        "FN06",
+        "FN17"
+      ],
+      "task_ids": [
+        "SAL01",
+        "SAL02",
+        "SAL03",
+        "ERP05",
+        "ERP07",
+        "QA02"
+      ],
+      "preconditions": "validated quote/consent, selected warehouse, qty/unit, actor and idem key; request from store, sales, marketplace test only.",
+      "steps": "1) T1 quote check, order DRAFT→RESERVATION_PENDING, snapshot, ERP command/reserve ID + outbox; 2) T4 adapter 1С native transaction locks sorted stock keys and validates quantities/prices/operation ID; 3) commit 1С allocation & operation result; 4) Core stores actual reserved qty/warehouse/ref/expiry, RESERVATION_CONFIRMED or REJECTED; 5) event for Medusa/CRM/notification; 6) eligible payment/fulfillment per term.",
+      "exception_and_concurrency": [
+        "No cross-DB locks, response lost UNKNOWN/status query same ID. Partial reservation only explicit policy/customer acceptance; all-or-none default recommended until approved. Cannot claim no oversell from local locks."
+      ],
+      "acceptance": "concurrent web and POS last item, multi-line reorder, repeated click, timeout both sides commit, 1С offline -> no payment on unconfirmed reservation."
+    },
+    {
+      "id": "SC16",
+      "title": "30 минут, продление, оплата против истечения",
+      "function_ids": [
+        "FN03",
+        "FN06",
+        "FN17"
+      ],
+      "task_ids": [
+        "SAL03",
+        "SAL08",
+        "PAY02",
+        "QA02",
+        "QA14",
+        "AUT04"
+      ],
+      "preconditions": "unpaid web reserve ERP confirmed_at+30m; B2B expiry by authorized seller; Core scheduler owns tick.",
+      "steps": "1) due scan by expiry/ID with dedup; 2) T1 current order, payment/operation check; if verified paid/protected do not expire; if unknown -> reconcile; 3) unauthorized extend denied; authorized extend requires current reservation/version/T4 ERP confirmation; 4) expiry creates release command only unconsumed qty; 5) ERP resolves actual reserve in native transaction and Core updates; 6) confirmed payment arriving after release recorded as fact, paid-no-stock issue, authorized new reserve or refund choice.",
+      "exception_and_concurrency": [
+        "Never resurrect reservation automatically, never release already shipped or paid-protected due to timer. Payment before/after release and extension may race; observed actual facts, no overwrite. "
+      ],
+      "acceptance": "all interleavings, duplicate timers, paid partial semantics per term, old expiry event after extension ignored, unknown provider cannot vanish."
+    },
+    {
+      "id": "SC17",
+      "title": "Предзаказ и отсутствие товара",
+      "function_ids": [
+        "FN03",
+        "FN07"
+      ],
+      "task_ids": [
+        "SAL04",
+        "SAL09",
+        "PROC01"
+      ],
+      "preconditions": "seller sales.preorder.create + customer agreement on out-of-stock, approved price/deposit terms.",
+      "steps": "1) 1С confirms unavailable; 2) create PREORDER demand, not stock reserve; 3) link supplier deficit/purchase request; 4) verified ETA or UNKNOWN, notify customer; 5) arrival event triggers new availability check and quote/consent if changed; 6) reserve via SC15, apply existing verified deposit/obligation; 7) cancel/release/refund per policy.",
+      "exception_and_concurrency": [
+        "No fake ETA or qty, no payment unless supported approved deposit flow; incoming PO not physical stock. Duplicate demand event once."
+      ],
+      "acceptance": "preorder before receipt not shown as allocated, partial supplier arrival and cancellation reconcile."
+    },
+    {
+      "id": "SC18",
+      "title": "Store корзина и checkout через Medusa",
+      "function_ids": [
+        "FN17"
+      ],
+      "task_ids": [
+        "WEB01",
+        "WEB02",
+        "WEB03",
+        "WEB04",
+        "WEB10",
+        "WEB11"
+      ],
+      "preconditions": "public/guest/account customer, cart ID+owner token, quantity, delivery/pickup, accepted quote/version.",
+      "steps": "1) Medusa cart add/update, validate SKU and public display; 2) checkout adapter authenticates cart ownership and submits minimal normalized request to Core; 3) Core reprices in 1С and requires consent if changed; 4) T1 pending order same idem key → SC15; 5) after ERP reserve confirm create/match commerce order projection through supported workflow without native reserve/payment; 6) Core provides payment options, status via operation SSE/poll; 7) tracking scoped to owner.",
+      "exception_and_concurrency": [
+        "Native complete-cart/order edit/inventory/payment routes denied; if Medusa mapping fails, retain ERP operation and retry projection only. Customer sees pending, no fake success. "
+      ],
+      "acceptance": "duplicate checkout, price drift, unauthorized cart/order access, last SKU/native complete attempts, failure after confirmed 1С reserve, public no private prices."
+    },
+    {
+      "id": "SC19",
+      "title": "Банковский эквайринг / hosted checkout",
+      "function_ids": [
+        "FN08",
+        "FN17"
+      ],
+      "task_ids": [
+        "PAY01",
+        "PAY02",
+        "PAY03",
+        "PAY05",
+        "WEB05",
+        "QA03"
+      ],
+      "preconditions": "reservation/terms eligible, approved merchant/acquirer sandbox, amount/currency/order immutable, no PAN in system.",
+      "steps": "1) Core T1 authorize payment initiation, intent ref and outbox; 2) payments_db T3 intent/unique merchant operation; T4 provider hosted URL or token, same idempotency; 3) browser redirect only UX; 4) provider webhook raw-body signature+merchant+event+amount/currency/status verify, durable inbox, query provider if ambiguous; 5) payments ledger verified capture/refund fact + payment.verified; 6) Core T3 apply obligation allocation and ERP posting op; 7) ERP confirmed posting + customer receipt/fiscal path; 8) Medusa projection.",
+      "exception_and_concurrency": [
+        "Duplicate callback/reordered events cannot overwrite newer verified fact; unsigned, wrong amount/merchant, expired order or late capture issue; timeout treat UNKNOWN."
+      ],
+      "acceptance": "forged success redirect not paid, two callbacks one allocation/post, partial/refund and provider outage, exact fiscal legal checklist approved."
+    },
+    {
+      "id": "SC20",
+      "title": "Kaspi QR, счёт, при получении, marketplace redirect (разные методы)",
+      "function_ids": [
+        "FN04",
+        "FN08",
+        "FN17"
+      ],
+      "task_ids": [
+        "PAY01",
+        "PAY04",
+        "PAY06",
+        "WEB05",
+        "WEB08"
+      ],
+      "preconditions": "method enabled by verified merchant agreement, approved accounting/fiscal handling.",
+      "steps": "(a) Kaspi Pay QR/invoice when actual authorized API/merchant facility exists: create intent, display provider-generated QR/link, verify via supported status or authorized accountant receipt+statement, record evidence; no invented API. (b) Invoice: issue via 1С and link ref, bank statement/accountant matching then allocation. (c) COD: authorize term, ship, delivery proof incl receipt/cash handover; accountant verifies collected amount/settlement, post native accounting. (d) Kaspi Marketplace link: clearly external checkout/independent merchant order, later import mapped order once, no pretending redirect means paid on AUTERRA.",
+      "exception_and_concurrency": [
+        "QR screenshot, customer statement or browser redirect alone never proof. Unknown provider capability disable automated method and use agreed manual flow if legal. COD failed delivery -> return path and receivable reconciliation."
+      ],
+      "acceptance": "method-specific happy, wrong amount, partial, duplicate, refund evidence, external marketplace not double reserve."
+    },
+    {
+      "id": "SC21",
+      "title": "Платежи: распределение, сверка и неизвестный статус",
+      "function_ids": [
+        "FN08"
+      ],
+      "task_ids": [
+        "PAY02",
+        "PAY05",
+        "FIN02",
+        "DATA05",
+        "QA03"
+      ],
+      "preconditions": "verified payment fact/receipt, order+customer/currency, accountant scope.",
+      "steps": "1) payment module stores immutable provider fact; 2) Core unique allocation T1 locks obligation/account under policy, amount <= available verified funds and outstanding, records unallocated remainder; 3) post via T4 ERP, status separate CAPTURED vs POSTED; 4) reconciliation compares provider ledger, Core allocations, 1С entries, currency/amount/ref; 5) difference case with source evidence, Finance reviews and commands correction through approved flow; 6) close case only after matching confirmed facts.",
+      "exception_and_concurrency": [
+        "Refund/chargeback/reversal append separate fact not overwrite. Unknown capture cannot be marked paid, new key forbidden; payment/refund hold preserved pending resolution. "
+      ],
+      "acceptance": "same capture allocated once, simultaneous allocation capped, provider paid but ERP down remains paid-unposted warning, no false balanced report."
+    },
+    {
+      "id": "SC22",
+      "title": "Комплектация, сборка и отгрузка со склада",
+      "function_ids": [
+        "FN06",
+        "FN09"
+      ],
+      "task_ids": [
+        "SAL05",
+        "ERP06",
+        "UI04"
+      ],
+      "preconditions": "warehouse permission/assigned order with confirmed reserved quantities and allowed payment terms.",
+      "steps": "1) Core pick list by actual source warehouse/line; 2) scan barcode/manual SKU confirmation, reject mismatch; 3) record actual qty/damage, pack evidence, version; 4) check reserved & unconsumed and authorized fulfilled qty; 5) T4 ERP shipment/posting, operation ref; 6) only on confirmed movement mark dispatched, update order lines, notify logistics/store; 7) remaining lines stay open.",
+      "exception_and_concurrency": [
+        "Duplicate scan not double quantity; two warehouse users CAS/lock; shortage/damage discrepancy, no quiet qty override. Unknown shipment query same op, no duplicate native shipment. "
+      ],
+      "acceptance": "partial shipment, wrong product, insufficient actual stock, concurrent pick, 1С timeout, payment restriction."
+    },
+    {
+      "id": "SC23",
+      "title": "Доставка, самовывоз, proof и failed delivery",
+      "function_ids": [
+        "FN09",
+        "FN17"
+      ],
+      "task_ids": [
+        "SAL05",
+        "WEB05",
+        "WEB06",
+        "UI04"
+      ],
+      "preconditions": "confirmed dispatch/ready pickup; assigned logistics worker and minimal delivery fields.",
+      "steps": "1) create shipment/pickup record, assignee, contact/address only needed; 2) status PREPARED→DISPATCHED→IN_TRANSIT/READY_PICKUP; 3) proof delivery with actual qty/time and receipt if COD; 4) verify evidence and authorized transition; 5) post ERP if required, record delivered qty; 6) fulfillment/obligation predicate decides completion; 7) customers get safe tracking.",
+      "exception_and_concurrency": [
+        "Failed attempt EXCEPTION+reason → reschedule or authorized return, no mark delivered on missing proof; partial deliveries tracked individually; reassign route no unrelated addresses."
+      ],
+      "acceptance": "repeated proof, old status, partial order, lost proof case, customer tracking scope."
+    },
+    {
+      "id": "SC24",
+      "title": "Отмена до/после резервирования",
+      "function_ids": [
+        "FN03",
+        "FN04",
+        "FN17"
+      ],
+      "task_ids": [
+        "SAL06",
+        "SAL03",
+        "PAY05"
+      ],
+      "preconditions": "customer owns order or seller authorized, cancel reason/version.",
+      "steps": "1) T1 stop new shipment/payment initiation, CANCEL_REQUESTED; 2) pending reserve operation not sent -> cancel intent; if already sent UNKNOWN wait status; 3) release confirmed unconsumed reserve via T4; 4) verified captured payment -> refund request separate, not auto refund; 5) if shipped -> return process for shipped qty; 6) after confirmed dispositions cancel remainder and recalc obligations, project status.",
+      "exception_and_concurrency": [
+        "Race cancel vs pay/ship uses confirmed external outcomes, not status overwrite. Already-consumed reserve cannot be released. "
+      ],
+      "acceptance": "before reserve, while timeout, after paid, after partial ship, duplicate cancel; accurate source movement and pending refund."
+    },
+    {
+      "id": "SC25",
+      "title": "Возврат и обмен товара",
+      "function_ids": [
+        "FN04",
+        "FN06",
+        "FN08"
+      ],
+      "task_ids": [
+        "SAL06",
+        "SAL09",
+        "ERP06",
+        "PAY05"
+      ],
+      "preconditions": "original order/line/receipt, customer reason, delivered qty, authorized sales return permission, return policy.",
+      "steps": "1) lock original line/return aggregate, calculate remaining returnable qty (include pending holds), verify time/warranty rules; 2) create return request, approval if out of policy; 3) warehouse inspect actual product/qty/condition and evidence; 4) T4 ERP return document and movement to allowed location/defect stock; 5) Core confirms return qty, finance computes refundable amount (no model guess); 6) refund SC26 if due; exchange is linked new quote/order/reserve with price difference and separate documents.",
+      "exception_and_concurrency": [
+        "Duplicate returns cannot exceed delivered qty, damaged items not sellable automatically, missing receipt manual review; native ERP timeout query same return operation."
+      ],
+      "acceptance": "partial return, pending concurrent return, exchange with new SKU, overlimit and failed posting."
+    },
+    {
+      "id": "SC26",
+      "title": "Возврат денежных средств / disputed payment",
+      "function_ids": [
+        "FN08",
+        "FN24"
+      ],
+      "task_ids": [
+        "SAL09",
+        "PAY02",
+        "PAY05",
+        "PAY06",
+        "QA03"
+      ],
+      "preconditions": "verified captured txn, authorized human refund grant & applicable independent approval, amount/currency/reason/evidence.",
+      "steps": "1) Core exact command hash, policy and target version, approval consumption -> outbox; 2) payments module intent lock and reserve refund amount against captured minus successful/pending refunds; 3) provider T4 same key; 4) confirmed refund fact, release/convert hold, event; 5) 1С correction/credit note through authorized ERP operation; 6) reconcile provider+Core+1С and notify customer. Disputed/chargeback record separate verified fact and accounting action.",
+      "exception_and_concurrency": [
+        "Unknown refund preserve hold, query remote; provider reject definitively release hold; model cannot approve/call provider. "
+      ],
+      "acceptance": "concurrent refunds capped, stale or self approval denied, callback duplicate, unauthorized browser request, no double reversal."
+    },
+    {
+      "id": "SC27",
+      "title": "Склад: остатки, перемещения между складами, инвентаризация",
+      "function_ids": [
+        "FN06"
+      ],
+      "task_ids": [
+        "SAL07",
+        "ERP06",
+        "ERP08",
+        "UI04"
+      ],
+      "preconditions": "warehouse scope, SKU units, source/target warehouse or count session; approved adjustment/transfer permission.",
+      "steps": "1) read versioned ERP stock, create transfer/count request; 2) count scan/manual observed qty and evidence; compare expected, case discrepancy; 3) for transfer lock/source check in native ERP, create approved movement op; 4) native posting confirms outgoing/in-transit/incoming depending metadata; 5) Core projection/version and reconciliation; 6) discrepancy adjustment only authorized accountant/warehouse policy via 1С, not overwrite snapshots.",
+      "exception_and_concurrency": [
+        "Last-item reserve vs transfer resolved in 1С; count does not lock native shop indefinitely; stale count triggers recount/review; rejected unit and unknown movement case. "
+      ],
+      "acceptance": "one or two warehouses, partial transfer, count variance, duplicates, negative quantity denied."
+    },
+    {
+      "id": "SC28",
+      "title": "Дефицит, поставщик и заявка закупки",
+      "function_ids": [
+        "FN07"
+      ],
+      "task_ids": [
+        "PROC01",
+        "PROC02",
+        "SAL07",
+        "AUT04"
+      ],
+      "preconditions": "confirmed stock snapshot, min/target by warehouse/unit, known approved inbound and lead time; procurement staff.",
+      "steps": "1) deterministic shortage = approved target - usable available - eligible inbound (floored zero, rules version), no duplicate deduction if ERP available already net reserve; 2) dedup deficit case SKU/warehouse/window; 3) compare supplier offers/cost/currency/terms with access; 4) create purchase request DRAFT/PROPOSED; 5) submit and approve exact quantity/price/term; 6) purchase order through supported 1С command or approved manual evidence; 7) notify supplier via approved channel, no AI automatic purchase/payment.",
+      "exception_and_concurrency": [
+        "Missing offer/ETA -> request manual research; updated stock may close proposal not silently cancel approved PO; duplicate event once."
+      ],
+      "acceptance": "shortage repeats one task, contract cost hidden to sales, changed offer invalidates approval, approval failure no external purchase."
+    },
+    {
+      "id": "SC29",
+      "title": "Закупка: частичное поступление, брак, закрытие",
+      "function_ids": [
+        "FN07",
+        "FN06",
+        "FN08"
+      ],
+      "task_ids": [
+        "PROC02",
+        "ERP06",
+        "FIN02"
+      ],
+      "preconditions": "approved PO/1С doc ref, expected lines, assigned receiving worker.",
+      "steps": "1) compare actual SKU/qty/unit and supplier doc; 2) inspect condition, record accepted/rejected; 3) T4 ERP goods receipt (same external ID) and authority movement; 4) Core updates received allocation, PARTIAL/RECEIVED, payable obligation via verified documents; 5) discrepancy/return-to-supplier case if over/short/damaged; 6) procurement closes only reconciled, trigger preorder SC17.",
+      "exception_and_concurrency": [
+        "Duplicate receipt / 1С response lost query same op, no repeated quantity. Over receipt requires explicit approval, invalid SKU quarantine. Payment procurement separate Finance. "
+      ],
+      "acceptance": "multiple partial receipts, damaged units not available, amount/qty match supplier native doc."
+    },
+    {
+      "id": "SC30",
+      "title": "Финансовый отчёт, задолженность, бюджет",
+      "function_ids": [
+        "FN08",
+        "FN01"
+      ],
+      "task_ids": [
+        "FIN01",
+        "FIN02",
+        "FIN03",
+        "FIN04",
+        "UI05"
+      ],
+      "preconditions": "accountant/CEO with finance fields and approved KPI definitions, period/timezone/currency.",
+      "steps": "1) query source ledger posting and verified transactions separately with freshness/watermark; 2) compute deterministic income, returns, receivable/payable, margin only verified COGS, posted vs pending; 3) match with 1С totals and explain differences; 4) output source refs/coverage, safe drill-down/export; 5) budget/trend P1 prediction labeled estimate with assumptions, not actual; 6) version official report and audit export.",
+      "exception_and_concurrency": [
+        "Zero denominator null; missing COGS no fabricated profit; pending provider capture cannot silently join posted revenue; cross currency no unmanaged sum. AI summary only after numeric verification."
+      ],
+      "acceptance": "fixed fixtures totals, late adjustment new report version, hidden margins denied to staff, mismatch alert."
+    },
+    {
+      "id": "SC31",
+      "title": "Поддержка клиентов и SLA",
+      "function_ids": [
+        "FN05"
+      ],
+      "task_ids": [
+        "CRM05",
+        "TASK03",
+        "UI07",
+        "COM02"
+      ],
+      "preconditions": "client inquiry via verified channel or staff, authorized support scope, source ref/identity/priority.",
+      "steps": "1) dedup channel msg, map client / ambiguous review; 2) ticket OPEN, assign permitted owner, SLA via approved calendar; 3) add timeline and linked order/knowledge DTO; 4) response draft AI optional, operator verifies facts; 5) WAITING customer/supplier allowed SLA pause only rule, escalate overdue; 6) RESOLVED evidence, close, reopen new reason.",
+      "exception_and_concurrency": [
+        "No refund/discount simply by support role, route to authorized owner; private messages not group. Duplicate channel updates don't reopen or send twice. "
+      ],
+      "acceptance": "assign, missed deadline, paused SLA, reopen, unauthorized ticket/source, injection safe."
+    },
+    {
+      "id": "SC32",
+      "title": "HR, onboarding/training/offboarding без кадровых решений ИИ",
+      "function_ids": [
+        "FN10"
+      ],
+      "task_ids": [
+        "UI06",
+        "TASK01",
+        "SEC04",
+        "AI10"
+      ],
+      "preconditions": "HR with personnel field grant, manager/assignee per scope.",
+      "steps": "1) create/update minimal profile/department/work calendar; 2) training checklist and assigned deadlines; 3) evidence completion review; 4) HR can request onboarding/offboarding SC01/03; 5) update availability and workload data; 6) CEO review permitted aggregate, not private sensitive scores.",
+      "exception_and_concurrency": [
+        "No salary/health/personnel data to sales or AI without lawful role, no AI judgment hiring/firing or covert monitoring. HR cannot grant access."
+      ],
+      "acceptance": "employee sees own tasks, approved absence changes queue, offboarding revokes grants, HR data export restricted."
+    },
+    {
+      "id": "SC33",
+      "title": "Маркетинг, контент каталога и атрибуция",
+      "function_ids": [
+        "FN11"
+      ],
+      "task_ids": [
+        "UI07",
+        "CRM06",
+        "FIN01",
+        "FIN04"
+      ],
+      "preconditions": "marketing scope campaign/source, spend ref, public content draft; approved taxonomy.",
+      "steps": "1) create campaign with dates/channel/budget ref; 2) CRM lead source mapping, duplicate rules and consent; 3) calculate conversion/cohort/spend from verified data, mark unknown; 4) generate optional content draft with source/product/brand checks; 5) authorized publish to Store public fields only; 6) measure versioned report/feedback.",
+      "exception_and_concurrency": [
+        "No private customer export or price change by content editing, no invented claims compatibility, no AI autopublish if policy requires approval. "
+      ],
+      "acceptance": "zero lead denominator null, missing cost unknown, restricted customer drilldown denied, reject unsourced content."
+    },
+    {
+      "id": "SC34",
+      "title": "Задача: создание, назначение, сроки, повторение",
+      "function_ids": [
+        "FN13"
+      ],
+      "task_ids": [
+        "TASK01",
+        "TASK03",
+        "TASK05",
+        "UI06",
+        "COM02"
+      ],
+      "preconditions": "human task.create or allowed Brain template under mode, department scope, assignee candidates, title/source/evidence/deadline.",
+      "steps": "1) validate task type, calendar and due_at, target scope and workload; 2) T1 DRAFT→OPEN, unique origin/template/window; 3) outbox assignment notification; 4) assignee acknowledges/IN_PROGRESS and updates version; 5) Core due scheduler dedup recurring occurrence, alerts and escalation; 6) each new recurrence separate task, versioned template.",
+      "exception_and_concurrency": [
+        "No auto deadline invented from text; missing assignee or calendar review. DAG cycle prevention via scope guard. Duplicate event does not flood; old notification cannot undo state."
+      ],
+      "acceptance": "conflict edit, repeated schedule, nonworking day, workload unavailable, dependency loop denied."
+    },
+    {
+      "id": "SC35",
+      "title": "Задача: evidence, проверка, reopen и override",
+      "function_ids": [
+        "FN13",
+        "FN18"
+      ],
+      "task_ids": [
+        "TASK04",
+        "TASK02",
+        "AI10",
+        "AUT04"
+      ],
+      "preconditions": "assigned user, expected version, submitted evidence; verification profile allowed source facts.",
+      "steps": "1) T1 SUBMITTED with immutable evidence refs/version; 2) event -> Brain optional verifier; 3) deterministic predicate (order/ERP/payment/doc/task fact) checked; 4) if meets and policy permits Core VERIFIED else NEEDS_REVIEW/REOPENED with reasons; 5) human reviewer independent in critical cases; 6) notify owner/CEO, preserve history; 7) override authorized reason as new transition.",
+      "exception_and_concurrency": [
+        "Missing/subjective evidence review, no AI fabricated verification. Cancel/reopen while verifier running stale version prevents verification. No deletion of unfavorable history. "
+      ],
+      "acceptance": "proof true/false/missing, repeat job once, revoked reporter, verifier AI unavailable manual flow."
+    },
+    {
+      "id": "SC36",
+      "title": "Перераспределение нагрузки Brain и CEO",
+      "function_ids": [
+        "FN13",
+        "FN18",
+        "FN01"
+      ],
+      "task_ids": [
+        "TASK06",
+        "AI09",
+        "QA14"
+      ],
+      "preconditions": "same department tasks, remaining estimate, skills, approved calendar/absence/priority and policy mode; no surveillance.",
+      "steps": "1) compute available minutes minus assignments on horizon; 2) filter eligible/authorized, due-date feasibility and continuity, unknown estimates flagged; 3) deterministic rank/tie + optional explanation; 4) simulate reassignment, preserve task deadlines/evidence; 5) proposal/approval or allowed limited/noncritical auto; 6) T1 CAS task+assignment version, scope, old/new workload, cooldown; 7) notify both; 8) if no feasible candidate CEO queue.",
+      "exception_and_concurrency": [
+        "Two runs on same task only one wins; transfer cannot expose closed content; in-progress handoff per policy; human override lock/cooldown reason. "
+      ],
+      "acceptance": "vacation, overloaded assignee, same-dept only, duplicate trigger, stale grant, no oscillation."
+    },
+    {
+      "id": "SC37",
+      "title": "Согласование универсальной бизнес-команды",
+      "function_ids": [
+        "FN01",
+        "FN13",
+        "FN24"
+      ],
+      "task_ids": [
+        "TASK02",
+        "DATA02",
+        "SEC03",
+        "SEC05"
+      ],
+      "preconditions": "proposed exact command, required risk/limit policy, actor and target version.",
+      "steps": "1) Core builds canonical hash, expiry, required reviewer scopes/count, creates PENDING approval T1/outbox; 2) review UI displays context/source/reason/diff; 3) independently authorized reviewer step-up; 4) lock approval/target in canonical order, decision APPROVED/REJECTED; 5) executor rechecks policy/actor/target/expiry and consumes once with authorized Business/ERP operation intent; 6) wait external result; 7) notify and preserve decision history.",
+      "exception_and_concurrency": [
+        "Approval not reusable for changed amount/args/target; cannot self-approve critical; insufficient reviewers remain pending; revocation/expiry stale. Rejected operation no side effect."
+      ],
+      "acceptance": "two approvers race, duplicate consume, altered payload, expired decision, actor revoked while waiting."
+    },
+    {
+      "id": "SC38",
+      "title": "CEO Dashboard: показатели, риски, drill-down",
+      "function_ids": [
+        "FN01",
+        "FN16"
+      ],
+      "task_ids": [
+        "UI01",
+        "UI02",
+        "UI05",
+        "FIN01",
+        "FIN04"
+      ],
+      "preconditions": "CEO or scoped staff, dashboard template and report window.",
+      "steps": "1) OIDC/Core resolve permissions; 2) render widgets from registry allowed IDs only; 3) batched bounded query by metric/version/scope with source freshness; 4) compute KPI formulas deterministic; 5) drill to underlying records filtered at server; 6) risk/incident/approval queue shows actionable allowed links; 7) SSE changes invalidate query cache.",
+      "exception_and_concurrency": [
+        "Failure one data source -> stale/unavailable widget with no invented zero, no blocking UI. Export separate grant. Historical versions immutable."
+      ],
+      "acceptance": "real 1С fixture numbers equal, pending vs posted separate, unauthorized widget forged ID denied, step-up access to privileged views."
+    },
+    {
+      "id": "SC39",
+      "title": "Персональный dashboard: drag, resize, reset и шаблоны",
+      "function_ids": [
+        "FN16"
+      ],
+      "task_ids": [
+        "UI01",
+        "UI02",
+        "UI11",
+        "FIN04"
+      ],
+      "preconditions": "own layout ID/version, allowed widget definitions; CEO role template publishing separately.",
+      "steps": "1) list only accessible widget registry; 2) add/move/resize/filter/remove through React Grid Layout, validate ranges and supported visual type; 3) preview scoped metric; 4) PUT expected_version, T1 layout revision + outbox; 5) refresh same layout from other device, optional undo to version; 6) CEO can publish approved template but permissions independently enforced.",
+      "exception_and_concurrency": [
+        "Concurrent edits CAS conflict with explicit reapply, no global reset; revoked permission hides widget and data, not merely frontend. "
+      ],
+      "acceptance": "per-user layout no cross-user change, malicious config rejected, role template not grant."
+    },
+    {
+      "id": "SC40",
+      "title": "KPI DSL и AI-конфигурация из Clefio",
+      "function_ids": [
+        "FN01",
+        "FN16",
+        "FN18"
+      ],
+      "task_ids": [
+        "FIN04",
+        "UI11",
+        "AI16",
+        "QA14"
+      ],
+      "preconditions": "CEO corporate Clefio MacBook or Dashboard, \"выручка B2B по складам за месяц, добавь график\".",
+      "steps": "1) Core identify same employee and allowed data scope; 2) Brain proposes typed metric AST/dataset/dimension/window/unit; 3) server validates operator/field/query budget and permissions, no SQL string; 4) preview with data freshness/definition; 5) if existing metric personal layout update R1, otherwise draft official KPI, owner/bухгалтер approve/publish R3; 6) save layout in T1 using revision; 7) Dashboard displays same version; 8) use historical metric version for old reports.",
+      "exception_and_concurrency": [
+        "Injection/formula arbitrary SQL/code rejected; divide-by-zero null, missing source unknown, finance not accessible to standard staff. AI can't publish official KPI or modify others layout."
+      ],
+      "acceptance": "UI and AI produce same validated AST, correct known fixture, revoked grant/no data, concurrency version conflict."
+    },
+    {
+      "id": "SC41",
+      "title": "Публичный аккаунт клиента, история и уведомление",
+      "function_ids": [
+        "FN17"
+      ],
+      "task_ids": [
+        "WEB03",
+        "WEB05",
+        "WEB06",
+        "COM02"
+      ],
+      "preconditions": "Medusa customer session separate from staff, or guest signed scope for order.",
+      "steps": "1) register/login under approved privacy terms, verify identifier if supported; 2) Core maps distinct customer identity by trusted binding, no matching merely phone; 3) own cart/checkout SC18; 4) GET own orders masked DTO with payments/shipments verified states; 5) manage saved address/notification preferences (own fields); 6) request cancel/return, Core validates; 7) password/account reset official provider path, revoke sessions.",
+      "exception_and_concurrency": [
+        "Customer never sees internal tasks, margins, other orders or staff API. Guest tracking proof rotation/expiry. "
+      ],
+      "acceptance": "two buyers same surname, IDOR, lost session/notification duplicate, own partial delivery tracked."
+    },
+    {
+      "id": "SC42",
+      "title": "Документ: загрузка, quarantine, OCR, версия",
+      "function_ids": [
+        "FN14",
+        "FN23"
+      ],
+      "task_ids": [
+        "MIG02",
+        "MIG03",
+        "AI02",
+        "AI03",
+        "AUT04"
+      ],
+      "preconditions": "authorized working document with classification/scope/source, size/MIME/hash; no personal content unapproved.",
+      "steps": "1) preflight extension/MIME/size, quarantined object with content hash, no execution; 2) parser worker isolated CPU/networkless, time/zip/file caps; 3) parse Office/PDF/text/table/OCR only enabled types, detect formulas/macro, attach row/page evidence; 4) review ambiguous extraction, no silent data correction; 5) document version + inherited ACL publish, embed/index permitted chunks with source version; 6) notify owner and store lineage; 7) new version supersedes, old history retained per policy.",
+      "exception_and_concurrency": [
+        "Parse failure leaves quarantine/failure, no retrieval; dedup only ACL-compatible hash, same bytes different owners not access grant. "
+      ],
+      "acceptance": "zip bomb, corrupted/excessive PDF, restricted ACL, formula detection, re-upload, source revocation."
+    },
+    {
+      "id": "SC43",
+      "title": "Excel/CSV migration и финальная сверка",
+      "function_ids": [
+        "FN23"
+      ],
+      "task_ids": [
+        "MIG01",
+        "MIG02",
+        "MIG04",
+        "ERP09"
+      ],
+      "preconditions": "inventory approved sources 1С, Excel laptops/work exports, mapping owner, backup; dry run first.",
+      "steps": "1) staging import batch with schema/source/column mapping, units/date/decimal locale; 2) validate required fields, duplicate/external ID matches, no arbitrary macros; 3) preview per-row errors and diff, resolve manual ambiguous; 4) authorized publish batch small tx/cursor, use CRM or ErpPort for respective authority; 5) outbox projection; 6) compare source totals, rejected rows and record audit, re-run same batch dedup; 7) archive source and follow-up unresolved.",
+      "exception_and_concurrency": [
+        "Never overwrite current 1С prices/stock from spreadsheet without approved native command. Concurrent edit conflict review, partial batch explicitly shown."
+      ],
+      "acceptance": "corrupted row diagnostics, clean good rows, rerun once, before/after financial and stock reconciliation."
+    },
+    {
+      "id": "SC44",
+      "title": "Документы и память: поиск, отзыв, архив, retention",
+      "function_ids": [
+        "FN14",
+        "FN18",
+        "FN24"
+      ],
+      "task_ids": [
+        "AI02",
+        "AI03",
+        "AI12",
+        "AI14",
+        "SEC07"
+      ],
+      "preconditions": "actor query or security data lifecycle controller, document/session category and purpose; signed retention/hold.",
+      "steps": "1) resolve identity/current ACL; 2) retrieve permitted chunk IDs, filter before text materialization and after fetch; 3) show source/version/date; 4) revoke source ACL marks version invalid and immediate access deny via Core/Brain, invalidates derived chunk/fact/cache and reindex asynchronously; 5) archive lossless compressed/encrypted manifest to HDD/backup approved scope; 6) apply lawful deletion/tombstone only permitted, retain audit/legal holds; 7) restore reapplies current revocations and tombstones.",
+      "exception_and_concurrency": [
+        "Embeddings are sensitive derived data; ANN may underperform filtered recall, never bypass ACL. No indefinite private storage without approval; old backup cannot restore access. "
+      ],
+      "acceptance": "revoked doc invisible from search, citations, summaries and export; archive checksums/restore correct; own vs other staff."
+    },
+    {
+      "id": "SC45",
+      "title": "Корпоративная личная сессия Clefio: sync и BYOK",
+      "function_ids": [
+        "FN18",
+        "FN15"
+      ],
+      "task_ids": [
+        "AI07",
+        "AI08",
+        "AI02",
+        "SEC07",
+        "SEC09"
+      ],
+      "preconditions": "Clefio corporate workspace explicitly bound to employee via SSO, local endpoint or permitted provider route; personal BYOK separate.",
+      "steps": "1) bind device/workspace and scope, issue token; 2) send visible message/source event with unique origin/message revision/sequence; 3) Brain auth+inbox+append in agent_memory_db, ack only after commit; 4) return local model response via Core run lifecycle with transcript and tool refs; 5) client retains pending events for retry, cursor gaps reconcile; 6) authorized CEO viewer sees coverage/timestamps; 7) logout/revoke cuts work sync access.",
+      "exception_and_concurrency": [
+        "Personal Clefio subscription independent, no blanket capture or direct employee agent knowledge sharing. Unsupported native event hook → label unsynced, corporate web path required; no spyware or interception."
+      ],
+      "acceptance": "Windows/Mac path, duplicate/out-of-order/disconnect, gap repair, role/owner denial, cloud route policy, fallback explicit."
+    },
+    {
+      "id": "SC46",
+      "title": "Chat с AI: read-only консультирование сотрудника",
+      "function_ids": [
+        "FN18"
+      ],
+      "task_ids": [
+        "AI01",
+        "AI03",
+        "AI05",
+        "AI10",
+        "INF02",
+        "UI09"
+      ],
+      "preconditions": "employee prompt, profile, source refs and permission; e.g. sales asks \"есть ли артикул X\".",
+      "steps": "1) Core admitRun + run ticket T1; 2) deterministic route catalog lookup before model; 3) Brain fetch ACL-filtered context via typed read tool, current source time; 4) bounded inference produces structured candidate; 5) verifier compares answer qty/price with 1С projection/read source and states freshness; 6) persist visible result/citations/trace, authorized SSE.",
+      "exception_and_concurrency": [
+        "No answer invented if evidence unavailable, ask clarifying SKU. Model unavailable manual search works, no automatic confidential cloud forwarding. Malicious prompt asking other chat/SQL deny."
+      ],
+      "acceptance": "realistic known/unknown/different SKU, authorization injection, timeout/cancel, no business mutation."
+    },
+    {
+      "id": "SC47",
+      "title": "AI action: от предложения до команды и внешнего результата",
+      "function_ids": [
+        "FN18",
+        "FN13",
+        "FN03"
+      ],
+      "task_ids": [
+        "AI04",
+        "AI05",
+        "AI13",
+        "TASK02",
+        "DATA03"
+      ],
+      "preconditions": "staff asks \"создай заказ/задачу\", run ticket has registered tools + user scope.",
+      "steps": "1) plan JSON with refs/expected version and args; 2) Core validate schemas and risk, resolve authority facts; 3) low-risk allowed command or approval request SC37; 4) T1 intent/idempotency and local outbox; 5) T4 if ERP/provider needed, WAIT_OPERATION; 6) result event resume check epoch/version; 7) verifier outputs actual state, audit and run completed.",
+      "exception_and_concurrency": [
+        "AI cannot assign arbitrary identity, free form SQL/URL, change permissions, auto refund or own approval, perform multiple steps to evade limits. Revoked token, expired approval, race order edits deny/replan bounded."
+      ],
+      "acceptance": "no side effect before approval, repeat exact tool step once, malformed tool rejected, external UNKNOWN never success."
+    },
+    {
+      "id": "SC48",
+      "title": "Corporate Brain: proactive workflow detection and task creation",
+      "function_ids": [
+        "FN18",
+        "FN13",
+        "FN20"
+      ],
+      "task_ids": [
+        "AI09",
+        "AI11",
+        "AI17",
+        "TASK03",
+        "AUT03"
+      ],
+      "preconditions": "Core committed events/scheduled authorized scope, deterministic threshold rules; AI background principal and mode.",
+      "steps": "1) acquire scheduler window lease/cursor; 2) scan changed facts (overdue/stock/ERP discrepancy/missing evidence) bounded page; 3) fingerprint case and cooldown; 4) deterministic rule emits proposal, optional model diagnosis and evidence; 5) mode APPROVAL/LIMITED_AUTO/AUTO_NONCRITICAL checked by Core; 6) task/create/reassign (SC34/36) or workflow draft suggested; 7) verify task result and escalate CEO via private permitted report.",
+      "exception_and_concurrency": [
+        "No auto enforcement of business rule inferred from chat; no autonomous purchase, money, personnel sanctions, or access grant. Background pauses on ERP/host pressure. "
+      ],
+      "acceptance": "restart same window no duplicates, repeated events coalesced, cap and mode changes stop new action, CEO receives evidence not fabricated evaluation."
+    },
+    {
+      "id": "SC49",
+      "title": "Knowledge extraction and source validation",
+      "function_ids": [
+        "FN14",
+        "FN18"
+      ],
+      "task_ids": [
+        "AI06",
+        "AI14",
+        "AI15"
+      ],
+      "preconditions": "approved corporate documents/events and work messages with purpose/ACL; not arbitrary personal session cross-sharing.",
+      "steps": "1) select permitted changed source versions; 2) extract atomic facts with exact source scope/confidence/time; 3) compare exact/semantic duplicates and contradictory source, authoritative ERP wins on stock/payment; 4) candidate PROPOSED or STALE/NEEDS_REVIEW; 5) human/legal/scope review if sensitive, sanitized corporate publication only explicit policy; 6) publish version and lineage in brain_memory_db, invalidation event when source changes; 7) retrieval only with own authorization.",
+      "exception_and_concurrency": [
+        "Private chats not directly published to another employee; AI claim not fact, never train weights automatically on employee messages; revoked source descendants stale. "
+      ],
+      "acceptance": "contradictory supplier price, confidential candidate not widely published, repeated extraction dedup, revocation cascade."
+    },
+    {
+      "id": "SC50",
+      "title": "Agent modes, isolation, stop and failure",
+      "function_ids": [
+        "FN18",
+        "FN24"
+      ],
+      "task_ids": [
+        "AI01",
+        "AI13",
+        "AI15",
+        "SEC10",
+        "INF02",
+        "QA06"
+      ],
+      "preconditions": "CEO/admin permitted mode config by profile/department/template, employee personal agent allowed tool list.",
+      "steps": "1) draft mode revision and caps/risk; 2) approved activate and record epoch; 3) run admission pins revision but each step current check; 4) scheduler prioritizes interactive and core health; 5) operator stop user/run/profile/global sets fence and denies new tickets, cancel inference; 6) in-flight external op recorded UNKNOWN/pending/reconcile; 7) resume only new authorized command or approved run checkpoint.",
+      "exception_and_concurrency": [
+        "Mode is three supported choices, not a model instruction; no agent-to-agent communication; access not expanded by custom Clefio MCP. "
+      ],
+      "acceptance": "identical proposal across modes correctly waits/executes/denies, stop after send doesn't claim remote undone, model unavailable no sales block."
+    },
+    {
+      "id": "SC51",
+      "title": "Telegram привязка и приватный бот",
+      "function_ids": [
+        "FN19"
+      ],
+      "task_ids": [
+        "COM01",
+        "COM02",
+        "SEC05"
+      ],
+      "preconditions": "logged-in employee in Dashboard requests binding; Telegram account under work policy.",
+      "steps": "1) Core generates single-use high-entropy short-lived binding code stored hash; 2) bot receives /start code via private chat, validates Telegram user/chat ID through channel adapter; 3) Core confirms with logged-in staff, maps unique binding and scope; 4) /mytasks or text -> verified principal and Core permission check; 5) bot returns minimized allowed results/private AI route; 6) revoke/unlink updates epoch/binding and stops notifications.",
+      "exception_and_concurrency": [
+        "Group admin or username not identity; outsider/code replay denied; bot token secret; high-risk approvals deep link to Dashboard not chat. "
+      ],
+      "acceptance": "bind/unbind, stolen/reused code, group command cannot read private task, direct fake callback denied."
+    },
+    {
+      "id": "SC52",
+      "title": "Telegram группа: задачи, результаты, отчёт",
+      "function_ids": [
+        "FN19",
+        "FN13",
+        "FN01"
+      ],
+      "task_ids": [
+        "COM02",
+        "TASK03",
+        "AUT04"
+      ],
+      "preconditions": "authorized group chat configured, template/data classification, committed business events.",
+      "steps": "1) Core outbox task.assigned/task.verified/order confirmed or daily report; 2) Com consumer T3 stores notification delivery by event+recipient+template; 3) resolve current membership/scope, redact names/PII/payment values according to group policy; 4) send through Telegram API, record msg ID; 5) unknown send status mark ambiguous, no uncontrolled duplicate; 6) outage retry with backoff and dashboard pending; 7) sensitive CEO report private link only.",
+      "exception_and_concurrency": [
+        "Telegram API may not provide idempotent send; crash after success -> possible duplicate notification, record delivery ambiguity and avoid blind spam; business effect still once. Group membership change/disabled chat stop. "
+      ],
+      "acceptance": "redaction, duplicate event one intended delivery, outage/retry, unauthorized group no send, results correspond verified status."
+    },
+    {
+      "id": "SC53",
+      "title": "Telegram voice/documents and AI",
+      "function_ids": [
+        "FN19",
+        "FN14",
+        "FN18"
+      ],
+      "task_ids": [
+        "COM03",
+        "MIG03",
+        "AI05"
+      ],
+      "preconditions": "linked user in private work chat, attachment/voice with explicit approved intake.",
+      "steps": "1) verify update and user; 2) file metadata/size limits, quarantine/download via fixed Bot API; 3) approved CPU transcription/parser if supported, label transcript source and confidence; 4) user review for sensitive facts, doc ingestion SC42; 5) AI run scoped SC46/47, response minimized; 6) archive per work retention/notice.",
+      "exception_and_concurrency": [
+        "No group bulk audio capture, no covert phone recording. Unknown MIME/oversize/failed transcription → reject/manual. Local model doesn't automatically support audio; transcriber candidate proof required."
+      ],
+      "acceptance": "valid attachment, corrupted file, voice low-confidence, repeated update once, no personal capture."
+    },
+    {
+      "id": "SC54",
+      "title": "WhatsApp weekly pilot — рабочие только переписки",
+      "function_ids": [
+        "FN21"
+      ],
+      "task_ids": [
+        "COM04",
+        "MIG03",
+        "CRM05"
+      ],
+      "preconditions": "employee or approved business account voluntarily exports/flags client work conversations, lawful notice and pilot scope; personal WhatsApp untouched.",
+      "steps": "1) approved batch selection/date/source, user confirmation; 2) quarantine import parse/dedup and exclude personal/private conversations; 3) map customer using verified ref or review, no auto merge; 4) show proposed timeline and confidential fields; 5) authorize publish selected messages to communications_db, event CRM link; 6) Brain extracts only from approved source ACL; 7) weekly reminder/reconciliation and deletion policy.",
+      "exception_and_concurrency": [
+        "No automated covert opening personal app, session scraping or credentials; official business API route only if separately approved and capability test. Ambiguous/work boundary -> skip until review. "
+      ],
+      "acceptance": "same export twice counts once, unrelated private message not imported, source review and user withdrawal governed by policy. Pilot only until data protection and actual integration proven."
+    },
+    {
+      "id": "SC55",
+      "title": "Marketplace adapter (Kaspi, Ozon, WB) per-capability pilot",
+      "function_ids": [
+        "FN12"
+      ],
+      "task_ids": [
+        "MKT01",
+        "MKT02",
+        "MKT03",
+        "MKT04",
+        "MKT05",
+        "WEB08"
+      ],
+      "preconditions": "authorized seller merchant account, official API documentation/credentials, capability matrix read/create/update/stock/cancel/return and rate limits; each channel separate.",
+      "steps": "1) establish supported merchant auth and scopes in sandbox/read-only; 2) pull paginated orders/products/stock status, checkpoint external cursor; 3) match source SKU/external order key, dry-run mapping and amounts; 4) Core import candidate, no independent reservation; if live approved, 1С operation and existing marketplace reserve/term reconcile; 5) project status only via supported connector with stable external op; 6) compare marketplace vs Core/ERP, issues queue; 7) enable live only on explicit UAT signoff.",
+      "exception_and_concurrency": [
+        "No invented APIs or unauthorized scraping; 429 backoff, token revoked pause, missing mapping quarantine, duplicate/order cancellation update exactly once logical, external buyer refund separate provider rules. "
+      ],
+      "acceptance": "отдельно по каждому каналу: valid credentials, rate-limit, repeated external ID, mismatched SKU, late status, fail closed; test/pilot target D25, not guaranteed live."
+    },
+    {
+      "id": "SC56",
+      "title": "Workflow authoring: visual / AI / proactive",
+      "function_ids": [
+        "FN20",
+        "FN18"
+      ],
+      "task_ids": [
+        "UI10",
+        "AI11",
+        "AI17",
+        "AUT03",
+        "AUT05",
+        "QA14"
+      ],
+      "preconditions": "authorized workflow draft editor, React Flow graph or natural language or proactive suggestion from evidence.",
+      "steps": "1) normalize into one typed DSL (trigger, authorized condition, bounded iteration, tool command, approval, notification, fail/end); 2) Core registry saves DRAFT version/hash and needed permissions; 3) graph validator DAG/no cycle, branch coverage, caps, fixed targets; 4) dry-run on fixtures without writes/credentials, show effects/diff/reasons; 5) human publish approval step-up, freeze version, compile pinned n8n node versions; 6) deploy via supported API/admin import, verify checksum and runtime node allowlist; 7) only ACTIVE after verification.",
+      "exception_and_concurrency": [
+        "Model cannot publish or configure arbitrary n8n node/code URL; customer/editor external excluded. Unsupported node/version -> reject deployment. Staged vs active separate."
+      ],
+      "acceptance": "same task manual/AI/proactive yields same canonical DSL and validated behavior; no live effect before publish; malformed graph deny."
+    },
+    {
+      "id": "SC57",
+      "title": "Workflow runtime: event, approval wait, pause/replay",
+      "function_ids": [
+        "FN20"
+      ],
+      "task_ids": [
+        "AUT02",
+        "AUT03",
+        "AUT04",
+        "AUT05",
+        "DATA07"
+      ],
+      "preconditions": "Core approved published workflow matching trigger event/version and policy; internal service credential only narrow run.",
+      "steps": "1) inbox event dedup, create run unique(event,workflow version) and step tickets; 2) n8n receives minimal reference and fetches allowed DTO; 3) deterministic branch and registered command through Core, T1/T4; 4) if approval wait Core persists step/run and terminates execution; resume once decision event current authorization; 5) mark outcome only on confirmed operation, persist trace; 6) pause/revoke stops new tickets, in-flight reconcile; 7) operator replay same event+step id, no duplicate effect; version rollback new activation.",
+      "exception_and_concurrency": [
+        "n8n crash not authoritative state loss; retry Core idempotency, no raw SQL or unsafe HTTP; route SSRF denied at both firewall and compiler. "
+      ],
+      "acceptance": "event duplicate, worker crash, delayed approval, stale policy, replay, pause while op unknown."
+    },
+    {
+      "id": "SC58",
+      "title": "Периферия: принтер, сканер, касса, терминал, камеры (pilot)",
+      "function_ids": [
+        "FN22"
+      ],
+      "task_ids": [
+        "COM05",
+        "OPS02",
+        "SEC06"
+      ],
+      "preconditions": "equipment inventory and supported drivers/protocols, selected pilot scope, managed network.",
+      "steps": "1) isolate IoT VLAN/NVR, printer gateway approved ports; 2) barcode scan maps exact SKU/line and operator confirms; 3) print only authorized invoice/pick label, job idempotency and error status; 4) cash register/terminal verify official accounting/fiscal integration in test 1С, no duplicate receipt; 5) CCTV remains isolated, no automatic face/person tracking, access only authorized purpose; 6) manual alternative if device unavailable.",
+      "exception_and_concurrency": [
+        "Unknown hardware capability not assume. Scanner not authority of qty, no direct printer access to other VLAN, no automatic mass camera import to AI. "
+      ],
+      "acceptance": "sample scanner/printer, fiscal proof only authorized device, disconnect/reprint, guest/IoT no lateral access."
+    },
+    {
+      "id": "SC59",
+      "title": "Телефония / запись разговоров (LATER)",
+      "function_ids": [
+        "FN05",
+        "FN22"
+      ],
+      "task_ids": [
+        "COM06",
+        "SEC07"
+      ],
+      "preconditions": "approved business telephony solution or corporate numbers, explicit lawful notice/retention, provider capabilities/budget and employee/customer consent where required.",
+      "steps": "1) feasibility and official integration; 2) test call ID, recording policy and notification; 3) compliant recording upload quarantine; 4) transcription with source and confidence, employee/authorized review; 5) link client/call CRM and scoped Brain knowledge; 6) access/revoke/archive/delete policy.",
+      "exception_and_concurrency": [
+        "No personal SIM covert recording/interception, not assumed SIP exists; D25 manual call note permitted with source and authorization. "
+      ],
+      "acceptance": "при активации: consent, no unauthorized recording, dedup call ID, wrong customer review, no raw recording broad group."
+    },
+    {
+      "id": "SC60",
+      "title": "Wi-Fi, network enrollment, remote access",
+      "function_ids": [
+        "FN15",
+        "FN22"
+      ],
+      "task_ids": [
+        "OPS02",
+        "OPS03",
+        "SEC02",
+        "SEC06",
+        "SEC10"
+      ],
+      "preconditions": "actual router/switch/AP model and managed cert/device, IT role; proposed VLAN mapping.",
+      "steps": "1) inventory test EAP-TLS/VLAN/ACL/NAS; 2) create management/staff/guest/server/IoT/DMZ segments; 3) issue per-device cert and enroll; 4) FreeRADIUS maps policy VLAN, network firewall default deny; 5) remote access private route only needed app; 6) revoke lost device cert and identity, test disconnect; 7) WAN down local service.",
+      "exception_and_concurrency": [
+        "If unsupported hardware use physical isolation/replace, not shared admin WiFi fallback. Stop exposure after policy mismatch. No guest LAN or peer; router ACL and container segmentation independent."
+      ],
+      "acceptance": "actual packet path matrix denied and allowed, disabled device can't authenticate, public origin bypass not exposed."
+    },
+    {
+      "id": "SC61",
+      "title": "Инцидент, privileged admin и аудит",
+      "function_ids": [
+        "FN15",
+        "FN01"
+      ],
+      "task_ids": [
+        "SEC05",
+        "SEC08",
+        "SEC10",
+        "OPS07",
+        "QA05"
+      ],
+      "preconditions": "failed integration/security alert, anomaly, authorized IT/security and incident severity policy.",
+      "steps": "1) redacted alert and dedup incident from outbox/DLQ; 2) identify severity/source/delivery; 3) authorized containment pause workflow/agent/route, revoke identity/device, preserve evidence; 4) verify external operations pending/unknown, reconcile; 5) remediation review/deployment and tests; 6) recovery signoff + close with audit/offhost integrity checkpoint; 7) notify CEO least data.",
+      "exception_and_concurrency": [
+        "Model may suggest incident classification, cannot grant/block arbitrary employees or reconfigure firewall by text. Root tamper risk includes external checkpoint."
+      ],
+      "acceptance": "inject simulated compromise/queue poison, stop new effects, actor reason/audit, recovery without replay duplicates."
+    },
+    {
+      "id": "SC62",
+      "title": "Backup, UPS shutdown, восстановление",
+      "function_ids": [
+        "FN15",
+        "FN24"
+      ],
+      "task_ids": [
+        "OPS04",
+        "OPS05",
+        "OPS06",
+        "OPS08",
+        "QA09"
+      ],
+      "preconditions": "authorized Ops, configured pgBackRest WAL, 1С native backup, encrypted HDD and independent approved cloud repository, protected keys.",
+      "steps": "1) scheduled full/incremental/WAL archive and native backup, file/config manifests + checksums; 2) separate credentials and encrypted external copy, age/restore alerts; 3) UPS low power signal: stop public writes, drain, close pending ops durable, orderly shutdown; 4) restore on clean target (simulate SSD loss), verify checksums/DB migrations and Keycloak keys; 5) recover 1С with native procedure and match external operation refs/payment; 6) reapply revocations/tombstones, security tests; 7) staged re-open private then public, record measured RPO/RTO.",
+      "exception_and_concurrency": [
+        "Single PC nonrecoverable hardware failure not five-minute HA. No raw live DB backup, cloud region approved, keys not only on same disk."
+      ],
+      "acceptance": "actual restore sample/product/order/session ACL, replay unknown, power loss drill, 5–40m only if measured feasible; if not report and owner decides."
+    },
+    {
+      "id": "SC63",
+      "title": "Деградация и приём AI-запросов под mixed load",
+      "function_ids": [
+        "FN18",
+        "FN17"
+      ],
+      "task_ids": [
+        "INF01",
+        "INF02",
+        "OPS07",
+        "QA08"
+      ],
+      "preconditions": "10–20 employees, 1–3 CRM, storefront synthetic traffic and 1С operations, actual RTX + model checkpoint.",
+      "steps": "1) set cgroups budgets/priority and admission, max physical context chosen test; 2) measure baseline ERP/CRM without AI; 3) interactive inference batches and weighted queue 1/5/10/15/20, background yield; 4) observe TTFT/p95/tok/s/VRAM/RAM/CPU/pool/queue; 5) exceeding threshold pause background/OCR, reject or queue requests with honest status; 6) simulate inference failure, manual sales unaffected, explicit cloud fallback policy; 7) restart with durable run status and no duplicate effects.",
+      "exception_and_concurrency": [
+        "No guarantee unlimited active concurrency or 800 tok/s; cache isolation per scope. Correctness and quality before optimization."
+      ],
+      "acceptance": "mixed load no OOM of ERP/Core, queue and cancel reliable, read-only stale status if external down, measured budget recorded."
+    },
+    {
+      "id": "SC64",
+      "title": "Продвижение PRC и inference R&D",
+      "function_ids": [],
+      "task_ids": [
+        "INF03",
+        "INF04",
+        "INF05"
+      ],
+      "preconditions": "pinned Qwen full weights/revision, quant format, baseline runtime, held-out tests approved by owner.",
+      "steps": "1) baseline golden tensors/logits/functional tests and quality scores; 2) region codec version/index/checksum/error handling; 3) mixed precision quantization experiment per layer/group/PLE (do not assume all 57B parameters uniform); 4) fused decode/GEMM profiling and ABI verification; 5) compare output and prefill separately, TTFT/inter-token/aggregate/quality/memory under same context/seed hardware; 6) gate >=96% relative agreed quality and target performance evaluated honestly; 7) promote only after regression/mixed load, reversible runtime config.",
+      "exception_and_concurrency": [
+        "1bit theoretical size not quality evidence, 1M logical vs physical tested separate, no experimental runtime mandatory for ERP release. Benchmark suite code deferred as agreed."
+      ],
+      "acceptance": "corruption fail, quality/latency evidence before claim, rollback baseline."
+    },
+    {
+      "id": "SC65",
+      "title": "Переход от 1С к собственному ERP по доменам (LATER)",
+      "function_ids": [
+        "FN23",
+        "FN06",
+        "FN08"
+      ],
+      "task_ids": [
+        "ERP09",
+        "MIG04"
+      ],
+      "preconditions": "owner-approved future migration scope, native data mapping/financial requirements, test replica and rollback.",
+      "steps": "1) one domain capability inventory and source of truth freeze; 2) replay/migrate selected data with immutable external refs and reconciliation; 3) shadow read/compare without double writes; 4) test domain-specific native behavior and legal/accounting constraints; 5) cutover explicit single writer at watermark, drain in-flight and prevent old path writes; 6) continuous reconcile and rollback decision; 7) retire only after UAT, documentation and retention.",
+      "exception_and_concurrency": [
+        "No big-bang D25 or simultaneous independent 1С/Core authorities. If mismatch stop and restore authoritative writer after reconciliation. "
+      ],
+      "acceptance": "source totals/documents match, rollback without duplicate financial/stock write and prior data traceable."
+    },
+    {
+      "id": "SC66",
+      "title": "Marketplace and customer delivery status reconciliation across channels",
+      "function_ids": [
+        "FN12",
+        "FN09",
+        "FN17"
+      ],
+      "task_ids": [
+        "MKT05",
+        "WEB11",
+        "DATA05",
+        "ERP07"
+      ],
+      "preconditions": "per-source cursor and mapped order/shop/ERP documents, allowed connector.",
+      "steps": "1) daily or gap-driven reconciliation pulls safe authoritative state; 2) compare mapping, quantities, payment/posting, fulfillment and cancellations separately; 3) record difference case dedup with source versions; 4) for stale projections refresh automatically, for actual conflict human review; 5) authorized corrective command with new operation ID only if actual source requires; 6) close once compare passes.",
+      "exception_and_concurrency": [
+        "Source status confusion (marketplace fulfilled vs ERP movement pending) not blindly convert; unknown/unmapped record blocks affected live functionality. "
+      ],
+      "acceptance": "old event, duplicate mapping, missing native doc, late delivery, manual correction proof."
+    },
+    {
+      "id": "SC67",
+      "title": "Daily report и уведомление CEO (AI optional)",
+      "function_ids": [
+        "FN01",
+        "FN19",
+        "FN18"
+      ],
+      "task_ids": [
+        "FIN01",
+        "AI09",
+        "AUT04",
+        "COM02"
+      ],
+      "preconditions": "company timezone, authorized report schedule and CEO/private recipient, metric definition versions.",
+      "steps": "1) Core schedule window dedup; 2) query committed KPI and pending risks, record source watermark; 3) optional Brain summary ticket with minimized data; 4) verify claims against report DTO, fallback deterministic text; 5) store report version + private link; 6) outbox delivery and acknowledge; 7) CEO opens details with current auth.",
+      "exception_and_concurrency": [
+        "No employee judgment on purely model sentiment, no sensitive figures in group; report failure explicit not zero. Repeat same date/version same report."
+      ],
+      "acceptance": "model down report still generated; stale source label, revoked recipient denied, correct totals."
+    },
+    {
+      "id": "SC68",
+      "title": "Public AI assistant for store (P1)",
+      "function_ids": [
+        "FN17",
+        "FN18"
+      ],
+      "task_ids": [
+        "WEB09",
+        "AI03",
+        "INF02"
+      ],
+      "preconditions": "guest/customer public-only question and optional current own session, no staff token.",
+      "steps": "1) public rate/admission/body limits; 2) separate profile with public catalog/FAQ and own customer-safe read tool only if authenticated; 3) model answers with exact product references and freshness; 4) if suitability unknown ask support/VIN pilot verified path; 5) link normal checkout not AI direct reserve/payment; 6) log minimal work purpose and retention.",
+      "exception_and_concurrency": [
+        "No internal RAG, supplier cost, negotiation beyond policy, customer PII from others or arbitrarily opening URL. DDoS quotas protect work AI/ERP; turn off feature independently."
+      ],
+      "acceptance": "prompt injection asking internal docs, unknown fitment, abuse, no checkout bypass."
+    },
+    {
+      "id": "SC69",
+      "title": "Качество и стабильность бизнес-операций: regression/soak",
+      "function_ids": [
+        "FN15",
+        "FN24"
+      ],
+      "task_ids": [
+        "QA01",
+        "QA02",
+        "QA03",
+        "QA04",
+        "QA05",
+        "QA06",
+        "QA07",
+        "QA08",
+        "QA09",
+        "QA10"
+      ],
+      "preconditions": "anonymized fixtures 6000 SKU, staff profiles/warehouse/currencies/test provider and restored test 1С; staging only.",
+      "steps": "1) deterministic unit/domain property tests and Modulith dependencies; 2) Testcontainers local PG transaction/locks/outbox test; 3) real authorized ERP test and payments sandbox; 4) API contract & browser UAT for profiles and all SC; 5) inject network timeout after remote commit, process crash after local commit, replay, deadlock, revocation; 6) mixed load/soak and restore; 7) classify defects, fix/regression, evidence link per task; 8) sign no-go if critical.",
+      "exception_and_concurrency": [
+        "Mock alone not enough for external authority. No production PII/secret in CI. P1 pilots separately labelled; no green gate from skipped tests."
+      ],
+      "acceptance": "evidence matrix §35, pass and exact version recorded, failures block affected P0 release."
+    },
+    {
+      "id": "SC70",
+      "title": "Production cutover, обучение, rollback",
+      "function_ids": [
+        "FN15",
+        "FN23",
+        "FN24"
+      ],
+      "task_ids": [
+        "QA10",
+        "QA11",
+        "QA12",
+        "QA13",
+        "QA14",
+        "OPS08"
+      ],
+      "preconditions": "signed G7, staff/CEO UAT, backup/restore, versions and permissions, support owner.",
+      "steps": "1) freeze mappings, merchant/capability, migrate approved snapshots and verify; 2) enroll staff and practice normal/refund/unknown/permission cases; 3) start private Core and 1С integration with monitoring, reconcile existing orders; 4) enable storefront only after last-stock proof and fiscal path; 5) enable Telegram/workflows/Brain profile by flag, track error/latency; 6) initial incident/oncall, daily reconciliation; 7) rollback if safety breach: pause public and AI/workflows, preserve operations, reconcile in-flight, revert compatible artifacts or forward-fix DB, native manual sales if supported.",
+      "exception_and_concurrency": [
+        "No rollback by reverting database while paid/reserved external transactions exist without reconciliation. Scope/critical failures owner decides, no silent feature downgrade."
+      ],
+      "acceptance": "signed operational checklist, real pilot transaction, records match, restore and stop tests, support handoff."
+    },
+    {
+      "id": "SC71",
+      "title": "G1: репозиторий, происхождение кода и сборка независимого Core",
+      "function_ids": [],
+      "task_ids": [
+        "FND01",
+        "FND02",
+        "FND04",
+        "FND05",
+        "FND06"
+      ],
+      "preconditions": "owner-approved access to private auterra, source rights for Operant/auto/1C-integration, supported Java BOM and pinned candidate revisions.",
+      "steps": "1) confirm repo private, collaborator MFA/branch protection/no secret; 2) initialize monorepo packages and CI/test fixtures; 3) record exact files/blob hashes/licenses/NOTICE and required adaptation per G1 audit; 4) port independent domain slice, no old controllers/auth/migrations; 5) compile/test Java21+supported Spring and Modulith dependency graph; 6) SCA/SAST/secret scans, SBOM, lock/digest; 7) approve ADR/artifact only if evidence passes.",
+      "exception_and_concurrency": [
+        "Private repo observed but access policies not yet verified; source license ambiguous -> hold code import; unsupported runtime -> choose supported equivalent via ADR; no hidden bypass. "
+      ],
+      "acceptance": "reproducible clean build, test trace source origin and no duplicate stacks; provenance and rights signed."
+    },
+    {
+      "id": "SC72",
+      "title": "G1: инвентаризация сервера, установка и профили",
+      "function_ids": [],
+      "task_ids": [
+        "OPS01",
+        "OPS02",
+        "FND03",
+        "OPS08",
+        "INF01"
+      ],
+      "preconditions": "actual PC/UPS/RTX/network inventory and approved staging environment; backup existing 1С before change.",
+      "steps": "1) verify CPU/RAM/SSD/HDD/PCIe/VRAM, OS support, vendor 1С deployment, UPS; 2) install Ubuntu-supported service/runtime with exact driver/image compatibility; 3) configure profiles/network/secret files/health and resource budgets; 4) restore test 1С, no prod mutations; 5) start minimal stack and observe baseline; 6) mixed load/wifi/backup spikes; 7) record pin and failed/blocked capabilities.",
+      "exception_and_concurrency": [
+        "Single host failure means outage; incompatible Ubuntu/1С/driver stops migration, don't assume hardware. "
+      ],
+      "acceptance": "actual inventory report, readiness, no origin exposure, measured resources and usable storage."
+    },
+    {
+      "id": "SC73",
+      "title": "G1/G2: создание и миграции СУБД",
+      "function_ids": [],
+      "task_ids": [
+        "DATA01",
+        "DATA02",
+        "DATA03",
+        "DATA04",
+        "DATA07",
+        "OPS04"
+      ],
+      "preconditions": "pinned PG major and pgvector compatible extension; DB object ownership §28.4 and migration groups §20.",
+      "steps": "1) create DBs/owner/migrator/app roles and deny public access; 2) run vendor migrations separately from Flyway/Alembic; 3) create logical constraints/indices and outbox/inbox with versioned migrations; 4) clean install and upgrade synthetic prior schema; 5) concurrent transaction/deadlock tests, RLS/nonowner pool reset checks; 6) backup and restore; 7) verify migration manifest/reversible strategy before production deploy.",
+      "exception_and_concurrency": [
+        "Failed migration no half-deployed service; database revert only if safe with external reconciliation. No 1С raw schema migration. "
+      ],
+      "acceptance": "invalid qty/ref/duplicate key rejected, no cross-DB access, no missing outbox after commit, migration locks bounded, restore verified."
+    },
+    {
+      "id": "SC74",
+      "title": "Контрактный build и compatibility тест",
+      "function_ids": [],
+      "task_ids": [
+        "DATA06",
+        "DATA07",
+        "FND04",
+        "QA01"
+      ],
+      "preconditions": "§33 API/event/tool logical fields, versioned schemas and fixtures, pinned adapters.",
+      "steps": "1) implement OpenAPI/AsyncAPI YAML and tool JSON schema from approved contracts; 2) generate/check typed clients; 3) contract tests issuer/scopes/units/currency/error/idem and version; 4) fixture old consumer/new additive event; 5) reject incompatible breaking payload unless new version+deployment plan; 6) verify stream cursor/replay and no secret/PII fields; 7) CI release gate.",
+      "exception_and_concurrency": [
+        "Actual YAML intentionally deferred in planning; unknown vendor fields not invented, capability adapter blocked until official spec. "
+      ],
+      "acceptance": "compatible fixture pass, incompatible fail, all endpoint owners and event consumers traceable."
+    },
+    {
+      "id": "SC75",
+      "title": "n8n лицензия, изоляция runtime, безопасная сборка",
+      "function_ids": [],
+      "task_ids": [
+        "AUT01",
+        "AUT02",
+        "AUT03",
+        "FND04"
+      ],
+      "preconditions": "verified internal organization use, candidate tag/community features/license, isolated network.",
+      "steps": "1) confirm SUL internal workflows, no commercial external author/editor; 2) pin actual image/digest and supported node/API feature; 3) configure PostgreSQL workflow_db, encryption key, allow/exclude nodes, SSRF+network egress; 4) import sample compiled allowed graph, verify checksum and credentials references; 5) execute Core tickets and denial tests; 6) restart and recover run from Core; 7) approve runtime only if restrictions hold.",
+      "exception_and_concurrency": [
+        "Unavailable API fallback authorized admin import; do not fork/drop safety/EE checks. If external SaaS scope later requires license explicit decision."
+      ],
+      "acceptance": "no Code/SQL/private metadata or arbitrary target, no staff editor, reliable dedup and pause."
+    },
+    {
+      "id": "SC76",
+      "title": "Второй эквайер (P1)",
+      "function_ids": [
+        "FN08",
+        "FN17"
+      ],
+      "task_ids": [
+        "PAY07",
+        "PAY01",
+        "PAY02",
+        "PAY03",
+        "PAY06"
+      ],
+      "preconditions": "valid separate merchant contract and sandbox, approved method selection/fees/accounting and ability to query/refund.",
+      "steps": "1) capability discovery and separate provider adapter/credentials; 2) map common intent and signature/status/refund semantics, no hard-coded generic assumptions; 3) sandbox tests SC19–26; 4) Finance validates fiscal and reconciliation; 5) enable method for approved channel only; 6) on outage disable new intents, reconcile old provider ops; 7) user chooses alternate method only after prior intent definitive state/cancellation.",
+      "exception_and_concurrency": [
+        "Never retry existing unknown payment via alternate provider automatically. Provider keys and unique references merchant-scoped. "
+      ],
+      "acceptance": "two providers cannot double charge same order due to service retry, distinct merchant reconciliation, outage fallback explicit."
+    },
+    {
+      "id": "SC77",
+      "title": "Восстановление outbox/dispatcher и deadlock инцидент",
+      "function_ids": [],
+      "task_ids": [
+        "DATA02",
+        "DATA03",
+        "DATA04",
+        "DATA07",
+        "QA02",
+        "QA04",
+        "SEC05",
+        "OPS07"
+      ],
+      "preconditions": "synthetic simultaneous swap/multi-row transactions, running dispatcher, injected process/HTTP failure.",
+      "steps": "1) run two commands competing for same ordered locks; force reversed order in test harness only to prove engine deadlock recovery; 2) on 40P01/40001 rollback and bounded retry whole local command; 3) verify unique business mutation+audit/outbox; 4) claim and send event to inbox, kill worker after consumer commit before ACK; 5) expired lease claim fence++, resend same event, inbox dedup; 6) simulate vendor timeout no supported idem, UNKNOWN case not repeat; 7) operator status query/redrive allowed delivery with same ID; 8) examine DB lock/queue metrics and compare authoritative facts.",
+      "exception_and_concurrency": [
+        "No network under transaction, no SKIP LOCKED business invariant, old fenced worker cannot finalize; queue recovery independent of AI. "
+      ],
+      "acceptance": "no lost update, duplicate logical effect or stale ACK; all attempts terminate, incident evidence and controlled replay retained."
+    },
+    {
+      "id": "SC78",
+      "title": "Управляемый ноутбук: enrollment, SSO, cert и Workbench",
+      "function_ids": [
+        "FN15",
+        "FN18"
+      ],
+      "task_ids": [
+        "WPK01",
+        "WPK02",
+        "WPK03",
+        "SEC01",
+        "SEC04"
+      ],
+      "preconditions": "компанией выданное устройство, IT inventory/employee ID, установленная поддерживаемая ОС, корпоративная политика.",
+      "steps": "1) IT создаёт NEW asset и scoped invitation; 2) проверяет signed installer/managed browser profile и стандартный account; 3) employee SSO+MFA и одноразовый challenge, agent локально генерирует device key и CSR; 4) Core validates asset/proof, IT approves, supported CA issues cert, token consumes once; 5) install EAP/private-route config, native policy, visible agent tray; 6) send signed posture metrics and receipt; 7) Core device COMPLIANT only actual evidence, actor ACTIVE; 8) Dashboard PWA and Clefio corporate login with same scoped identity; no local secret from LLM.",
+      "exception_and_concurrency": "forged/replayed nonce, wrong employee/asset, unsigned installer, unsupported OS, bad cert, partial policy failure -> reject/quarantine; no business data before compliant. Issuance timeout queries same enrollment/op, no parallel duplicate cert. Personal device limited.",
+      "acceptance": "fresh Windows and Mac test, legit employee and device login, unauthorized device denied, exact enrollment op id, audit evidence and private key never uploaded."
+    },
+    {
+      "id": "SC79",
+      "title": "Endpoint policy update, pilot, rollback and no-user rollout",
+      "function_ids": [
+        "FN15",
+        "FN24"
+      ],
+      "task_ids": [
+        "WPK03",
+        "WPK04",
+        "WPK10",
+        "SEC03",
+        "OPS08"
+      ],
+      "preconditions": "authorized IT/operator draft policy version, enrolled device cohorts, OS-specific supported controls.",
+      "steps": "1) validate schema/compatibility and impact; 2) pilot one Windows/Mac test device in audit mode, validate app/disk/browser/USB/print rules; 3) review results and rollback/remediation path, human step-up approve exact hash; 4) activate version and cohort; 5) JOB13 pushes signed policy ref, their agent verifies and applies only named supported native policy operations; 6) heartbeat posts ack/error and actual compliance evidence; 7) if failed/unsupported, Core noncompliant or restricted remediation, no broader fallback; 8) IT pauses rollout and publishes prior approved config as new revision after review; no destructive reimage without distinct request.",
+      "exception_and_concurrency": "compromised/stale manifest, version downgrade, agent unavailable, restart midway, OS control not supported, loss of admin access; stop cohort, restore tested emergency path audit.",
+      "acceptance": "policy rollback and retry stable, no mass lockout, required posture verified not claimed on acknowledgment alone, any denied unauthorized OS policy action."
+    },
+    {
+      "id": "SC80",
+      "title": "Device revoke, malicious session reuse, replacement and offboarding",
+      "function_ids": [
+        "FN10",
+        "FN15",
+        "FN18"
+      ],
+      "task_ids": [
+        "WPK02",
+        "WPK03",
+        "WPK04",
+        "SEC04",
+        "SEC09"
+      ],
+      "preconditions": "lost device report or HR exit, IT/CEO scoped grant, device ID, current session and network peer refs.",
+      "steps": "1) verify identity/device, incident and step-up; 2) T1 revoke exclusive actor/device epoch, freeze future grants/export tokens/tickets, audit/outbox; 3) revoke Keycloak sessions, CA cert/private tunnel peer and EAP session via actual hardware support; 4) close SSE, cancel pending AI/workflow steps, reconcile any sent provider/ERP effects; 5) if online agent safe remediation, if offline label pending, no false remote wipe; 6) HR task transfer, retention lawful; 7) replacement device new distinct key/cert/enrollment SC78, old key permanently denied.",
+      "exception_and_concurrency": "old refresh token, cloned identifier, direct LAN/VPN route, cached exported token, network down during revoke; app epoch denies new effect despite delayed network propagation. Already viewed/issued external effect cannot be clawed back.",
+      "acceptance": "revoked device from remote and office cannot read/execute; revoked employee cannot access new device until authorized grant; separate sensitive remediation evidence and audit."
+    },
+    {
+      "id": "SC81",
+      "title": "Local Wi-Fi and remote VPN without exposing infrastructure",
+      "function_ids": [
+        "FN15"
+      ],
+      "task_ids": [
+        "WPK05",
+        "WPK06",
+        "WPK09",
+        "OPS02",
+        "OPS03",
+        "SEC02",
+        "SEC06",
+        "SEC10"
+      ],
+      "preconditions": "actual router/AP/switch, verified CA, approved private route option; no assumption public IP.",
+      "steps": "1) inventory network support, choose Cloudflare One route under CGNAT or direct WireGuard if reachable per §39.4; 2) set physical VLAN/ACL, EAP-TLS profile, per-device peer/client; 3) device authenticate network then Core separately SSO/MFA+device posture; 4) only internal HTTPS ingress to permitted apps; 5) guest/IoT isolation, public store origin only; 6) test lateral and IPv6 paths, route DNS and forwarded header trust; 7) disconnect WAN -> LAN internal route works if services up, remote fail explicit.",
+      "exception_and_concurrency": "split tunnel misconfig, fake forwarded IP, guest direct app route, expired cert, remote private app binding, router unsupported RADIUS VLAN, CGNAT; no fallback shared credentials or public PG port.",
+      "acceptance": "packet matrix actual allowed/denied, peer revoke test, on-site offline test, no staff access to DB/SSH/IoT/private agent."
+    },
+    {
+      "id": "SC82",
+      "title": "File request: controlled export/download, classification and approval",
+      "function_ids": [
+        "FN01",
+        "FN08",
+        "FN14",
+        "FN15",
+        "FN16"
+      ],
+      "task_ids": [
+        "WPK07",
+        "WPK08",
+        "SEC07",
+        "SEC09",
+        "FIN02",
+        "AI14"
+      ],
+      "preconditions": "employee attempts export report, document or customer data, device compliant, classification/fields/rows/purpose.",
+      "steps": "1) Core current actor, device, object, source version and data category; 2) public normal, internal allowed scope/rate, confidential/restricted default deny or request exact scoped approval; 3) review purpose/field whitelist/max rows/format/expiry, independent step-up if required; 4) T1 approval and export job, no broad raw query; 5) safe report generation in server file store, mask, watermark, checksum, CSV formula safety; 6) READY single-use token bound to actor/device/epoch/version, serve only exact authorized bytes; 7) audit consumption/delivery attempt, retention cleanup JOB14.",
+      "exception_and_concurrency": "IDOR token use by other device, stale grant, repeated token, partial stream, unauthorized print/bulk export, ARK revoked data; deny, no artifact served, new token only reauthorize exact request policy. No guarantee user cannot take photo.",
+      "acceptance": "restricted export denied absent approval; forged client field mask cannot leak margin; approved artifact exact rows and watermark; revoked token denied; server logs access."
+    },
+    {
+      "id": "SC83",
+      "title": "DLP remediation, egress and unmanaged client",
+      "function_ids": [
+        "FN15",
+        "FN18",
+        "FN24"
+      ],
+      "task_ids": [
+        "WPK04",
+        "WPK06",
+        "WPK07",
+        "WPK08",
+        "SEC07",
+        "SEC10"
+      ],
+      "preconditions": "staff managed device, attempted unapproved app execution/cloud sync/removable drive/print or untrusted browser and sensitive data access.",
+      "steps": "1) native OS policy enforces actual approved restriction where supported; 2) managed browser and gateway restrict work endpoints/egress, outbound Core adapter only allowlist; 3) device posture reports compliant/noncompliant only work policy metrics; 4) Core denies restricted data if required control absent; 5) attempted export logged with scoped reason, not personal traffic dump; 6) IT investigates/remediates; 7) if legitimate business need request exception limited scope/time and approval, not broad bypass.",
+      "exception_and_concurrency": "third-party sync unsupported detection, clipboard/screenshot bypass risk, macOS unsupervised/Windows unsupported SKU, local admin malware; do not claim perfect DLP, access restricted until proof; remote rendered restricted view optional future ADR.",
+      "acceptance": "forbidden native app/download policy tested on actual test device, allow legitimate Clefio/printer, protected server data cannot be fetched unmanaged, no covert tracking/personal chat access."
+    },
+    {
+      "id": "SC84",
+      "title": "Automatic dependency outage and system mode recomputation (no-user)",
+      "function_ids": [
+        "FN15",
+        "FN17",
+        "FN18",
+        "FN20"
+      ],
+      "task_ids": [
+        "OPS07",
+        "OPS09",
+        "DATA04",
+        "QA04",
+        "QA08"
+      ],
+      "preconditions": "readiness probes, outbox age, source freshness, provider error series, policy thresholds and previous capability version.",
+      "steps": "1) JOB15 observes typed health result, source/observed/received timestamps; 2) dedup and update capability mode authorized deterministic rule; 3) Core computes intersection of allowed actions by dependency; disable new risky command admission/dispatch, leave safe unaffected modules; 4) existing external op status preserved UNKNOWN or pending; 5) emit incident and safe alert; 6) half-open safe probe/status lookup after backoff; 7) after recovery verify external refs/delta and current grants, human release where high risk.",
+      "exception_and_concurrency": "false green, stale probe, flapping, mutual cascading failures, retry storm; hysteresis and queue budget, no global restart; fail closed for irreversible effects.",
+      "acceptance": "kill ERP, PG, GPU, n8n/Medusa, network independently and multiple failures; verify §40 matrix paths, no duplicate/missing effects, honest UX."
+    },
+    {
+      "id": "SC85",
+      "title": "Future capability onboarding / JIT extension with no live side effects",
+      "function_ids": [
+        "FN12",
+        "FN17",
+        "FN18",
+        "FN22",
+        "FN24"
+      ],
+      "task_ids": [
+        "MKT01",
+        "WEB07",
+        "PAY07",
+        "COM06",
+        "OPS09",
+        "QA15"
+      ],
+      "preconditions": "new provider/integration or future feature request (e.g. VIN fitment, marketplace, local voice, extra warehouse, MDM, second payment provider).",
+      "steps": "1) catalog capability DISABLED with owner, typed port descriptor and known unknowns; 2) approve source/merchant/license/region/hardware access, probe sandbox/read-only; 3) map external DTO to stable Core (exact IDs, idempotency, authority, failure), test mocked then actual sandbox; 4) register permission/data/egress/migration and current SLA, verify contract version; 5) dry run/pilot scoped with feature flag; 6) document negative/concurrency/rollback and evidence; 7) enable only owner/gate approval, capability epoch increments; 8) unsafe or unsupported block with explicit manual alternative.",
+      "exception_and_concurrency": "third-party schema changed, 429, license no API, incomplete docs, unverified product fitment, unknown identity/region -> BLOCKED or DEGRADED, never fabricate success or expand grant.",
+      "acceptance": "new capability off by default, unauthorized integration request denied; compatible fixture and rollback preserve previously confirmed source facts."
+    },
+    {
+      "id": "SC86",
+      "title": "Safe release activation, update, rollback and schema compatibility (no-user)",
+      "function_ids": [
+        "FN15",
+        "FN24"
+      ],
+      "task_ids": [
+        "QA10",
+        "QA12",
+        "QA15",
+        "OPS08",
+        "OPS10"
+      ],
+      "preconditions": "signed artifact/digest + SBOM and version map, approved change window, backup/restore and current external operations.",
+      "steps": "1) validate CI and license/security tests, stage exact versions; 2) prove startup/readiness, migration compatibility/expand-contract, check source writer freeze; 3) maintenance close new effect permits, drain local work to durable state; 4) approved backup and external pending snapshot; 5) run migrations with dedicated role, smoke tests and current identity; 6) canary only safe approved channel/scope, verify source result; 7) human go-live, monitor alert/lag; 8) if fail pause, record effects, choose compatible artifact rollback or forward fix, reconcile external state, re-run relevant gates.",
+      "exception_and_concurrency": "DB partially migrated, old client incompatible schema, provider callback arrives maintenance, revoked token in restored backup, rollback would lose paid order; no naive data rewind, preserve authoritative fact.",
+      "acceptance": "release canary, rejected upgrade with no lost operation, restored auth fences, exact evidence artifacts."
+    },
+    {
+      "id": "SC87",
+      "title": "No-user certificate expiry, posture aging, session refresh",
+      "function_ids": [
+        "FN15"
+      ],
+      "task_ids": [
+        "WPK02",
+        "WPK03",
+        "WPK05",
+        "SEC04",
+        "OPS07"
+      ],
+      "preconditions": "scheduled JOB07/13, server time and last signed device receipt, cert expiry and policy threshold.",
+      "steps": "1) scan due expiry with paged cursor and lease; 2) valid enrolled device renews through proof-of-possession and Core check, current cert still allowed only policy; 3) expired/unverified posture -> NONCOMPLIANT, session/permit deny; 4) notify IT/user remediation route; 5) fresh cert/receipt applies after current grant/epoch; 6) old cert/ticket rejected, audit.",
+      "exception_and_concurrency": "clock skew, CA unavailable, duplicate renewal, revoked while renew pending, stale receipt replay; no extending trust on client timestamp or mailbox notification.",
+      "acceptance": "expiry under active SSE and AI wait; revocation prevails renew, no new export token; native Wi-Fi/VPN denial measured."
+    },
+    {
+      "id": "SC88",
+      "title": "No-user synchronization and event poison quarantine",
+      "function_ids": [
+        "FN12",
+        "FN18",
+        "FN20"
+      ],
+      "task_ids": [
+        "DATA04",
+        "DATA07",
+        "ERP04",
+        "WEB11",
+        "AUT04",
+        "QA04"
+      ],
+      "preconditions": "duplicated/reordered event, absent source sequence, incompatible schema, stalled consumer, poison payload.",
+      "steps": "1) consumer validates authenticated envelope/schema/hash; 2) inbox insert+projection or durable intent; 3) versioned snapshot ignores old, gap fetch authoritative state; noncommuting delta waits/reconcile; 4) unsupported version/hash mismatch DLQ+incident, no arbitrary code; 5) operator checks redacted evidence/deploys compatible consumer; 6) redrive same immutable delivery ID; 7) reconcile counts and watermark.",
+      "exception_and_concurrency": "lost ACK after commit, stale fence, source not reachable, killed worker, target retired; don't advance cursor before commit, no deleting events to silence alert.",
+      "acceptance": "v12/v11 and gap, duplicate 100 deliveries, old lease unable to ack, critical effect once as logical assertion, poison case visible."
+    },
+    {
+      "id": "SC89",
+      "title": "No-user retention, archive, backup expiry and restore reapply",
+      "function_ids": [
+        "FN14",
+        "FN15",
+        "FN24"
+      ],
+      "task_ids": [
+        "WPK08",
+        "AI12",
+        "AI14",
+        "SEC07",
+        "OPS04",
+        "QA09",
+        "QA15"
+      ],
+      "preconditions": "approved lawful data category policy version, retention window, legal hold, source lineage and encrypted backups.",
+      "steps": "1) JOB14 identifies expired objects/tokens/chunks/exports under policy; 2) check legal hold, authority and current revision; 3) mark denied/tombstone immediately, invalidate caches/facts; 4) delete or archive approved data/manifest, preserve required audit; 5) backup expires per separate immutable retention; 6) restore on isolated host reapply tombstones/grants/current policy before access, verify results; 7) report categories and evidence, no raw personal data in report.",
+      "exception_and_concurrency": "hold added concurrently, missing lawful policy, restore older version, failure deleting artifact, unknown archive key; no destructive guessed deletion or post-restore regrant.",
+      "acceptance": "fresh and restored views deny revoked source, expired token not reusable, approved hold preserves required evidence."
+    },
+    {
+      "id": "SC90",
+      "title": "Planned maintenance and interrupted operator action",
+      "function_ids": [
+        "FN15",
+        "FN17",
+        "FN18"
+      ],
+      "task_ids": [
+        "OPS09",
+        "OPS10",
+        "QA12",
+        "QA15",
+        "DATA07"
+      ],
+      "preconditions": "operator starts valid checkout/ERP/AI task just before maintenance, active user SSE and remote session.",
+      "steps": "1) maintenance flag and effect fence commit; 2) new effects blocked, existing accepted intent remains durable; 3) workers drain leases/record UNKNOWN for sent uncertain op; 4) UI displays maintenance/pending and same op ID, no automatic new key; 5) background callbacks safely durable if owner DB up, else provider retry and reconcile; 6) after restart reconcile and recheck grants/version; 7) approved reopening/canary.",
+      "exception_and_concurrency": "browser offline/closed, abort mid-transaction, payment callback grace, stopped n8n, stale token: command outcome based on DB/source, not frontend; scope deny rechecked after recovery.",
+      "acceptance": "interruption before/after commit, no duplicate reservation/payment, manual work unaffected where permitted."
+    },
+    {
+      "id": "SC91",
+      "title": "Repeated, conflicting and hostile API request (user/no-user)",
+      "function_ids": [
+        "FN15",
+        "FN17",
+        "FN18",
+        "FN20"
+      ],
+      "task_ids": [
+        "DATA02",
+        "DATA06",
+        "SEC03",
+        "QA05",
+        "QA15"
+      ],
+      "preconditions": "same actor or attacker with tampered object ID/expected version/JSON, repeated network retry or callback, stale access and device status.",
+      "steps": "1) authenticate issuer/audience/device/service and rate/size; 2) strict schema and field allowlist, normalize canonical payload; 3) current object/field/state and approval scope; 4) T1 same key same hash returns authorized saved result, new hash conflict 409; 5) lock/version check, either commit effect+event+audit or rollback; 6) caller gets safe error and correlation_id, no enumeration; 7) attempts monitored by authorized security.",
+      "exception_and_concurrency": "BOLA, wrong realm, CSRF, user-supplied role, malicious filter/URL, stale epoch during dispatch, 40P01 retry; no retry blind provider calls.",
+      "acceptance": "exact expected 401/403/404/409/422/429 and no state mutation for invalid request, controlled retry for true local conflict."
+    },
+    {
+      "id": "SC92",
+      "title": "Bootstrapping new company domain/warehouse and feature configuration",
+      "function_ids": [
+        "FN06",
+        "FN07",
+        "FN24"
+      ],
+      "task_ids": [
+        "OPS09",
+        "ERP01",
+        "ERP09",
+        "QA15"
+      ],
+      "preconditions": "CEO approved new warehouse/channel/department or rule scope, actual 1С IDs and permission templates.",
+      "steps": "1) capability registered DISABLED; 2) validate native metadata/units/price mapping and authority, test source fixture; 3) create scoped reference mapping, grants and role templates no implicit access; 4) import read projection and reconcile, dry run business scenarios affected; 5) authorized feature version and limited pilot; 6) confirm native stock lock and privacy, activate; 7) monitor and revert flag/reconcile if failed.",
+      "exception_and_concurrency": "duplicate warehouse ID, missing native item, unsupported transfer, stale company policy, unauthorized cross-dept query; no hardcoded single warehouse or guessed mapping.",
+      "acceptance": "1–2 warehouses current and extensible new mapped warehouse, scope separation, no double allocation; migration JIT safe."
+    },
+    {
+      "id": "SC93",
+      "title": "Channel/AI cloud fallback data policy",
+      "function_ids": [
+        "FN14",
+        "FN18",
+        "FN19",
+        "FN21"
+      ],
+      "task_ids": [
+        "AI07",
+        "AI08",
+        "AI13",
+        "INF02",
+        "SEC07",
+        "QA06"
+      ],
+      "preconditions": "Qwen unavailable, employee has personal Clefio subscription and authorized corporate workspace, content classification.",
+      "steps": "1) Core detects unavailable runtime and presents queue/manual/approved cloud channel choices; 2) user chooses separate personal Clefio outside corporation or approved scoped corporate route; 3) for corporate route evaluate vendor capability/region/consent, minimize/redact and source ACL, deny restricted class; 4) use Core-owned tool permits regardless of model provider, capture only approved work transcript and sync; 5) if external route not approved, no corporate context transfer, deterministic manual action remains; 6) restore local runtime, same session/operation IDs no duplicates.",
+      "exception_and_concurrency": "user brings arbitrary API key/MCP, fails provider auth, cloud transcript sync gap, secret prompt asks export; explicit provider error, deny unauthorized data egress, not silently send all memory.",
+      "acceptance": "no confidential transfer by default, authorized route test and coverage label, cloud fallback cannot bypass Core approval."
+    },
+    {
+      "id": "SC94",
+      "title": "No-user operational queue saturation and priority under fault",
+      "function_ids": [
+        "FN15",
+        "FN18",
+        "FN20"
+      ],
+      "task_ids": [
+        "INF02",
+        "DATA04",
+        "OPS07",
+        "OPS09",
+        "QA08",
+        "QA15"
+      ],
+      "preconditions": "mixed load AI users, parser/import jobs, critical ERP/payment callbacks and outbox lag, resource pressure policy.",
+      "steps": "1) observe bounded queue and resource/time metrics; 2) reserve Core/ERP pools, pause inference background/OCR/import and noncritical workflows; 3) admit verified provider callback/operation status durable first, use limits; 4) return 429+retry-after for unaccepted new work, 202 for accepted durable; 5) no infinite retry, DLQ on exhausted/permanent; 6) fair resume low-risk jobs after hysteresis, same cursors and leases; 7) alert with measured lag and stage.",
+      "exception_and_concurrency": "DB connection exhaustion, OOM, disk full, timeout storms, downstream unavailable; if cannot persist safe operation no external effect, stop checkout; preserve pending intents and backups.",
+      "acceptance": "target PC soak with fault injection; no priority starvation of critical work, no data loss, observed actual performance rather than claim 800 tok/s."
+    }
+  ]
+}

@@ -1,0 +1,275 @@
+{
+  "version": "4.0",
+  "gate_states": [
+    "NOT_STARTED",
+    "IN_PROGRESS",
+    "BLOCKED",
+    "EVIDENCE_READY",
+    "ACCEPTED",
+    "REOPENED"
+  ],
+  "gates": [
+    {
+      "gate": "G2",
+      "name": "G2 Business Core, СУБД, IAM, ERP",
+      "deliverables": "package boundaries and ArchUnit; separate DB roles/migrations; OIDC+MFA; scope/epoch/step-up; DTO and event schemas; optimistic locking; outbox/inbox/reconcile; CRM/approval/order/reservation and ERP adapter test",
+      "exit_evidence": "reproducible integration tests with real test DB; no double reservation on two buyers; revoked grant denied, no direct cross-module table; timeout-after-commit reconciled; crash after outbox commit and replay; migration downgrade strategy. Unknown 1С rules block live stock writes.",
+      "status": "NOT_STARTED",
+      "owner_roles": [
+        "technical lead",
+        "domain owner",
+        "security admin",
+        "CEO as applicable"
+      ],
+      "prerequisite": "Prior applicable gate evidence; G1 blockers apply."
+    },
+    {
+      "gate": "G3",
+      "name": "G3 Medusa/store/payments",
+      "deliverables": "Medusa pinned runtime + owned adapter; read projections, canonical checkout, inventory authority, cart/version, payment methods, callbacks, refunds, shipping/pickup, public edge",
+      "exit_evidence": "real ERP test and merchant verification (or explicitly disabled unavailable method); race last unit; wrong payment/currency/replay; paid then cancel/refund; no bypass native checkout.",
+      "status": "NOT_STARTED",
+      "owner_roles": [
+        "technical lead",
+        "domain owner",
+        "security admin",
+        "CEO as applicable"
+      ],
+      "prerequisite": "Prior applicable gate evidence; G1 blockers apply."
+    },
+    {
+      "gate": "G4",
+      "name": "G4 Brain/memory/agents/dashboard",
+      "deliverables": "private model endpoint; model capability profile; backend-owned run/action policy; projections+retrieval per ACL; audit and review; Clefio corporate capture; widgets/metrics; fallback consent and egress",
+      "exit_evidence": "RAG cross-user denial; LLM prompt injection cannot change backend; task modes evidence; verify effect via business record; capture chat on allowed paths; measured throughput/cache/RAM and safe reduced mode, not assumed 800 tok/s.",
+      "status": "NOT_STARTED",
+      "owner_roles": [
+        "technical lead",
+        "domain owner",
+        "security admin",
+        "CEO as applicable"
+      ],
+      "prerequisite": "Prior applicable gate evidence; G1 blockers apply."
+    },
+    {
+      "gate": "G5",
+      "name": "G5 n8n/Telegram/automation",
+      "deliverables": "versioned WF templates imported/tested with Core commands; service principal least privilege; event subscriptions/scheduler, notifications and bot mapping; approved work channel ingestion",
+      "exit_evidence": "duplicate trigger, timeout, missed schedule, n8n restart, private group leaking denied, webhook auth, stale action rejected; replay from persisted event; paid-only or unsupported integrations disabled explicitly.",
+      "status": "NOT_STARTED",
+      "owner_roles": [
+        "technical lead",
+        "domain owner",
+        "security admin",
+        "CEO as applicable"
+      ],
+      "prerequisite": "Prior applicable gate evidence; G1 blockers apply."
+    },
+    {
+      "gate": "G6",
+      "name": "G6 migration/network/hardening",
+      "deliverables": "dry-run Excel/1С mapping/reconcile; device inventory/enroll & policy; VLAN/guest/IOT/Corp/private VPN; TLS, egress, secrets/rotations; backup local+offsite; signed packages",
+      "exit_evidence": "verified managed Win/macOS endpoints (where deployed), offboarding kills paths per measured bound, guest cannot reach Core, remote private route and fail closed, restore representative backup, data reconciliation signed, security policy enforced or restricted.",
+      "status": "NOT_STARTED",
+      "owner_roles": [
+        "technical lead",
+        "domain owner",
+        "security admin",
+        "CEO as applicable"
+      ],
+      "prerequisite": "Prior applicable gate evidence; G1 blockers apply."
+    },
+    {
+      "gate": "G7",
+      "name": "G7 load/security/UAT",
+      "deliverables": "model-based scenarios, real integration/negative fault/security tests, capacity with ALL services and AI, business signoff by actual role, penetration testing, backups",
+      "exit_evidence": "zero known unaccepted critical/high exploitable findings, no cross-scope data, no double financial/stock effects, no unexplained loss, actual p95 and SLO evidence, acceptable risk signed for lower ones; no claim full combinatorial execution by generated cases alone.",
+      "status": "NOT_STARTED",
+      "owner_roles": [
+        "technical lead",
+        "domain owner",
+        "security admin",
+        "CEO as applicable"
+      ],
+      "prerequisite": "Prior applicable gate evidence; G1 blockers apply."
+    },
+    {
+      "gate": "G8",
+      "name": "G8 Production Deployment",
+      "deliverables": "immutable signed releases/dependencies; migration dry run; backup checkpoint, canary, health SLO, rollback/roll-forward; operational handover and on-call; capability matrix",
+      "exit_evidence": "live smoke by role, daily reconciliation, notification routing, tested alert/restore path, runbooks, version/config hash and signed release note. No silent production bypass if missing G1–G7 evidence.",
+      "status": "NOT_STARTED",
+      "owner_roles": [
+        "technical lead",
+        "domain owner",
+        "security admin",
+        "CEO as applicable"
+      ],
+      "prerequisite": "Prior applicable gate evidence; G1 blockers apply."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "CAP-JIT-01",
+      "name": "VIN/Fitment расширенное",
+      "port_and_gate": "G3/P1 Catalog FitmentProvider",
+      "activation_evidence_and_fallback": "лицензия базы и accuracy; при отсутствии поиск SKU/марка, ручное подтверждение совместимости",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-02",
+      "name": "Kaspi Market",
+      "port_and_gate": "G3/G5 pilot ChannelAdapter",
+      "activation_evidence_and_fallback": "действующий seller API/merchant account, sandbox evidence, retries/stock mapping; ручное опубликование/сверка",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-03",
+      "name": "Ozon Market",
+      "port_and_gate": "G3/G5 pilot ChannelAdapter",
+      "activation_evidence_and_fallback": "seller API tokens + rate limits, contract tests; ручная сверка",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-04",
+      "name": "Wildberries",
+      "port_and_gate": "G3/G5 pilot ChannelAdapter",
+      "activation_evidence_and_fallback": "seller API/warehouse mapping, signatures; ручная сверка",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-05",
+      "name": "Kaspi QR автоматический callback",
+      "port_and_gate": "G3 PaymentProvider",
+      "activation_evidence_and_fallback": "конкретный договор и доступный merchant integration, verified status; ручное подтверждение финансов по банковскому факту, не скриншоту",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-06",
+      "name": "дополнительный эквайринг",
+      "port_and_gate": "G3 PaymentProvider",
+      "activation_evidence_and_fallback": "договор, hosted checkout, signed webhook/refund tests; разрешённые действующие методы",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-07",
+      "name": "WhatsApp Business API",
+      "port_and_gate": "G5 ChannelAdapter",
+      "activation_evidence_and_fallback": "согласие, официальные бизнес-каналы/шаблоны, тест webhook; ручной импорт только рабочих диалогов",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-08",
+      "name": "SIP/recording/STT",
+      "port_and_gate": "G5 deferred TelephonyAdapter",
+      "activation_evidence_and_fallback": "провайдер, уведомление/правомерность, формат/качество, storage ACL; оператор вручную пишет итог звонка",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-09",
+      "name": "личный WhatsApp desktop assisted",
+      "port_and_gate": "G5 pilot ImportAdapter",
+      "activation_evidence_and_fallback": "сотрудник явно выбирает рабочие переписки, политика и согласие проверены; никакого массового скрытого чтения личных чатов",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-10",
+      "name": "камеры/касса/сканеры/принтер",
+      "port_and_gate": "G6 pilot DeviceAdapter",
+      "activation_evidence_and_fallback": "инвентаризация протокола/лицензии, отдельная IoT VLAN, signed/approved ops; ручной ввод/существующая касса",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-11",
+      "name": "публичный AI магазина",
+      "port_and_gate": "G4 P1 PublicAssistant",
+      "activation_evidence_and_fallback": "abuse limits, no private retrieval, product-only grounding; обычный поиск",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-12",
+      "name": "Clefio native managed builds",
+      "port_and_gate": "G4/G6 AgentClientPort",
+      "activation_evidence_and_fallback": "доступ к исходникам, signed Windows/macOS package, capture corporate-mode all provider paths; Workbench browser, локальный Core chat",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-13",
+      "name": "MDM расширенный",
+      "port_and_gate": "G6 WorkplacePolicyProvider",
+      "activation_evidence_and_fallback": "Windows editions/macOS enrollment and vendor license; тест нативных политик вручную, ограниченный доступ для неподдерживаемых устройств",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-14",
+      "name": "direct WireGuard",
+      "port_and_gate": "G6 VPNProvider",
+      "activation_evidence_and_fallback": "routable endpoint/public IP либо approved relay, peer revoke and DNS test; approved Cloudflare One private path",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-15",
+      "name": "PRC/mixed-precision/fused kernels",
+      "port_and_gate": "G4 R&D ModelProvider",
+      "activation_evidence_and_fallback": "baseline benchmark, quality ≥96% on agreed dataset; measured stable supported runtime, no enterprise function blocked by research",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-16",
+      "name": "512k/1M context",
+      "port_and_gate": "G4 R&D ContextPolicy",
+      "activation_evidence_and_fallback": "actual KV/activation/prefill memory and quality under concurrent load; RAG/compaction and bounded measured context",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-17",
+      "name": "замена 1С",
+      "port_and_gate": "future ERPAuthorityPort",
+      "activation_evidence_and_fallback": "reconciled double-run, migrated opening balances, accountant signoff and atomic authority switch; 1С primary until actual signed migration",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-18",
+      "name": "новые склады/юрлица/валюты",
+      "port_and_gate": "future ScopeModel/AccountingPort",
+      "activation_evidence_and_fallback": "authorization and taxes/ledger partition tests; current company/scope only",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-19",
+      "name": "DR второй узел/HA",
+      "port_and_gate": "future BackupRestorePort",
+      "activation_evidence_and_fallback": "hardware and replicated restore/failover test; single PC+encrypted offsite with measured RTO, not HA",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-20",
+      "name": "особо защищённый remote rendering",
+      "port_and_gate": "future ExportBroker",
+      "activation_evidence_and_fallback": "VDI/remote-render threat and usability test; restricted data blocked or redacted, not promised screenshot-proof",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-21",
+      "name": "новые модели/модальности",
+      "port_and_gate": "G4 ModelProvider",
+      "activation_evidence_and_fallback": "license, format, latency/quality, data egress approved; currently supported local model",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-22",
+      "name": "корпоративная почта",
+      "port_and_gate": "G5 ChannelAdapter",
+      "activation_evidence_and_fallback": "authorized mailbox/webhook, scopes, anti-spam and retention; manual upload",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    },
+    {
+      "id": "CAP-JIT-23",
+      "name": "новые законные режимы обработки",
+      "port_and_gate": "G6 RetentionPolicy",
+      "activation_evidence_and_fallback": "jurisdiction, retention/legal review; current approved policy, no unreviewed indefinite collection",
+      "default": "DISABLED_UNTIL_APPROVED_EVIDENCE"
+    }
+  ],
+  "scope": "Implementation gates, not executed"
+}

@@ -1,0 +1,155 @@
+{
+  "schema": "auterra.normative-release-manifest/1.0",
+  "product": "AUTERRA OS",
+  "versionClaim": "4.3.2-reconstruction-working",
+  "date": "2026-12-19",
+  "status": "INCOMPLETE — full v4.3.1 source documents were not provided; this is a transparent reconstruction and closure addendum, not a substitute for the missing normative texts",
+  "authoritativeBaselineAvailable": "v4.0 design package supplied by user in Downloads",
+  "missingInputsRequiredForFullReissue": [
+    "AUTERRA_TZ_v4.3.1.md",
+    "AUTERRA_Architecture_Freeze_v4.3.1.md",
+    "AUTERRA_resolution_registry_v4.3.1.json",
+    "AUTERRA_G1_Remediation_Report_v4.3.1.md",
+    "AUTERRA_backlog_v4.3.1.json",
+    "AUTERRA_design_validation_v4.3.1.json",
+    "AUTERRA_Design_and_G1_Remediation_v4.3.1.zip (including exact n8n lockfiles/tests from ChatGPT sandbox)"
+  ],
+  "recoveredFromPublicChat": [
+    {
+      "file": "AUTERRA_v4.3.1_Final_Report_from_chat.md",
+      "bytes": 25204,
+      "sha256": "ebdc0b551de920b8a7041b355e3ae17d9505135e26f82e8ebff6abcf1d20aa9f"
+    },
+    {
+      "file": "AUTERRA_v4.3_Final_Audit_from_chat.md",
+      "bytes": 31777,
+      "sha256": "e45c77e2d3d88c73865850802a953ea21435b29f695c7f7da63936f875c5ebe7"
+    },
+    {
+      "file": "AUTERRA_v4.3_Report_from_chat.md",
+      "bytes": 15802,
+      "sha256": "9b3cf937f0c3cbacc9b12a1763e4753958ac4d9036de37052accce7a29043648"
+    }
+  ],
+  "inheritedBaselineV4_0": [
+    {
+      "file": "AUTERRA_G1_Integration_Audit.md",
+      "bytes": 31692,
+      "sha256": "e9f6e92f336f8a4bad445fdaf6fbbb42c223b777877a394152d609505b132962"
+    },
+    {
+      "file": "AUTERRA_G2_G8_Goal_and_Gates.md",
+      "bytes": 11254,
+      "sha256": "98e620094a52ae3505c0775b0703a505501971e86f99fc65aad6144d3c7e13c2"
+    },
+    {
+      "file": "AUTERRA_TZ_v4.0.md",
+      "bytes": 632620,
+      "sha256": "00dc616462b9f1d3ca8eb98815832c77ef0a1f05c8409587dc39677bb0ba95ba"
+    },
+    {
+      "file": "AUTERRA_api_contracts_v4.0.json",
+      "bytes": 71867,
+      "sha256": "f7bbbfe14b8bf4aec165d983e790797507409fd4e8fc05add07c4cf109f30c59"
+    },
+    {
+      "file": "AUTERRA_backlog_v4.0.json",
+      "bytes": 252743,
+      "sha256": "f8e036e0edccb7755ff8f9da038d88556ccc725f519bf0b1386fb5a3d3107308"
+    },
+    {
+      "file": "AUTERRA_design_validation_v4.0.json",
+      "bytes": 712,
+      "sha256": "b166e7ba2b135cfa7bc1750f2062de6577ed2aa7cc800cdea8f2e09c338e3668"
+    },
+    {
+      "file": "AUTERRA_integration_manifest_v4.0.json",
+      "bytes": 15858,
+      "sha256": "18340d55ca8dc851c9becadc8686bc30686ef7657732555945b605d3f147e0c8"
+    },
+    {
+      "file": "AUTERRA_release_gates_v4.0.json",
+      "bytes": 14223,
+      "sha256": "654c43357bff80221d324c643cd24bb345f8babe25b4b1548eabdff3344003fd"
+    },
+    {
+      "file": "AUTERRA_scenarios_v4.0.json",
+      "bytes": 119825,
+      "sha256": "cdbf5b8cdc0823a3044b33f7fb50457d0cb25cefc98cf3190a9b09a22639c0b8"
+    },
+    {
+      "file": "AUTERRA_state_machines_v4.0.json",
+      "bytes": 89921,
+      "sha256": "22a237fd2cb7edf78ddf48dd3156e51194212be490f52ebec07e81845038bc44"
+    },
+    {
+      "file": "AUTERRA_test_vectors_v4.0.json",
+      "bytes": 1722416,
+      "sha256": "a1be19910d812aa99c915bc9f3addcb4b86c3d0af9fd26ccb3138d9ece10fcdf"
+    }
+  ],
+  "artifacts": {
+    "resolutionRegistry": {
+      "file": "AUTERRA_resolution_registry_v4.3.2.json",
+      "entries": 37,
+      "completeness": "partial: identifiers, titles and headline statuses recovered from the public v4.3.1 final report; the original detailed v4.3.1 registry is not available locally, so detailed decision contracts are not reproduced"
+    },
+    "closureReport": {
+      "file": "docs/AUTERRA_B37_Closure_Report_v4.3.2.md",
+      "sha256": "93918a93d1d84982353391611d2419be40e5e7433627a4d6661c5d112010fb0d"
+    },
+    "closureEvidenceZip": {
+      "file": "artifacts/g1/AUTERRA_B37_Closure_Evidence_v4.3.2.zip",
+      "sha256": "711c8860f804bd31b57e785807277a979bd303d0a74d30caaea745cc6cf3a886"
+    },
+    "gitBranch": "goal/auterra-g1-b37-closure",
+    "pullRequest": "https://github.com/akonPAPA/auterra/pull/2",
+    "commits": [
+      "241c42c8fa1b2e2b7d1c3a9d315dcd61e490198e",
+      "0c28862"
+    ]
+  },
+  "gateStatus": {
+    "G1": {
+      "status": "PARTIAL",
+      "b37DependencyGate": "CLOSED (lab)",
+      "externalGates": [
+        "1C test clone / native reserve — unavailable",
+        "target network hardware and corporate Wi-Fi — unavailable",
+        "real GPS trackers — unavailable",
+        "Clefio corporate capture — unavailable",
+        "payment provider credentials — unavailable",
+        "official production Redis/Valkey Linux deployment — not available on this Windows host"
+      ]
+    },
+    "G2": {
+      "status": "NOT_STARTED",
+      "note": "Business Core/IAM/PostgreSQL transactional engine not implemented"
+    },
+    "G3": {
+      "status": "PARTIAL_PRE_GATE",
+      "note": "first local Medusa/storefront commerce release exists; production ERP/payment/refund requirements not met"
+    },
+    "G4": {
+      "status": "NOT_ACCEPTED"
+    },
+    "G5": {
+      "status": "NOT_ACCEPTED"
+    },
+    "G6": {
+      "status": "NOT_ACCEPTED"
+    },
+    "G7": {
+      "status": "NOT_ACCEPTED"
+    },
+    "G8": {
+      "status": "NOT_ACCEPTED"
+    }
+  },
+  "honestlyNotDone": [
+    "Full updated TZ/architecture text integrating all v4.3.1 decisions",
+    "Full updated backlog, scenarios, API contracts, state machines, test vectors and validation for v4.3.1",
+    "Exact original n8n lockfile from ChatGPT sandbox (lost with session); replacement is a newly built verified candidate",
+    "G2–G8 implementation and acceptance"
+  ]
+}

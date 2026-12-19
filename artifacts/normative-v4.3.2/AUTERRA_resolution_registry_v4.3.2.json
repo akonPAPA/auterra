@@ -1,0 +1,62 @@
+{
+  "schema": "auterra.resolution-registry/1.0",
+  "version": "4.3.2",
+  "date": "2026-12-19",
+  "status": "reconstructed-addendum",
+  "completeness": "partial: identifiers, titles and headline statuses recovered from the public v4.3.1 final report; the original detailed v4.3.1 registry is not available locally, so detailed decision contracts are not reproduced",
+  "sources": [
+    "https://chatgpt.com/share/6b2639db-c354-83eb-8ded-76186566b865",
+    "AUTERRA_v4.3.1_Final_Report_from_chat.md",
+    "docs/AUTERRA_B37_Closure_Report_v4.3.2.md (revision 3)"
+  ],
+  "items": [
+    { "id": "B01", "area": "transactions-erp-finance", "title": "Обработка неизвестного результата внешней операции", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B02", "area": "transactions-erp-finance", "title": "Атомарное потребление approval и создание intent", "status_v4_3_1": "Проверено в БД", "status_v4_3_2": "Проверено в БД" },
+    { "id": "B03", "area": "transactions-erp-finance", "title": "Отзыв полномочий и authorization fencing", "status_v4_3_1": "Частично проверено", "status_v4_3_2": "Частично проверено" },
+    { "id": "B04", "area": "transactions-erp-finance", "title": "Изолированные idempotency keys", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B05", "area": "transactions-erp-finance", "title": "Event sequencing и восстановление пропущенных событий", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B06", "area": "transactions-erp-finance", "title": "Версионирование и восстановление источника 1С", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B07", "area": "transactions-erp-finance", "title": "Неопределённые состояния резерва", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B08", "area": "transactions-erp-finance", "title": "Отмена оплаченных заказов", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B09", "area": "transactions-erp-finance", "title": "Разделение исполнения заказа и финансового закрытия", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B10", "area": "transactions-erp-finance", "title": "Частичный резерв и согласие клиента", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B11", "area": "transactions-erp-finance", "title": "Независимые платежи, возвраты и chargebacks", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B12", "area": "transactions-erp-finance", "title": "Конкурентный контроль кредитных лимитов", "status_v4_3_1": "Проверено в БД", "status_v4_3_2": "Проверено в БД" },
+    { "id": "B13", "area": "transactions-erp-finance", "title": "Финансовые allocations и возвраты", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B14", "area": "transactions-erp-finance", "title": "Приоритеты цен, скидок, налогов и округлений", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B15", "area": "transactions-erp-finance", "title": "Складская инвентаризация и движения", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B16", "area": "transactions-erp-finance", "title": "Прогнозирование спроса и закупки", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B17", "area": "ai-memory-automation", "title": "AI Tool Authorization, budgets и защита от циклов", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B18", "area": "ai-memory-automation", "title": "ACL для векторного поиска и AI memory", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B19", "area": "ai-memory-automation", "title": "Clefio BYOK и обязательная синхронизация рабочих сессий", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B20", "area": "ai-memory-automation", "title": "Безопасный типизированный KPI DSL", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B21", "area": "ai-memory-automation", "title": "Контроль n8n workflows и сетевых полномочий", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B22", "area": "ai-memory-automation", "title": "Telegram dispatch и проверка получателей", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B23", "area": "security-infrastructure-integrations", "title": "GPS sequencing, идентификация и проверка времени", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B24", "area": "security-infrastructure-integrations", "title": "VPN, Zero Trust, Cloudflare и сетевая изоляция", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B25", "area": "security-infrastructure-integrations", "title": "DLP, одноразовые экспортные токены и ограничения выгрузки", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B26", "area": "security-infrastructure-integrations", "title": "Миграция 1С и переключение источника данных", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B27", "area": "security-infrastructure-integrations", "title": "Backup, Restore и Disaster Recovery", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B28", "area": "security-infrastructure-integrations", "title": "Capability Activation Gates", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B29", "area": "security-infrastructure-integrations", "title": "Изоляция inference от бизнес-процессов", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B30", "area": "security-infrastructure-integrations", "title": "Конфиденциальность рабочих коммуникаций", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B31", "area": "security-infrastructure-integrations", "title": "Физические границы СУБД", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B32", "area": "security-infrastructure-integrations", "title": "SBOM, лицензирование и воспроизводимые сборки", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B33", "area": "security-infrastructure-integrations", "title": "Исключение обхода Core через Medusa", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B34", "area": "security-infrastructure-integrations", "title": "Traccar sessions и GIS Authorization", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B35", "area": "security-infrastructure-integrations", "title": "Webhook signatures и API/event contracts", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    { "id": "B36", "area": "security-infrastructure-integrations", "title": "Управление ноутбуками и endpoint security", "status_v4_3_1": "Определено", "status_v4_3_2": "Определено" },
+    {
+      "id": "B37", "area": "security-infrastructure-integrations",
+      "title": "Уязвимости и совместимость зависимостей",
+      "status_v4_3_1": "Частично устранено",
+      "status_v4_3_2": "Закрыто в объёме лабораторного G1 dependency gate; production acceptance не заявляется",
+      "evidence": {
+        "n8n": { "version": "2.50.16", "auditTotal": 0, "npmLsProblems": 0, "sbomComponents": 1639, "migrations": 388, "workflowResult": 42 },
+        "repository": { "auditBefore": 10, "auditAfter": 0, "unit": "25/25", "integration": "5/5", "typecheck": "PASS" },
+        "medusa": { "version": "2.25.0", "migrationTables": 152, "redisModulesConnected": ["event-bus-redis", "cache-redis", "workflow-engine-redis", "locking-redis"] },
+        "nativeAddons": { "verified": ["sqlite3", "isolated-vm", "@parcel/watcher", "msgpackr-extract", "@sentry/node-cpu-profiler", "@sentry/node-native-stacktrace", "oracledb", "protobufjs", "ssh2", "@confluentinc/kafka-javascript"], "optionalDenied": ["cpu-features"], "kafkaBrokerConnectivity": "not tested" }
+      }
+    }
+  ]
+}
