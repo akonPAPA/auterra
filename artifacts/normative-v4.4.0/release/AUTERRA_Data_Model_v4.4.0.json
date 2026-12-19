@@ -1,7 +1,7 @@
 {
   "schema": "auterra.data-model/1.0",
   "version": "4.4.0-draft",
-  "status": "D0.4 foundation + price/payment/policy tranche (18 tables), INCOMPLETE: remaining domain tables/RLS pending",
+  "status": "D0.4 three reference tranches (29 tables), INCOMPLETE: RLS, full invariants and remaining contracts pending",
   "baseline": "4.3.2",
   "conventions": {
     "money": "BIGINT minor units; never float; currency char(3) on every monetary aggregate",
@@ -19,14 +19,23 @@
     "access",
     "approvals",
     "audit",
+    "brain",
     "catalog",
+    "comms",
     "core",
+    "crm",
     "finance",
+    "gis",
     "integration",
     "inventory",
+    "ops",
     "payments",
+    "procurement",
     "sales",
-    "settings"
+    "settings",
+    "tasks",
+    "warehouse",
+    "workflow"
   ],
   "tables": [
     {
@@ -136,16 +145,89 @@
       "schema": "settings",
       "purpose": "Версионированное подписанное значение POLxx (DRAFT/PROPOSED/SIGNED/REVOKED)",
       "key": "PRIMARY KEY(id); UNIQUE(policy_id,version); SIGNED requires signers; checksum hex64"
+    },
+    {
+      "name": "procurement.purchase_order",
+      "schema": "procurement",
+      "purpose": "Purchase order aggregate (versioned, idempotent)",
+      "key": "PRIMARY KEY(id); UNIQUE(idempotency_key)"
+    },
+    {
+      "name": "inventory.stock_movement",
+      "schema": "inventory",
+      "purpose": "Signed stock movement ledger delta with correlation",
+      "key": "PRIMARY KEY(id); FK stock_item; CHECK delta<>0"
+    },
+    {
+      "name": "warehouse.stock_count_session",
+      "schema": "warehouse",
+      "purpose": "Stock count session with watermark/version/state",
+      "key": "PRIMARY KEY(id)"
+    },
+    {
+      "name": "crm.lead",
+      "schema": "crm",
+      "purpose": "CRM lead aggregate with owner/state/version",
+      "key": "PRIMARY KEY(id)"
+    },
+    {
+      "name": "tasks.task",
+      "schema": "tasks",
+      "purpose": "Task/work item aggregate with assignee/state/version",
+      "key": "PRIMARY KEY(id)"
+    },
+    {
+      "name": "brain.document",
+      "schema": "brain",
+      "purpose": "Document with classification/retention/state/hash",
+      "key": "PRIMARY KEY(id); CHECK hash hex64"
+    },
+    {
+      "name": "workflow.definition_version",
+      "schema": "workflow",
+      "purpose": "Immutable numbered workflow definition graph with approval ref",
+      "key": "PRIMARY KEY(id); UNIQUE(tenant_id,workflow_key,version)"
+    },
+    {
+      "name": "workflow.run",
+      "schema": "workflow",
+      "purpose": "Workflow run with idempotency/correlation/state",
+      "key": "PRIMARY KEY(id); FK definition_version; UNIQUE(idempotency_key)"
+    },
+    {
+      "name": "gis.device_binding",
+      "schema": "gis",
+      "purpose": "Time-bounded device to vehicle binding",
+      "key": "PRIMARY KEY(id); CHECK valid_to>valid_from"
+    },
+    {
+      "name": "gis.position",
+      "schema": "gis",
+      "purpose": "GPS position with recorded/received time, accuracy, status",
+      "key": "PRIMARY KEY(id); lat/lon checks; index device/time"
+    },
+    {
+      "name": "comms.channel_delivery",
+      "schema": "comms",
+      "purpose": "Durable channel delivery with dedup key/state",
+      "key": "PRIMARY KEY(id); UNIQUE(dedup_key)"
+    },
+    {
+      "name": "ops.incident",
+      "schema": "ops",
+      "purpose": "Incident aggregate with severity/owner/state/version",
+      "key": "PRIMARY KEY(id)"
     }
   ],
   "validation": {
     "ddlFiles": [
       "contracts/sql/0001_foundation.sql",
-      "contracts/sql/0002_price_payment_policy.sql"
+      "contracts/sql/0002_price_payment_policy.sql",
+      "contracts/sql/0003_operations_domain.sql"
     ],
     "executedOn": "PostgreSQL 18.4 empty test database auterra_d0_schema_test",
     "exitCode": 0,
-    "createdBaseTables": 18,
+    "createdBaseTables": 29,
     "auditAppendOnlyTriggerRejectsUpdate": true,
     "productDatabaseChanged": false,
     "coverageComplete": false

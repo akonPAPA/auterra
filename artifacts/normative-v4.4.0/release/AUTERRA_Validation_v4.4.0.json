@@ -1,7 +1,7 @@
 {
   "schema": "auterra.d0-validation/1.0",
   "version": "4.4.0-draft",
-  "evaluatedAt": "2026-12-19T13:33:43.668Z",
+  "evaluatedAt": "2026-12-19T13:34:14.983Z",
   "status": "D0_NOT_READY",
   "blockingFailedChecks": 11,
   "checksPassed": 4,
@@ -151,16 +151,17 @@
       "status": "FAIL",
       "blockingOnFail": true,
       "detail": {
-        "status": "D0.4 foundation + price/payment/policy tranche (18 tables), INCOMPLETE: remaining domain tables/RLS pending",
-        "tables": 18,
+        "status": "D0.4 three reference tranches (29 tables), INCOMPLETE: RLS, full invariants and remaining contracts pending",
+        "tables": 30,
         "validation": {
           "ddlFiles": [
             "contracts/sql/0001_foundation.sql",
-            "contracts/sql/0002_price_payment_policy.sql"
+            "contracts/sql/0002_price_payment_policy.sql",
+            "contracts/sql/0003_operations_domain.sql"
           ],
           "executedOn": "PostgreSQL 18.4 empty test database auterra_d0_schema_test",
           "exitCode": 0,
-          "createdBaseTables": 18,
+          "createdBaseTables": 29,
           "auditAppendOnlyTriggerRejectsUpdate": true,
           "productDatabaseChanged": false,
           "coverageComplete": false
@@ -309,6 +310,6 @@
     "transitions": 331,
     "events": 240,
     "errorCodes": 55,
-    "dataTables": 18
+    "dataTables": 30
   }
 }
