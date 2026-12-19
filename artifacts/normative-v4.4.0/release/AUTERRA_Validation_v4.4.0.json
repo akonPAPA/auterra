@@ -1,7 +1,7 @@
 {
   "schema": "auterra.d0-validation/1.0",
   "version": "4.4.0-draft",
-  "evaluatedAt": "2026-12-19T13:08:35.983Z",
+  "evaluatedAt": "2026-12-19T13:09:17.080Z",
   "status": "D0_NOT_READY",
   "blockingFailedChecks": 11,
   "checksPassed": 4,
@@ -263,7 +263,25 @@
       "status": "FAIL",
       "blockingOnFail": true,
       "detail": {
-        "state": "MISSING"
+        "blockingGaps": 364,
+        "coverage": {
+          "scenarios": 173,
+          "tasks": 210,
+          "tasksWithSpecificationRefs": 170,
+          "algorithms": 25,
+          "apiOperations": 201,
+          "stateMachines": 53,
+          "rules": 26,
+          "decisionTables": 21,
+          "policies": 17,
+          "algorithmCoverage": {
+            "withScenarios": 25,
+            "withTasks": 25,
+            "withApi": 25,
+            "withRules": 14,
+            "gaps": 11
+          }
+        }
       }
     },
     {
