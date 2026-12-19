@@ -27,3 +27,12 @@ CREATE TABLE IF NOT EXISTS core_outbox (
     payload jsonb NOT NULL,
     published boolean NOT NULL DEFAULT false
 );
+
+-- Synthetic ERP authority used only for G2-A contract tests. Never connected to real 1C.
+CREATE TABLE IF NOT EXISTS synthetic_erp_reservation (
+    id uuid PRIMARY KEY,
+    order_id uuid NOT NULL,
+    idempotency_key varchar(128) NOT NULL UNIQUE,
+    amount numeric(14,2) NOT NULL CHECK (amount > 0),
+    status varchar(16) NOT NULL CHECK (status IN ('CONFIRMED', 'RELEASED'))
+);

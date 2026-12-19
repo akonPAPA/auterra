@@ -13,6 +13,9 @@ Implemented and tested against a real PostgreSQL 18.4 database:
 - Idempotent replay by `idempotency_key` returns the same order without a second balance update/outbox event.
 - Stale authorization epoch blocks the command.
 - Each accepted order writes `core_outbox` in the same local transaction; rejected/replayed orders do not.
+- `SyntheticErpAdapter` — synthetic reservation authority only (no real 1C connection): retry with the
+  same idempotency key after an unknown result returns the same reservation; concurrent same-key
+  requests create one reservation.
 
 ## Run integration tests
 
@@ -26,5 +29,5 @@ $env:AUTERRA_TEST_DB_PASSWORD='<local-lab-password>'
 mvn -q test
 ```
 
-Verified on 19.12.2026: **5 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
+Verified on 19.12.2026: **7 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
 Evidence: [surefire report](../../artifacts/g2a/core-foundation/).

@@ -26,10 +26,11 @@ class CoreInvariantsIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired ApprovalService approvals;
     @Autowired CreditService credit;
+    @Autowired SyntheticErpAdapter erp;
 
     @BeforeEach
     void clean() {
-        jdbc.execute("truncate table core_outbox, core_order, core_credit_account, core_approval");
+        jdbc.execute("truncate table synthetic_erp_reservation, core_outbox, core_order, core_credit_account, core_approval");
     }
 
     private UUID newApproval() {
@@ -109,5 +110,32 @@ class CoreInvariantsIntegrationTest {
         assertThrows(IllegalStateException.class, () -> credit.placeOrder(account, "stale", new BigDecimal("10"), 1));
         assertEquals(0, jdbc.queryForObject("select count(*) from core_order", Integer.class));
         assertEquals(0, jdbc.queryForObject("select count(*) from core_outbox", Integer.class));
+    }
+
+    @Test
+    void syntheticErpRetryAfterUnknownResultReusesReservation() {
+        UUID order = UUID.randomUUID();
+        String key = "erp-" + UUID.randomUUID();
+        UUID first = erp.reserve(order, key, new BigDecimal("70"));
+        UUID retry = erp.reserve(order, key, new BigDecimal("70"));
+        assertEquals(first, retry);
+        assertEquals(1, jdbc.queryForObject("select count(*) from synthetic_erp_reservation", Integer.class));
+        assertEquals("CONFIRMED", erp.status(first));
+    }
+
+    @Test
+    void syntheticErpConcurrentSameKeyCreatesOneReservation() throws Exception {
+        UUID order = UUID.randomUUID();
+        String key = "erp-concurrent-" + UUID.randomUUID();
+        CyclicBarrier barrier = new CyclicBarrier(2);
+        Callable<UUID> task = () -> { barrier.await(); return erp.reserve(order, key, new BigDecimal("70")); };
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        UUID a; UUID b;
+        try {
+            Future<UUID> fa = pool.submit(task); Future<UUID> fb = pool.submit(task);
+            a = fa.get(); b = fb.get();
+        } finally { pool.shutdownNow(); }
+        assertEquals(a, b);
+        assertEquals(1, jdbc.queryForObject("select count(*) from synthetic_erp_reservation", Integer.class));
     }
 }
