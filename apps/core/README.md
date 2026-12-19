@@ -27,6 +27,9 @@ Implemented and tested against a real PostgreSQL 18.4 database:
   This is a local G2-A invariant, not a live 1C stock authority.
 - Expired outbox claim can be reclaimed by another worker; the expired owner is fenced from acknowledging.
   A failed inbox business effect rolls back its inbox marker, so redelivery can be processed.
+- `AuthorizationService` — Core-owned grants independent of IdP realm roles: explicit grant/revoke,
+  epoch mismatch denial, revoked grant denial, required fresh step-up. It is a policy primitive,
+  not a complete OIDC/MFA login integration.
 
 ## Run integration tests
 
@@ -40,5 +43,5 @@ $env:AUTERRA_TEST_DB_PASSWORD='<local-lab-password>'
 mvn -q test
 ```
 
-Verified on 19.12.2026: **16 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
+Verified on 19.12.2026: **19 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
 Evidence: [surefire report](../../artifacts/g2a/core-foundation/).

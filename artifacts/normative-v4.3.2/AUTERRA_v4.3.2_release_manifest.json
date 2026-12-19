@@ -124,7 +124,7 @@
     },
     "G2": {
       "status": "IN_PROGRESS_PARTIAL_FOUNDATION_ONLY",
-      "evidence": "apps/core Spring Boot 3.5.15/Java21/PostgreSQL 18.4; 16/16 integration tests PASS; artifacts/g2a/core-foundation",
+      "evidence": "apps/core Spring Boot 3.5.15/Java21/PostgreSQL 18.4; 19/19 integration tests PASS; artifacts/g2a/core-foundation",
       "completedSlices": [
         "atomic approval consume and rollback",
         "row-locked credit limit",
@@ -133,7 +133,8 @@
         "inbox deduplication",
         "scope-isolated idempotency with request-hash conflict",
         "synthetic ERP idempotent reservation",
-        "last-stock-unit row lock"
+        "last-stock-unit row lock",
+        "Core-owned business grants with revocation, epoch and step-up policy primitive"
       ],
       "notDone": [
         "Core IAM/OIDC/MFA",
@@ -170,7 +171,7 @@
     "Exact original n8n lockfile from ChatGPT sandbox (lost with session); replacement is a newly built verified candidate",
     "G2–G8 implementation and acceptance"
   ],
-  "updatedAt": "2026-12-19T11:40:50.945Z",
+  "updatedAt": "2026-12-19T12:06:02.470Z",
   "git": {
     "branch": "goal/auterra-g1-b37-closure",
     "pullRequest": "https://github.com/akonPAPA/auterra/pull/2",

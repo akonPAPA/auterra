@@ -32,10 +32,11 @@ class CoreInvariantsIntegrationTest {
     @Autowired InboxService inbox;
     @Autowired IdempotencyService idempotency;
     @Autowired InventoryService inventory;
+    @Autowired AuthorizationService authorization;
 
     @BeforeEach
     void clean() {
-        jdbc.execute("truncate table synthetic_erp_reservation, core_inbox, core_outbox, core_order, core_credit_account, core_approval, core_idempotency, core_stock_reservation, core_stock_item");
+        jdbc.execute("truncate table synthetic_erp_reservation, core_inbox, core_outbox, core_order, core_credit_account, core_approval, core_idempotency, core_stock_reservation, core_stock_item, core_grant");
     }
 
     private UUID newApproval() {
@@ -270,5 +271,33 @@ class CoreInvariantsIntegrationTest {
         assertTrue(inbox.processOnce("projection", "message-rollback", effects::incrementAndGet));
         assertEquals(2, effects.get());
         assertEquals(1, jdbc.queryForObject("select count(*) from core_inbox where message_id = 'message-rollback'", Integer.class));
+    }
+
+    @Test
+    void revokedBusinessGrantIsDeniedEvenWithFreshEpoch() {
+        authorization.grant("manager-1", "sales-request:approve", 1, false);
+        assertTrue(authorization.authorize("manager-1", "sales-request:approve", 1, false));
+        authorization.revoke("manager-1", "sales-request:approve");
+        assertFalse(authorization.authorize("manager-1", "sales-request:approve", 1, false));
+        assertFalse(authorization.authorize("manager-1", "sales-request:approve", 2, true));
+        assertFalse(authorization.authorize("other-manager", "sales-request:approve", 1, true));
+    }
+
+    @Test
+    void staleAuthorizationEpochIsDeniedByPolicyService() {
+        authorization.grant("manager-2", "credit:approve", 3, false);
+        assertTrue(authorization.authorize("manager-2", "credit:approve", 3, false));
+        assertFalse(authorization.authorize("manager-2", "credit:approve", 2, false));
+        authorization.revoke("manager-2", "credit:approve");
+        authorization.grant("manager-2", "credit:approve", 5, false);
+        assertFalse(authorization.authorize("manager-2", "credit:approve", 4, false));
+        assertTrue(authorization.authorize("manager-2", "credit:approve", 5, false));
+    }
+
+    @Test
+    void stepUpActionRequiresFreshStepUp() {
+        authorization.grant("director", "payment:refund", 1, true);
+        assertFalse(authorization.authorize("director", "payment:refund", 1, false));
+        assertTrue(authorization.authorize("director", "payment:refund", 1, true));
     }
 }

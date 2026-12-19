@@ -61,6 +61,16 @@ CREATE TABLE IF NOT EXISTS core_stock_reservation (
     status varchar(16) NOT NULL CHECK (status IN ('ACTIVE', 'RELEASED'))
 );
 
+-- Business authorization grants owned by Core (not the identity provider's realm roles).
+CREATE TABLE IF NOT EXISTS core_grant (
+    principal varchar(128) NOT NULL,
+    action varchar(128) NOT NULL,
+    epoch integer NOT NULL,
+    revoked boolean NOT NULL DEFAULT false,
+    step_up_required boolean NOT NULL DEFAULT false,
+    PRIMARY KEY (principal, action)
+);
+
 -- Synthetic ERP authority used only for G2-A contract tests. Never connected to real 1C.
 CREATE TABLE IF NOT EXISTS synthetic_erp_reservation (
     id uuid PRIMARY KEY,

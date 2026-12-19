@@ -1,13 +1,13 @@
 # AUTERRA G2-A — статус на 19.12.2026
 
 **Статус: IN_PROGRESS / PARTIAL FOUNDATION.** Это не акт приёмки G2. Цель `goal-abbfa8da-483b-43ca-9841-a27148bf5580`
-останавливается как `blocked`, потому что оставшиеся обязательные результаты G2–G8 и полный нормативный
-v4.3.2 требуют внешних входов и сред, которых нет в этой сессии (см. блокеры ниже).
+активна и продолжает добавлять локально исполнимые инварианты; оставшиеся обязательные результаты G2–G8 и полный
+нормативный v4.3.2 требуют внешних входов и сред, которых нет в этой сессии (см. блокеры ниже).
 
 ## Что фактически реализовано и проверено
 
 Модуль: `apps/core` — Java 21, Spring Boot 3.5.15, PostgreSQL JDBC. Отдельная тестовая БД `auterra_core_test` на PostgreSQL 18.4.
-**14 интеграционных тестов, 0 failures, 0 errors.**
+**19 интеграционных тестов, 0 failures, 0 errors.**
 
 | Инвариант / требование G2 | Реализация | Доказательство |
 |---|---|---|
@@ -20,10 +20,11 @@ v4.3.2 требуют внешних входов и сред, которых н
 | Синтетический ERP adapter: unknown result/retry без дубля | `SyntheticErpAdapter`, `synthetic_erp_reservation` | 2 теста PASS; **не реальная 1С** |
 | Два покупателя последней единицы | `InventoryService` row lock | PASS, один победитель, on_hand=0 |
 | Устаревший authorization epoch | `CreditService` | PASS, операция отклонена |
+| Core business grants: grant/revoke/epoch/step-up | `AuthorizationService`, `core_grant` | 3 теста PASS; это политика Core, не OIDC-логин |
 
 ## Чего в G2 ещё нет
 
-- Core IAM/OIDC/MFA, роли/scope/step-up, отдельные DB roles и полная схема миграций с downgrade strategy.
+- Полный OIDC/MFA-логин и привязка к Keycloak, отдельные DB roles и полная схема миграций с downgrade strategy.
 - ArchUnit / границы модулей, DTO/event schemas, полный CRM/order/reservation/fulfillment/ERP contract.
 - Реальный тестовый endpoint 1С и транзакционный ERP adapter; неизвестные правила 1С блокируют live stock writes.
 - Crash-after-outbox-commit и reconciliation после commit внешней стороны проверены только на уровне локальных/синтетических инвариантов.
@@ -44,7 +45,7 @@ v4.3.2 требуют внешних входов и сред, которых н
 
 ## Где доказательства
 
-- `artifacts/g2a/core-foundation/` — surefire XML/TXT и Maven log, 14/14 PASS.
+- `artifacts/g2a/core-foundation/` — surefire XML/TXT и Maven log, 19/19 PASS.
 - `docs/AUTERRA_B37_Closure_Report_v4.3.2.md` (редакция 3) — B37 closure.
 - `artifacts/g1/AUTERRA_B37_Closure_Evidence_v4.3.2.zip` — 54 файла доказательств.
 - `artifacts/normative-v4.3.2/README.md` и release manifest — честный статус реконструкции.
