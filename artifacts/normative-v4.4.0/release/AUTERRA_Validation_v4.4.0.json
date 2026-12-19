@@ -1,7 +1,7 @@
 {
   "schema": "auterra.d0-validation/1.0",
   "version": "4.4.0-draft",
-  "evaluatedAt": "2026-12-19T13:09:17.080Z",
+  "evaluatedAt": "2026-12-19T13:09:49.732Z",
   "status": "D0_NOT_READY",
   "blockingFailedChecks": 11,
   "checksPassed": 4,
@@ -94,11 +94,12 @@
       "status": "PASS",
       "blockingOnFail": true,
       "detail": {
-        "ruleCount": 26,
+        "ruleCount": 37,
         "statusCounts": {
           "PROPOSED_PENDING_POLICY_SIGNATURE": 13,
           "NORMATIVE_V4_3_2_DERIVED": 12,
-          "DISABLED_UNVERIFIED_PENDING_POLICY": 1
+          "DISABLED_UNVERIFIED_PENDING_POLICY": 1,
+          "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT": 11
         }
       }
     },
@@ -110,7 +111,8 @@
       "detail": {
         "PROPOSED_PENDING_POLICY_SIGNATURE": 13,
         "NORMATIVE_V4_3_2_DERIVED": 12,
-        "DISABLED_UNVERIFIED_PENDING_POLICY": 1
+        "DISABLED_UNVERIFIED_PENDING_POLICY": 1,
+        "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT": 11
       }
     },
     {
@@ -140,7 +142,7 @@
       "status": "PASS",
       "blockingOnFail": true,
       "detail": {
-        "errorCount": 54
+        "errorCount": 55
       }
     },
     {
@@ -263,7 +265,7 @@
       "status": "FAIL",
       "blockingOnFail": true,
       "detail": {
-        "blockingGaps": 364,
+        "blockingGaps": 353,
         "coverage": {
           "scenarios": 173,
           "tasks": 210,
@@ -271,15 +273,15 @@
           "algorithms": 25,
           "apiOperations": 201,
           "stateMachines": 53,
-          "rules": 26,
+          "rules": 37,
           "decisionTables": 21,
           "policies": 17,
           "algorithmCoverage": {
             "withScenarios": 25,
             "withTasks": 25,
             "withApi": 25,
-            "withRules": 14,
-            "gaps": 11
+            "withRules": 25,
+            "gaps": 0
           }
         }
       }
@@ -298,11 +300,11 @@
     "policies": 17,
     "signedPolicies": 0,
     "decisionTables": 21,
-    "businessRules": 26,
+    "businessRules": 37,
     "aggregates": 53,
     "transitions": 331,
     "events": 240,
-    "errorCodes": 54,
+    "errorCodes": 55,
     "dataTables": 11
   }
 }

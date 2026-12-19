@@ -2,7 +2,7 @@
   "schema": "auterra.traceability/1.0",
   "version": "4.4.0-draft",
   "status": "D0_7_INITIAL_DRAFT_INCOMPLETE",
-  "generatedAt": "2026-12-19T13:09:06.230Z",
+  "generatedAt": "2026-12-19T13:09:49.631Z",
   "note": "Traceability among inherited v4.3.2 design artifacts and v4.4.0 additions. Blocking gaps count is intentionally non-zero until D0 closure.",
   "coverage": {
     "scenarios": 173,
@@ -11,93 +11,26 @@
     "algorithms": 25,
     "apiOperations": 201,
     "stateMachines": 53,
-    "rules": 26,
+    "rules": 37,
     "decisionTables": 21,
     "policies": 17,
     "algorithmCoverage": {
       "withScenarios": 25,
       "withTasks": 25,
       "withApi": 25,
-      "withRules": 14,
-      "gaps": 11
+      "withRules": 25,
+      "gaps": 0
     }
   },
-  "blockingGaps": 364,
+  "blockingGaps": 353,
   "blockingGapBreakdown": {
-    "algorithmGaps": 11,
+    "algorithmGaps": 0,
     "tasksWithoutSpecificationRefs": 40,
     "eventsWithoutPayloadSchema": 240,
     "apiDraftUnresolvedOperations": 73
   },
   "gaps": {
-    "algorithmGaps": [
-      {
-        "id": "A07",
-        "missing": [
-          "rules"
-        ]
-      },
-      {
-        "id": "A09",
-        "missing": [
-          "rules"
-        ]
-      },
-      {
-        "id": "A10",
-        "missing": [
-          "rules"
-        ]
-      },
-      {
-        "id": "A11",
-        "missing": [
-          "rules"
-        ]
-      },
-      {
-        "id": "A12",
-        "missing": [
-          "rules"
-        ]
-      },
-      {
-        "id": "A14",
-        "missing": [
-          "rules"
-        ]
-      },
-      {
-        "id": "A15",
-        "missing": [
-          "rules"
-        ]
-      },
-      {
-        "id": "A16",
-        "missing": [
-          "rules"
-        ]
-      },
-      {
-        "id": "A17",
-        "missing": [
-          "rules"
-        ]
-      },
-      {
-        "id": "A18",
-        "missing": [
-          "rules"
-        ]
-      },
-      {
-        "id": "A22",
-        "missing": [
-          "rules"
-        ]
-      }
-    ],
+    "algorithmGaps": [],
     "tasksWithoutSpecificationRefs": [
       "FND01",
       "FND02",
@@ -403,7 +336,8 @@
         "BR-PRICE-002",
         "BR-PRICE-003",
         "BR-PRICE-004",
-        "BR-PRICE-005"
+        "BR-PRICE-005",
+        "BR-ALG-A11"
       ],
       "tables": [
         "DT-PRICE-DISCOUNT-APPROVAL",
@@ -419,7 +353,8 @@
         "BR-RES-002",
         "BR-RES-003",
         "BR-RES-004",
-        "BR-INV-001"
+        "BR-INV-001",
+        "BR-ALG-A11"
       ],
       "tables": [
         "DT-RES-EXPIRY-RACE",
@@ -433,7 +368,10 @@
         "BR-PAY-001",
         "BR-PAY-002",
         "BR-PAY-003",
-        "BR-PAY-004"
+        "BR-PAY-004",
+        "BR-ALG-A10",
+        "BR-ALG-A11",
+        "BR-ALG-A12"
       ],
       "tables": [
         "DT-PAY-CREDIT"
@@ -448,7 +386,10 @@
         "BR-AUTH-002",
         "BR-AUTH-003",
         "BR-CORE-002",
-        "BR-AI-001"
+        "BR-AI-001",
+        "BR-ALG-A15",
+        "BR-ALG-A16",
+        "BR-ALG-A17"
       ],
       "tables": [
         "DT-AUTH-HIGH-RISK"
@@ -457,7 +398,10 @@
     },
     {
       "policy": "POL05",
-      "rules": [],
+      "rules": [
+        "BR-ALG-A15",
+        "BR-ALG-A22"
+      ],
       "tables": [
         "DT-POL05-WORKLOAD"
       ],
@@ -465,7 +409,10 @@
     },
     {
       "policy": "POL06",
-      "rules": [],
+      "rules": [
+        "BR-ALG-A15",
+        "BR-ALG-A16"
+      ],
       "tables": [
         "DT-POL06-KPI"
       ],
@@ -493,7 +440,9 @@
     },
     {
       "policy": "POL09",
-      "rules": [],
+      "rules": [
+        "BR-ALG-A09"
+      ],
       "tables": [
         "DT-POL09-PROCUREMENT"
       ],
@@ -501,7 +450,9 @@
     },
     {
       "policy": "POL10",
-      "rules": [],
+      "rules": [
+        "BR-ALG-A10"
+      ],
       "tables": [
         "DT-POL10-FINANCE"
       ],
@@ -511,7 +462,11 @@
       "policy": "POL11",
       "rules": [
         "BR-AI-001",
-        "BR-PRIV-001"
+        "BR-PRIV-001",
+        "BR-ALG-A07",
+        "BR-ALG-A14",
+        "BR-ALG-A18",
+        "BR-ALG-A22"
       ],
       "tables": [
         "DT-POL11-PRIVACY"
@@ -521,7 +476,8 @@
     {
       "policy": "POL12",
       "rules": [
-        "BR-PRIV-001"
+        "BR-PRIV-001",
+        "BR-ALG-A11"
       ],
       "tables": [
         "DT-POL12-ENDPOINT"
@@ -531,7 +487,9 @@
     {
       "policy": "POL13",
       "rules": [
-        "BR-AI-001"
+        "BR-AI-001",
+        "BR-ALG-A14",
+        "BR-ALG-A17"
       ],
       "tables": [
         "DT-POL13-AI"
@@ -545,7 +503,8 @@
         "BR-CORE-003",
         "BR-ERP-001",
         "BR-REL-001",
-        "BR-OPS-001"
+        "BR-OPS-001",
+        "BR-ALG-A17"
       ],
       "tables": [
         "DT-IDEMPOTENCY",
@@ -555,7 +514,13 @@
     },
     {
       "policy": "POL15",
-      "rules": [],
+      "rules": [
+        "BR-ALG-A07",
+        "BR-ALG-A11",
+        "BR-ALG-A12",
+        "BR-ALG-A17",
+        "BR-ALG-A18"
+      ],
       "tables": [
         "DT-POL15-CHANNEL"
       ],
@@ -564,7 +529,8 @@
     {
       "policy": "POL16",
       "rules": [
-        "BR-PRIV-001"
+        "BR-PRIV-001",
+        "BR-ALG-A22"
       ],
       "tables": [
         "DT-POL16-ATTENDANCE"
@@ -1397,7 +1363,9 @@
         "import_batch",
         "issue_record"
       ],
-      "ruleIds": []
+      "ruleIds": [
+        "BR-ALG-A07"
+      ]
     },
     {
       "id": "A08",
@@ -1539,7 +1507,9 @@
         "price_comparison",
         "demand_batch"
       ],
-      "ruleIds": []
+      "ruleIds": [
+        "BR-ALG-A09"
+      ]
     },
     {
       "id": "A10",
@@ -1634,7 +1604,9 @@
         "refund_operation",
         "financial_closure"
       ],
-      "ruleIds": []
+      "ruleIds": [
+        "BR-ALG-A10"
+      ]
     },
     {
       "id": "A11",
@@ -1765,7 +1737,9 @@
         "preorder",
         "product_media"
       ],
-      "ruleIds": []
+      "ruleIds": [
+        "BR-ALG-A11"
+      ]
     },
     {
       "id": "A12",
@@ -1809,7 +1783,9 @@
         "capability",
         "import_batch"
       ],
-      "ruleIds": []
+      "ruleIds": [
+        "BR-ALG-A12"
+      ]
     },
     {
       "id": "A13",
@@ -2042,7 +2018,9 @@
         "regulation",
         "audio_review"
       ],
-      "ruleIds": []
+      "ruleIds": [
+        "BR-ALG-A14"
+      ]
     },
     {
       "id": "A15",
@@ -2113,7 +2091,9 @@
         "kpi_appeal",
         "regulation"
       ],
-      "ruleIds": []
+      "ruleIds": [
+        "BR-ALG-A15"
+      ]
     },
     {
       "id": "A16",
@@ -2167,7 +2147,9 @@
         "metric",
         "kpi_appeal"
       ],
-      "ruleIds": []
+      "ruleIds": [
+        "BR-ALG-A16"
+      ]
     },
     {
       "id": "A17",
@@ -2254,7 +2236,9 @@
         "workflow_run",
         "capability"
       ],
-      "ruleIds": []
+      "ruleIds": [
+        "BR-ALG-A17"
+      ]
     },
     {
       "id": "A18",
@@ -2316,7 +2300,9 @@
         "debt_reminder",
         "audio_review"
       ],
-      "ruleIds": []
+      "ruleIds": [
+        "BR-ALG-A18"
+      ]
     },
     {
       "id": "A19",
@@ -2740,7 +2726,9 @@
         "regulation",
         "audio_review"
       ],
-      "ruleIds": []
+      "ruleIds": [
+        "BR-ALG-A22"
+      ]
     },
     {
       "id": "A23",

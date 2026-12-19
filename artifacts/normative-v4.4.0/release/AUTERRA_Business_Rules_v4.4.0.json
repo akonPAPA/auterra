@@ -3,11 +3,12 @@
   "version": "4.4.0-draft",
   "status": "D0.2 initial catalog; policy-dependent rules remain PROPOSED until signed; DISABLED rules are not active",
   "normativity": "NORMATIVE_V4_3_2_DERIVED rules summarize existing signed design; PROPOSED_PENDING_POLICY_SIGNATURE activates only after SIGNED values in Policy_Values; unlisted behavior is denied for new risky actions and stays governed by v4.3.2 algorithms.",
-  "ruleCount": 26,
+  "ruleCount": 37,
   "statusCounts": {
     "PROPOSED_PENDING_POLICY_SIGNATURE": 13,
     "NORMATIVE_V4_3_2_DERIVED": 12,
-    "DISABLED_UNVERIFIED_PENDING_POLICY": 1
+    "DISABLED_UNVERIFIED_PENDING_POLICY": 1,
+    "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT": 11
   },
   "rules": [
     {
@@ -832,6 +833,342 @@
         "claim restore success without test",
         "delete source during recovery"
       ]
+    },
+    {
+      "id": "BR-ALG-A07",
+      "title": "Algorithm contract: CRM, lead, B2B handover, support and escalation",
+      "domain": "crm/support",
+      "status": "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT",
+      "policies": [
+        "POL11",
+        "POL15"
+      ],
+      "algorithms": [
+        "A07"
+      ],
+      "owner": "crm/support",
+      "priorityClass": "P1",
+      "input": [
+        "contact provenance, verified identifiers, consent, assignment, SLA calendar"
+      ],
+      "evaluation": "Follow normative algorithm A07 from AUTERRA_formal_algorithms_v4.4.0.json; detailed typed decision tables for this domain are still pending review.",
+      "output": [
+        "contact/lead/ticket, handover or merge proposal"
+      ],
+      "errors": [
+        "ALGORITHM_CONTRACT_DENIED"
+      ],
+      "forbidden": [
+        "Conflicting consent, duplicate ID, overdue/no assignee, out-of-scope data: review; no autonomous WhatsApp outreach."
+      ],
+      "stage": "algorithm_level_contract_summary",
+      "complete_typed_rule_pending": true
+    },
+    {
+      "id": "BR-ALG-A09",
+      "title": "Algorithm contract: Demand, supplier offers, purchase orders and illiquid campaign",
+      "domain": "procurement",
+      "status": "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT",
+      "policies": [
+        "POL09"
+      ],
+      "algorithms": [
+        "A09"
+      ],
+      "owner": "procurement",
+      "priorityClass": "P1",
+      "input": [
+        "sales history window, verified stock/reserves/inbound, policy, supplier price data"
+      ],
+      "evaluation": "Follow normative algorithm A09 from AUTERRA_formal_algorithms_v4.4.0.json; detailed typed decision tables for this domain are still pending review.",
+      "output": [
+        "ranked demand batch / approved purchase / campaign"
+      ],
+      "errors": [
+        "ALGORITHM_CONTRACT_DENIED"
+      ],
+      "forbidden": [
+        "No verified FX/pack/availability→NONCOMPARABLE; stock stale/negative data block recommendation; insufficient eligible list flagged; AI cannot order without command authorization."
+      ],
+      "stage": "algorithm_level_contract_summary",
+      "complete_typed_rule_pending": true
+    },
+    {
+      "id": "BR-ALG-A10",
+      "title": "Algorithm contract: Financial planning, debt and monthly reconciliation",
+      "domain": "finance",
+      "status": "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT",
+      "policies": [
+        "POL10",
+        "POL03"
+      ],
+      "algorithms": [
+        "A10"
+      ],
+      "owner": "finance",
+      "priorityClass": "P1",
+      "input": [
+        "native postings, due dates, actual balances, forecast rules, calendar"
+      ],
+      "evaluation": "Follow normative algorithm A10 from AUTERRA_formal_algorithms_v4.4.0.json; detailed typed decision tables for this domain are still pending review.",
+      "output": [
+        "ledger projection, cash plan, debt reminder drafts"
+      ],
+      "errors": [
+        "ALGORITHM_CONTRACT_DENIED"
+      ],
+      "forbidden": [
+        "Missing opening, incomplete history, mismatched totals→unreconciled not zero; unknown payments excluded from actual; overdue message blocked without verified scope."
+      ],
+      "stage": "algorithm_level_contract_summary",
+      "complete_typed_rule_pending": true
+    },
+    {
+      "id": "BR-ALG-A11",
+      "title": "Algorithm contract: Medusa storefront + controlled public checkout",
+      "domain": "store",
+      "status": "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT",
+      "policies": [
+        "POL01",
+        "POL02",
+        "POL03",
+        "POL12",
+        "POL15"
+      ],
+      "algorithms": [
+        "A11"
+      ],
+      "owner": "store",
+      "priorityClass": "P1",
+      "input": [
+        "cart/session, catalog projection, quote, identity, native reserve receipt"
+      ],
+      "evaluation": "Follow normative algorithm A11 from AUTERRA_formal_algorithms_v4.4.0.json; detailed typed decision tables for this domain are still pending review.",
+      "output": [
+        "public DTO, checkout ref, order/customer projection"
+      ],
+      "errors": [
+        "ALGORITHM_CONTRACT_DENIED"
+      ],
+      "forbidden": [
+        "ERP unavailable: browsing timestamp, draft only; projection stale, price changed→new quote; invalid public fields denied; projection lag no duplicate native order."
+      ],
+      "stage": "algorithm_level_contract_summary",
+      "complete_typed_rule_pending": true
+    },
+    {
+      "id": "BR-ALG-A12",
+      "title": "Algorithm contract: Kaspi/Ozon/WB and acquiring capability onboarding",
+      "domain": "marketplace",
+      "status": "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT",
+      "policies": [
+        "POL15",
+        "POL03"
+      ],
+      "algorithms": [
+        "A12"
+      ],
+      "owner": "marketplace",
+      "priorityClass": "P1",
+      "input": [
+        "channel capability, signed provider credentials/events, external order ID, mapping"
+      ],
+      "evaluation": "Follow normative algorithm A12 from AUTERRA_formal_algorithms_v4.4.0.json; detailed typed decision tables for this domain are still pending review.",
+      "output": [
+        "verified channel status, order/settlement links"
+      ],
+      "errors": [
+        "ALGORITHM_CONTRACT_DENIED"
+      ],
+      "forbidden": [
+        "Missing API or permission → manual approved import/redirect (not automated); unknown payout or unsupported cancellation review; no scraping/private credential collection."
+      ],
+      "stage": "algorithm_level_contract_summary",
+      "complete_typed_rule_pending": true
+    },
+    {
+      "id": "BR-ALG-A14",
+      "title": "Algorithm contract: Corporate memory, ingestion, retrieval and knowledge",
+      "domain": "brain_memory/documents",
+      "status": "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT",
+      "policies": [
+        "POL11",
+        "POL13"
+      ],
+      "algorithms": [
+        "A14"
+      ],
+      "owner": "brain_memory/documents",
+      "priorityClass": "P1",
+      "input": [
+        "work session/event, document hash, owner, classification, retention policy"
+      ],
+      "evaluation": "Follow normative algorithm A14 from AUTERRA_formal_algorithms_v4.4.0.json; detailed typed decision tables for this domain are still pending review.",
+      "output": [
+        "scoped memory/document/version, verified knowledge"
+      ],
+      "errors": [
+        "ALGORITHM_CONTRACT_DENIED"
+      ],
+      "forbidden": [
+        "Missing policy or audit sink→restricted access denied; corrupt doc quarantine; prompt injection is data; cloud restricted deny absent approved lawful boundary."
+      ],
+      "stage": "algorithm_level_contract_summary",
+      "complete_typed_rule_pending": true
+    },
+    {
+      "id": "BR-ALG-A15",
+      "title": "Algorithm contract: Task planning, workload and corrective action",
+      "domain": "tasks/analytics",
+      "status": "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT",
+      "policies": [
+        "POL05",
+        "POL06",
+        "POL04"
+      ],
+      "algorithms": [
+        "A15"
+      ],
+      "owner": "tasks/analytics",
+      "priorityClass": "P1",
+      "input": [
+        "eligible staff, capacity/calendar, pending tasks and efforts, deadline, policy weights"
+      ],
+      "evaluation": "Follow normative algorithm A15 from AUTERRA_formal_algorithms_v4.4.0.json; detailed typed decision tables for this domain are still pending review.",
+      "output": [
+        "ranked candidate/task proposal, SLA/issue state"
+      ],
+      "errors": [
+        "ALGORITHM_CONTRACT_DENIED"
+      ],
+      "forbidden": [
+        "Missing effort/capacity/policy→manual queue; unavailable all→CEO escalation; self-review denied; repeated reminder dedup."
+      ],
+      "stage": "algorithm_level_contract_summary",
+      "complete_typed_rule_pending": true
+    },
+    {
+      "id": "BR-ALG-A16",
+      "title": "Algorithm contract: Dashboard, typed KPI DSL and user customization",
+      "domain": "analytics/dashboard",
+      "status": "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT",
+      "policies": [
+        "POL06",
+        "POL04"
+      ],
+      "algorithms": [
+        "A16"
+      ],
+      "owner": "analytics/dashboard",
+      "priorityClass": "P1",
+      "input": [
+        "principal, widget config, metric DSL, dataset schema, time range, policy"
+      ],
+      "evaluation": "Follow normative algorithm A16 from AUTERRA_formal_algorithms_v4.4.0.json; detailed typed decision tables for this domain are still pending review.",
+      "output": [
+        "filtered aggregate, validated metric revision, saved layout"
+      ],
+      "errors": [
+        "ALGORITHM_CONTRACT_DENIED"
+      ],
+      "forbidden": [
+        "Unknown field/function, join/exfiltration, stale rights, mixed currencies, overly broad map view→deny; stale result labeled."
+      ],
+      "stage": "algorithm_level_contract_summary",
+      "complete_typed_rule_pending": true
+    },
+    {
+      "id": "BR-ALG-A17",
+      "title": "Algorithm contract: n8n authoring compiler and runtime",
+      "domain": "workflows",
+      "status": "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT",
+      "policies": [
+        "POL13",
+        "POL15",
+        "POL04",
+        "POL14"
+      ],
+      "algorithms": [
+        "A17"
+      ],
+      "owner": "workflows",
+      "priorityClass": "P1",
+      "input": [
+        "visual graph / AI proposal / proactive suggestion, typed node catalog and schemas"
+      ],
+      "evaluation": "Follow normative algorithm A17 from AUTERRA_formal_algorithms_v4.4.0.json; detailed typed decision tables for this domain are still pending review.",
+      "output": [
+        "canonical workflow version, dry-run evidence, runtime execution"
+      ],
+      "errors": [
+        "ALGORITHM_CONTRACT_DENIED"
+      ],
+      "forbidden": [
+        "Malformed graph, forbidden node, stale approval, n8n down→pause/error; retry same key, unknown operation never rerun blindly."
+      ],
+      "stage": "algorithm_level_contract_summary",
+      "complete_typed_rule_pending": true
+    },
+    {
+      "id": "BR-ALG-A18",
+      "title": "Algorithm contract: Telegram, notifications and work conversations",
+      "domain": "communications",
+      "status": "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT",
+      "policies": [
+        "POL15",
+        "POL11"
+      ],
+      "algorithms": [
+        "A18"
+      ],
+      "owner": "communications",
+      "priorityClass": "P1",
+      "input": [
+        "outbox event, recipient binding, class, template, delivery id"
+      ],
+      "evaluation": "Follow normative algorithm A18 from AUTERRA_formal_algorithms_v4.4.0.json; detailed typed decision tables for this domain are still pending review.",
+      "output": [
+        "channel status + audit; ingested message"
+      ],
+      "errors": [
+        "ALGORITHM_CONTRACT_DENIED"
+      ],
+      "forbidden": [
+        "Unbound chat, group PII, forged webhook denied; bot unavailable durable backlog; transcript uncertain marked review; personal SIM call unavailable→no claim."
+      ],
+      "stage": "algorithm_level_contract_summary",
+      "complete_typed_rule_pending": true
+    },
+    {
+      "id": "BR-ALG-A22",
+      "title": "Algorithm contract: HR, work calendar, attendance, regulations, CCTV/audio",
+      "domain": "hr/documents",
+      "status": "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT",
+      "policies": [
+        "POL16",
+        "POL11",
+        "POL05"
+      ],
+      "algorithms": [
+        "A22"
+      ],
+      "owner": "hr/documents",
+      "priorityClass": "P1",
+      "input": [
+        "authorized HR evidence, shift, leave request, offline event, regulation/evidence hash"
+      ],
+      "evaluation": "Follow normative algorithm A22 from AUTERRA_formal_algorithms_v4.4.0.json; detailed typed decision tables for this domain are still pending review.",
+      "output": [
+        "attendance review, signed regulation/version, limited evidence link"
+      ],
+      "errors": [
+        "ALGORITHM_CONTRACT_DENIED"
+      ],
+      "forbidden": [
+        "Unknown schedule/false clock/replay→review; cameras/audio unsupported pilot disabled; no personal monitoring."
+      ],
+      "stage": "algorithm_level_contract_summary",
+      "complete_typed_rule_pending": true
     }
   ]
 }

@@ -37,6 +37,25 @@
       "httpStatus": 409
     },
     {
+      "code": "ALGORITHM_CONTRACT_DENIED",
+      "raisedByRules": [
+        "BR-ALG-A07",
+        "BR-ALG-A09",
+        "BR-ALG-A10",
+        "BR-ALG-A11",
+        "BR-ALG-A12",
+        "BR-ALG-A14",
+        "BR-ALG-A15",
+        "BR-ALG-A16",
+        "BR-ALG-A17",
+        "BR-ALG-A18",
+        "BR-ALG-A22"
+      ],
+      "retryable": false,
+      "httpStatus": 409,
+      "description": "Algorithm contract rejects the action; see referenced algorithm failure contract for exact recovery/reconciliation."
+    },
+    {
       "code": "AMBIGUOUS_SKU",
       "raisedByRules": [
         "BR-PRICE-005"

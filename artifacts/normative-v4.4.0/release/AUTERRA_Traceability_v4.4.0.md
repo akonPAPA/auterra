@@ -1,12 +1,12 @@
 # AUTERRA Traceability v4.4.0 (D0.7 initial)
 
-Статус: D0_7_INITIAL_DRAFT_INCOMPLETE; blockingGaps=364.
+Статус: D0_7_INITIAL_DRAFT_INCOMPLETE; blockingGaps=353.
 
-Сценариев 173, задач 210 (со specification_refs 170), алгоритмов 25, API 201, автоматов 53, правил 26, таблиц 21, политик 17.
+Сценариев 173, задач 210 (со specification_refs 170), алгоритмов 25, API 201, автоматов 53, правил 37, таблиц 21, политик 17.
 
 ## Blocking gaps
 
-- algorithmGaps: 11
+- algorithmGaps: 0
 - tasksWithoutSpecificationRefs: 40
 - eventsWithoutPayloadSchema: 240
 - apiDraftUnresolvedOperations: 73

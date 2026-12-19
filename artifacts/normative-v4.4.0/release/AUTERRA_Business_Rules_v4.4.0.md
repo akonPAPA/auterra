@@ -1,6 +1,6 @@
 # AUTERRA Business Rules v4.4.0 (D0.2 initial catalog)
 
-Статус: D0.2 initial catalog; policy-dependent rules remain PROPOSED until signed; DISABLED rules are not active. Правил: 26. POLICY-DEPENDENT правила не активны до SIGNED-значений. DISABLED_UNVERIFIED выключены. Нормативные базовые алгоритмы v4.3.2 сохранены.
+Статус: D0.2 initial catalog; policy-dependent rules remain PROPOSED until signed; DISABLED rules are not active. Правил: 37. POLICY-DEPENDENT правила не активны до SIGNED-значений. DISABLED_UNVERIFIED выключены. Нормативные базовые алгоритмы v4.3.2 сохранены.
 
 | ID | Правило | Статус | Политики | Алгоритмы |
 |---|---|---|---|---|
@@ -30,6 +30,17 @@
 | BR-GPS-001 | GPS fail-closed before devices | DISABLED_UNVERIFIED_PENDING_POLICY | POL07 | A19 |
 | BR-REL-001 | Release и capability activation | PROPOSED_PENDING_POLICY_SIGNATURE | POL17, POL14 | A24 |
 | BR-OPS-001 | Backup, restore и деградация | NORMATIVE_V4_3_2_DERIVED | POL14, POL17 | A23 |
+| BR-ALG-A07 | Algorithm contract: CRM, lead, B2B handover, support and escalation | NORMATIVE_V4_3_2_ALGORITHM_CONTRACT | POL11, POL15 | A07 |
+| BR-ALG-A09 | Algorithm contract: Demand, supplier offers, purchase orders and illiquid campaign | NORMATIVE_V4_3_2_ALGORITHM_CONTRACT | POL09 | A09 |
+| BR-ALG-A10 | Algorithm contract: Financial planning, debt and monthly reconciliation | NORMATIVE_V4_3_2_ALGORITHM_CONTRACT | POL10, POL03 | A10 |
+| BR-ALG-A11 | Algorithm contract: Medusa storefront + controlled public checkout | NORMATIVE_V4_3_2_ALGORITHM_CONTRACT | POL01, POL02, POL03, POL12, POL15 | A11 |
+| BR-ALG-A12 | Algorithm contract: Kaspi/Ozon/WB and acquiring capability onboarding | NORMATIVE_V4_3_2_ALGORITHM_CONTRACT | POL15, POL03 | A12 |
+| BR-ALG-A14 | Algorithm contract: Corporate memory, ingestion, retrieval and knowledge | NORMATIVE_V4_3_2_ALGORITHM_CONTRACT | POL11, POL13 | A14 |
+| BR-ALG-A15 | Algorithm contract: Task planning, workload and corrective action | NORMATIVE_V4_3_2_ALGORITHM_CONTRACT | POL05, POL06, POL04 | A15 |
+| BR-ALG-A16 | Algorithm contract: Dashboard, typed KPI DSL and user customization | NORMATIVE_V4_3_2_ALGORITHM_CONTRACT | POL06, POL04 | A16 |
+| BR-ALG-A17 | Algorithm contract: n8n authoring compiler and runtime | NORMATIVE_V4_3_2_ALGORITHM_CONTRACT | POL13, POL15, POL04, POL14 | A17 |
+| BR-ALG-A18 | Algorithm contract: Telegram, notifications and work conversations | NORMATIVE_V4_3_2_ALGORITHM_CONTRACT | POL15, POL11 | A18 |
+| BR-ALG-A22 | Algorithm contract: HR, work calendar, attendance, regulations, CCTV/audio | NORMATIVE_V4_3_2_ALGORITHM_CONTRACT | POL16, POL11, POL05 | A22 |
 
 ## Ошибки и запреты
 
@@ -59,3 +70,14 @@
 - **BR-GPS-001**: errors: GPS_POLICY_DISABLED, DEVICE_NOT_ASSIGNED, STALE_POSITION. Запрещено: enable live GPS by default.
 - **BR-REL-001**: errors: GATE_NOT_ACCEPTED, UNRESOLVED_HIGH_RISK, ROLLBACK_NOT_PROVEN. Запрещено: auto-enable external capability on deploy.
 - **BR-OPS-001**: errors: BACKUP_UNVERIFIED, RECOVERY_REQUIRED. Запрещено: claim restore success without test; delete source during recovery.
+- **BR-ALG-A07**: errors: ALGORITHM_CONTRACT_DENIED. Запрещено: Conflicting consent, duplicate ID, overdue/no assignee, out-of-scope data: review; no autonomous WhatsApp outreach..
+- **BR-ALG-A09**: errors: ALGORITHM_CONTRACT_DENIED. Запрещено: No verified FX/pack/availability→NONCOMPARABLE; stock stale/negative data block recommendation; insufficient eligible list flagged; AI cannot order without command authorization..
+- **BR-ALG-A10**: errors: ALGORITHM_CONTRACT_DENIED. Запрещено: Missing opening, incomplete history, mismatched totals→unreconciled not zero; unknown payments excluded from actual; overdue message blocked without verified scope..
+- **BR-ALG-A11**: errors: ALGORITHM_CONTRACT_DENIED. Запрещено: ERP unavailable: browsing timestamp, draft only; projection stale, price changed→new quote; invalid public fields denied; projection lag no duplicate native order..
+- **BR-ALG-A12**: errors: ALGORITHM_CONTRACT_DENIED. Запрещено: Missing API or permission → manual approved import/redirect (not automated); unknown payout or unsupported cancellation review; no scraping/private credential collection..
+- **BR-ALG-A14**: errors: ALGORITHM_CONTRACT_DENIED. Запрещено: Missing policy or audit sink→restricted access denied; corrupt doc quarantine; prompt injection is data; cloud restricted deny absent approved lawful boundary..
+- **BR-ALG-A15**: errors: ALGORITHM_CONTRACT_DENIED. Запрещено: Missing effort/capacity/policy→manual queue; unavailable all→CEO escalation; self-review denied; repeated reminder dedup..
+- **BR-ALG-A16**: errors: ALGORITHM_CONTRACT_DENIED. Запрещено: Unknown field/function, join/exfiltration, stale rights, mixed currencies, overly broad map view→deny; stale result labeled..
+- **BR-ALG-A17**: errors: ALGORITHM_CONTRACT_DENIED. Запрещено: Malformed graph, forbidden node, stale approval, n8n down→pause/error; retry same key, unknown operation never rerun blindly..
+- **BR-ALG-A18**: errors: ALGORITHM_CONTRACT_DENIED. Запрещено: Unbound chat, group PII, forged webhook denied; bot unavailable durable backlog; transcript uncertain marked review; personal SIM call unavailable→no claim..
+- **BR-ALG-A22**: errors: ALGORITHM_CONTRACT_DENIED. Запрещено: Unknown schedule/false clock/replay→review; cameras/audio unsupported pilot disabled; no personal monitoring..
