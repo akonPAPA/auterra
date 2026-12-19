@@ -1,7 +1,7 @@
 {
   "schema": "auterra.data-model/1.0",
   "version": "4.4.0-draft",
-  "status": "D0.4 three reference tranches (29 tables), INCOMPLETE: RLS, full invariants and remaining contracts pending",
+  "status": "D0.4 three reference tranches (30 tables) + RLS, INCOMPLETE: tenant-global exceptions and full typed dictionary pending",
   "baseline": "4.3.2",
   "conventions": {
     "money": "BIGINT minor units; never float; currency char(3) on every monetary aggregate",
@@ -223,13 +223,17 @@
     "ddlFiles": [
       "contracts/sql/0001_foundation.sql",
       "contracts/sql/0002_price_payment_policy.sql",
-      "contracts/sql/0003_operations_domain.sql"
+      "contracts/sql/0003_operations_domain.sql",
+      "contracts/sql/0004_tenant_rls.sql"
     ],
     "executedOn": "PostgreSQL 18.4 empty test database auterra_d0_schema_test",
     "exitCode": 0,
-    "createdBaseTables": 29,
     "auditAppendOnlyTriggerRejectsUpdate": true,
     "productDatabaseChanged": false,
-    "coverageComplete": false
+    "coverageComplete": false,
+    "rlsPolicies": 16,
+    "rlsForceEnabledTables": 16,
+    "rlsFailClosedWithoutTenant": true,
+    "createdBaseTables": 30
   }
 }
