@@ -39,6 +39,15 @@ CREATE TABLE IF NOT EXISTS core_inbox (
     PRIMARY KEY (consumer, message_id)
 );
 
+CREATE TABLE IF NOT EXISTS core_idempotency (
+    scope varchar(64) NOT NULL,
+    idem_key varchar(128) NOT NULL,
+    request_hash varchar(128) NOT NULL,
+    response jsonb,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (scope, idem_key)
+);
+
 -- Synthetic ERP authority used only for G2-A contract tests. Never connected to real 1C.
 CREATE TABLE IF NOT EXISTS synthetic_erp_reservation (
     id uuid PRIMARY KEY,

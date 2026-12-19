@@ -20,6 +20,8 @@ Implemented and tested against a real PostgreSQL 18.4 database:
   only the worker holding the claim can acknowledge it.
 - `InboxService.processOnce` — duplicate delivery of the same `(consumer, message_id)` causes one
   local effect; the effect and the inbox marker share a transaction.
+- `IdempotencyService.execute` — scope-isolated `(scope, key)` with request-hash conflict detection;
+  replay returns the canonical stored JSON response, concurrent same-key action runs once.
 
 ## Run integration tests
 
@@ -33,5 +35,5 @@ $env:AUTERRA_TEST_DB_PASSWORD='<local-lab-password>'
 mvn -q test
 ```
 
-Verified on 19.12.2026: **9 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
+Verified on 19.12.2026: **12 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
 Evidence: [surefire report](../../artifacts/g2a/core-foundation/).

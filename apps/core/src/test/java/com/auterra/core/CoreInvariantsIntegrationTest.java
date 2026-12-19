@@ -30,10 +30,11 @@ class CoreInvariantsIntegrationTest {
     @Autowired SyntheticErpAdapter erp;
     @Autowired OutboxService outbox;
     @Autowired InboxService inbox;
+    @Autowired IdempotencyService idempotency;
 
     @BeforeEach
     void clean() {
-        jdbc.execute("truncate table synthetic_erp_reservation, core_inbox, core_outbox, core_order, core_credit_account, core_approval");
+        jdbc.execute("truncate table synthetic_erp_reservation, core_inbox, core_outbox, core_order, core_credit_account, core_approval, core_idempotency");
     }
 
     private UUID newApproval() {
@@ -171,5 +172,43 @@ class CoreInvariantsIntegrationTest {
         assertFalse(inbox.processOnce("projection", "message-1", effects::incrementAndGet));
         assertEquals(1, effects.get());
         assertEquals(1, jdbc.queryForObject("select count(*) from core_inbox", Integer.class));
+    }
+
+    @Test
+    void idempotencyKeyReplayReturnsStoredResponseWithoutRerun() {
+        AtomicInteger calls = new AtomicInteger();
+        String key = "cmd-" + UUID.randomUUID();
+        String a = idempotency.execute("sales", key, "hash-A", () -> { calls.incrementAndGet(); return "{\"ok\":true}"; });
+        String b = idempotency.execute("sales", key, "hash-A", () -> { calls.incrementAndGet(); return "{\"ok\":true}"; });
+        assertEquals(a, b);
+        assertEquals(1, calls.get());
+        assertEquals(1, jdbc.queryForObject("select count(*) from core_idempotency", Integer.class));
+    }
+
+    @Test
+    void idempotencyKeyReuseWithDifferentRequestHashIsRejected() {
+        AtomicInteger calls = new AtomicInteger();
+        String key = "cmd-" + UUID.randomUUID();
+        idempotency.execute("sales", key, "hash-A", () -> { calls.incrementAndGet(); return "{\"ok\":true}"; });
+        assertThrows(IllegalStateException.class,
+            () -> idempotency.execute("sales", key, "hash-B", () -> { calls.incrementAndGet(); return "{\"ok\":true}"; }));
+        assertEquals(1, calls.get());
+    }
+
+    @Test
+    void concurrentSameIdempotencyKeyRunsActionOnce() throws Exception {
+        AtomicInteger calls = new AtomicInteger();
+        String key = "cmd-concurrent-" + UUID.randomUUID();
+        CyclicBarrier barrier = new CyclicBarrier(2);
+        Callable<String> task = () -> { barrier.await(); return idempotency.execute("sales", key, "hash-A", () -> { calls.incrementAndGet(); return "{\"ok\":true}"; }); };
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        String a; String b;
+        try {
+            Future<String> fa = pool.submit(task); Future<String> fb = pool.submit(task);
+            a = fa.get(); b = fb.get();
+        } finally { pool.shutdownNow(); }
+        assertEquals(a, b);
+        assertEquals(1, calls.get());
+        assertEquals(1, jdbc.queryForObject("select count(*) from core_idempotency", Integer.class));
     }
 }
