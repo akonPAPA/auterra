@@ -1,0 +1,116 @@
+{
+  "cwd": "C:\\auterra\\.work\\n8n-native",
+  "node": "v24.17.0",
+  "results": [
+    {
+      "name": "sqlite3",
+      "ok": true,
+      "detail": {
+        "id": 42,
+        "v": "ok"
+      }
+    },
+    {
+      "name": "isolated-vm",
+      "ok": true,
+      "detail": 42
+    },
+    {
+      "name": "@parcel/watcher",
+      "ok": true,
+      "detail": {
+        "exports": [
+          "writeSnapshot",
+          "getEventsSince",
+          "subscribe",
+          "unsubscribe"
+        ]
+      }
+    },
+    {
+      "name": "msgpackr-extract",
+      "ok": true,
+      "detail": {
+        "exports": []
+      }
+    },
+    {
+      "name": "@sentry/node-cpu-profiler",
+      "ok": true,
+      "detail": [
+        "PrivateCpuProfilerBindings",
+        "CpuProfilerBindings",
+        "importCppBindingsModule",
+        "ProfileFormat"
+      ]
+    },
+    {
+      "name": "@sentry/node-native-stacktrace",
+      "ok": true,
+      "detail": [
+        "registerThread",
+        "threadPoll",
+        "captureStackTrace",
+        "getThreadsLastSeen"
+      ]
+    },
+    {
+      "name": "oracledb",
+      "ok": true,
+      "detail": {
+        "version": "6.10.0"
+      }
+    },
+    {
+      "name": "protobufjs",
+      "ok": true,
+      "detail": {
+        "version": "loaded",
+        "keys": [
+          "build",
+          "Writer",
+          "BufferWriter",
+          "Reader",
+          "BufferReader"
+        ]
+      }
+    },
+    {
+      "name": "ssh2",
+      "ok": true,
+      "detail": {
+        "exports": [
+          "AgentProtocol",
+          "BaseAgent",
+          "createAgent",
+          "Client",
+          "CygwinAgent",
+          "HTTPAgent",
+          "HTTPSAgent",
+          "OpenSSHAgent"
+        ]
+      }
+    },
+    {
+      "name": "cpu-features",
+      "ok": false,
+      "error": "Cannot find module '../build/Release/cpufeatures.node'\nRequire stack:\n- C:\\auterra\\.work\\n8n-native\\node_modules\\cpu-features\\lib\\index.js\n- C:\\auterra\\.work\\n8n-native\\native-smoke.cjs"
+    },
+    {
+      "name": "@confluentinc/kafka-javascript",
+      "ok": true,
+      "detail": {
+        "exports": [
+          "Consumer",
+          "Producer",
+          "HighLevelProducer",
+          "AdminClient",
+          "KafkaConsumer",
+          "createReadStream",
+          "createWriteStream",
+          "CODES"
+        ]
+      }
+    }
+  ]
+}

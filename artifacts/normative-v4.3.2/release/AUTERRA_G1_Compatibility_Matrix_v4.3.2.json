@@ -1,0 +1,295 @@
+{
+  "version": "4.3.2",
+  "gate": "PARTIAL_NOT_ACCEPTED",
+  "date": "2026-12-19",
+  "counts": {
+    "LAB_PASS": 14,
+    "BLOCKED": 11,
+    "PARTIAL_FAIL": 2,
+    "NOT_RUN": 2,
+    "ARTIFACT_ONLY": 1,
+    "PARTIAL_PASS": 2,
+    "BLOCKED_RD": 1,
+    "EXCLUDED": 1,
+    "OPTIONAL_DISABLED": 4
+  },
+  "components": [
+    {
+      "id": "OS01",
+      "status": "LAB_PASS",
+      "evidence": "Medusa 2.25.0 install, db:migrate PG17.4, health OK with Valkey; native complete no key HTTP400, installed source calls completeCartWorkflow; earlier ts-node/TS/serviceName failures fixed; v4.3.2 patched audit zero, peer/SBOM/migrate/health PASS without Valkey on patched build; Core route bypass regression pending | v4.3.2 repository regression: real Medusa cart/quote/integration 5/5, typecheck PASS, native store complete with valid publishable key returned 409; audit 0.",
+      "remaining": "Valid-key direct bypass negative against own Core bridge, checkout reservation/fulfillment projection and payment; security fixes and digest.; SCA 1 high / SBOM peer inconsistency requires remediation. | v4.3.2 remaining: production security review/signoff, live payment and official Linux Redis/Valkey deployment.",
+      "production_accepted": false,
+      "security_status": "LAB_NPM_AUDIT_0_POINT_IN_TIME_PENDING_PRODUCTION_SIGNOFF"
+    },
+    {
+      "id": "OS02",
+      "status": "LAB_PASS",
+      "evidence": "patched audit zero, PostgreSQL import and execute result 42 PASS; npm ls and SBOM FAIL; disable | v4.3.2: rebuilt strict candidate npm ls 0 problems, CycloneDX SBOM PASS, PG18.4 migrations+workflow 42; native addons incl Kafka official prebuilt require PASS.",
+      "remaining": "Core adapter integration in production, real webhook/signed tickets/outbox replay/wait-resume, Kafka broker connectivity, egress/node deny, full runtime/security review and SUL signoff.",
+      "production_accepted": false,
+      "security_status": "LAB_NPM_AUDIT_0_POINT_IN_TIME_PENDING_PRODUCTION_SIGNOFF"
+    },
+    {
+      "id": "OS03",
+      "status": "BLOCKED",
+      "evidence": "Operant Maven test three retries; central curl 200 but Java trust/proxy PKIX/refused, parent not resolved; no compile; loopback verified-HTTPS mirror reached parent and BOM downloads, full Maven build still not demonstrated; mirror attempt timed out (124) during BOM resolution, no build.",
+      "remaining": "Approved CA/reproducible Maven build and selected slice tests, right to reuse; no whole proprietary copy.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS04",
+      "status": "PARTIAL_FAIL",
+      "evidence": "Prior actual legacy MCP mock/protocol fails with missing mcp.server.mcpserver; new PG14 synthetic UUID→commit→lost ACK reconciliation pass",
+      "remaining": "Native 1C test clone and BSL HTTP adapter; metadata, GUIDs, native reserve/post/cancel transaction; no direct SQL.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS05",
+      "status": "NOT_RUN",
+      "evidence": "Private auto addon ownership/scope not verified, no runtime",
+      "remaining": "required only compatible approved parser/validation slice; build against actual Odoo only if needed, otherwise rewrite owned requirements.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS06",
+      "status": "BLOCKED",
+      "evidence": "No Clefio source checkout/current team policy or managed endpoints in lab",
+      "remaining": "Windows/macOS actual client, corporate sync/enforced ACL and egress, local Qwen API, consent and cloud fallback gate.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS07",
+      "status": "LAB_PASS",
+      "evidence": "PG17.4 17 real lab checks inc pg_trgm; vector and postgis CREATE EXTENSION fail extension unavailable; later pgvector Debian 0.8.0 installed inside lab PG17.4, vector HNSW index and distance result verified; not production candidate v1.0.0",
+      "remaining": "Test approved current pgvector (0.8.0 old; use supported patched pin), current PG security patch, ANN ACL and mixed workloads; native 1C not implied.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS08",
+      "status": "LAB_PASS",
+      "evidence": "Keycloak26.8.3 + PG17.4 9 checks incl PKCE S256 correct/wrong verifier/code replay/direct grant disabled/admin logout refresh deny",
+      "remaining": "Real TLS/PKCE browser, WebAuthn/TOTP step-up, actual device binding, Core epoch and audience under production tenancy; previous HTTP lab cookie explicitly loopback.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS09",
+      "status": "ARTIFACT_ONLY",
+      "evidence": "cloudflared 2026.5.0 binary fetched, --version executed",
+      "remaining": "Named tunnel/domain/auth, public route allowlist only, outage.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS10",
+      "status": "BLOCKED",
+      "evidence": "No AP/switch/EAP/RADIUS deployment or physical test",
+      "remaining": "Actual VLAN/AP switch inventory, FreeRADIUS and EAP-TLS, guest isolation.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS11",
+      "status": "LAB_PASS",
+      "evidence": "restic 0.18.0 encrypted local repo file backup/verify/restore plus clean-shutdown actual PG17.4 cluster restored, decimal 38103.55 verified",
+      "remaining": "pgBackRest/WAL PITR and native 1C, independent encrypted cloud backup/keys and full host DR/RTO.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS12",
+      "status": "LAB_PASS",
+      "evidence": "Vite7.2.2 React19.2.0 UI build with RGL2.1, TanStack Table/Query, dnd-kit, ECharts6; exact lock; bundle 2.65MB warning; shadcn not built",
+      "remaining": "Browser UI interaction/accessibility, managed browser compatibility, layout data guard, actual shadcn code provenance and bundle splitting.",
+      "production_accepted": false,
+      "security_status": "UI candidate patched ECharts6.1.0 MapLibre5.24.2 Vite7.3.8 dev; rebuilt, full npm audit 0, SBOM generated. Browser/production pending."
+    },
+    {
+      "id": "OS13",
+      "status": "LAB_PASS",
+      "evidence": "@xyflow/react 12.10.0 actual composite Vite build",
+      "remaining": "Visual editor interactions/canonical compiler and deny paths, actual n8n template import.",
+      "production_accepted": false,
+      "security_status": "UI candidate patched ECharts6.1.0 MapLibre5.24.2 Vite7.3.8 dev; rebuilt, full npm audit 0, SBOM generated. Browser/production pending."
+    },
+    {
+      "id": "OS14",
+      "status": "PARTIAL_PASS",
+      "evidence": "Previous openpyxl roundtrip actual; Docling/PaddleOCR not installed/tested",
+      "remaining": "Bounded sandbox OCR/parser and file quarantine, malformed archive/CPU limits, locale.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS15",
+      "status": "LAB_PASS",
+      "evidence": "aiogram 3.22.0 installed and actual Dispatcher route + mocked SendMessage transport",
+      "remaining": "Telegram API token/binding, real group/private delivery, signature and redaction, timeout/dedup.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS16",
+      "status": "BLOCKED",
+      "evidence": "OpenIntegrations source contract only; no native 1C host/config/BSL tool",
+      "remaining": "Native BSL extension compile/runtime and permission; prove supported exact API.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS17",
+      "status": "BLOCKED",
+      "evidence": "No target GPU/CUDA/model artifact, model/runtime not pinned",
+      "remaining": "Target 5060Ti, artifact license/model revision, SGLang or vLLM choice, quality/VRAM/mixed load.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS18",
+      "status": "BLOCKED_RD",
+      "evidence": "No GPU/PRC benchmark/artifact",
+      "remaining": "Independent R&D suite; no production dependency or speed claim.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS19",
+      "status": "LAB_PASS",
+      "evidence": "Prior zstd 0.25 verified round trip and corruption detection",
+      "remaining": "Actual retention/backup compression throughput/restore.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS20",
+      "status": "PARTIAL_PASS",
+      "evidence": "Python, libpq test harness, npm/Vite/actual PG, Java tested attempts; Playwright package present but browser missing; Testcontainers/Trivy/JUnit not run | v4.3.2: Java 21 Spring Boot 3.5.15 G2-A foundation tests 19/19 on real PostgreSQL 18.4.",
+      "remaining": "Pin/actual test suite, SBOM/CVE scan exact locked release; Docker absent.",
+      "production_accepted": false,
+      "security_status": "npm SCA performed for three candidate locks; no complete all-dependency scan"
+    },
+    {
+      "id": "OS21",
+      "status": "EXCLUDED",
+      "evidence": "Not selected as whole suite; no runtime required",
+      "remaining": "No dependency reintroduced without ADR and clearance.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS22",
+      "status": "LAB_PASS",
+      "evidence": "Valkey8.1.0 source build, PING and actual BullMQ queue+worker result42; Medusa health with event_bus config | v4.3.2 additional Windows lab probe: temporary Valkey 8.0.14 compatible server; Medusa cache/event/workflow/locking connected, health 200 (third-party binary, lab only).",
+      "remaining": "Redis protocol polling/reconnect/replay/queue durability/production support and version security scan.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS23",
+      "status": "OPTIONAL_DISABLED",
+      "evidence": "WireGuard alternate, not mandatory because OpenVPN baseline",
+      "remaining": "Only if chosen, actual route/device revocation; avoid duplicate VPN.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS24",
+      "status": "BLOCKED",
+      "evidence": "No Cloudflare account/tenant access granted for G1 lab",
+      "remaining": "If selected actual client device posture and route, licensing and revocation; not substitute for Core auth.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS25",
+      "status": "BLOCKED",
+      "evidence": "No existing CA/device inventory/renewal policy; step-ca not run",
+      "remaining": "CA certificate chain, issue/renew/CRL, secure key escrow and trust.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS26",
+      "status": "BLOCKED",
+      "evidence": "No managed device/osquery installed",
+      "remaining": "Actual Win/macOS query and inventory permission, no claim posture enforcement alone.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS27",
+      "status": "OPTIONAL_DISABLED",
+      "evidence": "Fleet optional product not installed; tier and rights TBD",
+      "remaining": "If selected verify policy features and license plus real endpoints.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS28",
+      "status": "BLOCKED",
+      "evidence": "No Windows/macOS endpoints, OS edition, native control policy",
+      "remaining": "Real App Control/BitLocker/FileVault, download and egress bypass negative tests.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS29",
+      "status": "LAB_PASS",
+      "evidence": "Traccar6.9.0 actual portable server H2, REST user/device, simulated OsmAnd HTTP position 200, retrieved coordinates; Linux installer required privileges so portable package used",
+      "remaining": "Postgres stack exact release and WS, truck device model/SIM/credential/protocol, field GPS actual.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS30",
+      "status": "LAB_PASS",
+      "evidence": "MapLibre GL JS5.10.0 in composite Vite build",
+      "remaining": "Real browser WebGL, licensed tiles/geocode provider and map scope, offline fallback.",
+      "production_accepted": false,
+      "security_status": "UI candidate patched ECharts6.1.0 MapLibre5.24.2 Vite7.3.8 dev; rebuilt, full npm audit 0, SBOM generated. Browser/production pending."
+    },
+    {
+      "id": "OS31",
+      "status": "LAB_PASS",
+      "evidence": "PostGIS 3.5.2 actual extension loaded on isolated PG17.4; ST_DWithin true; Debian package and private lab alternatives registration (initial failures retained)",
+      "remaining": "Approved patched Ubuntu build, spatial index and scoped fleet geofence/accuracy tests; no physical GPS proof.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS32",
+      "status": "OPTIONAL_DISABLED",
+      "evidence": "2GIS not selected as mandatory; no contract/API keys",
+      "remaining": "Select provider/mapping license, live test if enabled.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS33",
+      "status": "BLOCKED",
+      "evidence": "No VPN server, CA, network/hardware credentials; OpenVPN not run",
+      "remaining": "Real username/password+MFA+cert, session kill, device compliance and VLAN scopes.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS34",
+      "status": "LAB_PASS",
+      "evidence": "AdGuardHome0.107.60 actual binary local DNS rewrite 192.0.2.10; first missing work dir fixed",
+      "remaining": "Actual filter subscriptions/content policy/DoH bypass, endpoint egress and approved exceptions.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS35",
+      "status": "BLOCKED",
+      "evidence": "uBlock Origin Lite not run, no supported managed browsers available",
+      "remaining": "Browser policy force-install, ad/content distinction and exceptions.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS36",
+      "status": "NOT_RUN",
+      "evidence": "ClamAV not installed and signatures not verified",
+      "remaining": "Isolated scan/quarantine EICAR test with current signed database; no upload production file.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS37",
+      "status": "OPTIONAL_DISABLED",
+      "evidence": "OSRM not selected; no regional graph/tiles/runtime",
+      "remaining": "If selected route data license, coverage and correctness, real addresses approved.",
+      "production_accepted": false
+    },
+    {
+      "id": "OS38",
+      "status": "PARTIAL_FAIL",
+      "evidence": "Earlier 68 demo fixture/VM calls passed; insecure profile switching/idempotency/self-approval; not production",
+      "remaining": "Reuse UI design/safe isolated components only after rights+SBOM, reimplement traditional auth/business state.",
+      "production_accepted": false
+    }
+  ],
+  "release_update": {
+    "date": "2026-12-19",
+    "b37": "CLOSED_LAB_GATE",
+    "caveat": "gate remains PARTIAL_NOT_ACCEPTED; production acceptance is separate and not granted"
+  }
+}

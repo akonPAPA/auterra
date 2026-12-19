@@ -273,5 +273,13 @@
     },
     "repositoryAuditNote": "Current workspace root npm audit is 0 after remediation; 25 unit, 5 integration and typecheck passed after change. Production security review is still separate."
   },
-  "updatedAt": "2026-12-19T11:23:15.716Z"
+  "updatedAt": "2026-12-19T12:21:04.270Z",
+  "normativeRelease": {
+    "version": "4.3.2",
+    "status": "COMPLETE_NORMATIVE_RELEASE_WITH_EXPLICIT_LIMITS",
+    "source": "AUTERRA_Design_and_G1_Remediation_v4.3.1.zip (83/83 SHA-256 verified)",
+    "path": "artifacts/normative-v4.3.2/release",
+    "b37RegistryStatus": "REMEDIATED_IN_LAB_PENDING_PRODUCTION_ACCEPTANCE",
+    "b01ToB36": "inherited; no independent re-execution claimed"
+  }
 }

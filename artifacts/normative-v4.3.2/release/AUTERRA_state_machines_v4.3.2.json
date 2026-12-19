@@ -1,0 +1,6148 @@
+{
+  "version": "4.3.2",
+  "semantics": "Missing edge denied; matching edge conditional on current evidence/auth/version; terminal means normal lifecycle complete, explicit authorized transition if declared. Multiple targets selected by evidence not arbitrary client.",
+  "aggregates": [
+    {
+      "aggregate": "device",
+      "owner": "workplace",
+      "states": [
+        "NEW",
+        "ENROLL_PENDING",
+        "POLICY_PENDING",
+        "COMPLIANT",
+        "NONCOMPLIANT",
+        "QUARANTINED",
+        "LOST",
+        "REVOKED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "REVOKED"
+      ],
+      "scenario_ids": [
+        "SC01",
+        "SC02",
+        "SC03",
+        "SC138",
+        "SC139",
+        "SC160",
+        "SC161",
+        "SC163",
+        "SC166",
+        "SC167",
+        "SC172",
+        "SC60",
+        "SC78",
+        "SC79",
+        "SC80",
+        "SC81"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "start_enroll",
+          "to_states": [
+            "ENROLL_PENDING"
+          ],
+          "guard": "IT + SSO employee; asset and nonce current",
+          "event": "device.enrollment_requested"
+        },
+        {
+          "from_states": [
+            "ENROLL_PENDING"
+          ],
+          "action": "issue_cert",
+          "to_states": [
+            "POLICY_PENDING"
+          ],
+          "guard": "CA confirms unique device certificate and proof of possession",
+          "event": "device.cert_issued"
+        },
+        {
+          "from_states": [
+            "POLICY_PENDING",
+            "NONCOMPLIANT",
+            "COMPLIANT"
+          ],
+          "action": "evaluate_pass",
+          "to_states": [
+            "COMPLIANT"
+          ],
+          "guard": "verified current native policy receipt and fresh posture all required controls",
+          "event": "device.compliant"
+        },
+        {
+          "from_states": [
+            "POLICY_PENDING",
+            "COMPLIANT",
+            "NONCOMPLIANT"
+          ],
+          "action": "evaluate_fail",
+          "to_states": [
+            "NONCOMPLIANT"
+          ],
+          "guard": "missing/unsupported/stale requirement; fence restricted access",
+          "event": "device.noncompliant"
+        },
+        {
+          "from_states": [
+            "ENROLL_PENDING",
+            "POLICY_PENDING",
+            "COMPLIANT",
+            "NONCOMPLIANT"
+          ],
+          "action": "quarantine",
+          "to_states": [
+            "QUARANTINED"
+          ],
+          "guard": "security grant/incident, revoke protected session",
+          "event": "device.quarantined"
+        },
+        {
+          "from_states": [
+            "COMPLIANT",
+            "POLICY_PENDING",
+            "NONCOMPLIANT",
+            "QUARANTINED"
+          ],
+          "action": "report_lost",
+          "to_states": [
+            "LOST"
+          ],
+          "guard": "authorized IT incident; revoke device epoch and cert/peer",
+          "event": "device.lost"
+        },
+        {
+          "from_states": [
+            "QUARANTINED"
+          ],
+          "action": "remediate",
+          "to_states": [
+            "POLICY_PENDING"
+          ],
+          "guard": "authorized IT approves tested remediation; current cert valid",
+          "event": "device.remediation_started"
+        },
+        {
+          "from_states": [
+            "NEW",
+            "ENROLL_PENDING",
+            "POLICY_PENDING",
+            "COMPLIANT",
+            "NONCOMPLIANT",
+            "QUARANTINED",
+            "LOST"
+          ],
+          "action": "revoke",
+          "to_states": [
+            "REVOKED"
+          ],
+          "guard": "authorized IT/expiry/offboard; irreversible old device identity, new enrollment if returned",
+          "event": "device.revoked"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A01",
+        "A20",
+        "A22",
+        "A23"
+      ]
+    },
+    {
+      "aggregate": "policy_revision",
+      "owner": "settings",
+      "states": [
+        "DRAFT",
+        "VALIDATED",
+        "PILOT",
+        "APPROVED",
+        "ACTIVE",
+        "SUPERSEDED",
+        "REJECTED"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "SUPERSEDED",
+        "REJECTED"
+      ],
+      "scenario_ids": [
+        "SC04",
+        "SC138",
+        "SC139",
+        "SC160",
+        "SC161",
+        "SC163",
+        "SC166",
+        "SC167",
+        "SC172",
+        "SC79"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "DRAFT"
+          ],
+          "action": "validate",
+          "to_states": [
+            "VALIDATED"
+          ],
+          "guard": "schema, scope and rules complete; fixture validation no effects",
+          "event": "policy.validated"
+        },
+        {
+          "from_states": [
+            "VALIDATED"
+          ],
+          "action": "pilot",
+          "to_states": [
+            "PILOT"
+          ],
+          "guard": "isolated pilot only, approved cohort/rollback",
+          "event": "policy.pilot_started"
+        },
+        {
+          "from_states": [
+            "VALIDATED",
+            "PILOT"
+          ],
+          "action": "approve",
+          "to_states": [
+            "APPROVED"
+          ],
+          "guard": "independent authorized reviewer, exact hash/version and test evidence",
+          "event": "policy.approved"
+        },
+        {
+          "from_states": [
+            "APPROVED"
+          ],
+          "action": "activate",
+          "to_states": [
+            "ACTIVE"
+          ],
+          "guard": "effective time, gates, policy epoch lock; supersede old version atomically",
+          "event": "policies.activated"
+        },
+        {
+          "from_states": [
+            "ACTIVE"
+          ],
+          "action": "supersede",
+          "to_states": [
+            "SUPERSEDED"
+          ],
+          "guard": "new approved revision atomically active",
+          "event": "policy.superseded"
+        },
+        {
+          "from_states": [
+            "DRAFT",
+            "VALIDATED",
+            "PILOT",
+            "APPROVED"
+          ],
+          "action": "reject",
+          "to_states": [
+            "REJECTED"
+          ],
+          "guard": "authorized decision logged; no live effect",
+          "event": "policy.rejected"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A01",
+        "A20",
+        "A22",
+        "A23"
+      ]
+    },
+    {
+      "aggregate": "export",
+      "owner": "workplace",
+      "states": [
+        "REQUESTED",
+        "APPROVED",
+        "PREPARING",
+        "READY",
+        "CONSUMED",
+        "EXPIRED",
+        "REVOKED",
+        "FAILED"
+      ],
+      "initial": "REQUESTED",
+      "terminal": [
+        "CONSUMED",
+        "EXPIRED",
+        "REVOKED"
+      ],
+      "scenario_ids": [
+        "SC139",
+        "SC142",
+        "SC153",
+        "SC154",
+        "SC155",
+        "SC160",
+        "SC161",
+        "SC162",
+        "SC163",
+        "SC172",
+        "SC44",
+        "SC82",
+        "SC83"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "REQUESTED"
+          ],
+          "action": "approve",
+          "to_states": [
+            "APPROVED"
+          ],
+          "guard": "current device and field scope, classification allows, exact query+approval required",
+          "event": "export.approved"
+        },
+        {
+          "from_states": [
+            "APPROVED"
+          ],
+          "action": "prepare",
+          "to_states": [
+            "PREPARING"
+          ],
+          "guard": "recheck current grant and max rows/columns; job lease",
+          "event": "export.preparing"
+        },
+        {
+          "from_states": [
+            "PREPARING"
+          ],
+          "action": "publish",
+          "to_states": [
+            "READY"
+          ],
+          "guard": "safe encrypted artifact, watermark checksum, no static URL",
+          "event": "export.ready"
+        },
+        {
+          "from_states": [
+            "READY"
+          ],
+          "action": "consume",
+          "to_states": [
+            "CONSUMED"
+          ],
+          "guard": "same actor/device/epoch and unexpired single-use token; record delivery attempt",
+          "event": "export.consumed"
+        },
+        {
+          "from_states": [
+            "REQUESTED",
+            "APPROVED",
+            "PREPARING",
+            "READY"
+          ],
+          "action": "expire",
+          "to_states": [
+            "EXPIRED"
+          ],
+          "guard": "server expiry time; deny token",
+          "event": "export.expired"
+        },
+        {
+          "from_states": [
+            "REQUESTED",
+            "APPROVED",
+            "PREPARING",
+            "READY",
+            "FAILED"
+          ],
+          "action": "revoke",
+          "to_states": [
+            "REVOKED"
+          ],
+          "guard": "grant/device/policy revoke or approved cancel; no further access",
+          "event": "export.revoked"
+        },
+        {
+          "from_states": [
+            "PREPARING",
+            "READY"
+          ],
+          "action": "fail",
+          "to_states": [
+            "FAILED"
+          ],
+          "guard": "parser/storage/network failure; no accessible artifact",
+          "event": "export.failed"
+        },
+        {
+          "from_states": [
+            "FAILED"
+          ],
+          "action": "retry",
+          "to_states": [
+            "APPROVED"
+          ],
+          "guard": "same approved request/hash still valid, no extra scope; reauthorize, new artifact operation",
+          "event": "export.retry_requested"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A13",
+        "A14",
+        "A20",
+        "A21",
+        "A23"
+      ]
+    },
+    {
+      "aggregate": "lead",
+      "owner": "crm",
+      "states": [
+        "NEW",
+        "QUALIFIED",
+        "QUOTED",
+        "WON",
+        "LOST"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "WON",
+        "LOST"
+      ],
+      "scenario_ids": [
+        "SC10",
+        "SC11",
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC15",
+        "SC150",
+        "SC162",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "qualify",
+          "to_states": [
+            "QUALIFIED"
+          ],
+          "guard": "assigned sales; recorded demand/contact/owner",
+          "event": "crm.lead_changed"
+        },
+        {
+          "from_states": [
+            "QUALIFIED"
+          ],
+          "action": "quote",
+          "to_states": [
+            "QUOTED"
+          ],
+          "guard": "accepted current quote ref and price proof",
+          "event": "crm.lead_changed"
+        },
+        {
+          "from_states": [
+            "QUOTED"
+          ],
+          "action": "revise",
+          "to_states": [
+            "QUOTED"
+          ],
+          "guard": "new quote revision; no old consent reuse",
+          "event": "crm.lead_changed"
+        },
+        {
+          "from_states": [
+            "QUOTED"
+          ],
+          "action": "win",
+          "to_states": [
+            "WON"
+          ],
+          "guard": "linked confirmed order from Core/ERP",
+          "event": "crm.lead_changed"
+        },
+        {
+          "from_states": [
+            "NEW",
+            "QUALIFIED",
+            "QUOTED"
+          ],
+          "action": "lose",
+          "to_states": [
+            "LOST"
+          ],
+          "guard": "human reason; no confirmed order silently canceled",
+          "event": "crm.lead_changed"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A07",
+        "A11"
+      ]
+    },
+    {
+      "aggregate": "ticket",
+      "owner": "crm",
+      "states": [
+        "OPEN",
+        "ASSIGNED",
+        "WAITING",
+        "RESOLVED",
+        "CLOSED",
+        "REOPENED"
+      ],
+      "initial": "OPEN",
+      "terminal": [
+        "CLOSED"
+      ],
+      "scenario_ids": [
+        "SC158",
+        "SC166",
+        "SC31"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "OPEN",
+            "REOPENED"
+          ],
+          "action": "assign",
+          "to_states": [
+            "ASSIGNED"
+          ],
+          "guard": "eligible assignee scope and expected version",
+          "event": "support.ticket_changed"
+        },
+        {
+          "from_states": [
+            "ASSIGNED"
+          ],
+          "action": "wait",
+          "to_states": [
+            "WAITING"
+          ],
+          "guard": "reason + permitted SLA pause policy, customer/supplier response needed",
+          "event": "support.ticket_changed"
+        },
+        {
+          "from_states": [
+            "WAITING"
+          ],
+          "action": "resume",
+          "to_states": [
+            "ASSIGNED"
+          ],
+          "guard": "verified response or scheduled review; resume SLA per calendar",
+          "event": "support.ticket_changed"
+        },
+        {
+          "from_states": [
+            "ASSIGNED",
+            "WAITING"
+          ],
+          "action": "resolve",
+          "to_states": [
+            "RESOLVED"
+          ],
+          "guard": "authorized owner evidence, outcome code",
+          "event": "support.ticket_changed"
+        },
+        {
+          "from_states": [
+            "RESOLVED"
+          ],
+          "action": "close",
+          "to_states": [
+            "CLOSED"
+          ],
+          "guard": "closure policy/reviewer, no open critical blocker",
+          "event": "support.ticket_changed"
+        },
+        {
+          "from_states": [
+            "RESOLVED",
+            "CLOSED"
+          ],
+          "action": "reopen",
+          "to_states": [
+            "REOPENED"
+          ],
+          "guard": "new reason, preserve prior history, reassign",
+          "event": "support.ticket_changed"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A07",
+        "A18"
+      ]
+    },
+    {
+      "aggregate": "quote",
+      "owner": "sales",
+      "states": [
+        "DRAFT",
+        "OFFERED",
+        "ACCEPTED",
+        "SUPERSEDED",
+        "EXPIRED",
+        "WITHDRAWN"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "SUPERSEDED",
+        "EXPIRED",
+        "WITHDRAWN"
+      ],
+      "scenario_ids": [
+        "SC11",
+        "SC12",
+        "SC13",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC150",
+        "SC169",
+        "SC173",
+        "SC18"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "DRAFT"
+          ],
+          "action": "offer",
+          "to_states": [
+            "OFFERED"
+          ],
+          "guard": "approved current price/tax/discount/validity; immutable revision",
+          "event": "quote.offered"
+        },
+        {
+          "from_states": [
+            "OFFERED"
+          ],
+          "action": "accept",
+          "to_states": [
+            "ACCEPTED"
+          ],
+          "guard": "customer consent exact version, not expired/current rule",
+          "event": "quote.accepted"
+        },
+        {
+          "from_states": [
+            "DRAFT",
+            "OFFERED",
+            "ACCEPTED"
+          ],
+          "action": "replace",
+          "to_states": [
+            "SUPERSEDED"
+          ],
+          "guard": "new version after repricing; no modification of original",
+          "event": "quote.repriced"
+        },
+        {
+          "from_states": [
+            "OFFERED",
+            "ACCEPTED"
+          ],
+          "action": "expire",
+          "to_states": [
+            "EXPIRED"
+          ],
+          "guard": "server expiry and no applicable finalization; historical record preserved",
+          "event": "quote.expired"
+        },
+        {
+          "from_states": [
+            "DRAFT",
+            "OFFERED",
+            "ACCEPTED"
+          ],
+          "action": "withdraw",
+          "to_states": [
+            "WITHDRAWN"
+          ],
+          "guard": "authorized reason; existing order independent",
+          "event": "quote.withdrawn"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A04",
+        "A05",
+        "A06",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "aggregate": "order_commercial",
+      "owner": "sales",
+      "states": [
+        "DRAFT",
+        "ACCEPTED",
+        "CANCEL_REQUESTED",
+        "CANCELLED",
+        "COMPLETED"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "CANCELLED",
+        "COMPLETED"
+      ],
+      "scenario_ids": [
+        "SC13",
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC14",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC15",
+        "SC150",
+        "SC151",
+        "SC162",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC18",
+        "SC24",
+        "SC25"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "DRAFT"
+          ],
+          "action": "accept_order",
+          "to_states": [
+            "ACCEPTED"
+          ],
+          "guard": "quote consent, term and Core validation; do not claim reserve yet",
+          "event": "order.accepted"
+        },
+        {
+          "from_states": [
+            "DRAFT",
+            "ACCEPTED"
+          ],
+          "action": "request_cancel",
+          "to_states": [
+            "CANCEL_REQUESTED"
+          ],
+          "guard": "owner/sales; stop new shipment/payment permits, reconcile in-flight",
+          "event": "order.cancel_requested"
+        },
+        {
+          "from_states": [
+            "CANCEL_REQUESTED"
+          ],
+          "action": "confirm_cancel",
+          "to_states": [
+            "CANCELLED"
+          ],
+          "guard": "cancellation_plan COMPLETED; not claim financial settled",
+          "event": "order.cancelled"
+        },
+        {
+          "from_states": [
+            "ACCEPTED"
+          ],
+          "action": "complete",
+          "to_states": [
+            "COMPLETED"
+          ],
+          "guard": "verified fulfillment; financial closure independent incl authorized credit/COD",
+          "event": "order.completed"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A08",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "aggregate": "reservation",
+      "owner": "inventory",
+      "states": [
+        "NOT_REQUESTED",
+        "PENDING",
+        "CONFIRMED",
+        "PARTIAL_AWAIT_CONSENT",
+        "PARTIAL",
+        "EXTEND_PENDING",
+        "RELEASE_PENDING",
+        "RELEASED",
+        "EXPIRED",
+        "REJECTED",
+        "UNKNOWN"
+      ],
+      "initial": "NOT_REQUESTED",
+      "terminal": [
+        "RELEASED",
+        "EXPIRED",
+        "REJECTED"
+      ],
+      "scenario_ids": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC15",
+        "SC150",
+        "SC151",
+        "SC16",
+        "SC162",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC18",
+        "SC24",
+        "SC27"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NOT_REQUESTED"
+          ],
+          "action": "request",
+          "to_states": [
+            "PENDING"
+          ],
+          "guard": "T1 quote accepted, native op RESERVE",
+          "event": "state.request"
+        },
+        {
+          "from_states": [
+            "PENDING"
+          ],
+          "action": "reserve_full",
+          "to_states": [
+            "CONFIRMED"
+          ],
+          "guard": "matching RESERVE receipt exact qty",
+          "event": "state.reserve_full"
+        },
+        {
+          "from_states": [
+            "PENDING"
+          ],
+          "action": "reserve_partial",
+          "to_states": [
+            "PARTIAL_AWAIT_CONSENT"
+          ],
+          "guard": "matching RESERVE receipt 0<qty<requested",
+          "event": "state.reserve_partial"
+        },
+        {
+          "from_states": [
+            "PENDING"
+          ],
+          "action": "reserve_reject",
+          "to_states": [
+            "REJECTED"
+          ],
+          "guard": "matching definitive no hold",
+          "event": "state.reserve_reject"
+        },
+        {
+          "from_states": [
+            "PARTIAL_AWAIT_CONSENT"
+          ],
+          "action": "consent",
+          "to_states": [
+            "PARTIAL"
+          ],
+          "guard": "customer exact revised quote, current hold",
+          "event": "state.consent"
+        },
+        {
+          "from_states": [
+            "PARTIAL_AWAIT_CONSENT"
+          ],
+          "action": "decline",
+          "to_states": [
+            "RELEASE_PENDING"
+          ],
+          "guard": "release exact held qty",
+          "event": "state.decline"
+        },
+        {
+          "from_states": [
+            "CONFIRMED",
+            "PARTIAL"
+          ],
+          "action": "extend",
+          "to_states": [
+            "EXTEND_PENDING"
+          ],
+          "guard": "new immutable EXTEND op; store prior stable state",
+          "event": "state.extend"
+        },
+        {
+          "from_states": [
+            "EXTEND_PENDING"
+          ],
+          "action": "extend_result",
+          "to_states": [
+            "CONFIRMED",
+            "PARTIAL"
+          ],
+          "guard": "matching receipt; restore prior stable state on reject",
+          "event": "state.extend_result"
+        },
+        {
+          "from_states": [
+            "CONFIRMED",
+            "PARTIAL",
+            "PARTIAL_AWAIT_CONSENT"
+          ],
+          "action": "release",
+          "to_states": [
+            "RELEASE_PENDING"
+          ],
+          "guard": "approved cancellation or unpaid expiry; only held/unconsumed; store prior",
+          "event": "state.release"
+        },
+        {
+          "from_states": [
+            "RELEASE_PENDING"
+          ],
+          "action": "release_confirm",
+          "to_states": [
+            "RELEASED",
+            "EXPIRED"
+          ],
+          "guard": "matching RELEASE receipt; EXPIRED only timer reason",
+          "event": "state.release_confirm"
+        },
+        {
+          "from_states": [
+            "RELEASE_PENDING"
+          ],
+          "action": "release_reject",
+          "to_states": [
+            "CONFIRMED",
+            "PARTIAL",
+            "PARTIAL_AWAIT_CONSENT"
+          ],
+          "guard": "matching definitive no-effect; prior stable state",
+          "event": "state.release_reject"
+        },
+        {
+          "from_states": [
+            "PENDING",
+            "EXTEND_PENDING",
+            "RELEASE_PENDING"
+          ],
+          "action": "ambiguous",
+          "to_states": [
+            "UNKNOWN"
+          ],
+          "guard": "persist exact kind/op/prior/hash",
+          "event": "state.ambiguous"
+        },
+        {
+          "from_states": [
+            "UNKNOWN"
+          ],
+          "action": "reconcile_reserve",
+          "to_states": [
+            "CONFIRMED",
+            "PARTIAL_AWAIT_CONSENT",
+            "REJECTED"
+          ],
+          "guard": "kind RESERVE only; exact native evidence decides",
+          "event": "state.reconcile_reserve"
+        },
+        {
+          "from_states": [
+            "UNKNOWN"
+          ],
+          "action": "reconcile_extend",
+          "to_states": [
+            "CONFIRMED",
+            "PARTIAL"
+          ],
+          "guard": "kind EXTEND only; prior + exact native evidence",
+          "event": "state.reconcile_extend"
+        },
+        {
+          "from_states": [
+            "UNKNOWN"
+          ],
+          "action": "reconcile_release",
+          "to_states": [
+            "RELEASED",
+            "EXPIRED",
+            "CONFIRMED",
+            "PARTIAL",
+            "PARTIAL_AWAIT_CONSENT"
+          ],
+          "guard": "kind RELEASE only; definitive result vs prior",
+          "event": "state.reconcile_release"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A08",
+        "A11"
+      ]
+    },
+    {
+      "aggregate": "payment_axis",
+      "owner": "payments",
+      "states": [
+        "NOT_REQUIRED",
+        "PENDING",
+        "PARTIALLY_VERIFIED",
+        "VERIFIED",
+        "REFUND_PENDING",
+        "REFUNDED",
+        "UNKNOWN",
+        "DISPUTED"
+      ],
+      "initial": "NOT_REQUIRED",
+      "terminal": [],
+      "scenario_ids": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC162",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC19",
+        "SC20",
+        "SC21",
+        "SC26",
+        "SC76"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NOT_REQUIRED",
+            "PENDING",
+            "PARTIALLY_VERIFIED",
+            "VERIFIED",
+            "REFUND_PENDING",
+            "REFUNDED",
+            "UNKNOWN",
+            "DISPUTED"
+          ],
+          "action": "derive_snapshot",
+          "to_states": [
+            "NOT_REQUIRED",
+            "PENDING",
+            "PARTIALLY_VERIFIED",
+            "VERIFIED",
+            "REFUND_PENDING",
+            "REFUNDED",
+            "UNKNOWN",
+            "DISPUTED"
+          ],
+          "guard": "projection only: ledger + attempt/refund/dispute evidence; precedence DISPUTED>UNKNOWN>REFUND_PENDING>REFUNDED(if all net allocated refunded)>VERIFIED>PARTIALLY_VERIFIED>PENDING>NOT_REQUIRED; individual axes retained",
+          "event": "state.derive_snapshot"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A02",
+        "A03",
+        "A05",
+        "A06",
+        "A10",
+        "A11",
+        "A12"
+      ]
+    },
+    {
+      "aggregate": "fulfillment",
+      "owner": "fulfillment",
+      "states": [
+        "NOT_READY",
+        "PICKING",
+        "PACKED",
+        "PARTIAL",
+        "DISPATCHED",
+        "DELIVERED",
+        "EXCEPTION",
+        "RETURNED"
+      ],
+      "initial": "NOT_READY",
+      "terminal": [
+        "RETURNED"
+      ],
+      "scenario_ids": [
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC151",
+        "SC159",
+        "SC162",
+        "SC169",
+        "SC170",
+        "SC173",
+        "SC22",
+        "SC23",
+        "SC24",
+        "SC25"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NOT_READY",
+            "PARTIAL"
+          ],
+          "action": "pick",
+          "to_states": [
+            "PICKING"
+          ],
+          "guard": "confirmed reserve remainder and permitted payment term",
+          "event": "shipment.changed"
+        },
+        {
+          "from_states": [
+            "PICKING"
+          ],
+          "action": "pack",
+          "to_states": [
+            "PACKED"
+          ],
+          "guard": "actual scanned qty/evidence, version and warehouse",
+          "event": "shipment.changed"
+        },
+        {
+          "from_states": [
+            "PACKED"
+          ],
+          "action": "dispatch",
+          "to_states": [
+            "DISPATCHED",
+            "PARTIAL"
+          ],
+          "guard": "native shipment confirmed full/partial quantity",
+          "event": "shipment.changed"
+        },
+        {
+          "from_states": [
+            "DISPATCHED",
+            "PARTIAL"
+          ],
+          "action": "deliver",
+          "to_states": [
+            "DELIVERED",
+            "PARTIAL"
+          ],
+          "guard": "actual proof and required ERP confirmation, remaining qty tracked",
+          "event": "shipment.changed"
+        },
+        {
+          "from_states": [
+            "PICKING",
+            "PACKED",
+            "PARTIAL",
+            "DISPATCHED"
+          ],
+          "action": "exception",
+          "to_states": [
+            "EXCEPTION"
+          ],
+          "guard": "missing/damaged goods, failed delivery or unknown external move",
+          "event": "shipment.changed"
+        },
+        {
+          "from_states": [
+            "EXCEPTION"
+          ],
+          "action": "resume",
+          "to_states": [
+            "PICKING",
+            "DISPATCHED",
+            "PARTIAL"
+          ],
+          "guard": "authorized correction, verified current source state",
+          "event": "shipment.changed"
+        },
+        {
+          "from_states": [
+            "DELIVERED",
+            "PARTIAL",
+            "EXCEPTION"
+          ],
+          "action": "return_confirm",
+          "to_states": [
+            "RETURNED",
+            "PARTIAL"
+          ],
+          "guard": "native accepted return qty only, residual state derived",
+          "event": "return.changed"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A03",
+        "A05",
+        "A06",
+        "A08",
+        "A11",
+        "A19"
+      ]
+    },
+    {
+      "aggregate": "accounting",
+      "owner": "finance",
+      "states": [
+        "NOT_POSTED",
+        "PENDING",
+        "POSTED",
+        "REVERSED",
+        "UNKNOWN"
+      ],
+      "initial": "NOT_POSTED",
+      "terminal": [
+        "REVERSED"
+      ],
+      "scenario_ids": [
+        "SC13",
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC152",
+        "SC162",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC19",
+        "SC21",
+        "SC26",
+        "SC29"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NOT_POSTED"
+          ],
+          "action": "post_request",
+          "to_states": [
+            "PENDING"
+          ],
+          "guard": "verified economic fact; accountant policy; T4 operation ref",
+          "event": "finance.posting_requested"
+        },
+        {
+          "from_states": [
+            "PENDING",
+            "UNKNOWN"
+          ],
+          "action": "posted",
+          "to_states": [
+            "POSTED"
+          ],
+          "guard": "native posting ref evidence matching amount/currency",
+          "event": "finance.posting_confirmed"
+        },
+        {
+          "from_states": [
+            "PENDING"
+          ],
+          "action": "unknown",
+          "to_states": [
+            "UNKNOWN"
+          ],
+          "guard": "network uncertainty; preserve op",
+          "event": "integration.failed"
+        },
+        {
+          "from_states": [
+            "PENDING",
+            "UNKNOWN"
+          ],
+          "action": "definitive_reject",
+          "to_states": [
+            "NOT_POSTED"
+          ],
+          "guard": "native reject confirmed; case and corrected authorized new action",
+          "event": "finance.posting_rejected"
+        },
+        {
+          "from_states": [
+            "POSTED"
+          ],
+          "action": "reverse",
+          "to_states": [
+            "REVERSED"
+          ],
+          "guard": "authorized native correction/reversal ref, immutable old ledger",
+          "event": "finance.reversed"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A02",
+        "A03",
+        "A05",
+        "A06",
+        "A09",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "aggregate": "credit_hold",
+      "owner": "finance",
+      "states": [
+        "PENDING",
+        "HELD",
+        "CONSUMED",
+        "RELEASED",
+        "UNKNOWN"
+      ],
+      "initial": "PENDING",
+      "terminal": [
+        "CONSUMED",
+        "RELEASED"
+      ],
+      "scenario_ids": [
+        "SC13",
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC15",
+        "SC150",
+        "SC151",
+        "SC162",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC24"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "PENDING"
+          ],
+          "action": "reserve_credit",
+          "to_states": [
+            "HELD"
+          ],
+          "guard": "lock client currency account, verified limit, concurrent exposure cap",
+          "event": "credit.hold_changed"
+        },
+        {
+          "from_states": [
+            "HELD"
+          ],
+          "action": "consume",
+          "to_states": [
+            "CONSUMED"
+          ],
+          "guard": "approved posted receivable/ref, no double allocation",
+          "event": "credit.hold_changed"
+        },
+        {
+          "from_states": [
+            "PENDING",
+            "HELD"
+          ],
+          "action": "release",
+          "to_states": [
+            "RELEASED"
+          ],
+          "guard": "definitive failed/expired order and no posted exposure/unknown operation",
+          "event": "credit.hold_changed"
+        },
+        {
+          "from_states": [
+            "PENDING",
+            "HELD"
+          ],
+          "action": "unknown",
+          "to_states": [
+            "UNKNOWN"
+          ],
+          "guard": "uncertain native order/accounting status hold remains counted",
+          "event": "integration.failed"
+        },
+        {
+          "from_states": [
+            "UNKNOWN"
+          ],
+          "action": "resolve",
+          "to_states": [
+            "HELD",
+            "CONSUMED",
+            "RELEASED"
+          ],
+          "guard": "verified source determines remaining exposure; no blind release",
+          "event": "credit.hold_changed"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A08",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "aggregate": "purchase",
+      "owner": "procurement",
+      "states": [
+        "DRAFT",
+        "SUBMITTED",
+        "APPROVED",
+        "ORDERED",
+        "PARTIAL",
+        "RECEIVED",
+        "CLOSED",
+        "CANCELLED"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "CLOSED",
+        "CANCELLED"
+      ],
+      "scenario_ids": [
+        "SC142",
+        "SC143",
+        "SC152",
+        "SC162",
+        "SC28",
+        "SC29"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "DRAFT"
+          ],
+          "action": "submit",
+          "to_states": [
+            "SUBMITTED"
+          ],
+          "guard": "valid supplier/qty/offer/source policy",
+          "event": "procurement.request_changed"
+        },
+        {
+          "from_states": [
+            "SUBMITTED"
+          ],
+          "action": "approve",
+          "to_states": [
+            "APPROVED"
+          ],
+          "guard": "exact human approval; no auto money",
+          "event": "procurement.request_changed"
+        },
+        {
+          "from_states": [
+            "APPROVED"
+          ],
+          "action": "order",
+          "to_states": [
+            "ORDERED"
+          ],
+          "guard": "verified 1C PO or approved documentary evidence",
+          "event": "procurement.request_changed"
+        },
+        {
+          "from_states": [
+            "ORDERED",
+            "PARTIAL"
+          ],
+          "action": "receive_partial",
+          "to_states": [
+            "PARTIAL"
+          ],
+          "guard": "native receipt and accepted qty less ordered",
+          "event": "procurement.received"
+        },
+        {
+          "from_states": [
+            "ORDERED",
+            "PARTIAL"
+          ],
+          "action": "receive_full",
+          "to_states": [
+            "RECEIVED"
+          ],
+          "guard": "native confirmed qty, discrepancies separately resolved",
+          "event": "procurement.received"
+        },
+        {
+          "from_states": [
+            "RECEIVED",
+            "PARTIAL"
+          ],
+          "action": "close",
+          "to_states": [
+            "CLOSED"
+          ],
+          "guard": "all qty dispositions and verified payable/closure approval",
+          "event": "procurement.request_changed"
+        },
+        {
+          "from_states": [
+            "DRAFT",
+            "SUBMITTED",
+            "APPROVED",
+            "ORDERED",
+            "PARTIAL"
+          ],
+          "action": "cancel",
+          "to_states": [
+            "CANCELLED"
+          ],
+          "guard": "authoritative cancellation of residual not received, no unknown op",
+          "event": "procurement.request_changed"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A03",
+        "A09"
+      ]
+    },
+    {
+      "aggregate": "return_request",
+      "owner": "fulfillment",
+      "states": [
+        "REQUESTED",
+        "APPROVED",
+        "INSPECTED",
+        "PENDING_ERP",
+        "CONFIRMED",
+        "REJECTED",
+        "UNKNOWN"
+      ],
+      "initial": "REQUESTED",
+      "terminal": [
+        "CONFIRMED",
+        "REJECTED"
+      ],
+      "scenario_ids": [
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC151",
+        "SC169",
+        "SC173",
+        "SC25",
+        "SC26"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "REQUESTED"
+          ],
+          "action": "approve",
+          "to_states": [
+            "APPROVED"
+          ],
+          "guard": "grant/policy, qty hold <= remaining delivered, evidence",
+          "event": "return.changed"
+        },
+        {
+          "from_states": [
+            "APPROVED"
+          ],
+          "action": "inspect",
+          "to_states": [
+            "INSPECTED"
+          ],
+          "guard": "warehouse proof and accepted qty/condition",
+          "event": "return.changed"
+        },
+        {
+          "from_states": [
+            "INSPECTED"
+          ],
+          "action": "submit_erp",
+          "to_states": [
+            "PENDING_ERP"
+          ],
+          "guard": "typed authorized native return op",
+          "event": "return.changed"
+        },
+        {
+          "from_states": [
+            "PENDING_ERP",
+            "UNKNOWN"
+          ],
+          "action": "confirm",
+          "to_states": [
+            "CONFIRMED"
+          ],
+          "guard": "native document ID/qty accepted; finance refund separate",
+          "event": "return.changed"
+        },
+        {
+          "from_states": [
+            "PENDING_ERP"
+          ],
+          "action": "unknown",
+          "to_states": [
+            "UNKNOWN"
+          ],
+          "guard": "timeout preserve hold",
+          "event": "integration.failed"
+        },
+        {
+          "from_states": [
+            "REQUESTED",
+            "APPROVED",
+            "INSPECTED",
+            "PENDING_ERP",
+            "UNKNOWN"
+          ],
+          "action": "reject",
+          "to_states": [
+            "REJECTED"
+          ],
+          "guard": "definitive rejection no native return, release unused return hold",
+          "event": "return.changed"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A05",
+        "A06",
+        "A08",
+        "A10",
+        "A11"
+      ]
+    },
+    {
+      "aggregate": "task",
+      "owner": "tasks",
+      "states": [
+        "DRAFT",
+        "OPEN",
+        "IN_PROGRESS",
+        "SUBMITTED",
+        "NEEDS_REVIEW",
+        "VERIFIED",
+        "REOPENED",
+        "CANCELLED"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "CANCELLED"
+      ],
+      "scenario_ids": [
+        "SC139",
+        "SC153",
+        "SC155",
+        "SC157",
+        "SC165",
+        "SC173",
+        "SC34",
+        "SC35",
+        "SC36",
+        "SC48"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "DRAFT"
+          ],
+          "action": "open",
+          "to_states": [
+            "OPEN"
+          ],
+          "guard": "valid owner, scope, deadline/calendar, unique origin",
+          "event": "task.changed"
+        },
+        {
+          "from_states": [
+            "OPEN",
+            "REOPENED"
+          ],
+          "action": "start",
+          "to_states": [
+            "IN_PROGRESS"
+          ],
+          "guard": "assignee+version and scope",
+          "event": "task.changed"
+        },
+        {
+          "from_states": [
+            "OPEN",
+            "IN_PROGRESS",
+            "REOPENED"
+          ],
+          "action": "assign",
+          "to_states": [
+            "OPEN",
+            "IN_PROGRESS",
+            "REOPENED"
+          ],
+          "guard": "preserve current state unless approved handoff rule, CAS, same dept scope and workload",
+          "event": "task.reassigned"
+        },
+        {
+          "from_states": [
+            "IN_PROGRESS"
+          ],
+          "action": "submit",
+          "to_states": [
+            "SUBMITTED"
+          ],
+          "guard": "submission evidence revision",
+          "event": "task.changed"
+        },
+        {
+          "from_states": [
+            "SUBMITTED"
+          ],
+          "action": "review_needed",
+          "to_states": [
+            "NEEDS_REVIEW"
+          ],
+          "guard": "missing/subjective evidence, exact submission version",
+          "event": "task.changed"
+        },
+        {
+          "from_states": [
+            "SUBMITTED",
+            "NEEDS_REVIEW"
+          ],
+          "action": "verify",
+          "to_states": [
+            "VERIFIED"
+          ],
+          "guard": "deterministic evidence or independent authorized reviewer, no self critical approve",
+          "event": "task.changed"
+        },
+        {
+          "from_states": [
+            "SUBMITTED",
+            "NEEDS_REVIEW",
+            "VERIFIED"
+          ],
+          "action": "reopen",
+          "to_states": [
+            "REOPENED"
+          ],
+          "guard": "authorized reason and source version, history preserved",
+          "event": "task.changed"
+        },
+        {
+          "from_states": [
+            "DRAFT",
+            "OPEN",
+            "IN_PROGRESS",
+            "REOPENED",
+            "NEEDS_REVIEW"
+          ],
+          "action": "cancel",
+          "to_states": [
+            "CANCELLED"
+          ],
+          "guard": "authorized reason, no hidden deletion",
+          "event": "task.changed"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A13",
+        "A15",
+        "A17",
+        "A25"
+      ]
+    },
+    {
+      "aggregate": "approval",
+      "owner": "approvals",
+      "states": [
+        "PENDING",
+        "APPROVED",
+        "REJECTED",
+        "STALE",
+        "EXPIRED",
+        "CONSUMED"
+      ],
+      "initial": "PENDING",
+      "terminal": [
+        "REJECTED",
+        "STALE",
+        "EXPIRED",
+        "CONSUMED"
+      ],
+      "scenario_ids": [
+        "SC04",
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC153",
+        "SC155",
+        "SC157",
+        "SC160",
+        "SC163",
+        "SC165",
+        "SC166",
+        "SC167",
+        "SC171",
+        "SC173",
+        "SC37",
+        "SC47"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "PENDING"
+          ],
+          "action": "approve",
+          "to_states": [
+            "APPROVED"
+          ],
+          "guard": "required independent reviewer set satisfied, step-up, exact hash/epoch/expiry; intermediate votes stay PENDING",
+          "event": "approval.decided"
+        },
+        {
+          "from_states": [
+            "PENDING"
+          ],
+          "action": "reject",
+          "to_states": [
+            "REJECTED"
+          ],
+          "guard": "authorized reviewer decision",
+          "event": "approval.decided"
+        },
+        {
+          "from_states": [
+            "PENDING",
+            "APPROVED"
+          ],
+          "action": "invalidate",
+          "to_states": [
+            "STALE"
+          ],
+          "guard": "target version/args/grant/policy changed",
+          "event": "approval.invalidated"
+        },
+        {
+          "from_states": [
+            "PENDING",
+            "APPROVED"
+          ],
+          "action": "expire",
+          "to_states": [
+            "EXPIRED"
+          ],
+          "guard": "server time past deadline",
+          "event": "approval.expired"
+        },
+        {
+          "from_states": [
+            "APPROVED"
+          ],
+          "action": "consume",
+          "to_states": [
+            "CONSUMED"
+          ],
+          "guard": "T1 atomic same Core DB approval+epoch+command+outbox exact hash; rollback releases",
+          "event": "approval.consumed"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A01",
+        "A02",
+        "A13",
+        "A17",
+        "A22",
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "aggregate": "document",
+      "owner": "brain_memory",
+      "states": [
+        "QUARANTINED",
+        "PARSING",
+        "REVIEW",
+        "PUBLISHED",
+        "FAILED",
+        "REVOKED",
+        "ARCHIVED"
+      ],
+      "initial": "QUARANTINED",
+      "terminal": [
+        "REVOKED",
+        "ARCHIVED"
+      ],
+      "scenario_ids": [
+        "SC139",
+        "SC142",
+        "SC153",
+        "SC154",
+        "SC155",
+        "SC160",
+        "SC161",
+        "SC162",
+        "SC172",
+        "SC42",
+        "SC43",
+        "SC44"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "QUARANTINED"
+          ],
+          "action": "parse",
+          "to_states": [
+            "PARSING"
+          ],
+          "guard": "verified type/size/ACL, isolated worker lease",
+          "event": "document.parsing"
+        },
+        {
+          "from_states": [
+            "PARSING"
+          ],
+          "action": "review",
+          "to_states": [
+            "REVIEW"
+          ],
+          "guard": "parsed with source lineage and ambiguity",
+          "event": "document.review"
+        },
+        {
+          "from_states": [
+            "PARSING",
+            "REVIEW"
+          ],
+          "action": "publish",
+          "to_states": [
+            "PUBLISHED"
+          ],
+          "guard": "valid parsed source and approval if required, ACL current",
+          "event": "document.ingested"
+        },
+        {
+          "from_states": [
+            "PARSING",
+            "REVIEW"
+          ],
+          "action": "fail",
+          "to_states": [
+            "FAILED"
+          ],
+          "guard": "parse/storage/malware/validation denial; no published chunks",
+          "event": "document.failed"
+        },
+        {
+          "from_states": [
+            "FAILED"
+          ],
+          "action": "retry",
+          "to_states": [
+            "QUARANTINED"
+          ],
+          "guard": "authorized current source version, new job same source ref",
+          "event": "document.retry"
+        },
+        {
+          "from_states": [
+            "QUARANTINED",
+            "PARSING",
+            "REVIEW",
+            "PUBLISHED",
+            "FAILED"
+          ],
+          "action": "revoke",
+          "to_states": [
+            "REVOKED"
+          ],
+          "guard": "ACL/source revoke, deny immediately and cascade invalidation",
+          "event": "document.revoked"
+        },
+        {
+          "from_states": [
+            "PUBLISHED",
+            "FAILED"
+          ],
+          "action": "archive",
+          "to_states": [
+            "ARCHIVED"
+          ],
+          "guard": "approved retention, legal hold considered, encrypted manifest",
+          "event": "document.archived"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A13",
+        "A14",
+        "A20",
+        "A21"
+      ]
+    },
+    {
+      "aggregate": "knowledge",
+      "owner": "brain_memory",
+      "states": [
+        "PROPOSED",
+        "NEEDS_REVIEW",
+        "VERIFIED",
+        "PUBLISHED",
+        "STALE",
+        "REJECTED",
+        "REVOKED"
+      ],
+      "initial": "PROPOSED",
+      "terminal": [
+        "REJECTED",
+        "REVOKED"
+      ],
+      "scenario_ids": [
+        "SC139",
+        "SC142",
+        "SC153",
+        "SC154",
+        "SC155",
+        "SC162",
+        "SC165",
+        "SC44",
+        "SC49"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "PROPOSED"
+          ],
+          "action": "review",
+          "to_states": [
+            "NEEDS_REVIEW"
+          ],
+          "guard": "sensitive/contradictory/uncertain source",
+          "event": "knowledge.review"
+        },
+        {
+          "from_states": [
+            "PROPOSED",
+            "NEEDS_REVIEW"
+          ],
+          "action": "verify",
+          "to_states": [
+            "VERIFIED"
+          ],
+          "guard": "evidence and source authority, ACL/category allowed",
+          "event": "knowledge.verified"
+        },
+        {
+          "from_states": [
+            "VERIFIED"
+          ],
+          "action": "publish",
+          "to_states": [
+            "PUBLISHED"
+          ],
+          "guard": "approved sanitized corporate scope; no private exchange",
+          "event": "knowledge.published"
+        },
+        {
+          "from_states": [
+            "PROPOSED",
+            "NEEDS_REVIEW",
+            "VERIFIED",
+            "PUBLISHED"
+          ],
+          "action": "stale",
+          "to_states": [
+            "STALE"
+          ],
+          "guard": "source changed/expired; not retrieved as verified",
+          "event": "knowledge.stale"
+        },
+        {
+          "from_states": [
+            "PROPOSED",
+            "NEEDS_REVIEW",
+            "STALE"
+          ],
+          "action": "reject",
+          "to_states": [
+            "REJECTED"
+          ],
+          "guard": "authorized review with reason",
+          "event": "knowledge.rejected"
+        },
+        {
+          "from_states": [
+            "PROPOSED",
+            "NEEDS_REVIEW",
+            "VERIFIED",
+            "PUBLISHED",
+            "STALE"
+          ],
+          "action": "revoke",
+          "to_states": [
+            "REVOKED"
+          ],
+          "guard": "source/group permission revoked, no cache leak",
+          "event": "knowledge.revoked"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A13",
+        "A14",
+        "A21",
+        "A25"
+      ]
+    },
+    {
+      "aggregate": "ai_run",
+      "owner": "brain_control",
+      "states": [
+        "RECEIVED",
+        "AUTHORIZED",
+        "QUEUED",
+        "CONTEXT",
+        "PLAN_VALIDATED",
+        "RUNNING",
+        "WAIT_APPROVAL",
+        "WAIT_OPERATION",
+        "VERIFY",
+        "COMPLETED",
+        "FAILED",
+        "CANCEL_REQUESTED",
+        "CANCELLED",
+        "UNKNOWN",
+        "NEEDS_REVIEW"
+      ],
+      "initial": "RECEIVED",
+      "terminal": [
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED",
+        "NEEDS_REVIEW"
+      ],
+      "scenario_ids": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC153",
+        "SC154",
+        "SC155",
+        "SC157",
+        "SC163",
+        "SC165",
+        "SC167",
+        "SC171",
+        "SC173",
+        "SC45",
+        "SC46",
+        "SC47",
+        "SC48",
+        "SC50",
+        "SC63"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "RECEIVED"
+          ],
+          "action": "authorize",
+          "to_states": [
+            "AUTHORIZED"
+          ],
+          "guard": "actor scope, device, mode/limits/risk, current grant",
+          "event": "run.authorized"
+        },
+        {
+          "from_states": [
+            "AUTHORIZED"
+          ],
+          "action": "enqueue",
+          "to_states": [
+            "QUEUED"
+          ],
+          "guard": "durable request, fair quota, same message key",
+          "event": "run.queued"
+        },
+        {
+          "from_states": [
+            "QUEUED"
+          ],
+          "action": "start",
+          "to_states": [
+            "CONTEXT"
+          ],
+          "guard": "lease/fence, grant current and inference admitted",
+          "event": "run.started"
+        },
+        {
+          "from_states": [
+            "CONTEXT"
+          ],
+          "action": "validate_plan",
+          "to_states": [
+            "PLAN_VALIDATED"
+          ],
+          "guard": "ACL-filtered context + typed plan DAG/risk bounded",
+          "event": "run.plan_validated"
+        },
+        {
+          "from_states": [
+            "PLAN_VALIDATED"
+          ],
+          "action": "execute",
+          "to_states": [
+            "RUNNING"
+          ],
+          "guard": "Core tickets approved, run budget and epoch current",
+          "event": "run.changed"
+        },
+        {
+          "from_states": [
+            "RUNNING"
+          ],
+          "action": "need_approval",
+          "to_states": [
+            "WAIT_APPROVAL"
+          ],
+          "guard": "Core exact approval ref, no GPU/DB lock",
+          "event": "approval.requested"
+        },
+        {
+          "from_states": [
+            "RUNNING"
+          ],
+          "action": "need_operation",
+          "to_states": [
+            "WAIT_OPERATION"
+          ],
+          "guard": "durable Core op ref, no new effect before outcome",
+          "event": "run.changed"
+        },
+        {
+          "from_states": [
+            "WAIT_APPROVAL"
+          ],
+          "action": "resume_approved",
+          "to_states": [
+            "RUNNING"
+          ],
+          "guard": "fresh decision and all current guards; same step",
+          "event": "run.changed"
+        },
+        {
+          "from_states": [
+            "WAIT_OPERATION",
+            "UNKNOWN"
+          ],
+          "action": "resume_operation",
+          "to_states": [
+            "RUNNING"
+          ],
+          "guard": "confirmed external state and permitted next action",
+          "event": "run.changed"
+        },
+        {
+          "from_states": [
+            "WAIT_OPERATION",
+            "RUNNING"
+          ],
+          "action": "uncertain",
+          "to_states": [
+            "UNKNOWN"
+          ],
+          "guard": "operation uncertain, no fabricated success",
+          "event": "run.changed"
+        },
+        {
+          "from_states": [
+            "RUNNING"
+          ],
+          "action": "verify",
+          "to_states": [
+            "VERIFY"
+          ],
+          "guard": "plan complete and verified results refs, no unconfirmed critical outcome",
+          "event": "run.changed"
+        },
+        {
+          "from_states": [
+            "VERIFY"
+          ],
+          "action": "complete",
+          "to_states": [
+            "COMPLETED"
+          ],
+          "guard": "grounded answer or honest uncertainty; visible transcript and evidence",
+          "event": "run.completed"
+        },
+        {
+          "from_states": [
+            "VERIFY",
+            "CONTEXT",
+            "PLAN_VALIDATED",
+            "UNKNOWN"
+          ],
+          "action": "review",
+          "to_states": [
+            "NEEDS_REVIEW"
+          ],
+          "guard": "unverified facts, budget/execution concerns; no unsupported claim",
+          "event": "run.completed"
+        },
+        {
+          "from_states": [
+            "RECEIVED",
+            "AUTHORIZED",
+            "QUEUED",
+            "CONTEXT",
+            "PLAN_VALIDATED",
+            "RUNNING",
+            "WAIT_APPROVAL",
+            "WAIT_OPERATION",
+            "VERIFY",
+            "UNKNOWN"
+          ],
+          "action": "fail",
+          "to_states": [
+            "FAILED"
+          ],
+          "guard": "definitive run failure, any external operation still reconciled separately",
+          "event": "run.completed"
+        },
+        {
+          "from_states": [
+            "AUTHORIZED",
+            "QUEUED",
+            "CONTEXT",
+            "PLAN_VALIDATED",
+            "RUNNING",
+            "WAIT_APPROVAL",
+            "WAIT_OPERATION",
+            "VERIFY",
+            "UNKNOWN"
+          ],
+          "action": "request_cancel",
+          "to_states": [
+            "CANCEL_REQUESTED"
+          ],
+          "guard": "human/operator stop or revoke; fence stops new tool permits",
+          "event": "run.changed"
+        },
+        {
+          "from_states": [
+            "CANCEL_REQUESTED"
+          ],
+          "action": "canceled",
+          "to_states": [
+            "CANCELLED"
+          ],
+          "guard": "processing stopped; in-flight external ref remains separate tracked",
+          "event": "run.completed"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A02",
+        "A13",
+        "A14",
+        "A15",
+        "A17",
+        "A23",
+        "A25"
+      ]
+    },
+    {
+      "aggregate": "workflow_version",
+      "owner": "workflows",
+      "states": [
+        "DRAFT",
+        "VALIDATED",
+        "DRY_RUN_PASSED",
+        "APPROVED",
+        "DEPLOYING",
+        "ACTIVE",
+        "PAUSED",
+        "SUPERSEDED",
+        "REJECTED",
+        "FAILED"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "SUPERSEDED",
+        "REJECTED"
+      ],
+      "scenario_ids": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC157",
+        "SC163",
+        "SC164",
+        "SC167",
+        "SC168",
+        "SC171",
+        "SC173",
+        "SC56",
+        "SC57",
+        "SC75"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "DRAFT"
+          ],
+          "action": "validate",
+          "to_states": [
+            "VALIDATED"
+          ],
+          "guard": "typed DSL acyclic, allowed graph/schema, no arbitrary URL/code",
+          "event": "workflow.validated"
+        },
+        {
+          "from_states": [
+            "VALIDATED"
+          ],
+          "action": "dry_run",
+          "to_states": [
+            "DRY_RUN_PASSED"
+          ],
+          "guard": "fixture evidence no business effects",
+          "event": "workflow.dry_run_passed"
+        },
+        {
+          "from_states": [
+            "DRY_RUN_PASSED"
+          ],
+          "action": "approve",
+          "to_states": [
+            "APPROVED"
+          ],
+          "guard": "authorized human exact version/hash, risk/feature/license",
+          "event": "workflow.approved"
+        },
+        {
+          "from_states": [
+            "APPROVED"
+          ],
+          "action": "deploy",
+          "to_states": [
+            "DEPLOYING"
+          ],
+          "guard": "deploy immutable compiled checksum to pinned n8n",
+          "event": "workflow.deploying"
+        },
+        {
+          "from_states": [
+            "DEPLOYING"
+          ],
+          "action": "activate",
+          "to_states": [
+            "ACTIVE"
+          ],
+          "guard": "verified runtime checksum/allowlist, Core publishes version",
+          "event": "workflow.published"
+        },
+        {
+          "from_states": [
+            "ACTIVE"
+          ],
+          "action": "pause",
+          "to_states": [
+            "PAUSED"
+          ],
+          "guard": "operator/incident, stop new tickets; in-flight reconcile",
+          "event": "workflow.paused"
+        },
+        {
+          "from_states": [
+            "PAUSED"
+          ],
+          "action": "resume",
+          "to_states": [
+            "ACTIVE"
+          ],
+          "guard": "current approval/runtime/policy recheck before enable",
+          "event": "workflow.published"
+        },
+        {
+          "from_states": [
+            "ACTIVE",
+            "PAUSED"
+          ],
+          "action": "retire",
+          "to_states": [
+            "SUPERSEDED"
+          ],
+          "guard": "approved new revision/retirement, drain existing run refs",
+          "event": "workflow.superseded"
+        },
+        {
+          "from_states": [
+            "DRAFT",
+            "VALIDATED",
+            "DRY_RUN_PASSED",
+            "APPROVED"
+          ],
+          "action": "reject",
+          "to_states": [
+            "REJECTED"
+          ],
+          "guard": "authorized review or invalid policy",
+          "event": "workflow.rejected"
+        },
+        {
+          "from_states": [
+            "DEPLOYING"
+          ],
+          "action": "fail",
+          "to_states": [
+            "FAILED"
+          ],
+          "guard": "unsupported node/checksum/runtime, no activation",
+          "event": "workflow.failed"
+        },
+        {
+          "from_states": [
+            "FAILED"
+          ],
+          "action": "retry",
+          "to_states": [
+            "APPROVED"
+          ],
+          "guard": "same compiled hash policy valid and authorized retry, otherwise new rev",
+          "event": "workflow.approved"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A02",
+        "A17",
+        "A23",
+        "A24"
+      ]
+    },
+    {
+      "aggregate": "workflow_run",
+      "owner": "workflows",
+      "states": [
+        "QUEUED",
+        "RUNNING",
+        "WAIT_APPROVAL",
+        "WAIT_OPERATION",
+        "PAUSED",
+        "UNKNOWN",
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED"
+      ],
+      "initial": "QUEUED",
+      "terminal": [
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED"
+      ],
+      "scenario_ids": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC157",
+        "SC163",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC56",
+        "SC57",
+        "SC77"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "QUEUED"
+          ],
+          "action": "dispatch",
+          "to_states": [
+            "RUNNING"
+          ],
+          "guard": "current published version enabled, lease, exact step ticket",
+          "event": "workflow.run_changed"
+        },
+        {
+          "from_states": [
+            "RUNNING"
+          ],
+          "action": "wait_approval",
+          "to_states": [
+            "WAIT_APPROVAL"
+          ],
+          "guard": "Core approval ref, checkpoint, release runtime execution",
+          "event": "workflow.run_changed"
+        },
+        {
+          "from_states": [
+            "RUNNING"
+          ],
+          "action": "wait_operation",
+          "to_states": [
+            "WAIT_OPERATION"
+          ],
+          "guard": "durable operation ref, no duplicate action",
+          "event": "workflow.run_changed"
+        },
+        {
+          "from_states": [
+            "WAIT_APPROVAL"
+          ],
+          "action": "resume",
+          "to_states": [
+            "RUNNING"
+          ],
+          "guard": "fresh approved hash/policy and same step",
+          "event": "workflow.run_changed"
+        },
+        {
+          "from_states": [
+            "WAIT_OPERATION",
+            "UNKNOWN"
+          ],
+          "action": "resolve",
+          "to_states": [
+            "RUNNING"
+          ],
+          "guard": "verified confirmed effect and current authorized next step",
+          "event": "workflow.run_changed"
+        },
+        {
+          "from_states": [
+            "WAIT_OPERATION",
+            "RUNNING"
+          ],
+          "action": "unknown",
+          "to_states": [
+            "UNKNOWN"
+          ],
+          "guard": "uncertain side effect, reconcile by same op",
+          "event": "workflow.run_changed"
+        },
+        {
+          "from_states": [
+            "QUEUED",
+            "RUNNING",
+            "WAIT_APPROVAL",
+            "WAIT_OPERATION",
+            "UNKNOWN"
+          ],
+          "action": "pause",
+          "to_states": [
+            "PAUSED"
+          ],
+          "guard": "stop new leases, preserve resume checkpoint and op refs",
+          "event": "workflow.run_changed"
+        },
+        {
+          "from_states": [
+            "PAUSED"
+          ],
+          "action": "resume_reviewed",
+          "to_states": [
+            "RUNNING",
+            "WAIT_APPROVAL",
+            "WAIT_OPERATION",
+            "UNKNOWN"
+          ],
+          "guard": "resume exact checkpoint state, authorization and external evidence",
+          "event": "workflow.run_changed"
+        },
+        {
+          "from_states": [
+            "RUNNING"
+          ],
+          "action": "finish",
+          "to_states": [
+            "COMPLETED"
+          ],
+          "guard": "all required steps confirmed and evidence",
+          "event": "workflow.run_changed"
+        },
+        {
+          "from_states": [
+            "QUEUED",
+            "RUNNING",
+            "WAIT_APPROVAL",
+            "WAIT_OPERATION",
+            "UNKNOWN",
+            "PAUSED"
+          ],
+          "action": "fail",
+          "to_states": [
+            "FAILED"
+          ],
+          "guard": "definitive fail or invalid authority, track external op separately",
+          "event": "workflow.run_changed"
+        },
+        {
+          "from_states": [
+            "QUEUED",
+            "RUNNING",
+            "WAIT_APPROVAL",
+            "WAIT_OPERATION",
+            "UNKNOWN",
+            "PAUSED"
+          ],
+          "action": "cancel",
+          "to_states": [
+            "CANCELLED"
+          ],
+          "guard": "authorized stop, pending effects reconciliation separate",
+          "event": "workflow.run_changed"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A02",
+        "A05",
+        "A17",
+        "A23"
+      ]
+    },
+    {
+      "aggregate": "external_operation",
+      "owner": "integration_owner",
+      "states": [
+        "NEW",
+        "AUTHORIZED",
+        "READY",
+        "IN_FLIGHT",
+        "CONFIRMED",
+        "DEFINITIVE_REJECTED",
+        "UNKNOWN",
+        "RECONCILING",
+        "MANUAL_REVIEW"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "CONFIRMED",
+        "DEFINITIVE_REJECTED"
+      ],
+      "scenario_ids": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC15",
+        "SC150",
+        "SC162",
+        "SC163",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC19",
+        "SC21",
+        "SC26",
+        "SC77"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "authorize",
+          "to_states": [
+            "AUTHORIZED"
+          ],
+          "guard": "Core approval/risk/scope/version and exact op hash",
+          "event": "operation.authorized"
+        },
+        {
+          "from_states": [
+            "AUTHORIZED"
+          ],
+          "action": "queue",
+          "to_states": [
+            "READY"
+          ],
+          "guard": "durable owner tx intent/outbox",
+          "event": "operation.ready"
+        },
+        {
+          "from_states": [
+            "READY"
+          ],
+          "action": "permit_send",
+          "to_states": [
+            "IN_FLIGHT"
+          ],
+          "guard": "T3 lock current epoch, durable lease/fence, commit before network",
+          "event": "operation.started"
+        },
+        {
+          "from_states": [
+            "IN_FLIGHT",
+            "RECONCILING"
+          ],
+          "action": "confirmed",
+          "to_states": [
+            "CONFIRMED"
+          ],
+          "guard": "verified external outcome id/ref and payload match",
+          "event": "operation.confirmed"
+        },
+        {
+          "from_states": [
+            "IN_FLIGHT",
+            "RECONCILING",
+            "READY"
+          ],
+          "action": "definitive_reject",
+          "to_states": [
+            "DEFINITIVE_REJECTED"
+          ],
+          "guard": "exact definitive no-effect proof or revoked before any permit",
+          "event": "operation.rejected"
+        },
+        {
+          "from_states": [
+            "IN_FLIGHT",
+            "RECONCILING"
+          ],
+          "action": "ambiguous",
+          "to_states": [
+            "UNKNOWN"
+          ],
+          "guard": "timeout/partial/unverifiable, no new key",
+          "event": "integration.failed"
+        },
+        {
+          "from_states": [
+            "UNKNOWN",
+            "MANUAL_REVIEW"
+          ],
+          "action": "query_status",
+          "to_states": [
+            "RECONCILING"
+          ],
+          "guard": "authorized status probe same external op",
+          "event": "operation.reconciling"
+        },
+        {
+          "from_states": [
+            "RECONCILING"
+          ],
+          "action": "manual",
+          "to_states": [
+            "MANUAL_REVIEW"
+          ],
+          "guard": "provider no safe definitive result or unsupported dedup",
+          "event": "integration.failed"
+        },
+        {
+          "from_states": [
+            "IN_FLIGHT"
+          ],
+          "action": "lease_expired",
+          "to_states": [
+            "UNKNOWN"
+          ],
+          "guard": "never evidence of no-effect",
+          "event": "state.lease_expired"
+        },
+        {
+          "from_states": [
+            "RECONCILING"
+          ],
+          "action": "retry_proven",
+          "to_states": [
+            "READY"
+          ],
+          "guard": "definitive no-effect or proven same native UUID idempotency",
+          "event": "state.retry_proven"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A10",
+        "A11",
+        "A23"
+      ]
+    },
+    {
+      "aggregate": "outbox_delivery",
+      "owner": "owner_db",
+      "states": [
+        "READY",
+        "LEASED",
+        "RETRY",
+        "ACKED",
+        "DLQ"
+      ],
+      "initial": "READY",
+      "terminal": [
+        "ACKED"
+      ],
+      "scenario_ids": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC162",
+        "SC163",
+        "SC164",
+        "SC167",
+        "SC168",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC73",
+        "SC74",
+        "SC77"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "READY",
+            "RETRY",
+            "LEASED"
+          ],
+          "action": "claim",
+          "to_states": [
+            "LEASED"
+          ],
+          "guard": "READY/RETRY due or expired LEASED; new token; no reissue of native effect",
+          "event": "delivery.claimed"
+        },
+        {
+          "from_states": [
+            "LEASED"
+          ],
+          "action": "ack",
+          "to_states": [
+            "ACKED"
+          ],
+          "guard": "current fenced lease, durable consumer inbox+effect/intent receipt; not native success",
+          "event": "delivery.acknowledged"
+        },
+        {
+          "from_states": [
+            "LEASED"
+          ],
+          "action": "retry",
+          "to_states": [
+            "RETRY"
+          ],
+          "guard": "transient failure same event/destination, backoff, matching fence",
+          "event": "delivery.retry"
+        },
+        {
+          "from_states": [
+            "LEASED"
+          ],
+          "action": "poison",
+          "to_states": [
+            "DLQ"
+          ],
+          "guard": "permanent unsupported schema/limit, case/evidence",
+          "event": "delivery.dead_letter"
+        },
+        {
+          "from_states": [
+            "DLQ"
+          ],
+          "action": "redrive",
+          "to_states": [
+            "READY"
+          ],
+          "guard": "authorized reason, same immutable event id/payload, not change effect",
+          "event": "delivery.redriven"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A02",
+        "A03",
+        "A05",
+        "A11",
+        "A21",
+        "A23",
+        "A24"
+      ]
+    },
+    {
+      "aggregate": "channel_delivery",
+      "owner": "communications",
+      "states": [
+        "QUEUED",
+        "SENDING",
+        "SENT",
+        "RETRY",
+        "UNKNOWN",
+        "FAILED",
+        "SUPPRESSED"
+      ],
+      "initial": "QUEUED",
+      "terminal": [
+        "SENT",
+        "FAILED",
+        "SUPPRESSED"
+      ],
+      "scenario_ids": [
+        "SC154",
+        "SC155",
+        "SC158",
+        "SC166",
+        "SC51",
+        "SC52",
+        "SC53"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "QUEUED",
+            "RETRY"
+          ],
+          "action": "send",
+          "to_states": [
+            "SENDING"
+          ],
+          "guard": "binding/recipient current, message redacted, unique delivery",
+          "event": "channel.delivery_started"
+        },
+        {
+          "from_states": [
+            "SENDING"
+          ],
+          "action": "confirm",
+          "to_states": [
+            "SENT"
+          ],
+          "guard": "transport message ID receipt",
+          "event": "channel.notification_status"
+        },
+        {
+          "from_states": [
+            "SENDING"
+          ],
+          "action": "transient",
+          "to_states": [
+            "RETRY"
+          ],
+          "guard": "definitive not sent and retry safe",
+          "event": "channel.notification_status"
+        },
+        {
+          "from_states": [
+            "SENDING"
+          ],
+          "action": "unknown",
+          "to_states": [
+            "UNKNOWN"
+          ],
+          "guard": "ambiguous send; only retry if provider supports evidence/idempotency, else review",
+          "event": "channel.notification_status"
+        },
+        {
+          "from_states": [
+            "UNKNOWN"
+          ],
+          "action": "resolve",
+          "to_states": [
+            "SENT",
+            "FAILED"
+          ],
+          "guard": "operator/source proof, no blind spam",
+          "event": "channel.notification_status"
+        },
+        {
+          "from_states": [
+            "QUEUED",
+            "RETRY",
+            "SENDING"
+          ],
+          "action": "fail",
+          "to_states": [
+            "FAILED"
+          ],
+          "guard": "definitive failure/max retries, case for critical",
+          "event": "channel.notification_status"
+        },
+        {
+          "from_states": [
+            "QUEUED",
+            "RETRY"
+          ],
+          "action": "suppress",
+          "to_states": [
+            "SUPPRESSED"
+          ],
+          "guard": "revoke, changed recipient, obsolete event or policy",
+          "event": "channel.notification_status"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A14",
+        "A18"
+      ]
+    },
+    {
+      "aggregate": "incident",
+      "owner": "compliance",
+      "states": [
+        "OPEN",
+        "TRIAGED",
+        "CONTAINED",
+        "RECOVERY",
+        "RESOLVED",
+        "CLOSED"
+      ],
+      "initial": "OPEN",
+      "terminal": [
+        "CLOSED"
+      ],
+      "scenario_ids": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC153",
+        "SC155",
+        "SC160",
+        "SC161",
+        "SC163",
+        "SC164",
+        "SC165",
+        "SC167",
+        "SC168",
+        "SC169",
+        "SC171",
+        "SC172",
+        "SC173",
+        "SC61",
+        "SC62",
+        "SC70",
+        "SC84"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "OPEN"
+          ],
+          "action": "triage",
+          "to_states": [
+            "TRIAGED"
+          ],
+          "guard": "severity/classification, owner and evidence",
+          "event": "incident.changed"
+        },
+        {
+          "from_states": [
+            "TRIAGED"
+          ],
+          "action": "contain",
+          "to_states": [
+            "CONTAINED"
+          ],
+          "guard": "approved containment, stop affected new effects, preserve evidence",
+          "event": "security.alert"
+        },
+        {
+          "from_states": [
+            "CONTAINED"
+          ],
+          "action": "recover",
+          "to_states": [
+            "RECOVERY"
+          ],
+          "guard": "approved runbook, fix and source checks",
+          "event": "incident.changed"
+        },
+        {
+          "from_states": [
+            "RECOVERY"
+          ],
+          "action": "resolve",
+          "to_states": [
+            "RESOLVED"
+          ],
+          "guard": "verified external reconciliation, regression evidence",
+          "event": "incident.changed"
+        },
+        {
+          "from_states": [
+            "RESOLVED"
+          ],
+          "action": "close",
+          "to_states": [
+            "CLOSED"
+          ],
+          "guard": "authorized IT/CEO signoff and postmortem",
+          "event": "incident.changed"
+        },
+        {
+          "from_states": [
+            "RECOVERY",
+            "RESOLVED"
+          ],
+          "action": "reopen",
+          "to_states": [
+            "TRIAGED"
+          ],
+          "guard": "new evidence or failed recovery check",
+          "event": "incident.changed"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A02",
+        "A05",
+        "A13",
+        "A20",
+        "A23",
+        "A24",
+        "A25"
+      ]
+    },
+    {
+      "aggregate": "capability",
+      "owner": "settings",
+      "states": [
+        "DISABLED",
+        "PROBING",
+        "VERIFIED",
+        "PILOT",
+        "ENABLED",
+        "DEGRADED",
+        "PAUSED",
+        "BLOCKED"
+      ],
+      "initial": "DISABLED",
+      "terminal": [],
+      "scenario_ids": [
+        "SC139",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC153",
+        "SC155",
+        "SC157",
+        "SC160",
+        "SC161",
+        "SC163",
+        "SC164",
+        "SC165",
+        "SC168",
+        "SC169",
+        "SC172",
+        "SC173",
+        "SC55",
+        "SC60",
+        "SC63",
+        "SC70",
+        "SC85"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "DISABLED",
+            "BLOCKED"
+          ],
+          "action": "probe",
+          "to_states": [
+            "PROBING"
+          ],
+          "guard": "owner authorized sandbox/capability discovery, no live mutation",
+          "event": "capability.probing"
+        },
+        {
+          "from_states": [
+            "PROBING"
+          ],
+          "action": "verify",
+          "to_states": [
+            "VERIFIED"
+          ],
+          "guard": "actual endpoint/version/licensing and safe test evidence",
+          "event": "capability.verified"
+        },
+        {
+          "from_states": [
+            "PROBING"
+          ],
+          "action": "block",
+          "to_states": [
+            "BLOCKED"
+          ],
+          "guard": "missing credentials/capability/license/failed test",
+          "event": "capability.blocked"
+        },
+        {
+          "from_states": [
+            "VERIFIED"
+          ],
+          "action": "pilot",
+          "to_states": [
+            "PILOT"
+          ],
+          "guard": "limited scope/fixture actual approval, no broad activation",
+          "event": "capability.pilot"
+        },
+        {
+          "from_states": [
+            "VERIFIED",
+            "PILOT"
+          ],
+          "action": "enable",
+          "to_states": [
+            "ENABLED"
+          ],
+          "guard": "applicable gate passed, policy owner signed, permission system",
+          "event": "capability.enabled"
+        },
+        {
+          "from_states": [
+            "ENABLED",
+            "PILOT"
+          ],
+          "action": "degrade",
+          "to_states": [
+            "DEGRADED"
+          ],
+          "guard": "probe/error threshold or source freshness issue, effect limits",
+          "event": "capability.degraded"
+        },
+        {
+          "from_states": [
+            "ENABLED",
+            "DEGRADED",
+            "PILOT"
+          ],
+          "action": "pause",
+          "to_states": [
+            "PAUSED"
+          ],
+          "guard": "incident/human/health policy, no new effects",
+          "event": "capability.paused"
+        },
+        {
+          "from_states": [
+            "DEGRADED",
+            "PAUSED"
+          ],
+          "action": "recover",
+          "to_states": [
+            "ENABLED"
+          ],
+          "guard": "actual health/current policy/conformance and reconciliation proof, prior scope only",
+          "event": "capability.enabled"
+        },
+        {
+          "from_states": [
+            "VERIFIED",
+            "PILOT",
+            "ENABLED",
+            "DEGRADED",
+            "PAUSED"
+          ],
+          "action": "disable",
+          "to_states": [
+            "DISABLED"
+          ],
+          "guard": "owner/feature decision, preserve in-flight external operation refs",
+          "event": "capability.disabled"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A05",
+        "A11",
+        "A12",
+        "A13",
+        "A17",
+        "A20",
+        "A23",
+        "A24",
+        "A25"
+      ]
+    },
+    {
+      "aggregate": "employee",
+      "owner": "access",
+      "states": [
+        "INVITED",
+        "ENROLLED",
+        "ACTIVE",
+        "SUSPENDED",
+        "OFFBOARDED"
+      ],
+      "initial": "INVITED",
+      "terminal": [
+        "OFFBOARDED"
+      ],
+      "scenario_ids": [
+        "SC01",
+        "SC02",
+        "SC03",
+        "SC138",
+        "SC139",
+        "SC160",
+        "SC161",
+        "SC166",
+        "SC167",
+        "SC172"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "INVITED"
+          ],
+          "action": "enroll",
+          "to_states": [
+            "ENROLLED"
+          ],
+          "guard": "verified Keycloak subject and asset association",
+          "event": "employee.enrolled"
+        },
+        {
+          "from_states": [
+            "ENROLLED"
+          ],
+          "action": "activate",
+          "to_states": [
+            "ACTIVE"
+          ],
+          "guard": "authorized scope, device and MFA prerequisites",
+          "event": "access.granted"
+        },
+        {
+          "from_states": [
+            "ACTIVE"
+          ],
+          "action": "suspend",
+          "to_states": [
+            "SUSPENDED"
+          ],
+          "guard": "authorized security/HR lifecycle request, epoch revoke",
+          "event": "access.revoked"
+        },
+        {
+          "from_states": [
+            "SUSPENDED"
+          ],
+          "action": "reactivate",
+          "to_states": [
+            "ACTIVE"
+          ],
+          "guard": "independent approved new grant/device checks, no auto restoring old grants",
+          "event": "access.granted"
+        },
+        {
+          "from_states": [
+            "INVITED",
+            "ENROLLED",
+            "ACTIVE",
+            "SUSPENDED"
+          ],
+          "action": "offboard",
+          "to_states": [
+            "OFFBOARDED"
+          ],
+          "guard": "HR/IT authorization and revoke, retention preserved",
+          "event": "employee.offboarded"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A01",
+        "A20",
+        "A22"
+      ]
+    },
+    {
+      "aggregate": "enrollment",
+      "owner": "workplace",
+      "states": [
+        "ISSUED",
+        "CHALLENGED",
+        "APPROVED",
+        "CONSUMED",
+        "EXPIRED",
+        "REJECTED"
+      ],
+      "initial": "ISSUED",
+      "terminal": [
+        "CONSUMED",
+        "EXPIRED",
+        "REJECTED"
+      ],
+      "scenario_ids": [
+        "SC138",
+        "SC139",
+        "SC160",
+        "SC161",
+        "SC163",
+        "SC167",
+        "SC172",
+        "SC78",
+        "SC80"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "ISSUED"
+          ],
+          "action": "challenge",
+          "to_states": [
+            "CHALLENGED"
+          ],
+          "guard": "unique nonce, expiry and proof of possession",
+          "event": "device.enrollment_challenged"
+        },
+        {
+          "from_states": [
+            "CHALLENGED"
+          ],
+          "action": "approve",
+          "to_states": [
+            "APPROVED"
+          ],
+          "guard": "IT/asset owner and exact device proof, independent privileged approval if required",
+          "event": "device.enrollment_approved"
+        },
+        {
+          "from_states": [
+            "APPROVED"
+          ],
+          "action": "consume",
+          "to_states": [
+            "CONSUMED"
+          ],
+          "guard": "cert issue result verified; nonce single use atomic",
+          "event": "device.enrolled"
+        },
+        {
+          "from_states": [
+            "ISSUED",
+            "CHALLENGED",
+            "APPROVED"
+          ],
+          "action": "expire",
+          "to_states": [
+            "EXPIRED"
+          ],
+          "guard": "server expiry",
+          "event": "device.enrollment_expired"
+        },
+        {
+          "from_states": [
+            "ISSUED",
+            "CHALLENGED",
+            "APPROVED"
+          ],
+          "action": "reject",
+          "to_states": [
+            "REJECTED"
+          ],
+          "guard": "invalid binding/replay/audit",
+          "event": "device.enrollment_rejected"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A01",
+        "A20",
+        "A23"
+      ]
+    },
+    {
+      "aggregate": "import_batch",
+      "owner": "integration_owner",
+      "states": [
+        "STAGED",
+        "VALIDATED",
+        "REVIEW",
+        "APPROVED",
+        "IMPORTING",
+        "PARTIAL",
+        "RECONCILING",
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED"
+      ],
+      "initial": "STAGED",
+      "terminal": [
+        "COMPLETED",
+        "CANCELLED"
+      ],
+      "scenario_ids": [
+        "SC06",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC158",
+        "SC162",
+        "SC166",
+        "SC169",
+        "SC173",
+        "SC43",
+        "SC54",
+        "SC55",
+        "SC65"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "STAGED"
+          ],
+          "action": "validate",
+          "to_states": [
+            "VALIDATED"
+          ],
+          "guard": "schema, source, rows and mapping evidence",
+          "event": "import.validated"
+        },
+        {
+          "from_states": [
+            "VALIDATED"
+          ],
+          "action": "request_review",
+          "to_states": [
+            "REVIEW"
+          ],
+          "guard": "ambiguous/rejected row preview",
+          "event": "import.review"
+        },
+        {
+          "from_states": [
+            "VALIDATED",
+            "REVIEW"
+          ],
+          "action": "approve",
+          "to_states": [
+            "APPROVED"
+          ],
+          "guard": "authorized exact batch hash, dry-run diff and chosen valid rows",
+          "event": "import.approved"
+        },
+        {
+          "from_states": [
+            "APPROVED",
+            "PARTIAL"
+          ],
+          "action": "import_page",
+          "to_states": [
+            "IMPORTING"
+          ],
+          "guard": "current grant, fenced cursor, row idempotency apply through owning module",
+          "event": "import.started"
+        },
+        {
+          "from_states": [
+            "IMPORTING"
+          ],
+          "action": "partial",
+          "to_states": [
+            "PARTIAL"
+          ],
+          "guard": "committed pages and remaining/rejected rows explicit",
+          "event": "import.partial"
+        },
+        {
+          "from_states": [
+            "IMPORTING",
+            "PARTIAL"
+          ],
+          "action": "reconcile",
+          "to_states": [
+            "RECONCILING"
+          ],
+          "guard": "all intended pages processed; source totals and exceptions",
+          "event": "import.reconciling"
+        },
+        {
+          "from_states": [
+            "RECONCILING"
+          ],
+          "action": "complete",
+          "to_states": [
+            "COMPLETED"
+          ],
+          "guard": "verified accepted/rejected counts, no unresolved critical diff",
+          "event": "import.completed"
+        },
+        {
+          "from_states": [
+            "IMPORTING",
+            "RECONCILING"
+          ],
+          "action": "fail",
+          "to_states": [
+            "FAILED"
+          ],
+          "guard": "persist progress/case, no blind overwrite",
+          "event": "import.failed"
+        },
+        {
+          "from_states": [
+            "FAILED"
+          ],
+          "action": "retry",
+          "to_states": [
+            "PARTIAL"
+          ],
+          "guard": "same source hash/approved rows, resume committed cursor after review",
+          "event": "import.partial"
+        },
+        {
+          "from_states": [
+            "STAGED",
+            "VALIDATED",
+            "REVIEW",
+            "APPROVED",
+            "PARTIAL",
+            "FAILED"
+          ],
+          "action": "cancel",
+          "to_states": [
+            "CANCELLED"
+          ],
+          "guard": "stop future pages, existing committed rows not erased; correction separate",
+          "event": "import.cancelled"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A03",
+        "A05",
+        "A07",
+        "A11",
+        "A12",
+        "A18",
+        "A21"
+      ]
+    },
+    {
+      "aggregate": "metric",
+      "owner": "analytics",
+      "states": [
+        "DRAFT",
+        "VALIDATED",
+        "APPROVED",
+        "ACTIVE",
+        "ARCHIVED",
+        "REJECTED"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "ARCHIVED",
+        "REJECTED"
+      ],
+      "scenario_ids": [
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC156",
+        "SC162",
+        "SC30",
+        "SC38",
+        "SC39",
+        "SC40"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "DRAFT"
+          ],
+          "action": "validate",
+          "to_states": [
+            "VALIDATED"
+          ],
+          "guard": "typed AST, dataset fields/scopes, null/units/budget fixture",
+          "event": "metric.validated"
+        },
+        {
+          "from_states": [
+            "VALIDATED"
+          ],
+          "action": "approve",
+          "to_states": [
+            "APPROVED"
+          ],
+          "guard": "authorized official KPI reviewer, exact definition/version",
+          "event": "metric.approved"
+        },
+        {
+          "from_states": [
+            "APPROVED"
+          ],
+          "action": "publish",
+          "to_states": [
+            "ACTIVE"
+          ],
+          "guard": "effective time, immutable definitions, scoped metrics",
+          "event": "metric.published"
+        },
+        {
+          "from_states": [
+            "ACTIVE"
+          ],
+          "action": "archive",
+          "to_states": [
+            "ARCHIVED"
+          ],
+          "guard": "approved superseding version; historical reports retained",
+          "event": "metric.archived"
+        },
+        {
+          "from_states": [
+            "DRAFT",
+            "VALIDATED",
+            "APPROVED"
+          ],
+          "action": "reject",
+          "to_states": [
+            "REJECTED"
+          ],
+          "guard": "authorized review/invalid schema",
+          "event": "metric.rejected"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A03",
+        "A06",
+        "A10",
+        "A16"
+      ]
+    },
+    {
+      "aggregate": "preorder",
+      "owner": "sales",
+      "states": [
+        "REQUESTED",
+        "WAIT_SUPPLY",
+        "AVAILABLE",
+        "RESERVE_PENDING",
+        "CONVERTED",
+        "CANCELLED"
+      ],
+      "initial": "REQUESTED",
+      "terminal": [
+        "CONVERTED",
+        "CANCELLED"
+      ],
+      "scenario_ids": [
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC152",
+        "SC162",
+        "SC169",
+        "SC17",
+        "SC173",
+        "SC29"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "REQUESTED"
+          ],
+          "action": "accept_demand",
+          "to_states": [
+            "WAIT_SUPPLY"
+          ],
+          "guard": "customer consent terms, no stock claim or fabricated ETA",
+          "event": "preorder.waiting"
+        },
+        {
+          "from_states": [
+            "WAIT_SUPPLY"
+          ],
+          "action": "stock_arrival",
+          "to_states": [
+            "AVAILABLE"
+          ],
+          "guard": "native received/available projection verified, no allocation yet",
+          "event": "preorder.available"
+        },
+        {
+          "from_states": [
+            "AVAILABLE"
+          ],
+          "action": "request_reserve",
+          "to_states": [
+            "RESERVE_PENDING"
+          ],
+          "guard": "current quote consent and actual reserve T4",
+          "event": "order.reservation_requested"
+        },
+        {
+          "from_states": [
+            "RESERVE_PENDING"
+          ],
+          "action": "convert",
+          "to_states": [
+            "CONVERTED"
+          ],
+          "guard": "confirmed actual native allocation linked order",
+          "event": "preorder.converted"
+        },
+        {
+          "from_states": [
+            "AVAILABLE",
+            "RESERVE_PENDING"
+          ],
+          "action": "unavailable",
+          "to_states": [
+            "WAIT_SUPPLY"
+          ],
+          "guard": "definitive unavailable source, no unknown allocation",
+          "event": "preorder.waiting"
+        },
+        {
+          "from_states": [
+            "REQUESTED",
+            "WAIT_SUPPLY",
+            "AVAILABLE",
+            "RESERVE_PENDING"
+          ],
+          "action": "cancel",
+          "to_states": [
+            "CANCELLED"
+          ],
+          "guard": "approved customer cancellation, any acquired/unknown reserve or deposit resolved separately",
+          "event": "preorder.cancelled"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A03",
+        "A05",
+        "A09",
+        "A11"
+      ]
+    },
+    {
+      "aggregate": "transfer",
+      "owner": "inventory",
+      "states": [
+        "REQUESTED",
+        "APPROVED",
+        "PENDING_ERP",
+        "IN_TRANSIT",
+        "RECEIVED",
+        "REJECTED",
+        "UNKNOWN"
+      ],
+      "initial": "REQUESTED",
+      "terminal": [
+        "RECEIVED",
+        "REJECTED"
+      ],
+      "scenario_ids": [
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC151",
+        "SC162",
+        "SC169",
+        "SC27"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "REQUESTED"
+          ],
+          "action": "approve",
+          "to_states": [
+            "APPROVED"
+          ],
+          "guard": "authorized warehouse rule and source/target/qty",
+          "event": "transfer.approved"
+        },
+        {
+          "from_states": [
+            "APPROVED"
+          ],
+          "action": "submit",
+          "to_states": [
+            "PENDING_ERP"
+          ],
+          "guard": "native T4 command, stock lock",
+          "event": "transfer.requested"
+        },
+        {
+          "from_states": [
+            "PENDING_ERP",
+            "UNKNOWN"
+          ],
+          "action": "dispatch",
+          "to_states": [
+            "IN_TRANSIT"
+          ],
+          "guard": "verified native outbound movement, not local decrement",
+          "event": "transfer.changed"
+        },
+        {
+          "from_states": [
+            "PENDING_ERP",
+            "IN_TRANSIT",
+            "UNKNOWN"
+          ],
+          "action": "receive",
+          "to_states": [
+            "RECEIVED"
+          ],
+          "guard": "verified native inbound/ref, same qty and discrepancy case if difference",
+          "event": "transfer.changed"
+        },
+        {
+          "from_states": [
+            "PENDING_ERP",
+            "IN_TRANSIT"
+          ],
+          "action": "unknown",
+          "to_states": [
+            "UNKNOWN"
+          ],
+          "guard": "ambiguous native movement",
+          "event": "integration.failed"
+        },
+        {
+          "from_states": [
+            "REQUESTED",
+            "APPROVED",
+            "PENDING_ERP",
+            "UNKNOWN"
+          ],
+          "action": "reject",
+          "to_states": [
+            "REJECTED"
+          ],
+          "guard": "definitive no transfer or authorized native correction; no pending movement",
+          "event": "transfer.rejected"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A03",
+        "A05",
+        "A08"
+      ]
+    },
+    {
+      "aggregate": "release",
+      "owner": "ops",
+      "states": [
+        "DRAFT",
+        "STAGING",
+        "ACCEPTED",
+        "MAINTENANCE",
+        "CANARY",
+        "ACTIVE",
+        "PAUSED",
+        "RECOVERY",
+        "ROLLED_BACK",
+        "REJECTED"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "ROLLED_BACK",
+        "REJECTED"
+      ],
+      "scenario_ids": [
+        "SC163",
+        "SC164",
+        "SC168",
+        "SC173",
+        "SC69",
+        "SC70",
+        "SC86"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "DRAFT"
+          ],
+          "action": "stage",
+          "to_states": [
+            "STAGING"
+          ],
+          "guard": "pin/BOM/reproducible artifacts, test env backup",
+          "event": "release.staged"
+        },
+        {
+          "from_states": [
+            "STAGING"
+          ],
+          "action": "accept",
+          "to_states": [
+            "ACCEPTED"
+          ],
+          "guard": "required gate/test evidence and owners sign",
+          "event": "release.accepted"
+        },
+        {
+          "from_states": [
+            "ACCEPTED"
+          ],
+          "action": "maintenance",
+          "to_states": [
+            "MAINTENANCE"
+          ],
+          "guard": "approved window/drain/backup and authority freeze",
+          "event": "release.maintenance"
+        },
+        {
+          "from_states": [
+            "MAINTENANCE"
+          ],
+          "action": "canary",
+          "to_states": [
+            "CANARY"
+          ],
+          "guard": "migration/health/reconcile current Grants, limited scope only",
+          "event": "release.canary"
+        },
+        {
+          "from_states": [
+            "CANARY"
+          ],
+          "action": "activate",
+          "to_states": [
+            "ACTIVE"
+          ],
+          "guard": "signed G8 gate, canary actual confirmed evidence, no critical blockers",
+          "event": "release.active"
+        },
+        {
+          "from_states": [
+            "CANARY",
+            "ACTIVE"
+          ],
+          "action": "pause",
+          "to_states": [
+            "PAUSED"
+          ],
+          "guard": "critical issue, stop new affected effects",
+          "event": "release.paused"
+        },
+        {
+          "from_states": [
+            "PAUSED",
+            "MAINTENANCE"
+          ],
+          "action": "recover",
+          "to_states": [
+            "RECOVERY"
+          ],
+          "guard": "authorized recovery and current source reconciliation",
+          "event": "release.recovery"
+        },
+        {
+          "from_states": [
+            "RECOVERY"
+          ],
+          "action": "rollback",
+          "to_states": [
+            "ROLLED_BACK"
+          ],
+          "guard": "artifact compatibility and external reconciliation, no naive DB rewind",
+          "event": "release.rolled_back"
+        },
+        {
+          "from_states": [
+            "RECOVERY"
+          ],
+          "action": "canary",
+          "to_states": [
+            "CANARY"
+          ],
+          "guard": "approved forward fix and repeated relevant gates",
+          "event": "release.canary"
+        },
+        {
+          "from_states": [
+            "DRAFT",
+            "STAGING",
+            "ACCEPTED"
+          ],
+          "action": "reject",
+          "to_states": [
+            "REJECTED"
+          ],
+          "guard": "gate failed, no live activation",
+          "event": "release.rejected"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A23",
+        "A24"
+      ]
+    },
+    {
+      "aggregate": "delivery_trip",
+      "owner": "logistics",
+      "states": [
+        "PLANNED",
+        "DISPATCHED",
+        "IN_PROGRESS",
+        "EXCEPTION",
+        "COMPLETED",
+        "CANCELLED"
+      ],
+      "initial": "PLANNED",
+      "terminal": [
+        "COMPLETED",
+        "CANCELLED"
+      ],
+      "scenario_ids": [
+        "SC159",
+        "SC170",
+        "SC97",
+        "SC98"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "PLANNED"
+          ],
+          "action": "dispatch",
+          "to_states": [
+            "DISPATCHED"
+          ],
+          "guard": "ready shipment, verified assignment/address",
+          "event": "delivery_trip.dispatch"
+        },
+        {
+          "from_states": [
+            "DISPATCHED"
+          ],
+          "action": "start",
+          "to_states": [
+            "IN_PROGRESS"
+          ],
+          "guard": "authorized actual start",
+          "event": "delivery_trip.start"
+        },
+        {
+          "from_states": [
+            "DISPATCHED",
+            "IN_PROGRESS"
+          ],
+          "action": "report_exception",
+          "to_states": [
+            "EXCEPTION"
+          ],
+          "guard": "verified incident",
+          "event": "delivery_trip.report_exception"
+        },
+        {
+          "from_states": [
+            "EXCEPTION"
+          ],
+          "action": "resume",
+          "to_states": [
+            "IN_PROGRESS"
+          ],
+          "guard": "authorized remediation",
+          "event": "delivery_trip.resume"
+        },
+        {
+          "from_states": [
+            "IN_PROGRESS",
+            "EXCEPTION"
+          ],
+          "action": "complete",
+          "to_states": [
+            "COMPLETED"
+          ],
+          "guard": "every stop reconciled, no unresolved proof",
+          "event": "delivery_trip.complete"
+        },
+        {
+          "from_states": [
+            "PLANNED"
+          ],
+          "action": "cancel",
+          "to_states": [
+            "CANCELLED"
+          ],
+          "guard": "release assignment, no shipment effect",
+          "event": "delivery_trip.cancel"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A19"
+      ]
+    },
+    {
+      "aggregate": "delivery_stop",
+      "owner": "logistics",
+      "states": [
+        "PLANNED",
+        "EN_ROUTE",
+        "ARRIVAL_CANDIDATE",
+        "PROOF_PENDING",
+        "DELIVERED",
+        "EXCEPTION",
+        "CANCELLED"
+      ],
+      "initial": "PLANNED",
+      "terminal": [
+        "DELIVERED",
+        "CANCELLED"
+      ],
+      "scenario_ids": [
+        "SC159",
+        "SC170",
+        "SC97",
+        "SC98"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "PLANNED"
+          ],
+          "action": "start",
+          "to_states": [
+            "EN_ROUTE"
+          ],
+          "guard": "trip and order authorized",
+          "event": "delivery_stop.start"
+        },
+        {
+          "from_states": [
+            "EN_ROUTE"
+          ],
+          "action": "detect_arrival",
+          "to_states": [
+            "ARRIVAL_CANDIDATE"
+          ],
+          "guard": "fresh validated dwell/accuracy",
+          "event": "delivery_stop.detect_arrival"
+        },
+        {
+          "from_states": [
+            "ARRIVAL_CANDIDATE"
+          ],
+          "action": "request_proof",
+          "to_states": [
+            "PROOF_PENDING"
+          ],
+          "guard": "authorized evidence flow",
+          "event": "delivery_stop.request_proof"
+        },
+        {
+          "from_states": [
+            "EN_ROUTE",
+            "ARRIVAL_CANDIDATE"
+          ],
+          "action": "submit_verified_proof",
+          "to_states": [
+            "PROOF_PENDING"
+          ],
+          "guard": "driver proof pending Core confirmation",
+          "event": "delivery_stop.submit_verified_proof"
+        },
+        {
+          "from_states": [
+            "PROOF_PENDING"
+          ],
+          "action": "confirm_delivery",
+          "to_states": [
+            "DELIVERED"
+          ],
+          "guard": "existing fulfillment module confirms proof",
+          "event": "delivery_stop.confirm_delivery"
+        },
+        {
+          "from_states": [
+            "EN_ROUTE",
+            "ARRIVAL_CANDIDATE",
+            "PROOF_PENDING"
+          ],
+          "action": "report_exception",
+          "to_states": [
+            "EXCEPTION"
+          ],
+          "guard": "incident/evidence",
+          "event": "delivery_stop.report_exception"
+        },
+        {
+          "from_states": [
+            "EXCEPTION"
+          ],
+          "action": "reschedule",
+          "to_states": [
+            "PLANNED"
+          ],
+          "guard": "dispatcher approval",
+          "event": "delivery_stop.reschedule"
+        },
+        {
+          "from_states": [
+            "PLANNED"
+          ],
+          "action": "cancel",
+          "to_states": [
+            "CANCELLED"
+          ],
+          "guard": "allowed by fulfillment authority",
+          "event": "delivery_stop.cancel"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A19"
+      ]
+    },
+    {
+      "aggregate": "file_intake",
+      "owner": "workplace",
+      "states": [
+        "REQUESTED",
+        "APPROVED_FETCH",
+        "QUARANTINED",
+        "SCANNING",
+        "READY_FOR_RELEASE",
+        "RELEASED",
+        "REJECTED",
+        "EXPIRED",
+        "FAILED"
+      ],
+      "initial": "REQUESTED",
+      "terminal": [
+        "RELEASED",
+        "REJECTED",
+        "EXPIRED",
+        "FAILED"
+      ],
+      "scenario_ids": [
+        "SC102",
+        "SC105",
+        "SC160",
+        "SC161",
+        "SC163",
+        "SC172"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "REQUESTED"
+          ],
+          "action": "approve_fetch",
+          "to_states": [
+            "APPROVED_FETCH"
+          ],
+          "guard": "approved URL scope/size/purpose",
+          "event": "file_intake.approve_fetch"
+        },
+        {
+          "from_states": [
+            "APPROVED_FETCH"
+          ],
+          "action": "fetch",
+          "to_states": [
+            "QUARANTINED"
+          ],
+          "guard": "validate source + hash, isolated store",
+          "event": "file_intake.fetch"
+        },
+        {
+          "from_states": [
+            "QUARANTINED"
+          ],
+          "action": "scan",
+          "to_states": [
+            "SCANNING"
+          ],
+          "guard": "scanner scoped lease",
+          "event": "file_intake.scan"
+        },
+        {
+          "from_states": [
+            "SCANNING"
+          ],
+          "action": "scan_pass",
+          "to_states": [
+            "READY_FOR_RELEASE"
+          ],
+          "guard": "verified clean scan and classification",
+          "event": "file_intake.scan_pass"
+        },
+        {
+          "from_states": [
+            "READY_FOR_RELEASE"
+          ],
+          "action": "release",
+          "to_states": [
+            "RELEASED"
+          ],
+          "guard": "fresh independent approval and single-use scoped token",
+          "event": "file_intake.release"
+        },
+        {
+          "from_states": [
+            "REQUESTED",
+            "APPROVED_FETCH",
+            "QUARANTINED",
+            "SCANNING",
+            "READY_FOR_RELEASE"
+          ],
+          "action": "reject",
+          "to_states": [
+            "REJECTED"
+          ],
+          "guard": "authoritative denial/quarantine",
+          "event": "file_intake.reject"
+        },
+        {
+          "from_states": [
+            "REQUESTED",
+            "APPROVED_FETCH",
+            "QUARANTINED",
+            "SCANNING",
+            "READY_FOR_RELEASE"
+          ],
+          "action": "expire",
+          "to_states": [
+            "EXPIRED"
+          ],
+          "guard": "TTL passed",
+          "event": "file_intake.expire"
+        },
+        {
+          "from_states": [
+            "APPROVED_FETCH",
+            "QUARANTINED",
+            "SCANNING"
+          ],
+          "action": "fail",
+          "to_states": [
+            "FAILED"
+          ],
+          "guard": "bounded retry exhausted, no release",
+          "event": "file_intake.fail"
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A20",
+        "A23"
+      ]
+    },
+    {
+      "aggregate": "row_acceptance",
+      "owner": "warehouse",
+      "states": [
+        "NEW",
+        "ACCEPTED",
+        "CANCELLED",
+        "DRAFT",
+        "REJECTED",
+        "SUBMITTED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "CANCELLED"
+      ],
+      "scenario_ids": [
+        "SC107",
+        "SC151"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "create",
+          "to_states": [
+            "DRAFT"
+          ],
+          "guard": "unique row+cycle",
+          "event": "row_acceptance.create",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "action": "submit",
+          "to_states": [
+            "SUBMITTED"
+          ],
+          "guard": "20 valid rows and evidence",
+          "event": "row_acceptance.submit",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "SUBMITTED"
+          ],
+          "action": "review",
+          "to_states": [
+            "ACCEPTED",
+            "REJECTED"
+          ],
+          "guard": "independent reviewer and exact decision",
+          "event": "row_acceptance.review",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        },
+        {
+          "from_states": [
+            "ACCEPTED"
+          ],
+          "action": "reopen",
+          "to_states": [
+            "DRAFT"
+          ],
+          "guard": "owner approval preserves accepted revision",
+          "event": "row_acceptance.reopen",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "DRAFT",
+            "REJECTED"
+          ],
+          "action": "cancel",
+          "to_states": [
+            "CANCELLED"
+          ],
+          "guard": "owner reason",
+          "event": "row_acceptance.cancel",
+          "branch_rule": "Single target."
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A08"
+      ]
+    },
+    {
+      "aggregate": "stock_count_session",
+      "owner": "warehouse",
+      "states": [
+        "NEW",
+        "ADJUST_PENDING",
+        "CANCELLED",
+        "CLOSED",
+        "COUNTING",
+        "RECOUNT"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "CLOSED",
+        "CANCELLED"
+      ],
+      "scenario_ids": [
+        "SC108",
+        "SC109",
+        "SC142",
+        "SC151",
+        "SC162"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "open",
+          "to_states": [
+            "COUNTING"
+          ],
+          "guard": "verified baseline",
+          "event": "stock_count_session.open",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "COUNTING"
+          ],
+          "action": "observe",
+          "to_states": [
+            "COUNTING"
+          ],
+          "guard": "assigned counter and unchanged phase",
+          "event": "stock_count_session.observe",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "RECOUNT"
+          ],
+          "action": "observe",
+          "to_states": [
+            "RECOUNT"
+          ],
+          "guard": "assigned counter and unchanged phase",
+          "event": "stock_count_session.observe",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "COUNTING"
+          ],
+          "action": "review",
+          "to_states": [
+            "RECOUNT",
+            "ADJUST_PENDING",
+            "CLOSED"
+          ],
+          "guard": "review decision and movement reconciliation",
+          "event": "stock_count_session.review",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        },
+        {
+          "from_states": [
+            "RECOUNT"
+          ],
+          "action": "review",
+          "to_states": [
+            "ADJUST_PENDING",
+            "CLOSED"
+          ],
+          "guard": "independent recount",
+          "event": "stock_count_session.review",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        },
+        {
+          "from_states": [
+            "ADJUST_PENDING"
+          ],
+          "action": "native_confirm",
+          "to_states": [
+            "CLOSED"
+          ],
+          "guard": "verified native adjustment receipt",
+          "event": "stock_count_session.native_confirm",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "COUNTING"
+          ],
+          "action": "handover",
+          "to_states": [
+            "COUNTING"
+          ],
+          "guard": "preserve phase and open cases",
+          "event": "stock_count_session.handover",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "RECOUNT"
+          ],
+          "action": "handover",
+          "to_states": [
+            "RECOUNT"
+          ],
+          "guard": "preserve phase and open cases",
+          "event": "stock_count_session.handover",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "ADJUST_PENDING"
+          ],
+          "action": "handover",
+          "to_states": [
+            "ADJUST_PENDING"
+          ],
+          "guard": "preserve phase and open cases",
+          "event": "stock_count_session.handover",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "COUNTING",
+            "RECOUNT"
+          ],
+          "action": "cancel",
+          "to_states": [
+            "CANCELLED"
+          ],
+          "guard": "no pending native operation",
+          "event": "stock_count_session.cancel",
+          "branch_rule": "Single target."
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A08",
+        "A21"
+      ]
+    },
+    {
+      "aggregate": "product_media",
+      "owner": "catalog",
+      "states": [
+        "NEW",
+        "APPROVED",
+        "PUBLISHED",
+        "QUARANTINED",
+        "REJECTED",
+        "REVIEW_READY",
+        "REVOKED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "REVOKED"
+      ],
+      "scenario_ids": [
+        "SC110",
+        "SC169",
+        "SC173"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "stage",
+          "to_states": [
+            "QUARANTINED"
+          ],
+          "guard": "quarantine source",
+          "event": "product_media.stage",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "QUARANTINED"
+          ],
+          "action": "scan",
+          "to_states": [
+            "REVIEW_READY",
+            "REJECTED"
+          ],
+          "guard": "scan and metadata",
+          "event": "product_media.scan",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        },
+        {
+          "from_states": [
+            "REVIEW_READY"
+          ],
+          "action": "review",
+          "to_states": [
+            "APPROVED",
+            "REJECTED"
+          ],
+          "guard": "exact decision and rights",
+          "event": "product_media.review",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        },
+        {
+          "from_states": [
+            "APPROVED"
+          ],
+          "action": "publish",
+          "to_states": [
+            "PUBLISHED"
+          ],
+          "guard": "active SKU fresh public data",
+          "event": "product_media.publish",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "APPROVED",
+            "PUBLISHED"
+          ],
+          "action": "review",
+          "to_states": [
+            "REVOKED"
+          ],
+          "guard": "revoke decision and invalidate cache",
+          "event": "product_media.review",
+          "branch_rule": "Single target."
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A11"
+      ]
+    },
+    {
+      "aggregate": "debt_reminder",
+      "owner": "finance",
+      "states": [
+        "NEW",
+        "APPROVED",
+        "DISPATCHED",
+        "DISPATCH_PENDING",
+        "DRAFT",
+        "INVALIDATED",
+        "REJECTED",
+        "UNKNOWN"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "INVALIDATED",
+        "REJECTED",
+        "DISPATCHED"
+      ],
+      "scenario_ids": [
+        "SC113",
+        "SC144",
+        "SC145",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC158",
+        "SC166"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "draft",
+          "to_states": [
+            "DRAFT"
+          ],
+          "guard": "current obligation",
+          "event": "debt_reminder.draft",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "DRAFT"
+          ],
+          "action": "decide",
+          "to_states": [
+            "APPROVED",
+            "REJECTED"
+          ],
+          "guard": "current debt and digest",
+          "event": "debt_reminder.decide",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        },
+        {
+          "from_states": [
+            "DRAFT",
+            "APPROVED"
+          ],
+          "action": "invalidate",
+          "to_states": [
+            "INVALIDATED"
+          ],
+          "guard": "debt revision changed",
+          "event": "debt_reminder.invalidate",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "APPROVED"
+          ],
+          "action": "dispatch",
+          "to_states": [
+            "DISPATCH_PENDING"
+          ],
+          "guard": "authorized channel and current approval",
+          "event": "debt_reminder.dispatch",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "DISPATCH_PENDING"
+          ],
+          "action": "receipt",
+          "to_states": [
+            "DISPATCHED",
+            "UNKNOWN"
+          ],
+          "guard": "provider result only",
+          "event": "debt_reminder.receipt",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        },
+        {
+          "from_states": [
+            "UNKNOWN"
+          ],
+          "action": "reconcile",
+          "to_states": [
+            "DISPATCHED",
+            "INVALIDATED"
+          ],
+          "guard": "verified sent or absent and obsolete",
+          "event": "debt_reminder.reconcile",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A06",
+        "A10",
+        "A18"
+      ]
+    },
+    {
+      "aggregate": "price_comparison",
+      "owner": "procurement",
+      "states": [
+        "NEW",
+        "APPROVED",
+        "REJECTED",
+        "REVIEW_READY",
+        "STAGED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "APPROVED",
+        "REJECTED"
+      ],
+      "scenario_ids": [
+        "SC114",
+        "SC145",
+        "SC148",
+        "SC149",
+        "SC150",
+        "SC152"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "prepare",
+          "to_states": [
+            "STAGED"
+          ],
+          "guard": "authorized batches",
+          "event": "price_comparison.prepare",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "STAGED"
+          ],
+          "action": "normalize",
+          "to_states": [
+            "REVIEW_READY"
+          ],
+          "guard": "source semantics known",
+          "event": "price_comparison.normalize",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "REVIEW_READY"
+          ],
+          "action": "review",
+          "to_states": [
+            "APPROVED",
+            "REJECTED"
+          ],
+          "guard": "human verifies mappings",
+          "event": "price_comparison.review",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A04",
+        "A09",
+        "A10"
+      ]
+    },
+    {
+      "aggregate": "issue_record",
+      "owner": "tasks",
+      "states": [
+        "NEW",
+        "CANCELLED",
+        "IN_PROGRESS",
+        "OPEN",
+        "REOPENED",
+        "SUBMITTED",
+        "VERIFIED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "CANCELLED"
+      ],
+      "scenario_ids": [
+        "SC118",
+        "SC139",
+        "SC153",
+        "SC155",
+        "SC166"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "create",
+          "to_states": [
+            "OPEN"
+          ],
+          "guard": "verified scope",
+          "event": "issue_record.create",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "OPEN"
+          ],
+          "action": "transition",
+          "to_states": [
+            "IN_PROGRESS",
+            "CANCELLED"
+          ],
+          "guard": "owner accepts or authorized cancellation",
+          "event": "issue_record.transition",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        },
+        {
+          "from_states": [
+            "IN_PROGRESS"
+          ],
+          "action": "transition",
+          "to_states": [
+            "SUBMITTED"
+          ],
+          "guard": "proof attached",
+          "event": "issue_record.transition",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "SUBMITTED"
+          ],
+          "action": "transition",
+          "to_states": [
+            "VERIFIED",
+            "REOPENED"
+          ],
+          "guard": "independent decision",
+          "event": "issue_record.transition",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        },
+        {
+          "from_states": [
+            "VERIFIED"
+          ],
+          "action": "transition",
+          "to_states": [
+            "REOPENED"
+          ],
+          "guard": "reason and new evidence",
+          "event": "issue_record.transition",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "REOPENED"
+          ],
+          "action": "transition",
+          "to_states": [
+            "IN_PROGRESS"
+          ],
+          "guard": "assigned reviewer/executor",
+          "event": "issue_record.transition",
+          "branch_rule": "Single target."
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A07",
+        "A13",
+        "A15",
+        "A22"
+      ]
+    },
+    {
+      "aggregate": "kpi_appeal",
+      "owner": "dashboard",
+      "states": [
+        "NEW",
+        "CORRECTED",
+        "PENDING",
+        "UPHELD"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "UPHELD",
+        "CORRECTED"
+      ],
+      "scenario_ids": [
+        "SC119",
+        "SC139",
+        "SC145",
+        "SC148",
+        "SC149",
+        "SC153",
+        "SC155",
+        "SC156",
+        "SC166"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "create",
+          "to_states": [
+            "PENDING"
+          ],
+          "guard": "eligible source snapshot",
+          "event": "kpi_appeal.create",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "PENDING"
+          ],
+          "action": "review",
+          "to_states": [
+            "UPHELD",
+            "CORRECTED"
+          ],
+          "guard": "independent review and published replacement if corrected",
+          "event": "kpi_appeal.review",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A10",
+        "A13",
+        "A15",
+        "A16",
+        "A22"
+      ]
+    },
+    {
+      "aggregate": "demand_batch",
+      "owner": "procurement",
+      "states": [
+        "NEW",
+        "APPROVED",
+        "DRAFT",
+        "REJECTED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "APPROVED",
+        "REJECTED"
+      ],
+      "scenario_ids": [
+        "SC120",
+        "SC152"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "generate",
+          "to_states": [
+            "DRAFT"
+          ],
+          "guard": "fresh source and unique week",
+          "event": "demand_batch.generate",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "DRAFT"
+          ],
+          "action": "review",
+          "to_states": [
+            "APPROVED",
+            "REJECTED"
+          ],
+          "guard": "verified evidence or explicit fewer",
+          "event": "demand_batch.review",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A09"
+      ]
+    },
+    {
+      "aggregate": "cash_plan",
+      "owner": "finance",
+      "states": [
+        "NEW",
+        "APPROVED",
+        "DRAFT",
+        "REJECTED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "APPROVED",
+        "REJECTED"
+      ],
+      "scenario_ids": [
+        "SC122",
+        "SC144",
+        "SC145",
+        "SC147",
+        "SC148",
+        "SC149"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "create",
+          "to_states": [
+            "DRAFT"
+          ],
+          "guard": "source and assumptions version",
+          "event": "cash_plan.create",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "DRAFT"
+          ],
+          "action": "review",
+          "to_states": [
+            "APPROVED",
+            "REJECTED"
+          ],
+          "guard": "authorized reviewers and exact hash",
+          "event": "cash_plan.review",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A06",
+        "A10"
+      ]
+    },
+    {
+      "aggregate": "attendance_review",
+      "owner": "hr",
+      "states": [
+        "NEW",
+        "ACCEPTED",
+        "REJECTED",
+        "REVIEW_PENDING"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "ACCEPTED",
+        "REJECTED"
+      ],
+      "scenario_ids": [
+        "SC124",
+        "SC142",
+        "SC162",
+        "SC166"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "receive",
+          "to_states": [
+            "REVIEW_PENDING"
+          ],
+          "guard": "lease/clock/scope verdict preserved",
+          "event": "attendance_review.receive",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "REVIEW_PENDING"
+          ],
+          "action": "review",
+          "to_states": [
+            "ACCEPTED",
+            "REJECTED"
+          ],
+          "guard": "HR independent review",
+          "event": "attendance_review.review",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A21",
+        "A22"
+      ]
+    },
+    {
+      "aggregate": "video_evidence",
+      "owner": "workplace",
+      "states": [
+        "NEW",
+        "APPROVED",
+        "AVAILABLE",
+        "EXPIRED",
+        "FAILED",
+        "REJECTED",
+        "REQUESTED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "REJECTED",
+        "EXPIRED"
+      ],
+      "scenario_ids": [
+        "SC125",
+        "SC151",
+        "SC154",
+        "SC155",
+        "SC166"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "request",
+          "to_states": [
+            "REQUESTED"
+          ],
+          "guard": "approved capability and purpose",
+          "event": "video_evidence.request",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "REQUESTED"
+          ],
+          "action": "decide",
+          "to_states": [
+            "APPROVED",
+            "REJECTED"
+          ],
+          "guard": "review and retention",
+          "event": "video_evidence.decide",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        },
+        {
+          "from_states": [
+            "APPROVED"
+          ],
+          "action": "fetch",
+          "to_states": [
+            "AVAILABLE",
+            "FAILED"
+          ],
+          "guard": "clock calibration and bounded segment",
+          "event": "video_evidence.fetch",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        },
+        {
+          "from_states": [
+            "FAILED"
+          ],
+          "action": "fetch",
+          "to_states": [
+            "AVAILABLE",
+            "FAILED"
+          ],
+          "guard": "authorized retry before expiry",
+          "event": "video_evidence.fetch",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        },
+        {
+          "from_states": [
+            "APPROVED",
+            "AVAILABLE",
+            "FAILED"
+          ],
+          "action": "expire",
+          "to_states": [
+            "EXPIRED"
+          ],
+          "guard": "TTL or scope revoke",
+          "event": "video_evidence.expire",
+          "branch_rule": "Single target."
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A08",
+        "A14",
+        "A22"
+      ]
+    },
+    {
+      "aggregate": "regulation",
+      "owner": "documents",
+      "states": [
+        "NEW",
+        "DRAFT",
+        "PUBLISHED",
+        "SUPERSEDED",
+        "WITHDRAWN"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "SUPERSEDED",
+        "WITHDRAWN"
+      ],
+      "scenario_ids": [
+        "SC126",
+        "SC153",
+        "SC154",
+        "SC155",
+        "SC166"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "draft",
+          "to_states": [
+            "DRAFT"
+          ],
+          "guard": "unique version and hash",
+          "event": "regulation.draft",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "DRAFT"
+          ],
+          "action": "publish",
+          "to_states": [
+            "PUBLISHED"
+          ],
+          "guard": "approved locale pair and effective date",
+          "event": "regulation.publish",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "PUBLISHED"
+          ],
+          "action": "supersede",
+          "to_states": [
+            "SUPERSEDED"
+          ],
+          "guard": "new approved version",
+          "event": "regulation.supersede",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "PUBLISHED"
+          ],
+          "action": "withdraw",
+          "to_states": [
+            "WITHDRAWN"
+          ],
+          "guard": "legal/owner reason",
+          "event": "regulation.withdraw",
+          "branch_rule": "Single target."
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A14",
+        "A15",
+        "A22"
+      ]
+    },
+    {
+      "aggregate": "audio_review",
+      "owner": "communication",
+      "states": [
+        "NEW",
+        "APPROVED",
+        "QUARANTINED",
+        "REJECTED",
+        "REVIEW_PENDING"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "APPROVED",
+        "REJECTED"
+      ],
+      "scenario_ids": [
+        "SC135",
+        "SC154",
+        "SC155",
+        "SC158",
+        "SC166"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "stage",
+          "to_states": [
+            "QUARANTINED"
+          ],
+          "guard": "approved business audio",
+          "event": "audio_review.stage",
+          "branch_rule": "Single target."
+        },
+        {
+          "from_states": [
+            "QUARANTINED"
+          ],
+          "action": "process",
+          "to_states": [
+            "REVIEW_PENDING",
+            "REJECTED"
+          ],
+          "guard": "scan and local transcription",
+          "event": "audio_review.process",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        },
+        {
+          "from_states": [
+            "REVIEW_PENDING"
+          ],
+          "action": "decide",
+          "to_states": [
+            "APPROVED",
+            "REJECTED"
+          ],
+          "guard": "human verifies note hash",
+          "event": "audio_review.decide",
+          "branch_rule": "When several targets, server selects by validated explicit decision or authoritative observed result; never caller-supplied target. See scenario."
+        }
+      ],
+      "formal_algorithm_ids": [
+        "A14",
+        "A18",
+        "A22"
+      ]
+    },
+    {
+      "aggregate": "payment_attempt",
+      "owner": "payments",
+      "formal_algorithm_ids": [
+        "A06"
+      ],
+      "scenario_ids": [
+        "SC112",
+        "SC113",
+        "SC122",
+        "SC123",
+        "SC13",
+        "SC14",
+        "SC144",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC19",
+        "SC20",
+        "SC21",
+        "SC24",
+        "SC25",
+        "SC26",
+        "SC30",
+        "SC41",
+        "SC66",
+        "SC76"
+      ],
+      "states": [
+        "NEW",
+        "PENDING",
+        "UNKNOWN",
+        "CAPTURED",
+        "REJECTED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "CAPTURED",
+        "REJECTED"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "NEW"
+          ],
+          "action": "initiate",
+          "to_states": [
+            "PENDING"
+          ],
+          "guard": "unique intent",
+          "event": "state.initiate"
+        },
+        {
+          "from_states": [
+            "PENDING"
+          ],
+          "action": "ambiguous",
+          "to_states": [
+            "UNKNOWN"
+          ],
+          "guard": "provider timeout",
+          "event": "state.ambiguous"
+        },
+        {
+          "from_states": [
+            "PENDING",
+            "UNKNOWN"
+          ],
+          "action": "capture",
+          "to_states": [
+            "CAPTURED"
+          ],
+          "guard": "verified exact capture ledger",
+          "event": "state.capture"
+        },
+        {
+          "from_states": [
+            "PENDING",
+            "UNKNOWN"
+          ],
+          "action": "reject",
+          "to_states": [
+            "REJECTED"
+          ],
+          "guard": "definitive no-effect",
+          "event": "state.reject"
+        },
+        {
+          "from_states": [
+            "REJECTED"
+          ],
+          "action": "late_capture",
+          "to_states": [
+            "CAPTURED"
+          ],
+          "guard": "verified late evidence; discrepancy; ledger dedup",
+          "event": "state.late_capture"
+        }
+      ]
+    },
+    {
+      "aggregate": "refund_operation",
+      "owner": "payments",
+      "formal_algorithm_ids": [
+        "A06",
+        "A10"
+      ],
+      "scenario_ids": [
+        "SC112",
+        "SC113",
+        "SC114",
+        "SC119",
+        "SC122",
+        "SC123",
+        "SC13",
+        "SC14",
+        "SC144",
+        "SC145",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC19",
+        "SC20",
+        "SC21",
+        "SC24",
+        "SC25",
+        "SC26",
+        "SC30",
+        "SC41",
+        "SC66",
+        "SC67",
+        "SC76"
+      ],
+      "states": [
+        "REQUESTED",
+        "APPROVED",
+        "PENDING",
+        "UNKNOWN",
+        "REFUNDED",
+        "REJECTED"
+      ],
+      "initial": "REQUESTED",
+      "terminal": [
+        "REFUNDED",
+        "REJECTED"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "REQUESTED"
+          ],
+          "action": "approve",
+          "to_states": [
+            "APPROVED"
+          ],
+          "guard": "entitlement hold + independent approval",
+          "event": "state.approve"
+        },
+        {
+          "from_states": [
+            "APPROVED"
+          ],
+          "action": "dispatch",
+          "to_states": [
+            "PENDING"
+          ],
+          "guard": "T3 permit",
+          "event": "state.dispatch"
+        },
+        {
+          "from_states": [
+            "PENDING"
+          ],
+          "action": "ambiguous",
+          "to_states": [
+            "UNKNOWN"
+          ],
+          "guard": "no blind retry",
+          "event": "state.ambiguous"
+        },
+        {
+          "from_states": [
+            "PENDING",
+            "UNKNOWN",
+            "REJECTED"
+          ],
+          "action": "verified_refund",
+          "to_states": [
+            "REFUNDED"
+          ],
+          "guard": "exact provider receipt and original allocation; late discrepancy",
+          "event": "state.verified_refund"
+        },
+        {
+          "from_states": [
+            "PENDING",
+            "UNKNOWN"
+          ],
+          "action": "reject",
+          "to_states": [
+            "REJECTED"
+          ],
+          "guard": "definitive no effect; release entitlement",
+          "event": "state.reject"
+        }
+      ]
+    },
+    {
+      "aggregate": "financial_closure",
+      "owner": "finance",
+      "formal_algorithm_ids": [
+        "A06",
+        "A10"
+      ],
+      "scenario_ids": [
+        "SC112",
+        "SC113",
+        "SC114",
+        "SC119",
+        "SC122",
+        "SC123",
+        "SC13",
+        "SC14",
+        "SC144",
+        "SC145",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC19",
+        "SC20",
+        "SC21",
+        "SC24",
+        "SC25",
+        "SC26",
+        "SC30",
+        "SC41",
+        "SC66",
+        "SC67",
+        "SC76"
+      ],
+      "states": [
+        "OPEN",
+        "PENDING_RECONCILIATION",
+        "SETTLED",
+        "DISPUTED"
+      ],
+      "initial": "OPEN",
+      "terminal": [],
+      "transitions": [
+        {
+          "from_states": [
+            "OPEN",
+            "PENDING_RECONCILIATION",
+            "SETTLED",
+            "DISPUTED"
+          ],
+          "action": "derive",
+          "to_states": [
+            "OPEN",
+            "PENDING_RECONCILIATION",
+            "SETTLED",
+            "DISPUTED"
+          ],
+          "guard": "only verified ledger and native receivable; SETTLED zero debt, no unknown/dispute/pending",
+          "event": "state.derive"
+        }
+      ]
+    },
+    {
+      "aggregate": "cancellation_plan",
+      "owner": "sales",
+      "formal_algorithm_ids": [
+        "A05",
+        "A06"
+      ],
+      "scenario_ids": [
+        "SC112",
+        "SC113",
+        "SC122",
+        "SC123",
+        "SC128",
+        "SC13",
+        "SC14",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC15",
+        "SC16",
+        "SC169",
+        "SC17",
+        "SC18",
+        "SC19",
+        "SC20",
+        "SC21",
+        "SC22",
+        "SC23",
+        "SC24",
+        "SC25",
+        "SC26",
+        "SC27",
+        "SC30",
+        "SC41",
+        "SC55",
+        "SC66",
+        "SC76",
+        "SC77",
+        "SC84",
+        "SC91"
+      ],
+      "states": [
+        "REQUESTED",
+        "APPROVAL_PENDING",
+        "APPROVED",
+        "COMPENSATING",
+        "UNKNOWN",
+        "COMPLETED",
+        "REJECTED"
+      ],
+      "initial": "REQUESTED",
+      "terminal": [
+        "COMPLETED",
+        "REJECTED"
+      ],
+      "transitions": [
+        {
+          "from_states": [
+            "REQUESTED"
+          ],
+          "action": "freeze",
+          "to_states": [
+            "APPROVAL_PENDING"
+          ],
+          "guard": "freeze shipment permits; exact unconsumed qty; settlement plan",
+          "event": "state.freeze"
+        },
+        {
+          "from_states": [
+            "APPROVAL_PENDING"
+          ],
+          "action": "approve",
+          "to_states": [
+            "APPROVED"
+          ],
+          "guard": "independent current plan hash",
+          "event": "state.approve"
+        },
+        {
+          "from_states": [
+            "APPROVAL_PENDING"
+          ],
+          "action": "reject",
+          "to_states": [
+            "REJECTED"
+          ],
+          "guard": "retain hold; operational review",
+          "event": "state.reject"
+        },
+        {
+          "from_states": [
+            "APPROVED"
+          ],
+          "action": "start",
+          "to_states": [
+            "COMPENSATING"
+          ],
+          "guard": "T1 durable compensation intents",
+          "event": "state.start"
+        },
+        {
+          "from_states": [
+            "COMPENSATING"
+          ],
+          "action": "ambiguous",
+          "to_states": [
+            "UNKNOWN"
+          ],
+          "guard": "external uncertain; retain protection",
+          "event": "state.ambiguous"
+        },
+        {
+          "from_states": [
+            "UNKNOWN"
+          ],
+          "action": "reconcile",
+          "to_states": [
+            "COMPENSATING"
+          ],
+          "guard": "exact receipt/status",
+          "event": "state.reconcile"
+        },
+        {
+          "from_states": [
+            "COMPENSATING"
+          ],
+          "action": "finish",
+          "to_states": [
+            "COMPLETED"
+          ],
+          "guard": "native release verified and refund disposition durable, no ambiguous hold",
+          "event": "state.finish"
+        }
+      ]
+    }
+  ],
+  "formal_specification": "AUTERRA_formal_algorithms_v4.3.json",
+  "normative_precedence": "v4.3.2 Architecture Freeze + v431 requirements supersede conflicting inherited text; unchanged baseline rules remain."
+}

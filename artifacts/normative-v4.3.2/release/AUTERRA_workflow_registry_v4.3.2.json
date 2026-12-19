@@ -1,0 +1,479 @@
+{
+  "version": "4.3.2",
+  "scope": "Logical templates; n8n JSON not implemented; all share A02/A17/A01 admission and idempotency",
+  "templates": [
+    {
+      "id": "WF01",
+      "title": "catalog sync",
+      "trigger_and_key": "catalog/price/inventory event; SKU+source_version+target",
+      "ordered_steps": "1 read safe public DTO; 2 compare bridge version; 3 enqueue scoped commerce projection; 4 status/reconcile; 5 ACK delivery",
+      "failure_acceptance": "stale ignore; bridge timeout retry projection same key; no private price, v12 then v11 safe",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF02",
+      "title": "order notice",
+      "trigger_and_key": "confirmed/rejected; order+version+recipient",
+      "ordered_steps": "1 get redacted current state; 2 resolve Sales/private/group route; 3 send via Com delivery intent; 4 verify delivery status; 5 ack",
+      "failure_acceptance": "no payment/PII group, duplicate dedup, unavailable Telegram pending",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF03",
+      "title": "reserve expiry",
+      "trigger_and_key": "Core scheduler due signal; reserve ID+expiry+version",
+      "ordered_steps": "1 fetch order/reserve/payment status; 2 branch protected/unknown/eligible; 3 Core expire command; 4 wait result event; 5 project outcome and notify",
+      "failure_acceptance": "unknown status reconciliation, paid reserve not released, extend race SC16",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF04",
+      "title": "shortage",
+      "trigger_and_key": "inventory changed; SKU/warehouse/rule/window",
+      "ordered_steps": "1 get actual snapshot threshold; 2 Core evaluate shortage; 3 Brain optional proposal; 4 mode/approval decision; 5 create procurement task id+notify",
+      "failure_acceptance": "missing/stale source issue, duplicate window no task flood; no autonomous PO",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF05",
+      "title": "posting",
+      "trigger_and_key": "payment verified event; verified txn ID",
+      "ordered_steps": "1 finance DTO, check allocation; 2 Core post command; 3 wait 1С result event; 4 update status and notify; 5 ack",
+      "failure_acceptance": "provider fact ≠ posted, ERP unknown lookup, no duplicate posting",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF06",
+      "title": "payments exception",
+      "trigger_and_key": "payment reconciliation_required; case ID",
+      "ordered_steps": "1 fetch issue metadata; 2 create/link Finance task; 3 notify severity-specific private recipient; 4 poll closure status via query; 5 audit",
+      "failure_acceptance": "no autonomous refund; wrong amount/replay only case",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF07",
+      "title": "shipping",
+      "trigger_and_key": "shipment.changed; shipment ID+version",
+      "ordered_steps": "1 get authorized tracking DTO; 2 project commerce status; 3 customer Com intent; 4 delivery receipt; 5 ack",
+      "failure_acceptance": "older version ignore; not broad address; partial tracking correct",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF08",
+      "title": "task assigned",
+      "trigger_and_key": "task.changed; task+version+recipient",
+      "ordered_steps": "1 check current assignee and due; 2 resolve verified binding; 3 DM or dashboard notification; 4 save receipt; 5 ack",
+      "failure_acceptance": "revoke before send deny; duplicate event not duplicate task",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF09",
+      "title": "SLA overdue",
+      "trigger_and_key": "overdue event from Core; task+due+escalation window",
+      "ordered_steps": "1 verify active overdue; 2 choose approved reminder/escalation target; 3 send; 4 record delivered; 5 next window Core schedule",
+      "failure_acceptance": "completed before notification suppress; no deadline change; no flood",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF10",
+      "title": "task verification",
+      "trigger_and_key": "task.submitted; task+submission_version",
+      "ordered_steps": "1 fetch evidence refs; 2 Core admit verifier; 3 wait run outcome event; 4 Core applies deterministic predicate; 5 notify",
+      "failure_acceptance": "stale version cannot verify; subjective review pending; model outage manual",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF11",
+      "title": "approvals",
+      "trigger_and_key": "approval.requested/decided; approval ID+decision/version",
+      "ordered_steps": "1 secure private link; 2 end wait in runtime; 3 on decision reauthorize exact digest; 4 Core consume only once; 5 notify status",
+      "failure_acceptance": "expired/revoked/changed args deny; no Telegram approve critical",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF12",
+      "title": "CEO report",
+      "trigger_and_key": "Core daily report schedule; date+policy/version",
+      "ordered_steps": "1 fetch KPI DTO verified; 2 optional Brain summary; 3 numeric check/fallback; 4 create report ref; 5 private delivery",
+      "failure_acceptance": "AI down deterministic; no sensitive group, source age shown",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF13",
+      "title": "document ingestion",
+      "trigger_and_key": "document uploaded; doc+version",
+      "ordered_steps": "1 verify quarantine ref and scope; 2 invoke bounded parser via Brain; 3 end wait; 4 consume document.ingested/failed; 5 notify/review",
+      "failure_acceptance": "zip/macro/parse fail no publish; duplicate version once",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF14",
+      "title": "WhatsApp pilot",
+      "trigger_and_key": "approved weekly batch; batch+source",
+      "ordered_steps": "1 staff-selected export metadata; 2 authorize work-only and classify; 3 dry-run/dedup/preview; 4 review; 5 Core link selected CRM; 6 optional knowledge proposal",
+      "failure_acceptance": "no personal scrape; ambiguous skip; P1 pilot review",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF15",
+      "title": "integration errors",
+      "trigger_and_key": "DLQ/integration.failed; case fingerprint/window",
+      "ordered_steps": "1 redacted diagnostic; 2 create/link incident; 3 IT notification; 4 wait operator authorized replay; 5 close only after reconciled",
+      "failure_acceptance": "stop retry limit; no edited queued event or SQL",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF16",
+      "title": "security alert",
+      "trigger_and_key": "security.alert; incident ID/severity",
+      "ordered_steps": "1 narrow incident DTO; 2 route authorized IT/CEO; 3 private acknowledge; 4 approved containment through Core; 5 track resolution",
+      "failure_acceptance": "no grant or shell via workflow; secrets never sent",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF17",
+      "title": "marketplace pilot",
+      "trigger_and_key": "enabled channel schedule; seller+external order ID/cursor",
+      "ordered_steps": "1 check verified capability; 2 page adapter; 3 dry-run mapping; 4 import approved Core; 5 compare status/case",
+      "failure_acceptance": "429/backoff, SKU mismatch quarantine, live flag off until UAT",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF18",
+      "title": "backup status",
+      "trigger_and_key": "backup job event; job+status version",
+      "ordered_steps": "1 fetch manifest metadata age; 2 assess failure threshold; 3 incident + notify Ops; 4 record acknowledgement",
+      "failure_acceptance": "no backup keys/data access; restore only Ops procedure",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF19",
+      "title": "knowledge review",
+      "trigger_and_key": "due candidate; candidate+version",
+      "ordered_steps": "1 read minimum candidate metadata with scope; 2 assign authorized reviewer; 3 end wait; 4 apply verified decision via Brain/Core; 5 invalidate old knowledge",
+      "failure_acceptance": "revoked source no publication; no raw private chat n8n",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF20",
+      "title": "ERP reconcile",
+      "trigger_and_key": "Core schedule/cursor; source+period+cursor",
+      "ordered_steps": "1 request reconcile op; 2 wait result event; 3 classify read-model gap vs conflict; 4 refresh projection or assigned case; 5 report",
+      "failure_acceptance": "source unavailable mark stale, no unauthorized ERP correction, repeat window same op",
+      "algorithm": "A17",
+      "status": "NOT_IMPLEMENTED",
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF21",
+      "scenario_ids": [
+        "SC107",
+        "SC109"
+      ],
+      "trigger": "row_act.submitted/count discrepancy",
+      "idempotency_key": "aggregate+version+reviewer",
+      "steps": [
+        "Core loads scoped record",
+        "validate evidence manifest",
+        "resolve independent reviewer",
+        "create or link review task",
+        "notify authorized recipient",
+        "ack receipt"
+      ],
+      "failure": "duplicate same task; missing reviewer/evidence BLOCKED; no inventory change",
+      "runtime": "n8n template logical spec; no raw SQL/secrets; Core admission/ACL",
+      "status": "NOT_IMPLEMENTED",
+      "formal_algorithm_ids": [
+        "A08"
+      ],
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF22",
+      "scenario_ids": [
+        "SC110"
+      ],
+      "trigger": "media.reviewed or media revoked",
+      "idempotency_key": "media_id+version+destination",
+      "steps": [
+        "Core read approved public asset",
+        "conditional publish or tombstone",
+        "Medusa projection",
+        "check cache invalidation",
+        "ack"
+      ],
+      "failure": "revoke wins over stale publish; scan failure never external",
+      "runtime": "n8n template logical spec; no raw SQL/secrets; Core admission/ACL",
+      "status": "NOT_IMPLEMENTED",
+      "formal_algorithm_ids": [
+        "A11"
+      ],
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF23",
+      "scenario_ids": [
+        "SC113"
+      ],
+      "trigger": "Core schedule due obligation",
+      "idempotency_key": "obligation+native revision+template+purpose",
+      "steps": [
+        "Core verify debt",
+        "create/reuse draft",
+        "private finance review assignment",
+        "wait outside n8n",
+        "reload amount/recipient/approval",
+        "authorized dispatch intent",
+        "receipt/reconcile"
+      ],
+      "failure": "payment or rev change invalidates; no automatic personal account sending",
+      "runtime": "n8n template logical spec; no raw SQL/secrets; Core admission/ACL",
+      "status": "NOT_IMPLEMENTED",
+      "formal_algorithm_ids": [
+        "A06",
+        "A10",
+        "A18"
+      ],
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF24",
+      "scenario_ids": [
+        "SC117",
+        "SC118"
+      ],
+      "trigger": "help/issue opened or overdue",
+      "idempotency_key": "issue/task+version+SLA window",
+      "steps": [
+        "Core checks scope and current deadline",
+        "resolve reviewer or target department",
+        "notify minimal fact",
+        "record delivery",
+        "check closure only via Core"
+      ],
+      "failure": "no auto close; stale/closed suppress; one escalation per window",
+      "runtime": "n8n template logical spec; no raw SQL/secrets; Core admission/ACL",
+      "status": "NOT_IMPLEMENTED",
+      "formal_algorithm_ids": [
+        "A07",
+        "A13",
+        "A15",
+        "A22"
+      ],
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF25",
+      "scenario_ids": [
+        "SC120"
+      ],
+      "trigger": "Core weekly schedule",
+      "idempotency_key": "week+scope+policy version",
+      "steps": [
+        "fresh sales inventory read",
+        "deterministic ranking in Core",
+        "optional Brain explanation",
+        "candidate batch review",
+        "link verified purchase proposal",
+        "notify"
+      ],
+      "failure": "stale/missing data blocks; fewer candidates reported; not auto purchase",
+      "runtime": "n8n template logical spec; no raw SQL/secrets; Core admission/ACL",
+      "status": "NOT_IMPLEMENTED",
+      "formal_algorithm_ids": [
+        "A09"
+      ],
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF26",
+      "scenario_ids": [
+        "SC121"
+      ],
+      "trigger": "posted sale/return affected campaign",
+      "idempotency_key": "native doc+line+revision+event",
+      "steps": [
+        "Core dedup",
+        "resolve effective assignment",
+        "update net and cash projections",
+        "check version/late return",
+        "emit report changed"
+      ],
+      "failure": "unassigned item excluded, correction deterministic; no double count",
+      "runtime": "n8n template logical spec; no raw SQL/secrets; Core admission/ACL",
+      "status": "NOT_IMPLEMENTED",
+      "formal_algorithm_ids": [
+        "A09"
+      ],
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF27",
+      "scenario_ids": [
+        "SC122",
+        "SC123"
+      ],
+      "trigger": "Core month/week or settlement import",
+      "idempotency_key": "source+as_of+scenario or batch hash",
+      "steps": [
+        "Core reconcile source",
+        "produce cash plan or marketplace issue",
+        "finance review",
+        "private dashboard/report notification"
+      ],
+      "failure": "unknown not zero; no payment/ledger change",
+      "runtime": "n8n template logical spec; no raw SQL/secrets; Core admission/ACL",
+      "status": "NOT_IMPLEMENTED",
+      "formal_algorithm_ids": [
+        "A06",
+        "A10",
+        "A12"
+      ],
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF28",
+      "scenario_ids": [
+        "SC124",
+        "SC126"
+      ],
+      "trigger": "attendance review pending or SOP published",
+      "idempotency_key": "employee+event/version+type",
+      "steps": [
+        "Core resolve authorized HR or audience",
+        "one task per unresolved case/version",
+        "notify private",
+        "await independent decision/ack",
+        "mark delivery only"
+      ],
+      "failure": "no payroll automation; revoke before send; no broadcast employee times",
+      "runtime": "n8n template logical spec; no raw SQL/secrets; Core admission/ACL",
+      "status": "NOT_IMPLEMENTED",
+      "formal_algorithm_ids": [
+        "A14",
+        "A15",
+        "A21",
+        "A22"
+      ],
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF29",
+      "scenario_ids": [
+        "SC130",
+        "SC136"
+      ],
+      "trigger": "tracking stale or delivery exception",
+      "idempotency_key": "vehicle/trip+transition version+window",
+      "steps": [
+        "Core current assigned state",
+        "mark freshness independently",
+        "create logistics task",
+        "notify scoped dispatch manager",
+        "receive recovery or proof event"
+      ],
+      "failure": "no GPS-derived delivered; no raw customer address in group",
+      "runtime": "n8n template logical spec; no raw SQL/secrets; Core admission/ACL",
+      "status": "NOT_IMPLEMENTED",
+      "formal_algorithm_ids": [
+        "A08",
+        "A19",
+        "A24"
+      ],
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF30",
+      "scenario_ids": [
+        "SC129",
+        "SC131",
+        "SC134"
+      ],
+      "trigger": "security drift/DLP refusal/backup restore exception",
+      "idempotency_key": "incident fingerprint+policy version+window",
+      "steps": [
+        "Core classifies and contains",
+        "minimal private IT notice",
+        "authorized containment approval if required",
+        "runbook and evidence",
+        "Core resolution"
+      ],
+      "failure": "no shell, secrets or file blobs in n8n; fail closed; no broad re-enable",
+      "runtime": "n8n template logical spec; no raw SQL/secrets; Core admission/ACL",
+      "status": "NOT_IMPLEMENTED",
+      "formal_algorithm_ids": [
+        "A01",
+        "A04",
+        "A13",
+        "A14",
+        "A20",
+        "A21",
+        "A23",
+        "A24"
+      ],
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    },
+    {
+      "id": "WF31",
+      "scenario_ids": [
+        "SC135"
+      ],
+      "trigger": "approved business audio staged",
+      "idempotency_key": "audio id+version",
+      "steps": [
+        "Core scoped quarantine and local parser job",
+        "wait outside workflow",
+        "human CRM note review",
+        "link confirmed note",
+        "notify"
+      ],
+      "failure": "no covert capture, cloud STT of restricted audio, or guessed outcomes",
+      "runtime": "n8n template logical spec; no raw SQL/secrets; Core admission/ACL",
+      "status": "NOT_IMPLEMENTED",
+      "formal_algorithm_ids": [
+        "A14",
+        "A18",
+        "A22"
+      ],
+      "v431_execution_contract": "Core validates signed template hash and scope; claim durable step by workflow/run/step/aggregate revision; no arbitrary Code/SSH/HTTP/SQL; Core facade only; T3 external result UNKNOWN, reconcile before retry; recipient ACL recheck; ACK durable receipt."
+    }
+  ]
+}

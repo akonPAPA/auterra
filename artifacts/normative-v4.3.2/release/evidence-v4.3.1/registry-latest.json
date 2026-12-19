@@ -1,0 +1,227 @@
+{
+  "@azure/msal-node": {
+    "version": "7.2.5",
+    "engines": {
+      "node": ">=20"
+    },
+    "peerDependencies": null
+  },
+  "@hono/node-server": {
+    "version": "2.1.13",
+    "engines": {
+      "node": ">=20"
+    },
+    "peerDependencies": {
+      "hono": "^4 || ^5.0.0-0"
+    }
+  },
+  "@medusajs/cli": {
+    "version": "2.25.0",
+    "engines": {
+      "node": ">=22.22.0"
+    },
+    "peerDependencies": {
+      "@typescript/typescript6": "^6.0.2"
+    }
+  },
+  "@medusajs/event-bus-redis": {
+    "version": "2.25.0",
+    "engines": {
+      "node": ">=22.22.0"
+    },
+    "peerDependencies": {
+      "@medusajs/framework": "2.25.0"
+    }
+  },
+  "@medusajs/framework": {
+    "version": "2.25.0",
+    "engines": {
+      "node": ">=22.22.0"
+    },
+    "peerDependencies": {
+      "@medusajs/cli": "2.25.0"
+    }
+  },
+  "@medusajs/medusa": {
+    "version": "2.25.0",
+    "engines": {
+      "node": ">=22.22.0"
+    },
+    "peerDependencies": {
+      "yalc": "^1.0.0-pre.53",
+      "@swc/core": "^1.7.28",
+      "react-dom": "^19.3.1",
+      "posthog-node": "^5.57.0",
+      "@medusajs/framework": "2.25.0"
+    }
+  },
+  "@opentelemetry/instrumentation-http": {
+    "version": "0.303.0",
+    "engines": {
+      "node": ">=22.15.0"
+    },
+    "peerDependencies": {
+      "@opentelemetry/api": "^1.10.0"
+    }
+  },
+  "@tootallnate/once": {
+    "version": "3.0.1",
+    "engines": {
+      "node": ">= 10"
+    },
+    "peerDependencies": null
+  },
+  "adm-zip": {
+    "version": "0.6.1",
+    "engines": {
+      "node": ">=14.0"
+    },
+    "peerDependencies": null
+  },
+  "ajv": {
+    "version": "8.20.0",
+    "engines": null,
+    "peerDependencies": null
+  },
+  "css-what": {
+    "version": "8.1.0",
+    "engines": {
+      "node": ">=20.19.0"
+    },
+    "peerDependencies": null
+  },
+  "fast-xml-parser": {
+    "version": "5.12.1",
+    "engines": null,
+    "peerDependencies": null
+  },
+  "form-data": {
+    "version": "4.0.7",
+    "engines": {
+      "node": ">= 6"
+    },
+    "peerDependencies": null
+  },
+  "glob": {
+    "version": "15.0.9",
+    "engines": {
+      "node": "20 || >=22"
+    },
+    "peerDependencies": null
+  },
+  "langsmith": {
+    "version": "0.16.1",
+    "engines": null,
+    "peerDependencies": {
+      "ws": ">=7",
+      "openai": "*",
+      "@opentelemetry/api": "*",
+      "@modelcontextprotocol/sdk": "*",
+      "@opentelemetry/sdk-trace-base": "*",
+      "@opentelemetry/exporter-trace-otlp-proto": "*"
+    }
+  },
+  "linkify-it": {
+    "version": "6.1.2",
+    "engines": null,
+    "peerDependencies": null
+  },
+  "minimatch": {
+    "version": "11.0.19",
+    "engines": {
+      "node": "20 || >=22"
+    },
+    "peerDependencies": null
+  },
+  "mongodb": {
+    "version": "7.10.1",
+    "engines": {
+      "node": ">=20.19.0"
+    },
+    "peerDependencies": {
+      "socks": "^2.8.6",
+      "snappy": "^7.3.2",
+      "kerberos": "^7.0.0",
+      "gcp-metadata": "^7.0.1",
+      "@mongodb-js/zstd": "^7.0.0",
+      "mongodb-client-encryption": "^7.2.0",
+      "@aws-sdk/credential-providers": "^3.806.0"
+    }
+  },
+  "n8n": {
+    "version": "2.50.16",
+    "engines": {
+      "node": ">=24.0.0"
+    },
+    "peerDependencies": null
+  },
+  "nodemailer": {
+    "version": "10.6.8",
+    "engines": {
+      "node": ">=20.0.0"
+    },
+    "peerDependencies": null
+  },
+  "qs": {
+    "version": "6.17.2",
+    "engines": {
+      "node": ">=0.6"
+    },
+    "peerDependencies": null
+  },
+  "semver": {
+    "version": "7.8.6",
+    "engines": {
+      "node": ">=10"
+    },
+    "peerDependencies": null
+  },
+  "tar": {
+    "version": "8.1.10",
+    "engines": {
+      "node": ">=22"
+    },
+    "peerDependencies": null
+  },
+  "toml": {
+    "version": "5.0.1",
+    "engines": {
+      "node": ">=20"
+    },
+    "peerDependencies": null
+  },
+  "typescript": {
+    "version": "7.1.2",
+    "engines": {
+      "node": ">=16.20.0"
+    },
+    "peerDependencies": null
+  },
+  "undici": {
+    "version": "8.14.1",
+    "engines": {
+      "node": ">=22.19.0"
+    },
+    "peerDependencies": null
+  },
+  "uuid": {
+    "version": "14.0.3",
+    "engines": null,
+    "peerDependencies": null
+  },
+  "ws": {
+    "version": "8.23.4",
+    "engines": {
+      "node": ">=10.0.0"
+    },
+    "peerDependencies": {
+      "bufferutil": "^4.0.1",
+      "utf-8-validate": ">=5.0.2"
+    }
+  },
+  "zod": {
+    "version": "4.6.7",
+    "engines": null,
+    "peerDependencies": null
+  }
+}

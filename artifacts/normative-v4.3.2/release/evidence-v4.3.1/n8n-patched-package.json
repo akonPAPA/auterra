@@ -1,0 +1,33 @@
+{
+  "name": "g1-n8n-lab",
+  "version": "1.0.0",
+  "dependencies": {
+    "n8n": "2.50.16"
+  },
+  "private": true,
+  "overrides": {
+    "@azure/msal-node": "7.2.5",
+    "@hono/node-server": "2.1.13",
+    "@opentelemetry/instrumentation-http": "0.303.0",
+    "@tootallnate/once": "3.0.1",
+    "adm-zip": "0.6.1",
+    "ajv": "8.20.0",
+    "css-what": "8.1.0",
+    "fast-xml-parser": "5.12.1",
+    "form-data": "4.0.7",
+    "glob": "15.0.9",
+    "langsmith": "0.16.1",
+    "linkify-it": "6.1.2",
+    "minimatch": "11.0.19",
+    "mongodb": "7.10.1",
+    "nodemailer": "10.6.8",
+    "qs": "6.17.2",
+    "tar": "8.1.10",
+    "toml": "5.0.1",
+    "undici": "8.14.1",
+    "uuid": "14.0.3",
+    "ws": "8.23.4",
+    "zod@>=4.0.0 <4.6.6": "4.6.7",
+    "zod@<4.0.0": "4.6.7"
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "scope": "pure executable specification examples only; no service security or concurrency proof",
+  "results": [
+    {
+      "id": "B01-lease",
+      "expected": "UNKNOWN",
+      "actual": "UNKNOWN",
+      "status": "PASS"
+    },
+    {
+      "id": "B03-revoke-before",
+      "expected": false,
+      "actual": false,
+      "status": "PASS"
+    },
+    {
+      "id": "B03-one-time",
+      "expected": false,
+      "actual": false,
+      "status": "PASS"
+    },
+    {
+      "id": "B04-canonical",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "id": "B04-conflict",
+      "expected": false,
+      "actual": false,
+      "status": "PASS"
+    },
+    {
+      "id": "B05-real-gap",
+      "expected": "PARK",
+      "actual": "PARK",
+      "status": "PASS"
+    },
+    {
+      "id": "B05-targeted",
+      "expected": "APPLY",
+      "actual": "APPLY",
+      "status": "PASS"
+    },
+    {
+      "id": "B06-restore",
+      "expected": false,
+      "actual": false,
+      "status": "PASS"
+    },
+    {
+      "id": "B06-deleted-old",
+      "expected": false,
+      "actual": false,
+      "status": "PASS"
+    },
+    {
+      "id": "B07-unrelated",
+      "expected": false,
+      "actual": false,
+      "status": "PASS"
+    },
+    {
+      "id": "B07-exact",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "id": "B10-partial",
+      "expected": 2,
+      "actual": 2,
+      "status": "PASS"
+    },
+    {
+      "id": "B12-credit-first",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "id": "B12-credit-second",
+      "expected": false,
+      "actual": false,
+      "status": "PASS"
+    },
+    {
+      "id": "B12-unknown",
+      "expected": false,
+      "actual": false,
+      "status": "PASS"
+    },
+    {
+      "id": "B12-transfer",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "id": "B13-allocation",
+      "expected": false,
+      "actual": false,
+      "status": "PASS"
+    },
+    {
+      "id": "B13-refund-pending",
+      "expected": false,
+      "actual": false,
+      "status": "PASS"
+    },
+    {
+      "id": "B13-refund-ok",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "id": "B20-injection",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "id": "B20-field",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "id": "B20-divzero",
+      "expected": null,
+      "actual": null,
+      "status": "PASS"
+    },
+    {
+      "id": "B20-zero",
+      "expected": "0",
+      "actual": "0",
+      "status": "PASS"
+    },
+    {
+      "id": "B23-late",
+      "expected": "HISTORY",
+      "actual": "HISTORY",
+      "status": "PASS"
+    },
+    {
+      "id": "B23-rebind",
+      "expected": "QUARANTINE",
+      "actual": "QUARANTINE",
+      "status": "PASS"
+    },
+    {
+      "id": "B23-finite",
+      "expected": "QUARANTINE",
+      "actual": "QUARANTINE",
+      "status": "PASS"
+    },
+    {
+      "id": "B25-replay",
+      "expected": false,
+      "actual": false,
+      "status": "PASS"
+    },
+    {
+      "id": "B25-new",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    },
+    {
+      "id": "B28-missing-dep",
+      "expected": false,
+      "actual": false,
+      "status": "PASS"
+    },
+    {
+      "id": "B28-expiry",
+      "expected": false,
+      "actual": false,
+      "status": "PASS"
+    },
+    {
+      "id": "B28-all",
+      "expected": true,
+      "actual": true,
+      "status": "PASS"
+    }
+  ],
+  "counts": {
+    "pass": 31,
+    "fail": 0
+  }
+}
