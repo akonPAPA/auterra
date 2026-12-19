@@ -1,32 +1,38 @@
+// Shared shadcn primitive: preserve semantic variants and accessible Radix composition.
 "use client"
 
 import * as React from "react"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 import { XIcon } from "lucide-react"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
+/** Render the accessible Sheet primitive and forward its supported props. */
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
 }
 
+/** Render the accessible SheetTrigger primitive and forward its supported props. */
 function SheetTrigger({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
   return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
 }
 
+/** Render the accessible SheetClose primitive and forward its supported props. */
 function SheetClose({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Close>) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />
 }
 
+/** Render the accessible SheetPortal primitive and forward its supported props. */
 function SheetPortal({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Portal>) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
 }
 
+/** Render the accessible SheetOverlay primitive and forward its supported props. */
 function SheetOverlay({
   className,
   ...props
@@ -43,6 +49,7 @@ function SheetOverlay({
   )
 }
 
+/** Render the accessible SheetContent primitive and forward its supported props. */
 function SheetContent({
   className,
   children,
@@ -76,7 +83,7 @@ function SheetContent({
         {showCloseButton && (
           <SheetPrimitive.Close className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-secondary">
             <XIcon className="size-4" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">Закрыть</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Content>
@@ -84,6 +91,7 @@ function SheetContent({
   )
 }
 
+/** Render the accessible SheetHeader primitive and forward its supported props. */
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -94,6 +102,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** Render the accessible SheetFooter primitive and forward its supported props. */
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -104,6 +113,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** Render the accessible SheetTitle primitive and forward its supported props. */
 function SheetTitle({
   className,
   ...props
@@ -117,6 +127,7 @@ function SheetTitle({
   )
 }
 
+/** Render the accessible SheetDescription primitive and forward its supported props. */
 function SheetDescription({
   className,
   ...props

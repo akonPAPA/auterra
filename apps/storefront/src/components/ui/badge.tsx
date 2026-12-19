@@ -1,6 +1,7 @@
+// Shared shadcn primitive: preserve semantic variants and accessible Radix composition.
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
 const badgeVariants = cva(
@@ -25,6 +26,7 @@ const badgeVariants = cva(
   }
 )
 
+/** Render the accessible Badge primitive and forward its supported props. */
 function Badge({
   className,
   variant = "default",

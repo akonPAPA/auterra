@@ -1,5 +1,7 @@
-import { cn } from "cn"
+// Shared shadcn primitive: preserve semantic variants and accessible Radix composition.
+import { cn } from "@/lib/utils"
 
+/** Render the accessible Skeleton primitive and forward its supported props. */
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

@@ -1,0 +1,9 @@
+{
+  "name": "auterra-g1-medusa-redis-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AUTERRA G1 isolated Medusa 2.25.0 runtime probe with PostgreSQL and Redis-compatible external infrastructure",
+  "dependencies": {
+    "@medusajs/medusa": "2.25.0"
+  }
+}

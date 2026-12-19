@@ -1,10 +1,12 @@
+// Shared shadcn primitive: preserve semantic variants and accessible Radix composition.
 "use client"
 
 import * as React from "react"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 import { CheckIcon } from "lucide-react"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
 
+/** Render the accessible Checkbox primitive and forward its supported props. */
 function Checkbox({
   className,
   ...props

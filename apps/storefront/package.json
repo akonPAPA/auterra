@@ -11,6 +11,7 @@
     "@tailwindcss/postcss": "latest",
     "class-variance-authority": "latest",
     "clsx": "latest",
+    "cmdk": "^1.1.1",
     "cn": "^0.5.2",
     "lucide-react": "latest",
     "next": "latest",
@@ -24,5 +25,15 @@
   "devDependencies": {
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0"
-  }
+  },
+  "browserslist": [
+    ">0.3%",
+    "not dead",
+    "not op_mini all",
+    "Chrome >= 90",
+    "Firefox >= 90",
+    "Safari >= 14.1",
+    "Edge >= 90",
+    "iOS >= 14.5"
+  ]
 }

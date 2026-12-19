@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-12-19T09:54:44.118Z",
+  "url": "redis://127.0.0.1:56379",
+  "ping": "PONG",
+  "versionLine": "redis_version:7.2.4\r",
+  "modeLine": "server_mode:standalone\r",
+  "dbsize": 14,
+  "keys": [
+    "bull:medusa-workflows-jobs:stalled-check",
+    "RedisEventBusService:events-queue:meta",
+    "bull:workflows-cleaner:meta",
+    "RedisEventBusService:events-queue:stalled-check",
+    "bull:workflows-cleaner:id",
+    "bull:medusa-workflows:meta",
+    "bull:workflows-cleaner:repeat",
+    "bull:workflows-cleaner:delayed",
+    "bull:workflows-cleaner:stalled-check",
+    "bull:workflows-cleaner:events",
+    "bull:workflows-cleaner:repeat:clear-expired-executions:1797674400000",
+    "bull:medusa-workflows:stalled-check",
+    "bull:workflows-cleaner:repeat:clear-expired-executions",
+    "bull:medusa-workflows-jobs:meta"
+  ],
+  "keyspace": "# Keyspace\r\ndb0:keys=14,expires=4,avg_ttl=425602\r\n",
+  "sample": {
+    "bull:medusa-events:meta": null,
+    "bull:event-bus:meta": null
+  }
+}

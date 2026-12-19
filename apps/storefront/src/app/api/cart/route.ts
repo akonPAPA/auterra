@@ -1,5 +1,6 @@
 // Own the guest cart at the BFF; browsers provide variants/quantities, never authoritative prices or cart identities.
-import { apiError, cartCookie, checkOrigin, commerce, session } from '@/lib/commerce';
+import { apiError, cartCookie, checkOrigin, commerce, session, publicCartWithCatalog } from '@/lib/commerce';
+import { withCartMutation } from '@/lib/cart-queue';
 
 /** Return only the cart belonging to this signed browser session. */
 export async function GET() {
@@ -9,7 +10,7 @@ export async function GET() {
     if (!owner || !id) return Response.json({ cart: null });
     const { cart } = await commerce(`/store/carts/${encodeURIComponent(id)}`);
     if (cart.metadata?.owner_hash !== owner) return Response.json({ cart: null });
-    return Response.json({ cart });
+    return Response.json({ cart: await publicCartWithCatalog(cart) });
   } catch (e) { return apiError(e); }
 }
 
@@ -18,8 +19,10 @@ export async function POST(request: Request) {
   try {
     await checkOrigin(request);
     const body = await request.json();
-    if (!['add', 'update', 'remove'].includes(body.action) || !Number.isInteger(body.quantity ?? 1) || (body.quantity ?? 1) < 1 || (body.quantity ?? 1) > 99) return Response.json({ message: 'Некорректное количество' }, { status: 400 });
+    if (!['add', 'update', 'remove', 'clear'].includes(body.action) || !Number.isInteger(body.quantity ?? 1) || (body.quantity ?? 1) < 1 || (body.quantity ?? 1) > 99) return Response.json({ message: 'Некорректное количество' }, { status: 400 });
     const owner = await session(true);
+    return await withCartMutation(owner!, async () => {
+    if (body.action === 'clear') { await cartCookie(''); return Response.json({ cart: null }); }
     let id = await cartCookie();
     if (!id) {
       if (body.action !== 'add') return Response.json({ message: 'Корзина пуста' }, { status: 400 });
@@ -34,8 +37,8 @@ export async function POST(request: Request) {
     if (body.action === 'add') {
       if (typeof body.variant_id !== 'string' || body.variant_id.length > 100) return Response.json({ message: 'Выберите товар' }, { status: 400 });
       const count = (current.items || []).filter((i: any) => i.variant_id === body.variant_id).reduce((n: number, i: any) => n + i.quantity, 0);
-      if (count + body.quantity > 99 || (current.items?.length || 0) >= 100) return Response.json({ message: 'Достигнут лимит корзины' }, { status: 400 });
-      payload = { variant_id: body.variant_id, quantity: body.quantity };
+      if (count + (body.quantity ?? 1) > 99 || (current.items?.length || 0) >= 100) return Response.json({ message: 'Достигнут лимит корзины' }, { status: 400 });
+      payload = { variant_id: body.variant_id, quantity: body.quantity ?? 1 };
     } else {
       if (typeof body.line_id !== 'string' || !current.items.some((i: any) => i.id === body.line_id)) return Response.json({ message: 'Позиция не найдена' }, { status: 404 });
       path += `/${encodeURIComponent(body.line_id)}`;
@@ -43,6 +46,8 @@ export async function POST(request: Request) {
       if (body.action === 'remove') method = 'DELETE';
     }
     await commerce(path, { method, ...(method === 'POST' ? { body: JSON.stringify(payload) } : {}) });
-    return Response.json(await commerce(`/store/carts/${id}`));
+    const updated = await commerce(`/store/carts/${id}`);
+    return Response.json({ cart: await publicCartWithCatalog(updated.cart) });
+    });
   } catch (e) { return apiError(e); }
 }

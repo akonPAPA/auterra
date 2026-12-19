@@ -1,0 +1,41 @@
+{
+  "recorded_at": "2026-12-18T19:57:04.936Z",
+  "environment": "Windows local: Next production preview at http://127.0.0.1:3001 + Medusa develop, single processes, shared PostgreSQL",
+  "actual_catalog_products": 6,
+  "synthetic": {
+    "products": 6000,
+    "index_build_ms": 260.08,
+    "heap_delta_bytes": 21163296,
+    "query_iterations": 280,
+    "p50_ms": 2.1,
+    "p95_ms": 10.62,
+    "max_ms": 14.81
+  },
+  "medusa_http": {
+    "requests": 120,
+    "concurrency": 12,
+    "p50_ms": 17.14,
+    "p95_ms": 25.91,
+    "max_ms": 29.94,
+    "elapsed_ms": 185.06,
+    "requests_per_second": 648.44,
+    "mean_response_bytes": 708,
+    "failures": []
+  },
+  "bff_http": {
+    "requests": 120,
+    "concurrency": 12,
+    "p50_ms": 43.78,
+    "p95_ms": 82.02,
+    "max_ms": 94.84,
+    "elapsed_ms": 488.84,
+    "requests_per_second": 245.48,
+    "mean_response_bytes": 708,
+    "failures": []
+  },
+  "limits": [
+    "Synthetic data tests the index only; HTTP results use the real local catalog.",
+    "No production load, distributed locking, horizontal scaling or 1C capacity was measured.",
+    "Memory delta includes JavaScript allocations and is not a retained-heap profile."
+  ]
+}

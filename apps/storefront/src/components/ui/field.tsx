@@ -1,12 +1,14 @@
+// Shared shadcn primitive: preserve semantic variants and accessible Radix composition.
 "use client"
 
 import { useMemo } from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 
+/** Render the accessible FieldSet primitive and forward its supported props. */
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (
     <fieldset
@@ -21,6 +23,7 @@ function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   )
 }
 
+/** Render the accessible FieldLegend primitive and forward its supported props. */
 function FieldLegend({
   className,
   variant = "legend",
@@ -41,6 +44,7 @@ function FieldLegend({
   )
 }
 
+/** Render the accessible FieldGroup primitive and forward its supported props. */
 function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -78,6 +82,7 @@ const fieldVariants = cva(
   }
 )
 
+/** Render the accessible Field primitive and forward its supported props. */
 function Field({
   className,
   orientation = "vertical",
@@ -94,6 +99,7 @@ function Field({
   )
 }
 
+/** Render the accessible FieldContent primitive and forward its supported props. */
 function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -107,6 +113,7 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** Render the accessible FieldLabel primitive and forward its supported props. */
 function FieldLabel({
   className,
   ...props
@@ -125,6 +132,7 @@ function FieldLabel({
   )
 }
 
+/** Render the accessible FieldTitle primitive and forward its supported props. */
 function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -138,6 +146,7 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** Render the accessible FieldDescription primitive and forward its supported props. */
 function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
@@ -153,6 +162,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
+/** Render the accessible FieldSeparator primitive and forward its supported props. */
 function FieldSeparator({
   children,
   className,
@@ -183,6 +193,7 @@ function FieldSeparator({
   )
 }
 
+/** Render the accessible FieldError primitive and forward its supported props. */
 function FieldError({
   className,
   children,

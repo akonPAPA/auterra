@@ -1,9 +1,11 @@
+// Shared shadcn primitive: preserve semantic variants and accessible Radix composition.
 "use client"
 
 import * as React from "react"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 import { Label as LabelPrimitive } from "radix-ui"
 
+/** Render the accessible Label primitive and forward its supported props. */
 function Label({
   className,
   ...props

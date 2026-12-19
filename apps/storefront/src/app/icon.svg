@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0C0E12"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#242934" stroke-width="2"/>
+  <!-- Upper swept white wing -->
+  <path d="M12 31.5C21 26.5 31 18.5 40 10.5H53.5C44.5 20.5 33.5 28.5 19.5 32.5L12 31.5Z" fill="#FFFFFF"/>
+  <!-- Central crimson speed blade -->
+  <path d="M13 33.5C24 30.8 34.5 28.4 45 27.6L53 33.2L44.2 38.8C33.8 38 23.5 36.2 13 33.5Z" fill="#E11D25"/>
+  <!-- Lower swept white wing -->
+  <path d="M12.5 35.5L21 35C34.5 38.5 44 45 52 53.5H39C31 45.8 21.5 39.8 12.5 35.5Z" fill="#FFFFFF"/>
+</svg>

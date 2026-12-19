@@ -8,6 +8,6 @@ export const SalesRequest = model.define('sales_request', {
   status: model.enum(['submitted', 'in_review', 'awaiting_customer', 'converted', 'cancelled']).default('submitted'),
   version: model.number().default(1),
   customer: model.json(),
-  items: model.json(),
-  history: model.json(),
+  items: model.json<Record<string, unknown>[]>(),
+  history: model.json<Record<string, unknown>[]>(),
 });

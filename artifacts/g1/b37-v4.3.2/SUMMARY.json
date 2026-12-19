@@ -1,0 +1,271 @@
+{
+  "generatedAt": "2026-12-19T09:55:41.489Z",
+  "environment": {
+    "os": "Windows_NT 10.0.22631 x64",
+    "node": "v24.17.0",
+    "npm": "12.0.1",
+    "postgres": "PostgreSQL 18.4 on x86_64-windows, compiled by msvc-19.44.35226, 64-bit",
+    "postgresLabPort": 55433
+  },
+  "n8n": {
+    "package": "n8n@2.50.16",
+    "install": {
+      "command": "npm ci --no-audit --no-fund",
+      "strict": true,
+      "exitCode": 0,
+      "flagsForceOrLegacyPeerDeps": false,
+      "lockfileVersion": 3,
+      "packagesInLock": 1892,
+      "installScriptsBlockedByNpm12Policy": 14,
+      "installScriptsBlockedInitiallyByNpm12": 14,
+      "nativeInstallScripts": {
+        "approvedPinnedEntries": 14,
+        "successfulModuleChecks": [
+          "sqlite3",
+          "isolated-vm",
+          "@parcel/watcher",
+          "msgpackr-extract",
+          "@sentry/node-cpu-profiler",
+          "@sentry/node-native-stacktrace",
+          "oracledb",
+          "protobufjs",
+          "ssh2"
+        ],
+        "failedModuleChecks": [
+          {
+            "name": "cpu-features",
+            "reason": "Cannot find module '../build/Release/cpufeatures.node'"
+          },
+          {
+            "name": "@confluentinc/kafka-javascript",
+            "reason": "Could not locate the bindings file. Tried:"
+          }
+        ],
+        "notes": [
+          "sqlite3 prebuild loaded and executed an in-memory query returning id=42",
+          "isolated-vm compiled and executed 40+2 returning 42",
+          "cpu-features is optional for ssh2; ssh2 itself loaded",
+          "@confluentinc/kafka-javascript native addon failed: node-pre-gyp/tar override incompatibility and no usable prebuild for Node 24 Windows"
+        ],
+        "exceptions": [
+          "cpu-features (optional)",
+          "@confluentinc/kafka-javascript (Kafka integration not verified)"
+        ]
+      }
+    },
+    "baseline": {
+      "npmLsExit": 1,
+      "npmLsProblems": 103,
+      "audit": {
+        "info": 0,
+        "low": 2,
+        "moderate": 57,
+        "high": 28,
+        "critical": 36,
+        "total": 123
+      }
+    },
+    "final": {
+      "directDependencies": {
+        "ioredis": "5.11.1",
+        "n8n": "2.50.16"
+      },
+      "overrideRules": 35,
+      "overrides": {
+        "@aws-sdk/credential-provider-node": "3.973.2",
+        "@azure/msal-node": "7.2.5",
+        "@azure/search-documents": "12.2.0",
+        "@browserbasehq/stagehand": "4.5.0",
+        "@getzep/zep-cloud": "4.2.0",
+        "@hono/node-server": "2.1.13",
+        "@huggingface/inference": "4.14.3",
+        "@langchain/community": "1.1.29",
+        "@mistralai/mistralai": "2.2.1",
+        "@n8n/typeorm": "0.15.1",
+        "@opentelemetry/instrumentation-http": "0.223.3",
+        "@tootallnate/once": "2.0.1",
+        "@xata.io/client": "0.30.1",
+        "adm-zip": "0.6.1",
+        "ajv": "8.20.0",
+        "cheerio": "1.2.0",
+        "css-what": "8.1.0",
+        "d3-dsv": "3.0.2",
+        "fast-xml-parser": "5.12.1",
+        "form-data": "4.0.7",
+        "glob": "15.0.9",
+        "ignore": "7.0.18",
+        "langsmith": "0.16.1",
+        "linkify-it": "6.1.2",
+        "minimatch": "11.0.19",
+        "mongodb": "7.10.1",
+        "nodemailer": "10.6.8",
+        "qs": "6.17.2",
+        "tar": "8.1.10",
+        "toml": "5.0.1",
+        "ts-ics": "2.4.10",
+        "undici": "7.30.5",
+        "uuid": "11.1.1",
+        "ws": "8.23.4",
+        "zod": "4.6.7"
+      },
+      "npmLsExit": 0,
+      "npmLsProblems": 0,
+      "auditExit": 0,
+      "audit": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "sbom": {
+        "format": "CycloneDX",
+        "specVersion": "1.5",
+        "components": 1639,
+        "dependencies": 1640,
+        "tool": [
+          {
+            "vendor": "npm",
+            "name": "cli",
+            "version": "12.0.1"
+          }
+        ]
+      },
+      "packageJsonSha256": "ddfd15d22ef784f4c8a29128f7765ced5233021cf0615487f5bfef4d5bee35d9",
+      "packageLockSha256": "ae4e2eee5ab9ec0738a9461355ffbe886c6494216b3ed2f14fed6a5e1dfb8fc5",
+      "auditSha256": "964ca63b585ec5244aa8727802200988095500e35d3ea1976a3e406c6860fe28",
+      "lsSha256": "59f5b0b2455fe40b536cc585a278166a32cc6fc46c90e6849d3f30f3d9f3c919",
+      "sbomSha256": "5dab4feb0752424b87033c39a062d4a49af6b1f32d28555921ed925873840735"
+    },
+    "runtime": {
+      "postgresDatabase": "auterra_workflows",
+      "publicTables": 194,
+      "appliedMigrations": 388,
+      "workflow": {
+        "id": "XNErkSZDkNTlYREx",
+        "name": "AUTERRA G1 B37 n8n PostgreSQL execution probe 42",
+        "active": false
+      },
+      "execution": {
+        "id": 1,
+        "workflowId": "XNErkSZDkNTlYREx",
+        "status": "success",
+        "mode": "cli",
+        "startedAt": "2026-12-19T09:19:04.380Z",
+        "stoppedAt": "2026-12-19T09:19:04.434Z"
+      },
+      "status": "success",
+      "finished": true,
+      "mode": "cli",
+      "storedAt": "db",
+      "lastNodeExecuted": "Set result 42",
+      "result": {
+        "result": 42
+      },
+      "runData": {
+        "Manual Trigger": [
+          {
+            "executionStatus": "success",
+            "json": {}
+          }
+        ],
+        "Set result 42": [
+          {
+            "executionStatus": "success",
+            "json": {
+              "result": 42
+            }
+          }
+        ]
+      },
+      "startedAt": "2026-12-19T09:19:04.426Z",
+      "stoppedAt": "2026-12-19T09:19:04.434Z",
+      "rawOutputSha256": "1f8546b6edd264d8f03248f8a86b1474f841ab61b848f5f1062d47be1d7e26b2"
+    }
+  },
+  "medusa": {
+    "package": "@medusajs/medusa@2.25.0",
+    "repositoryChecks": {
+      "typecheckExit": 0,
+      "unitTests": {
+        "pass": 25,
+        "fail": 0
+      },
+      "integrationTests": {
+        "pass": 5,
+        "fail": 0,
+        "services": [
+          "storefront 127.0.0.1:3000",
+          "medusa 127.0.0.1:9000"
+        ]
+      },
+      "ranAgainstState": "current local workspace implementation (pre-existing uncommitted work)",
+      "auditBefore": {
+        "info": 0,
+        "low": 0,
+        "moderate": 10,
+        "high": 0,
+        "critical": 0,
+        "total": 10
+      },
+      "auditAfter": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "auditRemediation": "root overrides ajv=8.20.0, semver=7.8.6, glob=14.0.9; stale invalid copies repaired",
+      "regressionAfterAudit": {
+        "typecheckExit": 0,
+        "unitPass": 25,
+        "unitFail": 0,
+        "integrationPass": 5,
+        "integrationFail": 0
+      }
+    },
+    "isolatedMigrations": {
+      "command": "npx medusa db:migrate --skip-scripts --skip-search",
+      "exitCode": 0,
+      "database": "auterra_medusa_test",
+      "publicTables": 152,
+      "postgres": "PostgreSQL 18.4 on x86_64-windows, compiled by msvc-19.44.35226, 64-bit"
+    },
+    "redisModulesProbe": {
+      "medusaHealthHttp": 200,
+      "medusaHealthBody": "OK",
+      "modulesConnected": [
+        "event-bus-redis",
+        "cache-redis",
+        "workflow-engine-redis",
+        "locking-redis"
+      ],
+      "valkeyLogVersion": "8.0.14",
+      "protocolReportedVersion": "redis_version:7.2.4",
+      "ping": "PONG",
+      "keyspace": "# Keyspace\r\ndb0:keys=14,expires=4,avg_ttl=425602",
+      "dbsize": 14,
+      "evidenceKeys": [
+        "bull:medusa-workflows-jobs:stalled-check",
+        "RedisEventBusService:events-queue:meta",
+        "bull:workflows-cleaner:meta",
+        "RedisEventBusService:events-queue:stalled-check",
+        "bull:workflows-cleaner:id",
+        "bull:medusa-workflows:meta",
+        "bull:workflows-cleaner:repeat",
+        "bull:workflows-cleaner:delayed",
+        "bull:workflows-cleaner:stalled-check",
+        "bull:workflows-cleaner:events",
+        "bull:workflows-cleaner:repeat:clear-expired-executions:1797674400000",
+        "bull:medusa-workflows:stalled-check",
+        "bull:workflows-cleaner:repeat:clear-expired-executions",
+        "bull:medusa-workflows-jobs:meta"
+      ],
+      "thirdPartyWindowsBuildNote": "Temporary lab only: hostdb 0.52.0 binary; not an official production Valkey distribution."
+    },
+    "repositoryAuditNote": "Current workspace root npm audit is 0 after remediation; 25 unit, 5 integration and typecheck passed after change. Production security review is still separate."
+  },
+  "updatedAt": "2026-12-19T11:19:34.605Z"
+}

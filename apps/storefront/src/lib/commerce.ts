@@ -53,7 +53,9 @@ export async function commerce(path: string, options: RequestInit = {}, owner?: 
 export async function checkOrigin(request: Request) {
   const incoming = await headers();
   const origin = incoming.get('origin');
-  if (origin !== new URL(request.url).origin) throw Object.assign(new Error('ORIGIN_DENIED'), { status: 403 });
+  const allowed = (process.env.STOREFRONT_ORIGIN || 'http://127.0.0.1:3000').split(',');
+  // Next's internal Request URL can use localhost even when the public Host is 127.0.0.1.
+  if (!origin || !allowed.includes(origin) || new URL(origin).host !== request.headers.get('host')) throw Object.assign(new Error('ORIGIN_DENIED'), { status: 403 });
 }
 
 /** Convert backend failures to a bounded client response without exposing configuration or stack traces. */
@@ -61,4 +63,61 @@ export function apiError(error: unknown) {
   const e = error as { status?: number; message?: string };
   const status = e.status && e.status >= 400 && e.status < 500 ? e.status : 503;
   return Response.json({ message: status === 503 ? 'Сервис временно недоступен. Попробуйте ещё раз.' : e.message }, { status });
+}
+
+/** Pull public identity fields from a Medusa line without exposing private product metadata blobs. */
+function publicCartItem(item: any) {
+  const metadata = item.product?.metadata || item.variant?.product?.metadata || {};
+  const title = String(item.product_title || item.title || '').slice(0, 200);
+  const article = String(metadata.public_article || item.variant_sku || item.variant?.sku || '').slice(0, 80);
+  const brand = String(metadata.brand || '').slice(0, 80);
+  const model = String(metadata.model || metadata.vehicle_model || '').slice(0, 80);
+  return {
+    id: item.id,
+    title,
+    article,
+    brand,
+    model,
+    variant_id: item.variant_id,
+    quantity: item.quantity,
+    unit_price: Number(item.unit_price) > 0 ? Number(item.unit_price) : null,
+  };
+}
+
+/** Remove private Medusa metadata and attach a confirmation version for the exact visible basket. */
+export function publicCart(cart: any) {
+  const items = (cart.items || []).map(publicCartItem);
+  const quoted = items.map((item: any) => [item.variant_id, item.quantity, item.unit_price]).sort((a: any[], b: any[]) => String(a[0]).localeCompare(String(b[0])));
+  return { id: cart.id, items, quote_version: createHash('sha256').update(JSON.stringify(quoted)).digest('hex') };
+}
+
+/** Overlay catalog identity onto cart lines when Medusa omits Auterra metadata on the store cart. */
+export async function publicCartWithCatalog(cart: any) {
+  const projected = publicCart(cart);
+  try {
+    const { products } = await commerce('/auterra/catalog');
+    const byVariant = new Map<string, { title?: string; article?: string; brand?: string; model?: string; handle?: string; thumbnail?: string | null; image_index?: number | null; demo?: boolean }>(
+      (products || []).map((product: any) => [String(product.variant_id), product]),
+    );
+    return {
+      ...projected,
+      items: projected.items.map((item: { id: string; title: string; article: string; brand: string; model: string; variant_id: string; quantity: number; unit_price: number | null }) => {
+        const product = byVariant.get(item.variant_id);
+        if (!product) return item;
+        return {
+          ...item,
+          title: product.title || item.title,
+          article: product.article || item.article,
+          brand: product.brand || item.brand,
+          model: product.model || item.model,
+          handle: product.handle,
+          thumbnail: product.thumbnail ?? null,
+          image_index: product.image_index ?? null,
+          demo: product.demo === true,
+        };
+      }),
+    };
+  } catch {
+    return projected;
+  }
 }

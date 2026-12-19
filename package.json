@@ -2,7 +2,10 @@
   "name": "auterra",
   "private": true,
   "description": "AUTERRA Medusa commerce, Next.js storefront and Corporate Brain",
-  "workspaces": ["apps/storefront", "apps/commerce"],
+  "workspaces": [
+    "apps/storefront",
+    "apps/commerce"
+  ],
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "dev:web": "npm run dev -w @auterra/storefront",
@@ -10,10 +13,30 @@
     "db:start": "node scripts/postgres.mjs start",
     "db:stop": "node scripts/postgres.mjs stop",
     "setup": "node scripts/setup.mjs",
-    "build": "npm run build -w @auterra/storefront",
-    "typecheck": "npm run typecheck --workspaces",
-    "test": "node --test tests/*.test.mjs"
+    "admin:local": "node scripts/admin.mjs",
+    "build": "npm run build -w @auterra/commerce && npm run build -w @auterra/storefront",
+    "typecheck": "npm run typecheck -w @auterra/commerce && npm run typecheck -w @auterra/storefront",
+    "test": "node --import tsx --test tests/policy.test.mjs tests/discovery.test.mjs tests/format-product.test.mjs tests/request-view.test.mjs",
+    "test:integration": "node --import tsx --test --test-concurrency=1 tests/commerce.integration.test.mjs tests/discovery.integration.test.mjs",
+    "benchmark:search": "node --import tsx scripts/benchmark-search.mjs"
   },
-  "engines": { "node": ">=24.0.0" },
-  "devDependencies": { "tsx": "latest", "typescript": "latest", "@types/node": "latest", "pg": "latest", "csv-parse": "latest", "exceljs": "latest" }
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "overrides": {
+    "tar": "8.1.10",
+    "ajv": "8.20.0",
+    "semver": "7.8.6",
+    "glob": "14.0.9",
+    "exceljs": { "unzipper": "0.12.5", "uuid": "11.1.1" }
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "csv-parse": "latest",
+    "exceljs": "latest",
+    "pg": "latest",
+    "ts-node": "10.9.2",
+    "tsx": "latest",
+    "typescript": "5.9.3"
+  }
 }

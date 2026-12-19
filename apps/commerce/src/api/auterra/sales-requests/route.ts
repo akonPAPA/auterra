@@ -1,6 +1,8 @@
 // Snapshot a server-side Medusa cart into an owner-bound, durable quote request with replay protection.
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
-import { RequestInput, fingerprint } from '../../../lib/request-policy';
+import { RequestInput, fingerprint, quoteVersion } from '../../../lib/request-policy';
+import { getPublicCatalog } from '../../../lib/public-catalog';
+import { refreshCartItemsWorkflow } from '@medusajs/medusa/core-flows';
 import { SALES_REQUEST_MODULE } from '../../../modules/sales-request';
 import type SalesRequestService from '../../../modules/sales-request/service';
 
@@ -20,10 +22,28 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   }
   const query = req.scope.resolve('query');
   const { data: carts } = await query.graph({ entity: 'cart', fields: ['id', 'metadata', 'items.id', 'items.title', 'items.variant_id', 'items.quantity', 'items.unit_price'], filters: { id: input.cart_id } });
-  const cart = carts[0];
+  let cart = carts[0];
   if (!cart || cart.metadata?.owner_hash !== owner) { res.status(404).json({ message: 'CART_NOT_FOUND' }); return; }
   if (!cart.items?.length || cart.items.length > 100) { res.status(400).json({ message: 'EMPTY_OR_OVERSIZED_CART' }); return; }
-  const items = cart.items.map((item: any) => ({ variant_id: item.variant_id, title: item.title, quantity: item.quantity, quoted_unit_price: item.unit_price, price_confirmed: false }));
+  await refreshCartItemsWorkflow(req.scope).run({ input: { cart_id: cart.id, force_refresh: true } });
+  const { data: fresh } = await query.graph({ entity: 'cart', fields: ['id', 'items.title', 'items.variant_id', 'items.quantity', 'items.unit_price'], filters: { id: cart.id } });
+  cart = fresh[0];
+  if (quoteVersion(cart.items as any[]) !== input.quote_version) { res.status(409).json({ message: 'PRICE_CHANGED' }); return; }
+  const { products } = await getPublicCatalog(req.scope);
+  const byVariant = new Map(products.map((product) => [product.variant_id, product]));
+  const items = cart.items.map((item: any) => {
+    const product = byVariant.get(item.variant_id);
+    return {
+      variant_id: item.variant_id,
+      title: product?.title || item.title,
+      article: product?.article || '',
+      brand: product?.brand || '',
+      model: product?.model || '',
+      quantity: item.quantity,
+      quoted_unit_price: Number(item.unit_price) > 0 ? Number(item.unit_price) : null,
+      price_confirmed: false,
+    };
+  });
   try {
     const record = await service.createSalesRequests({ owner_hash: owner, idempotency_key: key, input_hash: hash, customer: input.customer, items, history: [{ status: 'submitted', at: new Date().toISOString(), actor: 'customer' }] });
     res.status(201).json({ request: { id: record.id, status: record.status } });

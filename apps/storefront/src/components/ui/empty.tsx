@@ -1,6 +1,8 @@
+// Shared shadcn primitive: preserve semantic variants and accessible Radix composition.
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 
+/** Render the accessible Empty primitive and forward its supported props. */
 function Empty({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -14,6 +16,7 @@ function Empty({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** Render the accessible EmptyHeader primitive and forward its supported props. */
 function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -42,6 +45,7 @@ const emptyMediaVariants = cva(
   }
 )
 
+/** Render the accessible EmptyMedia primitive and forward its supported props. */
 function EmptyMedia({
   className,
   variant = "default",
@@ -57,6 +61,7 @@ function EmptyMedia({
   )
 }
 
+/** Render the accessible EmptyTitle primitive and forward its supported props. */
 function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -67,6 +72,7 @@ function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** Render the accessible EmptyDescription primitive and forward its supported props. */
 function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <div
@@ -80,6 +86,7 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
+/** Render the accessible EmptyContent primitive and forward its supported props. */
 function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

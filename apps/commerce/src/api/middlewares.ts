@@ -19,4 +19,5 @@ function noCheckout(_req: MedusaRequest, res: MedusaResponse) {
 export default defineMiddlewares({ routes: [
   { matcher: '/auterra/*', middlewares: [gateway] },
   { matcher: '/store/carts/:id/complete', method: ['POST'], middlewares: [noCheckout] },
+  { matcher: '/admin/catalog-imports', method: ['POST'], bodyParser: { sizeLimit: '3mb' } },
 ] });

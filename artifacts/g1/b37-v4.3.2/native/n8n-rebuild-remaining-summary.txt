@@ -1,0 +1,10 @@
+﻿@parcel/watcher EXIT=0 time=16s
+@scarf/scarf EXIT=0 time=19s
+@sentry/node-cpu-profiler EXIT=0 time=16s
+@sentry/node-native-stacktrace EXIT=0 time=16s
+agent-browser EXIT=0 time=16s
+cpu-features EXIT=1 time=4s
+msgpackr-extract EXIT=0 time=17s
+oracledb EXIT=0 time=17s
+protobufjs EXIT=0 time=16s
+ssh2 EXIT=0 time=20s

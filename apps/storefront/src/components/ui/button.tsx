@@ -1,6 +1,7 @@
+// Shared shadcn primitive: preserve semantic variants and accessible Radix composition.
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
@@ -8,6 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        catalog: "border border-primary bg-background text-primary hover:bg-accent",
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
@@ -37,6 +39,7 @@ const buttonVariants = cva(
   }
 )
 
+/** Render the accessible Button primitive and forward its supported props. */
 function Button({
   className,
   variant = "default",

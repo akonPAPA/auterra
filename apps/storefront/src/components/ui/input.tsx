@@ -1,6 +1,8 @@
+// Shared shadcn primitive: preserve semantic variants and accessible Radix composition.
 import * as React from "react"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 
+/** Render the accessible Input primitive and forward its supported props. */
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <input
