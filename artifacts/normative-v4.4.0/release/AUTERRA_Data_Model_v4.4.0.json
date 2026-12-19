@@ -1,7 +1,7 @@
 {
   "schema": "auterra.data-model/1.0",
   "version": "4.4.0-draft",
-  "status": "D0.4 foundation tranche only; remaining domain tables pending",
+  "status": "D0.4 foundation + price/payment/policy tranche (18 tables), INCOMPLETE: remaining domain tables/RLS pending",
   "baseline": "4.3.2",
   "conventions": {
     "money": "BIGINT minor units; never float; currency char(3) on every monetary aggregate",
@@ -16,15 +16,17 @@
     "nullability": "unknown/missing is not equivalent to zero; optional fields explicit; no implicit defaults for money/policy values"
   },
   "schemas": [
-    "core",
     "access",
     "approvals",
-    "sales",
-    "inventory",
+    "audit",
+    "catalog",
+    "core",
     "finance",
-    "payments",
     "integration",
-    "audit"
+    "inventory",
+    "payments",
+    "sales",
+    "settings"
   ],
   "tables": [
     {
@@ -92,14 +94,60 @@
       "schema": "sales",
       "purpose": "Коммерческий заказ, сумма в minor units, idempotency key, state/version",
       "key": "PRIMARY KEY (id); UNIQUE(idempotency_key)"
+    },
+    {
+      "name": "catalog.price_rule",
+      "schema": "catalog",
+      "purpose": "Цены по видам, приоритетам, НДС/округлению, effective period",
+      "key": "PRIMARY KEY(id); CHECK amount_minor>=0, tax_rate, rounding HALF_UP"
+    },
+    {
+      "name": "catalog.quote",
+      "schema": "catalog",
+      "purpose": "Котировка с hash, версией и сроком",
+      "key": "PRIMARY KEY(id); quote_hash hex64"
+    },
+    {
+      "name": "catalog.quote_line",
+      "schema": "catalog",
+      "purpose": "Строка котировки: SKU/qty/UOM, unit price, VAT, total minor",
+      "key": "PRIMARY KEY(id); FK quote/price_rule; UNIQUE(quote,sku,uom)"
+    },
+    {
+      "name": "payments.allocation",
+      "schema": "payments",
+      "purpose": "Аллокация подтверждённого платежа на заказ",
+      "key": "PRIMARY KEY(id); FK payment_attempt"
+    },
+    {
+      "name": "payments.payment_attempt",
+      "schema": "payments",
+      "purpose": "Попытка оплаты провайдера с idempotency и UNKNOWN состоянием",
+      "key": "PRIMARY KEY(id); UNIQUE(idempotency_key); UNIQUE(provider,provider_ref)"
+    },
+    {
+      "name": "payments.refund_operation",
+      "schema": "payments",
+      "purpose": "Возврат по исходной аллокации с idempotency и state/version",
+      "key": "PRIMARY KEY(id); FK allocation; UNIQUE(idempotency_key)"
+    },
+    {
+      "name": "settings.policy_value",
+      "schema": "settings",
+      "purpose": "Версионированное подписанное значение POLxx (DRAFT/PROPOSED/SIGNED/REVOKED)",
+      "key": "PRIMARY KEY(id); UNIQUE(policy_id,version); SIGNED requires signers; checksum hex64"
     }
   ],
   "validation": {
-    "ddlFile": "contracts/sql/0001_foundation.sql",
+    "ddlFiles": [
+      "contracts/sql/0001_foundation.sql",
+      "contracts/sql/0002_price_payment_policy.sql"
+    ],
     "executedOn": "PostgreSQL 18.4 empty test database auterra_d0_schema_test",
     "exitCode": 0,
-    "createdBaseTables": 11,
+    "createdBaseTables": 18,
     "auditAppendOnlyTriggerRejectsUpdate": true,
-    "productDatabaseChanged": false
+    "productDatabaseChanged": false,
+    "coverageComplete": false
   }
 }

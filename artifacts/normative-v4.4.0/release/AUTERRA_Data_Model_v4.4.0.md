@@ -1,8 +1,8 @@
-# AUTERRA Data Model v4.4.0 (D0.4 foundation tranche)
+# AUTERRA Data Model v4.4.0 (D0.4 working draft)
 
-Статус: D0.4 foundation tranche only; remaining domain tables pending.
+Статус: D0.4 foundation + price/payment/policy tranche (18 tables), INCOMPLETE: remaining domain tables/RLS pending.
 
-DDL: [0001_foundation.sql](contracts/sql/0001_foundation.sql). Проверено на пустой PostgreSQL 18.4 (auterra_d0_schema_test): 11 базовых таблиц, audit trigger запрещает UPDATE/DELETE. Рабочая БД не изменялась.
+DDL: [0001_foundation.sql](contracts/sql/0001_foundation.sql), [0002_price_payment_policy.sql](contracts/sql/0002_price_payment_policy.sql). Проверено на пустой PostgreSQL 18.4 (auterra_d0_schema_test): 18 базовых таблиц, audit trigger запрещает UPDATE/DELETE. Рабочая БД не изменялась.
 
 ## Соглашения
 
@@ -17,7 +17,7 @@ DDL: [0001_foundation.sql](contracts/sql/0001_foundation.sql). Проверен�
 - **migrations**: forward-only numbered SQL, one owner per schema; destructive change requires expand/contract and rollback evidence
 - **nullability**: unknown/missing is not equivalent to zero; optional fields explicit; no implicit defaults for money/policy values
 
-## Таблицы фонда
+## Таблицы
 
 | Таблица | Владелец | Назначение | Ключи/ограничения |
 |---|---|---|---|
@@ -32,5 +32,12 @@ DDL: [0001_foundation.sql](contracts/sql/0001_foundation.sql). Проверен�
 | inventory.reservation | inventory | Резерв SKU/заказа с TTL, state и version | PRIMARY KEY (id); UNIQUE(idempotency_key); FK sku/order |
 | inventory.stock_item | inventory | Локальный остаток SKU, on_hand >= 0, optimistic version | PRIMARY KEY (sku) |
 | sales.commercial_order | sales | Коммерческий заказ, сумма в minor units, idempotency key, state/version | PRIMARY KEY (id); UNIQUE(idempotency_key) |
+| catalog.price_rule | catalog | Цены по видам, приоритетам, НДС/округлению, effective period | PRIMARY KEY(id); CHECK amount_minor>=0, tax_rate, rounding HALF_UP |
+| catalog.quote | catalog | Котировка с hash, версией и сроком | PRIMARY KEY(id); quote_hash hex64 |
+| catalog.quote_line | catalog | Строка котировки: SKU/qty/UOM, unit price, VAT, total minor | PRIMARY KEY(id); FK quote/price_rule; UNIQUE(quote,sku,uom) |
+| payments.allocation | payments | Аллокация подтверждённого платежа на заказ | PRIMARY KEY(id); FK payment_attempt |
+| payments.payment_attempt | payments | Попытка оплаты провайдера с idempotency и UNKNOWN состоянием | PRIMARY KEY(id); UNIQUE(idempotency_key); UNIQUE(provider,provider_ref) |
+| payments.refund_operation | payments | Возврат по исходной аллокации с idempotency и state/version | PRIMARY KEY(id); FK allocation; UNIQUE(idempotency_key) |
+| settings.policy_value | settings | Версионированное подписанное значение POLxx (DRAFT/PROPOSED/SIGNED/REVOKED) | PRIMARY KEY(id); UNIQUE(policy_id,version); SIGNED requires signers; checksum hex64 |
 
-Остаётся до D0 exit: таблицы каталога/цен, платежей/возвратов/chargeback, закупок, CRM, задач/HR, документов/памяти, workflow/коммуникаций, GIS, policy values и RLS-политики. Деньги в reference DDL — BIGINT minor units; существующий прототип apps/core с NUMERIC будет приведён к контракту на этапе имплементации.
+Остаётся до D0 exit: таблицы закупок, склада/движений, CRM, задач/HR, документов/памяти, workflow/коммуникаций, GIS и RLS-политики.
