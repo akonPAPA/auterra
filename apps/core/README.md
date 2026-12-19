@@ -31,6 +31,9 @@ Implemented and tested against a real PostgreSQL 18.4 database:
 - `AuthorizationService` — Core-owned grants independent of IdP realm roles: explicit grant/revoke,
   epoch mismatch denial, revoked grant denial, required fresh step-up. It is a policy primitive,
   not a complete OIDC/MFA login integration.
+- `ArchitectureGuardTest` (ArchUnit 1.4.1) — baseline rules: Core classes must not depend on JPA/Hibernate/jOOQ
+  or on Spring Web/Servlet classes, nor on Node commerce/storefront packages. These are the first boundary
+  guards, not full module isolation proof yet.
 
 ## Run integration tests
 
@@ -44,5 +47,6 @@ $env:AUTERRA_TEST_DB_PASSWORD='<local-lab-password>'
 mvn -q test
 ```
 
-Verified on 19.12.2026: **20 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
+Verified on 19.12.2026: **20 integration tests + 3 ArchUnit rules, 0 failures, 0 errors**
+(Spring Boot 3.5.15, PostgreSQL 18.4, ArchUnit 1.4.1).
 Evidence: [surefire report](../../artifacts/g2a/core-foundation/).

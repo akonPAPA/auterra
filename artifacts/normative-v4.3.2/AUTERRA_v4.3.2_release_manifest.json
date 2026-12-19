@@ -144,7 +144,8 @@
       "database": "PostgreSQL 18.4",
       "testsPass": 20,
       "testsFail": 0,
-      "fullGateAccepted": false
+      "fullGateAccepted": false,
+      "archUnitRulesPass": 3
     }
   },
   "counts": {
@@ -165,7 +166,7 @@
   },
   "gateStatus": {
     "G1": "PARTIAL_NOT_ACCEPTED; B37 dependency gate CLOSED_LAB; external 1C/hardware/credentials/official Linux Redis-Valkey gates remain open",
-    "G2": "IN_PROGRESS: partial G2-A foundation only; 20/20 tests; full gate NOT_ACCEPTED",
+    "G2": "IN_PROGRESS: partial G2-A foundation only; 20 integration tests + 3 ArchUnit guards PASS; full gate NOT_ACCEPTED",
     "G3": "IN_PROGRESS: local Medusa/storefront repo regression only; production ERP/payments/refunds/shipping not accepted",
     "G4": "NOT_STARTED",
     "G5": "NOT_STARTED",

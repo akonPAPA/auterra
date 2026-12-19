@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.auterra.core.CoreInvariantsIntegrationTest
 -------------------------------------------------------------------------------
-Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.165 s -- in com.auterra.core.CoreInvariantsIntegrationTest
+Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.950 s -- in com.auterra.core.CoreInvariantsIntegrationTest
