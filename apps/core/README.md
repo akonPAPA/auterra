@@ -1,0 +1,30 @@
+# AUTERRA Business Core — G2-A foundation slice
+
+This is the first, deliberately small, executable slice of G2-A. It is **not** full G2 acceptance:
+IAM/OIDC/MFA, Java module boundaries/ArchUnit, full CRM/order/reservation/ERP flows and migrations
+still have to be implemented.
+
+Implemented and tested against a real PostgreSQL 18.4 database:
+
+- `ApprovalService.consume` — `SELECT ... FOR UPDATE` and atomic transition `AVAILABLE → CONSUMED`;
+  concurrent callers: exactly one winner. Rollback returns approval to `AVAILABLE`.
+- `CreditService.placeOrder` — row-locked credit account; concurrent orders 70 + 70 against limit 100
+  admit exactly one, second returns `null`; used balance remains 70.
+- Idempotent replay by `idempotency_key` returns the same order without a second balance update/outbox event.
+- Stale authorization epoch blocks the command.
+- Each accepted order writes `core_outbox` in the same local transaction; rejected/replayed orders do not.
+
+## Run integration tests
+
+Requires Java 21, Maven 3.9+, PostgreSQL with a dedicated test database (schema is created by
+`src/main/resources/schema.sql`; do not point tests at a shared/production database).
+
+```powershell
+$env:AUTERRA_TEST_DB_URL='jdbc:postgresql://127.0.0.1:55432/auterra_core_test'
+$env:AUTERRA_TEST_DB_USER='auterra'
+$env:AUTERRA_TEST_DB_PASSWORD='<local-lab-password>'
+mvn -q test
+```
+
+Verified on 19.12.2026: **5 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
+Evidence: [surefire report](../../artifacts/g2a/core-foundation/).

@@ -1,0 +1,113 @@
+package com.auterra.core;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+@SpringBootTest(properties = {
+    "spring.datasource.url=${AUTERRA_TEST_DB_URL:jdbc:postgresql://127.0.0.1:55432/auterra_core_test}",
+    "spring.datasource.username=${AUTERRA_TEST_DB_USER:auterra}",
+    "spring.datasource.password=${AUTERRA_TEST_DB_PASSWORD:}",
+    "spring.sql.init.mode=always"
+})
+class CoreInvariantsIntegrationTest {
+    @Autowired JdbcTemplate jdbc;
+    @Autowired ApprovalService approvals;
+    @Autowired CreditService credit;
+
+    @BeforeEach
+    void clean() {
+        jdbc.execute("truncate table core_outbox, core_order, core_credit_account, core_approval");
+    }
+
+    private UUID newApproval() {
+        UUID id = UUID.randomUUID();
+        jdbc.update("insert into core_approval (id, state) values (?, 'AVAILABLE')", id);
+        return id;
+    }
+
+    private UUID newAccount(String limit) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("insert into core_credit_account (id, credit_limit, used, epoch) values (?, ?, 0, 0)", id, new BigDecimal(limit));
+        return id;
+    }
+
+    private int winners(List<Future<Boolean>> futures) throws Exception {
+        int yes = 0;
+        for (Future<Boolean> f : futures) if (f.get()) yes++;
+        return yes;
+    }
+
+    @Test
+    void concurrentApprovalConsumeHasExactlyOneWinner() throws Exception {
+        UUID id = newApproval();
+        CyclicBarrier barrier = new CyclicBarrier(2);
+        Callable<Boolean> task = () -> { barrier.await(); return approvals.consume(id, "manager"); };
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            List<Future<Boolean>> futures = List.of(pool.submit(task), pool.submit(task));
+            assertEquals(1, winners(futures));
+        } finally { pool.shutdownNow(); }
+        assertEquals("CONSUMED", jdbc.queryForObject("select state from core_approval where id = ?", String.class, id));
+    }
+
+    @Test
+    void rollbackReturnsApprovalToAvailable() {
+        UUID id = newApproval();
+        assertThrows(IllegalStateException.class, () -> approvals.consumeThenFail(id, "manager"));
+        assertEquals("AVAILABLE", jdbc.queryForObject("select state from core_approval where id = ?", String.class, id));
+    }
+
+    @Test
+    void twoConcurrentOrdersOf70CannotExceedCreditLimit100() throws Exception {
+        UUID account = newAccount("100");
+        CyclicBarrier barrier = new CyclicBarrier(2);
+        Callable<UUID> first = () -> { barrier.await(); return credit.placeOrder(account, UUID.randomUUID().toString(), new BigDecimal("70"), 0); };
+        Callable<UUID> second = () -> { barrier.await(); return credit.placeOrder(account, UUID.randomUUID().toString(), new BigDecimal("70"), 0); };
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        UUID a; UUID b;
+        try {
+            Future<UUID> fa = pool.submit(first); Future<UUID> fb = pool.submit(second);
+            a = fa.get(); b = fb.get();
+        } finally { pool.shutdownNow(); }
+        assertTrue((a == null) ^ (b == null), "exactly one order must be rejected");
+        assertEquals(0, new BigDecimal("70").compareTo(jdbc.queryForObject("select used from core_credit_account where id = ?", BigDecimal.class, account)));
+        assertEquals(1, jdbc.queryForObject("select count(*) from core_order", Integer.class));
+        assertEquals(1, jdbc.queryForObject("select count(*) from core_outbox", Integer.class));
+    }
+
+    @Test
+    void idempotentReplayReturnsSameOrderAndWritesOneOutboxEvent() {
+        UUID account = newAccount("100");
+        String key = "idem-" + UUID.randomUUID();
+        UUID first = credit.placeOrder(account, key, new BigDecimal("30"), 0);
+        UUID replay = credit.placeOrder(account, key, new BigDecimal("30"), 0);
+        assertNotNull(first); assertEquals(first, replay);
+        assertEquals(1, jdbc.queryForObject("select count(*) from core_order", Integer.class));
+        assertEquals(1, jdbc.queryForObject("select count(*) from core_outbox", Integer.class));
+        assertEquals(0, new BigDecimal("30").compareTo(jdbc.queryForObject("select used from core_credit_account where id = ?", BigDecimal.class, account)));
+        String payload = jdbc.queryForObject("select payload::text from core_outbox", String.class);
+        assertTrue(payload.contains(first.toString()));
+    }
+
+    @Test
+    void staleAuthorizationEpochBlocksChange() {
+        UUID account = newAccount("100");
+        jdbc.update("update core_credit_account set epoch = 2 where id = ?", account);
+        assertThrows(IllegalStateException.class, () -> credit.placeOrder(account, "stale", new BigDecimal("10"), 1));
+        assertEquals(0, jdbc.queryForObject("select count(*) from core_order", Integer.class));
+        assertEquals(0, jdbc.queryForObject("select count(*) from core_outbox", Integer.class));
+    }
+}

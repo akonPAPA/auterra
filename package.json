@@ -12,12 +12,15 @@
     "dev:commerce": "npm run dev -w @auterra/commerce",
     "db:start": "node scripts/postgres.mjs start",
     "db:stop": "node scripts/postgres.mjs stop",
+    "auth:start": "node scripts/keycloak.mjs start",
+    "auth:stop": "node scripts/keycloak.mjs stop",
+    "auth:status": "node scripts/keycloak.mjs status",
     "setup": "node scripts/setup.mjs",
     "admin:local": "node scripts/admin.mjs",
     "build": "npm run build -w @auterra/commerce && npm run build -w @auterra/storefront",
     "typecheck": "npm run typecheck -w @auterra/commerce && npm run typecheck -w @auterra/storefront",
-    "test": "node --import tsx --test tests/policy.test.mjs tests/discovery.test.mjs tests/format-product.test.mjs tests/request-view.test.mjs",
-    "test:integration": "node --import tsx --test --test-concurrency=1 tests/commerce.integration.test.mjs tests/discovery.integration.test.mjs",
+    "test": "node --import tsx --test tests/policy.test.mjs tests/discovery.test.mjs tests/format-product.test.mjs tests/request-view.test.mjs tests/pricing.test.mjs tests/auth-session.test.mjs tests/vehicles.test.mjs",
+    "test:integration": "node --import tsx --test --test-concurrency=1 tests/commerce.integration.test.mjs tests/discovery.integration.test.mjs tests/account.integration.test.mjs",
     "benchmark:search": "node --import tsx scripts/benchmark-search.mjs"
   },
   "engines": {

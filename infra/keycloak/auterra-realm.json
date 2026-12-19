@@ -1,0 +1,101 @@
+{
+  "realm": "auterra",
+  "enabled": true,
+  "displayName": "AUTERRA",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "verifyEmail": false,
+  "editUsernameAllowed": false,
+  "rememberMe": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 10,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 2592000,
+  "ssoSessionMaxLifespan": 2592000,
+  "attributes": {
+    "unmanagedAttributePolicy": "ADMIN_EDIT"
+  },
+  "roles": {
+    "realm": [
+      {
+        "name": "customer",
+        "description": "AUTERRA storefront customer account",
+        "composite": false,
+        "clientRole": false
+      }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-auterra",
+    "description": "Default realm role assigned to every AUTERRA customer",
+    "composite": true,
+    "composites": {
+      "realm": ["offline_access", "uma_authorization", "customer"],
+      "client": {
+        "account": ["manage-account", "manage-account-links", "view-profile"]
+      }
+    },
+    "clientRole": false
+  },
+  "clients": [
+    {
+      "clientId": "auterra-storefront",
+      "name": "AUTERRA Storefront",
+      "description": "Public PKCE client used by the Next.js storefront.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "rootUrl": "http://127.0.0.1:3000",
+      "baseUrl": "http://127.0.0.1:3000",
+      "redirectUris": [
+        "http://127.0.0.1:3000/api/auth/callback",
+        "http://localhost:3000/api/auth/callback"
+      ],
+      "webOrigins": ["http://127.0.0.1:3000", "http://localhost:3000"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://127.0.0.1:3000/*##http://localhost:3000/*"
+      },
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "basic", "email"],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "auterra-backend",
+      "name": "AUTERRA Commerce Backend",
+      "description": "Confidential service account used by Medusa to provision customer identities.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "__BACKEND_CLIENT_SECRET__",
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "defaultClientScopes": ["basic"],
+      "optionalClientScopes": []
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-auterra-backend",
+      "enabled": true,
+      "serviceAccountClientId": "auterra-backend",
+      "clientRoles": {
+        "realm-management": ["manage-users", "view-users", "query-users"]
+      }
+    }
+  ]
+}

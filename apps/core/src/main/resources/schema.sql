@@ -1,0 +1,29 @@
+-- G2-A foundation slice. Idempotent DDL for a dedicated lab/test database.
+CREATE TABLE IF NOT EXISTS core_approval (
+    id uuid PRIMARY KEY,
+    state varchar(16) NOT NULL CHECK (state IN ('AVAILABLE', 'CONSUMED')),
+    consumed_by varchar(128)
+);
+
+CREATE TABLE IF NOT EXISTS core_credit_account (
+    id uuid PRIMARY KEY,
+    credit_limit numeric(14,2) NOT NULL CHECK (credit_limit >= 0),
+    used numeric(14,2) NOT NULL DEFAULT 0 CHECK (used >= 0),
+    epoch integer NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS core_order (
+    id uuid PRIMARY KEY,
+    account_id uuid NOT NULL REFERENCES core_credit_account(id),
+    idempotency_key varchar(128) NOT NULL UNIQUE,
+    amount numeric(14,2) NOT NULL CHECK (amount > 0),
+    status varchar(32) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS core_outbox (
+    id bigserial PRIMARY KEY,
+    aggregate_id uuid NOT NULL,
+    event_type varchar(64) NOT NULL,
+    payload jsonb NOT NULL,
+    published boolean NOT NULL DEFAULT false
+);
