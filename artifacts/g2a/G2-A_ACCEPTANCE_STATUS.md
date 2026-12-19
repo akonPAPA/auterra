@@ -7,7 +7,7 @@
 ## Что фактически реализовано и проверено
 
 Модуль: `apps/core` — Java 21, Spring Boot 3.5.15, PostgreSQL JDBC. Отдельная тестовая БД `auterra_core_test` на PostgreSQL 18.4.
-**19 интеграционных тестов, 0 failures, 0 errors.**
+**20 интеграционных тестов, 0 failures, 0 errors.**
 
 | Инвариант / требование G2 | Реализация | Доказательство |
 |---|---|---|
@@ -45,7 +45,7 @@
 
 ## Где доказательства
 
-- `artifacts/g2a/core-foundation/` — surefire XML/TXT и Maven log, 19/19 PASS.
+- `artifacts/g2a/core-foundation/` — surefire XML/TXT и Maven log, 20/20 PASS.
 - `docs/AUTERRA_B37_Closure_Report_v4.3.2.md` (редакция 3) — B37 closure.
 - `artifacts/g1/AUTERRA_B37_Closure_Evidence_v4.3.2.zip` — 54 файла доказательств.
 - `artifacts/normative-v4.3.2/README.md` и release manifest — честный статус реконструкции.

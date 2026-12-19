@@ -21,16 +21,16 @@
     "directory": "artifacts/normative-v4.3.2/release",
     "fileCount": 143,
     "checksumsFile": "release/SHA256SUMS",
-    "checksumsSha256": "098f1668a75ff54a6a9c29d52cb9d8d7d462c12a167a0cabc81d4415996c7783",
+    "checksumsSha256": "a3f72b5bd03490ea50a92aff7ebf43bd5f29dd7b6a07a8454ffc7838b4c2513c",
     "keyDocuments": [
       {
         "file": "AUTERRA_TZ_v4.3.2.md",
-        "sha256": "418919a1b072afbf16cd87370674f8b8ee45961ffb41d825c9f7f5b32d604153",
+        "sha256": "86f2b499be9dc6bba6f6eb584b9fa9abcdbdaaf5e5d80a830bd5e799cace0605",
         "bytes": 854855
       },
       {
         "file": "AUTERRA_Architecture_Freeze_v4.3.2.md",
-        "sha256": "3d11d09267d14af943604a1bc002f0bca9d1001d219d7514df12308303ee4abf",
+        "sha256": "b1275f693f219eb330a6b8abceeed2633e863d5892bbf26c3fbb09989eeedf08",
         "bytes": 17105
       },
       {
@@ -40,38 +40,38 @@
       },
       {
         "file": "AUTERRA_G1_Remediation_Report_v4.3.2.md",
-        "sha256": "5188579f2c17e4abcb3ec7ffd85980b7dd25fcc41f7ca52571647ec50e41e47c",
+        "sha256": "26c6e19450dff63eaf8e7af623261cb358fe3f673fe07faa392a94653e348e0a",
         "bytes": 5325
       },
       {
         "file": "AUTERRA_backlog_v4.3.2.json",
-        "sha256": "c363519a646665f7ef3edd6cbc9ac83188acf7363de84adc0528be2ac2f565df",
+        "sha256": "35529cd02f2ea12fb423cf2e7db367e19d9bdb9f60577799b1a82b7a6db8fde6",
         "bytes": 1086655
       },
       {
         "file": "AUTERRA_design_validation_v4.3.2.json",
-        "sha256": "00e6fbeba4d4c04654876abddab9725eacc0c3bc53f698c85a2782d58c26d4fa",
+        "sha256": "0f74edf506321d5b1f09e6d8718880ce3726d032bd5f75752bce4c7afcb2d0ef",
         "bytes": 880
       },
       {
         "file": "AUTERRA_G1_Compatibility_Matrix_v4.3.2.json",
-        "sha256": "62013a0a423a7c0ec784ea248a1c25182d8226e9c64fba0d9650344d6c6f334e",
+        "sha256": "d7562003c57dc610b23dcd0c6729ab62b65c60b1f9b51a3aaca7fcae5a9876c0",
         "bytes": 14692
       },
       {
         "file": "AUTERRA_release_gates_v4.3.2.json",
-        "sha256": "a991c95a5fbdc793ca56a820e5d8ed519f100efdb35d0f4cae143be7d122303f",
+        "sha256": "2ecee2470a5c3e55821a171a10ee9c815dfd8e5d1e516b54e6528363cd1163a0",
         "bytes": 24767
       },
       {
         "file": "AUTERRA_B37_Closure_Report_v4.3.2.md",
-        "sha256": "4a37d1168dd308b9c5ee44d65722d91a0cf1b47b04b5fc191c43306b15821d80",
+        "sha256": "da23c3d4890d266a210536171802b317d473c79e87e4564230f178706dfc45f0",
         "bytes": 19461
       },
       {
         "file": "AUTERRA_B37_Closure_Evidence_v4.3.2.zip",
-        "sha256": "63b574df3f73860078f936555b6d3e9544df33b13392080fe2df06e84fddc856",
-        "bytes": 679971
+        "sha256": "8bcbe0852a4a2aeb3b6c3a0bb90d79e543f8858dc2d4c6a3644deb943e0e2627",
+        "bytes": 679964
       },
       {
         "file": "VALIDATION_v4.3.2.txt",
@@ -80,7 +80,7 @@
       },
       {
         "file": "README_v4.3.2.md",
-        "sha256": "55ec0ddf2a3d60457c4a5d2a92754ac5c60a84dc2085eac840e1e02129af8e5c",
+        "sha256": "6c579a5d6f13cac4d659a78f65f590f1ca7ba1850a0437d5d39098b0e9e3ee1d",
         "bytes": 1377
       }
     ]
@@ -142,7 +142,7 @@
       "path": "apps/core",
       "language": "Java 21 / Spring Boot 3.5.15",
       "database": "PostgreSQL 18.4",
-      "testsPass": 19,
+      "testsPass": 20,
       "testsFail": 0,
       "fullGateAccepted": false
     }
@@ -165,7 +165,7 @@
   },
   "gateStatus": {
     "G1": "PARTIAL_NOT_ACCEPTED; B37 dependency gate CLOSED_LAB; external 1C/hardware/credentials/official Linux Redis-Valkey gates remain open",
-    "G2": "IN_PROGRESS: partial G2-A foundation only; 19/19 tests; full gate NOT_ACCEPTED",
+    "G2": "IN_PROGRESS: partial G2-A foundation only; 20/20 tests; full gate NOT_ACCEPTED",
     "G3": "IN_PROGRESS: local Medusa/storefront repo regression only; production ERP/payments/refunds/shipping not accepted",
     "G4": "NOT_STARTED",
     "G5": "NOT_STARTED",
@@ -191,7 +191,8 @@
   "missingInputsRequiredForEarlierReissue": [],
   "archiveFile": {
     "path": "artifacts/normative-v4.3.2/AUTERRA_v4.3.2_full.zip",
-    "bytes": 3734008,
-    "sha256": "e068f7b6ec74c348075fe0299c63036a2e825096fb364cbda74658f55ae6224c"
-  }
+    "bytes": 3734006,
+    "sha256": "0d27fa736ca950ef609fb8b22dd1e6ebd0859fb9f381a2ce63f121d5c9b5e47f"
+  },
+  "updatedAt": "2026-12-19T12:26:17.743Z"
 }

@@ -29,7 +29,7 @@
   },
   "v4_3_2_verified_evidence": {
     "b37": "CLOSED_LAB_GATE",
-    "g2_a_tests": "19/19 PASS",
+    "g2_a_tests": "20/20 PASS",
     "repo_audit": "0",
     "g2a_full_acceptance": false
   }

@@ -39,7 +39,7 @@ freeze_vectors 37, workflow_templates 31, integration_groups 38 — см. `relea
 - **Native addons:** sqlite3 (реальный SQL-запрос), isolated-vm (код вернул 42), @parcel/watcher, msgpackr-extract,
   оба Sentry native, oracledb, protobufjs, ssh2 и @confluentinc/kafka-javascript (официальный prebuilt, проверена
   загрузка). Опциональный cpu-features явно запрещён; подключение к Kafka-брокеру не проверялось.
-- **G2-A foundation:** `apps/core` Java 21 / Spring Boot 3.5.15 / PostgreSQL 18.4, **19/19 интеграционных тестов PASS**.
+- **G2-A foundation:** `apps/core` Java 21 / Spring Boot 3.5.15 / PostgreSQL 18.4, **20/20 интеграционных тестов PASS**.
 
 ## Что НЕ заявляется
 

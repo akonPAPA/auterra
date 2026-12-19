@@ -17,7 +17,8 @@ Implemented and tested against a real PostgreSQL 18.4 database:
   same idempotency key after an unknown result returns the same reservation; concurrent same-key
   requests create one reservation.
 - `OutboxService` — two concurrent workers claim disjoint due events via `FOR UPDATE SKIP LOCKED`;
-  only the worker holding the claim can acknowledge it.
+  only the worker holding the claim can acknowledge it; repeated claim by the same worker does not
+  return already actively claimed rows again.
 - `InboxService.processOnce` — duplicate delivery of the same `(consumer, message_id)` causes one
   local effect; the effect and the inbox marker share a transaction.
 - `IdempotencyService.execute` — scope-isolated `(scope, key)` with request-hash conflict detection;
@@ -43,5 +44,5 @@ $env:AUTERRA_TEST_DB_PASSWORD='<local-lab-password>'
 mvn -q test
 ```
 
-Verified on 19.12.2026: **19 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
+Verified on 19.12.2026: **20 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
 Evidence: [surefire report](../../artifacts/g2a/core-foundation/).

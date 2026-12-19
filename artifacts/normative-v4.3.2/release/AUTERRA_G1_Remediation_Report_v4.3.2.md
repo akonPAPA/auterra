@@ -31,7 +31,7 @@ The repository's root lock was also remediated in v4.3.2: added overrides `ajv@8
 
 ## 3. G2-A foundation progress
 
-`apps/core` (Java 21, Spring Boot 3.5.15, PostgreSQL 18.4) now contains a tested partial G2-A foundation: atomic approval consume and rollback; row-locked credit limit; idempotent order and transactional outbox; `SKIP LOCKED` outbox claims with fencing and expired-lease recovery; inbox deduplication and rollback; scope-isolated idempotency keys with request-hash conflict; synthetic ERP idempotent reservations; last-unit stock reservation; Core-owned authorization grants with revocation, epoch and step-up. **19/19 integration tests PASS** on a dedicated real PostgreSQL database. This is not full G2 acceptance: full OIDC/MFA integration, ArchUnit boundaries, full CRM/order/reservation/ERP contracts and remaining exit evidence are still open.
+`apps/core` (Java 21, Spring Boot 3.5.15, PostgreSQL 18.4) now contains a tested partial G2-A foundation: atomic approval consume and rollback; row-locked credit limit; idempotent order and transactional outbox; `SKIP LOCKED` outbox claims with fencing and expired-lease recovery; inbox deduplication and rollback; scope-isolated idempotency keys with request-hash conflict; synthetic ERP idempotent reservations; last-unit stock reservation; Core-owned authorization grants with revocation, epoch and step-up. **20/20 integration tests PASS** on a dedicated real PostgreSQL database. This is not full G2 acceptance: full OIDC/MFA integration, ArchUnit boundaries, full CRM/order/reservation/ERP contracts and remaining exit evidence are still open.
 
 ## 4. What remains for G1 and later gates
 

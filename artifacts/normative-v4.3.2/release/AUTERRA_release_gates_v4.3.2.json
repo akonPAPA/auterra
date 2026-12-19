@@ -45,7 +45,7 @@
         "A09",
         "A10"
       ],
-      "v4_3_2_evidence": "apps/core foundation slice: 19/19 PostgreSQL integration tests PASS; artifacts/g2a/core-foundation",
+      "v4_3_2_evidence": "apps/core foundation slice: 20/20 PostgreSQL integration tests PASS; artifacts/g2a/core-foundation",
       "v4_3_2_remaining": "full OIDC/MFA, ArchUnit boundaries, full CRM/order/ERP contracts and full exit evidence not complete"
     },
     {
@@ -437,7 +437,7 @@
   "G1_evidence": "AUTERRA_G1_Remediation_Report_v4.3.2.md",
   "formal_specification": "AUTERRA_formal_algorithms_v4.3.json",
   "G2_entry": {
-    "G2-A": "PARTIAL_FOUNDATION_ONLY (Java 21/Spring Boot/PostgreSQL, 19/19 tests); full G2-A acceptance pending",
+    "G2-A": "PARTIAL_FOUNDATION_ONLY (Java 21/Spring Boot/PostgreSQL, 20/20 tests); full G2-A acceptance pending",
     "G2-B": "blocked by native 1C sandbox, dependency, hardware and signed policies where applicable"
   },
   "G1_evidence_legacy": [

@@ -154,7 +154,7 @@
     {
       "id": "OS20",
       "status": "PARTIAL_PASS",
-      "evidence": "Python, libpq test harness, npm/Vite/actual PG, Java tested attempts; Playwright package present but browser missing; Testcontainers/Trivy/JUnit not run | v4.3.2: Java 21 Spring Boot 3.5.15 G2-A foundation tests 19/19 on real PostgreSQL 18.4.",
+      "evidence": "Python, libpq test harness, npm/Vite/actual PG, Java tested attempts; Playwright package present but browser missing; Testcontainers/Trivy/JUnit not run | v4.3.2: Java 21 Spring Boot 3.5.15 G2-A foundation tests 20/20 on real PostgreSQL 18.4.",
       "remaining": "Pin/actual test suite, SBOM/CVE scan exact locked release; Docker absent.",
       "production_accepted": false,
       "security_status": "npm SCA performed for three candidate locks; no complete all-dependency scan"

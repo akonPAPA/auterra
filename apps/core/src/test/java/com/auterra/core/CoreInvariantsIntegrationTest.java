@@ -300,4 +300,14 @@ class CoreInvariantsIntegrationTest {
         assertFalse(authorization.authorize("director", "payment:refund", 1, false));
         assertTrue(authorization.authorize("director", "payment:refund", 1, true));
     }
+
+    @Test
+    void sameWorkerSecondClaimDoesNotReturnAlreadyClaimedRows() {
+        UUID account = newAccount("1000");
+        credit.placeOrder(account, "outbox-once-" + UUID.randomUUID(), new BigDecimal("10"), 0);
+        List<OutboxService.OutboxEvent> first = outbox.claimBatch(10, "worker-once");
+        assertEquals(1, first.size());
+        List<OutboxService.OutboxEvent> second = outbox.claimBatch(10, "worker-once");
+        assertTrue(second.isEmpty(), "an active claim must not be returned again to the same worker");
+    }
 }

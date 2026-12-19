@@ -1,6 +1,6 @@
 # AUTERRA v4.3.2 — Formal Business Logic & Implementation Specifications
 
-**Нормативный релиз 19.12.2026, редакция v4.3.2.** Контракт сохраняет полный v4.3 и все 37 решений; B37 dependency gate **закрыт в лабораторных условиях**: n8n 2.50.16 strict lock/npm ls/SBOM/audit/PostgreSQL runtime PASS, Medusa 2.25.0 LAB_PASS, аудит рабочего репозитория 0, нативные addon-модули проверены с оговорками. G2-A начат как частичный foundation (Java/Spring/PostgreSQL, 19/19 тестов); полный G2 и G3–G8 не приняты. G1 остаётся PARTIAL_NOT_ACCEPTED; production не начат; G2-B внешние записи gated. 
+**Нормативный релиз 19.12.2026, редакция v4.3.2.** Контракт сохраняет полный v4.3 и все 37 решений; B37 dependency gate **закрыт в лабораторных условиях**: n8n 2.50.16 strict lock/npm ls/SBOM/audit/PostgreSQL runtime PASS, Medusa 2.25.0 LAB_PASS, аудит рабочего репозитория 0, нативные addon-модули проверены с оговорками. G2-A начат как частичный foundation (Java/Spring/PostgreSQL, 20/20 тестов); полный G2 и G3–G8 не приняты. G1 остаётся PARTIAL_NOT_ACCEPTED; production не начат; G2-B внешние записи gated. 
 
 ## Порядок нормативного применения
 1. Архитектурный freeze §§71–75 и актуальные v4.3.2 JSON (операции/состояния/сценарии/алгоритмы/политики).
@@ -276,7 +276,7 @@ Inference separate process/service local endpoint, exact model identity/license/
 - Решение: patched compatible upstream lock, runtime regression, clean SBOM or approved risk disposition; UI patch candidate passed only
 - Приёмка: no unresolved applicable high/critical advisories; exact source digest, SBOM and approved signoff
 - Сценарий: SC173; алгоритмы: A24, A17, A11; API: CAPABILITY_ACTIVATE, RELEASE_TRANSITION.
-- Статус v4.3.2: **REMEDIATED_IN_LAB_PENDING_PRODUCTION_ACCEPTANCE**. n8n 2.50.16: audit 0, npm ls 0 проблем, CycloneDX SBOM 1639 компонентов, PG18.4 388 миграций / 194 таблицы, workflow result=42 сохранён в БД; Medusa 2.25.0: audit 0, npm ls/SBOM/health PASS; рабочий репозиторий audit 0, 19/19 G2-A тестов. Native addons: sqlite3, isolated-vm, Sentry native, parcel, msgpackr, oracledb, protobufjs, ssh2, Kafka prebuilt require PASS; опциональный cpu-features запрещён; Kafka broker connectivity не проверен. Production acceptance и независимый security signoff не заявляются. Доказательства: AUTERRA_B37_Closure_Report_v4.3.2.md, AUTERRA_B37_Closure_Evidence_v4.3.2.zip.
+- Статус v4.3.2: **REMEDIATED_IN_LAB_PENDING_PRODUCTION_ACCEPTANCE**. n8n 2.50.16: audit 0, npm ls 0 проблем, CycloneDX SBOM 1639 компонентов, PG18.4 388 миграций / 194 таблицы, workflow result=42 сохранён в БД; Medusa 2.25.0: audit 0, npm ls/SBOM/health PASS; рабочий репозиторий audit 0, 20/20 G2-A тестов. Native addons: sqlite3, isolated-vm, Sentry native, parcel, msgpackr, oracledb, protobufjs, ssh2, Kafka prebuilt require PASS; опциональный cpu-features запрещён; Kafka broker connectivity не проверен. Production acceptance и независимый security signoff не заявляются. Доказательства: AUTERRA_B37_Closure_Report_v4.3.2.md, AUTERRA_B37_Closure_Evidence_v4.3.2.zip.
 
 # AUTERRA v4.3.2 — G1 Remediation and Release Assessment
 
@@ -311,7 +311,7 @@ The repository's root lock was also remediated in v4.3.2: added overrides `ajv@8
 
 ## 3. G2-A foundation progress
 
-`apps/core` (Java 21, Spring Boot 3.5.15, PostgreSQL 18.4) now contains a tested partial G2-A foundation: atomic approval consume and rollback; row-locked credit limit; idempotent order and transactional outbox; `SKIP LOCKED` outbox claims with fencing and expired-lease recovery; inbox deduplication and rollback; scope-isolated idempotency keys with request-hash conflict; synthetic ERP idempotent reservations; last-unit stock reservation; Core-owned authorization grants with revocation, epoch and step-up. **19/19 integration tests PASS** on a dedicated real PostgreSQL database. This is not full G2 acceptance: full OIDC/MFA integration, ArchUnit boundaries, full CRM/order/reservation/ERP contracts and remaining exit evidence are still open.
+`apps/core` (Java 21, Spring Boot 3.5.15, PostgreSQL 18.4) now contains a tested partial G2-A foundation: atomic approval consume and rollback; row-locked credit limit; idempotent order and transactional outbox; `SKIP LOCKED` outbox claims with fencing and expired-lease recovery; inbox deduplication and rollback; scope-isolated idempotency keys with request-hash conflict; synthetic ERP idempotent reservations; last-unit stock reservation; Core-owned authorization grants with revocation, epoch and step-up. **20/20 integration tests PASS** on a dedicated real PostgreSQL database. This is not full G2 acceptance: full OIDC/MFA integration, ArchUnit boundaries, full CRM/order/reservation/ERP contracts and remaining exit evidence are still open.
 
 ## 4. What remains for G1 and later gates
 

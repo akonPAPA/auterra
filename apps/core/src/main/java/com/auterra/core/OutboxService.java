@@ -30,8 +30,14 @@ public class OutboxService {
                 jdbc.update("update core_outbox set claimed_by = ?, claimed_at = now(), attempts = attempts + 1 where id = ?", worker, id);
             }
             if (ids.isEmpty()) return List.<OutboxEvent>of();
-            return jdbc.query("select id, aggregate_id, event_type, payload::text, attempts from core_outbox where published = false and claimed_by = ? order by id",
-                (rs, n) -> new OutboxEvent(rs.getLong("id"), (UUID) rs.getObject("aggregate_id"), rs.getString("event_type"), rs.getString("payload"), rs.getInt("attempts")), worker);
+            // Return only rows claimed by this call. Returning every unpublished row previously
+            // claimed by the same worker would duplicate work when claimBatch is called twice.
+            String placeholders = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
+            Object[] args = new Object[ids.size() + 1];
+            args[0] = worker;
+            for (int i = 0; i < ids.size(); i++) args[i + 1] = ids.get(i);
+            return jdbc.query("select id, aggregate_id, event_type, payload::text, attempts from core_outbox where published = false and claimed_by = ? and id in (" + placeholders + ") order by id",
+                (rs, n) -> new OutboxEvent(rs.getLong("id"), (UUID) rs.getObject("aggregate_id"), rs.getString("event_type"), rs.getString("payload"), rs.getInt("attempts")), args);
         });
     }
 

@@ -23150,15 +23150,15 @@
   "normative_precedence": "v4.3.2 Architecture Freeze + v431 requirements supersede conflicting inherited text; unchanged baseline rules remain.",
   "v4_3_2_status": {
     "b37": "CLOSED_LAB_GATE_PRODUCTION_ACCEPTANCE_PENDING",
-    "g2_a": "PARTIAL_FOUNDATION_19_TESTS_PASS",
+    "g2_a": "PARTIAL_FOUNDATION_20_TESTS_PASS",
     "tasksClosed": []
   },
   "g2_a_foundation": {
     "path": "apps/core",
     "language": "Java 21 / Spring Boot 3.5.15",
     "db": "PostgreSQL 18.4",
-    "tests": 19,
-    "testsPass": 19,
+    "tests": 20,
+    "testsPass": 20,
     "testsFail": 0,
     "evidence": "artifacts/g2a/core-foundation",
     "fullG2Accepted": false

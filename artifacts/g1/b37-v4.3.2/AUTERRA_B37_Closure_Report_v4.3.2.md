@@ -2,7 +2,7 @@
 
 **Дата:** 19.12.2026 · **Редакция 4** · **Основание:** продолжение работы агента из публичного чата «Branch · Оценка архитектуры AUTERRA OS» ([share](https://chatgpt.com/share/6b2639db-c354-83eb-8ded-76186566b865)), остановившегося на закрытии B37 после выпуска v4.3.1.
 
-**Статус:** B37 — **CLOSED для лабораторного dependency gate G1** (по данным `npm audit` и фактических runtime-проверок на 19.12.2026). Полный нормативный выпуск **v4.3.2** собран из предоставленного исходного архива v4.3.1: [artifacts/normative-v4.3.2/release](../artifacts/normative-v4.3.2/release/README_v4.3.2.md). G1 в целом и production acceptance не объявляются завершёнными; внешние блокеры из v4.3.1 не менялись. Условие v4.3.1 для перехода к **G2-A** в части зависимостей снято; сам G2-A начат частичным foundation (19/19 тестов).
+**Статус:** B37 — **CLOSED для лабораторного dependency gate G1** (по данным `npm audit` и фактических runtime-проверок на 19.12.2026). Полный нормативный выпуск **v4.3.2** собран из предоставленного исходного архива v4.3.1: [artifacts/normative-v4.3.2/release](../artifacts/normative-v4.3.2/release/README_v4.3.2.md). G1 в целом и production acceptance не объявляются завершёнными; внешние блокеры из v4.3.1 не менялись. Условие v4.3.1 для перехода к **G2-A** в части зависимостей снято; сам G2-A начат частичным foundation (20/20 тестов).
 
 > Пользователь предоставил исходный архив `AUTERRA_Design_and_G1_Remediation_v4.3.1.zip`; проверены все 83 записи SHA256SUMS (0 расхождений). На его основе выпущен v4.3.2 с обновлёнными ТЗ, Architecture Freeze, registry, backlog, compatibility matrix, release gates, validation и remediation report. Этот отчёт фиксирует фактическое закрытие B37 и границы доказательств. Пакет доказательств: [AUTERRA_B37_Closure_Evidence_v4.3.2.zip](../artifacts/g1/AUTERRA_B37_Closure_Evidence_v4.3.2.zip).
 
@@ -129,7 +129,7 @@ npm sbom --sbom-format cyclonedx --json > sbom.cdx.json
 
 **B37 закрыт по критериям G1 dependency gate:** в проверенном кандидате n8n дерево peer-зависимостей валидно, известные уязвимости по `npm audit` отсутствуют, SBOM строится, PostgreSQL-миграции и реальный workflow исполняются; Medusa 2.25.0 и мост проходят повторные проверки, включая запрет нативного checkout и внешний Redis-контур. Ранее подтверждённые v4.3.1 проверки Medusa (install/tree/SBOM/audit/migrations/health) не отменяются.
 
-Следующий шаг — продолжение **G2-A**. Начатый foundation: `apps/core` (Java 21, Spring Boot 3.5.15, PostgreSQL 18.4), **19/19 интеграционных тестов PASS** по approval, credit lock, idempotent order/outbox, inbox, idempotency, synthetic ERP, last-unit stock и authorization grants. Полная приёмка G2 ещё не выполнена. Не начинать реальные транзакции 1С до прохождения G1-C и не считать этот отчёт production-приёмкой.
+Следующий шаг — продолжение **G2-A**. Начатый foundation: `apps/core` (Java 21, Spring Boot 3.5.15, PostgreSQL 18.4), **20/20 интеграционных тестов PASS** по approval, credit lock, idempotent order/outbox, inbox, idempotency, synthetic ERP, last-unit stock и authorization grants. Полная приёмка G2 ещё не выполнена. Не начинать реальные транзакции 1С до прохождения G1-C и не считать этот отчёт production-приёмкой.
 
 ## 7. Состав доказательного пакета
 
