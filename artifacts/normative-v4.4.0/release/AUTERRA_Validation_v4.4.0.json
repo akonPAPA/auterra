@@ -1,0 +1,213 @@
+{
+  "schema": "auterra.d0-validation/1.0",
+  "version": "4.4.0-draft",
+  "evaluatedAt": "2026-12-19T13:06:35.395Z",
+  "status": "D0_NOT_READY",
+  "blockingFailedChecks": 11,
+  "checksPassed": 4,
+  "checksTotal": 15,
+  "checks": [
+    {
+      "id": "D0-BASE-01",
+      "title": "Исходный baseline v4.3.2 заморожен и хеш совпадает",
+      "status": "PASS",
+      "blockingOnFail": true,
+      "detail": {
+        "sourceZipSha256": "0d27fa736ca950ef609fb8b22dd1e6ebd0859fb9f381a2ce63f121d5c9b5e47f"
+      }
+    },
+    {
+      "id": "D0-POL-01",
+      "title": "Все 17 политик имеют состояние SIGNED или DISABLED_UNVERIFIED",
+      "status": "FAIL",
+      "blockingOnFail": true,
+      "detail": {
+        "signed": 0,
+        "total": 17,
+        "awaitingOwner": 17
+      }
+    },
+    {
+      "id": "D0-POL-02",
+      "title": "Все production-required политики подписаны",
+      "status": "FAIL",
+      "blockingOnFail": true,
+      "detail": {
+        "required": [
+          "POL01",
+          "POL02",
+          "POL03",
+          "POL04",
+          "POL10",
+          "POL11",
+          "POL12",
+          "POL13",
+          "POL14",
+          "POL15",
+          "POL17"
+        ],
+        "signed": []
+      }
+    },
+    {
+      "id": "D0-DT-01",
+      "title": "Таблицы решений покрывают все POL01–POL17",
+      "status": "PASS",
+      "blockingOnFail": true,
+      "detail": {
+        "policiesWithTables": [
+          "POL01",
+          "POL02",
+          "POL03",
+          "POL04",
+          "POL05",
+          "POL06",
+          "POL07",
+          "POL08",
+          "POL09",
+          "POL10",
+          "POL11",
+          "POL12",
+          "POL13",
+          "POL14",
+          "POL15",
+          "POL16",
+          "POL17"
+        ],
+        "tableCount": 21,
+        "note": "One or more tables per POL01-POL17. Disabled statuses are explicit and deny affected operations."
+      }
+    },
+    {
+      "id": "D0-DT-02",
+      "title": "Нет неподписанных PROPOSED таблиц в активном контуре",
+      "status": "FAIL",
+      "blockingOnFail": true,
+      "detail": {
+        "proposedTables": 14,
+        "totalTables": 21
+      }
+    },
+    {
+      "id": "D0-RULE-01",
+      "title": "Все правила имеют уникальные ID, владельца и ссылки на политики/алгоритмы",
+      "status": "PASS",
+      "blockingOnFail": true,
+      "detail": {
+        "ruleCount": 26,
+        "statusCounts": {
+          "PROPOSED_PENDING_POLICY_SIGNATURE": 13,
+          "NORMATIVE_V4_3_2_DERIVED": 12,
+          "DISABLED_UNVERIFIED_PENDING_POLICY": 1
+        }
+      }
+    },
+    {
+      "id": "D0-RULE-02",
+      "title": "Каталог правил не содержит неподписанных PROPOSED-правил в активном контуре",
+      "status": "FAIL",
+      "blockingOnFail": true,
+      "detail": {
+        "PROPOSED_PENDING_POLICY_SIGNATURE": 13,
+        "NORMATIVE_V4_3_2_DERIVED": 12,
+        "DISABLED_UNVERIFIED_PENDING_POLICY": 1
+      }
+    },
+    {
+      "id": "D0-FSM-01",
+      "title": "Все переходы FSM имеют типизированную привязку guard к правилу",
+      "status": "FAIL",
+      "blockingOnFail": true,
+      "detail": {
+        "aggregates": 53,
+        "transitions": 331,
+        "pendingGuardReviews": 53
+      }
+    },
+    {
+      "id": "D0-EVENT-01",
+      "title": "Все типы событий имеют типизированную payload-схему",
+      "status": "FAIL",
+      "blockingOnFail": true,
+      "detail": {
+        "eventCount": 240,
+        "pendingPayloadSchemas": 240
+      }
+    },
+    {
+      "id": "D0-ERROR-01",
+      "title": "Все коды ошибок из правил присутствуют в каталоге",
+      "status": "PASS",
+      "blockingOnFail": true,
+      "detail": {
+        "errorCount": 54
+      }
+    },
+    {
+      "id": "D0-DATA-01",
+      "title": "Reference DDL покрывает все домены и прошёл проверку на пустой PostgreSQL",
+      "status": "FAIL",
+      "blockingOnFail": true,
+      "detail": {
+        "status": "D0.4 foundation tranche only; remaining domain tables pending",
+        "tables": 11,
+        "validation": {
+          "ddlFile": "contracts/sql/0001_foundation.sql",
+          "executedOn": "PostgreSQL 18.4 empty test database auterra_d0_schema_test",
+          "exitCode": 0,
+          "createdBaseTables": 11,
+          "auditAppendOnlyTriggerRejectsUpdate": true,
+          "productDatabaseChanged": false
+        }
+      }
+    },
+    {
+      "id": "D0-API-01",
+      "title": "OpenAPI/JSON Schema контракты v4.4.0 выпущены и валидированы",
+      "status": "FAIL",
+      "blockingOnFail": true,
+      "detail": {
+        "file": "AUTERRA_API_Contracts_v4.4.0.json",
+        "state": "MISSING"
+      }
+    },
+    {
+      "id": "D0-ACC-01",
+      "title": "Acceptance spec и reference-оракулы выпущены",
+      "status": "FAIL",
+      "blockingOnFail": true,
+      "detail": {
+        "state": "MISSING"
+      }
+    },
+    {
+      "id": "D0-TRACE-01",
+      "title": "Трассировка построена и не имеет blocking-разрывов",
+      "status": "FAIL",
+      "blockingOnFail": true,
+      "detail": {
+        "state": "MISSING"
+      }
+    },
+    {
+      "id": "D0-AUDIT-01",
+      "title": "Независимый аудит завершён, high/medium findings = 0",
+      "status": "FAIL",
+      "blockingOnFail": true,
+      "detail": {
+        "state": "MISSING"
+      }
+    }
+  ],
+  "inventory": {
+    "policies": 17,
+    "signedPolicies": 0,
+    "decisionTables": 21,
+    "businessRules": 26,
+    "aggregates": 53,
+    "transitions": 331,
+    "events": 240,
+    "errorCodes": 54,
+    "dataTables": 11
+  }
+}

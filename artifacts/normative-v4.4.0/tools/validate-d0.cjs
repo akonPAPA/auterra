@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+// D0.7 implementation-readiness validator for AUTERRA v4.4.0.
+// Read-only audit of normative artifacts. Exit code 1 while any blocking D0 gap remains.
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const root = path.resolve(__dirname, '..');
+const rel = path.join(root, 'release');
+const outFile = path.join(rel, 'AUTERRA_Validation_v4.4.0.json');
+const read = n => JSON.parse(fs.readFileSync(path.join(rel, n), 'utf8'));
+const exists = n => fs.existsSync(path.join(rel, n));
+const checks = [];
+function check(id, title, passed, detail, blocking = true) {
+  checks.push({ id, title, status: passed ? 'PASS' : (blocking ? 'FAIL' : 'WARN'), blockingOnFail: blocking, detail });
+  return passed;
+}
+let blocking = 0;
+const add = (...a) => { if (!check(...a)) blocking++; };
+
+// Load what exists; missing files are explicit D0 gaps, not crashes.
+const policyValues = read('AUTERRA_Policy_Values_v4.4.0.json');
+const decisions = read('AUTERRA_Open_Decisions_Register_v4.4.0.json');
+const rules = read('AUTERRA_Business_Rules_v4.4.0.json');
+const tables = read('AUTERRA_Decision_Tables_v4.4.0.json');
+const dm = read('AUTERRA_Domain_Model_v4.4.0.json');
+const events = read('AUTERRA_Event_Contracts_v4.4.0.json');
+const errors = read('AUTERRA_Error_Catalog_v4.4.0.json');
+const state = read('AUTERRA_State_Machines_v4.4.0.json');
+const data = read('AUTERRA_Data_Model_v4.4.0.json');
+const baseManifest = read('AUTERRA_Baseline_v4.4.0.json');
+
+const signed = Object.keys(policyValues.signedValues || {});
+add('D0-BASE-01', 'Исходный baseline v4.3.2 заморожен и хеш совпадает', fs.existsSync(path.join(root, 'source-v4.3.2', 'AUTERRA_v4.3.2_full.zip')) && crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'source-v4.3.2', 'AUTERRA_v4.3.2_full.zip'))).digest('hex') === baseManifest.sourceZipSha256, { sourceZipSha256: baseManifest.sourceZipSha256 }, true);
+add('D0-POL-01', 'Все 17 политик имеют состояние SIGNED или DISABLED_UNVERIFIED', signed.length === 17, { signed: signed.length, total: 17, awaitingOwner: decisions.decisions.filter(d => d.status === 'OPEN_AWAITING_OWNER').length }, true);
+add('D0-POL-02', 'Все production-required политики подписаны', decisions.decisions.filter(d => d.production_required_for_active_scope).every(d => signed.includes(d.policy_id)), { required: decisions.decisions.filter(d => d.production_required_for_active_scope).map(d => d.policy_id), signed }, true);
+add('D0-DT-01', 'Таблицы решений покрывают все POL01–POL17', (tables.coverage?.policiesWithTables || []).length === 17, tables.coverage || {}, true);
+const proposedTables = tables.tables.filter(t => /PROPOSED/.test(t.status)).length;
+add('D0-DT-02', 'Нет неподписанных PROPOSED таблиц в активном контуре', proposedTables === 0, { proposedTables, totalTables: tables.tables.length }, true);
+add('D0-RULE-01', 'Все правила имеют уникальные ID, владельца и ссылки на политики/алгоритмы', new Set(rules.rules.map(r => r.id)).size === rules.rules.length && rules.rules.every(r => r.owner && r.policies.length && r.algorithms.length), { ruleCount: rules.rules.length, statusCounts: rules.statusCounts }, true);
+add('D0-RULE-02', 'Каталог правил не содержит неподписанных PROPOSED-правил в активном контуре', !rules.rules.some(r => /PROPOSED/.test(r.status)), rules.statusCounts, true);
+add('D0-FSM-01', 'Все переходы FSM имеют типизированную привязку guard к правилу', !state.aggregates.some(a => a.v4_4_guard_review === 'PENDING_TYPED_GUARD_BINDING'), { aggregates: state.aggregates.length, transitions: state.metadata.transitionCount, pendingGuardReviews: state.aggregates.filter(a => a.v4_4_guard_review === 'PENDING_TYPED_GUARD_BINDING').length }, true);
+add('D0-EVENT-01', 'Все типы событий имеют типизированную payload-схему', events.events.every(e => e.schemaStatus !== 'SCHEMA_PENDING_D0_5'), { eventCount: events.eventCount, pendingPayloadSchemas: events.events.filter(e => e.schemaStatus === 'SCHEMA_PENDING_D0_5').length }, true);
+add('D0-ERROR-01', 'Все коды ошибок из правил присутствуют в каталоге', rules.rules.every(r => r.errors.every(e => errors.errors.some(x => x.code === e))), { errorCount: errors.errors.length }, true);
+add('D0-DATA-01', 'Reference DDL покрывает все домены и прошёл проверку на пустой PostgreSQL', data.status && /foundation tranche/.test(data.status) === false && data.validation && data.validation.exitCode === 0, { status: data.status, tables: data.tables.length, validation: data.validation }, true);
+if (!exists('AUTERRA_API_Contracts_v4.4.0.json')) add('D0-API-01', 'OpenAPI/JSON Schema контракты v4.4.0 выпущены и валидированы', false, { file: 'AUTERRA_API_Contracts_v4.4.0.json', state: 'MISSING' }, true);
+else { const api = read('AUTERRA_API_Contracts_v4.4.0.json'); add('D0-API-01', 'OpenAPI/JSON Schema контракты v4.4.0 выпущены и валидированы', api.validation && api.validation.valid === true, { operations: api.operationsCount, validation: api.validation }, true); }
+if (!exists('AUTERRA_Acceptance_Spec_v4.4.0.json')) add('D0-ACC-01', 'Acceptance spec и reference-оракулы выпущены', false, { state: 'MISSING' }, true);
+else { const a = read('AUTERRA_Acceptance_Spec_v4.4.0.json'); add('D0-ACC-01', 'Acceptance spec и reference-оракулы выпущены', a.status === 'D0_ACCEPTANCE_READY', { cases: a.cases ? a.cases.length : null, status: a.status }, true); }
+if (!exists('AUTERRA_Traceability_v4.4.0.json')) add('D0-TRACE-01', 'Трассировка построена и не имеет blocking-разрывов', false, { state: 'MISSING' }, true);
+else { const t = read('AUTERRA_Traceability_v4.4.0.json'); add('D0-TRACE-01', 'Трассировка построена и не имеет blocking-разрывов', t.blockingGaps === 0, { blockingGaps: t.blockingGaps, coverage: t.coverage }, true); }
+add('D0-AUDIT-01', 'Независимый аудит завершён, high/medium findings = 0', exists('AUTERRA_Audit_v4.4.0.json') && read('AUTERRA_Audit_v4.4.0.json').openHighMedium === 0, { state: exists('AUTERRA_Audit_v4.4.0.json') ? read('AUTERRA_Audit_v4.4.0.json') : 'MISSING' }, true);
+
+const summary = {
+  schema: 'auterra.d0-validation/1.0', version: '4.4.0-draft', evaluatedAt: new Date().toISOString(),
+  status: blocking === 0 ? 'D0_VALIDATION_PASS' : 'D0_NOT_READY',
+  blockingFailedChecks: blocking, checksPassed: checks.filter(c => c.status === 'PASS').length, checksTotal: checks.length,
+  checks,
+  inventory: { policies: 17, signedPolicies: signed.length, decisionTables: tables.tables.length, businessRules: rules.rules.length, aggregates: state.aggregates.length, transitions: state.metadata.transitionCount, events: events.eventCount, errorCodes: errors.errors.length, dataTables: data.tables.length }
+};
+fs.writeFileSync(outFile, JSON.stringify(summary, null, 2) + '\n');
+console.log(JSON.stringify({ status: summary.status, blockingFailedChecks: blocking, checksPassed: summary.checksPassed, checksTotal: summary.checksTotal, failing: checks.filter(c => c.status === 'FAIL').map(c => c.id) }, null, 2));
+process.exit(blocking === 0 ? 0 : 1);
