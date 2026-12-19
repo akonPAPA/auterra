@@ -1,0 +1,193 @@
+{
+  "schema": "auterra.reference-oracles/1.0",
+  "version": "4.4.0-draft",
+  "status": "D0_REFERENCE_ORACLES_PASS",
+  "note": "Pure evaluators of PROPOSED decision tables; not product runtime tests; policy still requires owner signature.",
+  "total": 26,
+  "passed": 26,
+  "failed": 0,
+  "cases": [
+    {
+      "id": "RO-PRICE-001",
+      "ruleRef": "DT-PRICE-PRECEDENCE",
+      "expected": "contract",
+      "actual": "contract",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-PRICE-002",
+      "ruleRef": "DT-PRICE-PRECEDENCE",
+      "expected": "NO_BINDING_QUOTE",
+      "actual": "NO_BINDING_QUOTE",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-PRICE-003",
+      "ruleRef": "DT-PRICE-DISCOUNT-APPROVAL",
+      "expected": "NO_APPROVAL",
+      "actual": "NO_APPROVAL",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-PRICE-004",
+      "ruleRef": "DT-PRICE-DISCOUNT-APPROVAL",
+      "expected": "MANAGER_APPROVAL",
+      "actual": "MANAGER_APPROVAL",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-PRICE-005",
+      "ruleRef": "DT-PRICE-DISCOUNT-APPROVAL",
+      "expected": "SECOND_APPROVAL_REQUIRED",
+      "actual": "SECOND_APPROVAL_REQUIRED",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-PRICE-006",
+      "ruleRef": "DT-PRICE-DISCOUNT-APPROVAL",
+      "expected": "FINANCE_APPROVAL_REQUIRED",
+      "actual": "FINANCE_APPROVAL_REQUIRED",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-RES-001",
+      "ruleRef": "DT-RES-TTL",
+      "expected": 1800001800000,
+      "actual": 1800001800000,
+      "status": "PASS"
+    },
+    {
+      "id": "RO-RES-002",
+      "ruleRef": "DT-RES-TTL",
+      "expected": "RESERVATION_TTL_NOT_CONFIGURED",
+      "actual": "RESERVATION_TTL_NOT_CONFIGURED",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-RES-003",
+      "ruleRef": "DT-RES-EXPIRY-RACE",
+      "expected": "HOLD_RECONCILE",
+      "actual": "HOLD_RECONCILE",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-RES-004",
+      "ruleRef": "DT-RES-EXPIRY-RACE",
+      "expected": "HOLD_RECONCILE",
+      "actual": "HOLD_RECONCILE",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-RES-005",
+      "ruleRef": "DT-RES-EXPIRY-RACE",
+      "expected": "RELEASE_PENDING",
+      "actual": "RELEASE_PENDING",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-RES-006",
+      "ruleRef": "DT-RES-EXPIRY-RACE",
+      "expected": "EXPIRED",
+      "actual": "EXPIRED",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-PAY-001",
+      "ruleRef": "DT-PAY-CREDIT",
+      "expected": "REJECT_CREDIT",
+      "actual": "REJECT_CREDIT",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-PAY-002",
+      "ruleRef": "DT-PAY-CREDIT",
+      "expected": "REJECT_CREDIT_LIMIT_EXCEEDED",
+      "actual": "REJECT_CREDIT_LIMIT_EXCEEDED",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-PAY-003",
+      "ruleRef": "DT-PAY-CREDIT",
+      "expected": "CREDIT_AUTHORIZED",
+      "actual": "CREDIT_AUTHORIZED",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-CORE-001",
+      "ruleRef": "DT-IDEMPOTENCY",
+      "expected": "EXECUTE_ONCE",
+      "actual": "EXECUTE_ONCE",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-CORE-002",
+      "ruleRef": "DT-IDEMPOTENCY",
+      "expected": "IDEMPOTENCY_CONFLICT",
+      "actual": "IDEMPOTENCY_CONFLICT",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-CORE-003",
+      "ruleRef": "DT-IDEMPOTENCY",
+      "expected": "RETURN_STORED",
+      "actual": "RETURN_STORED",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-AI-001",
+      "ruleRef": "DT-POL13-AI",
+      "expected": "REQUIRE_INDEPENDENT_APPROVAL",
+      "actual": "REQUIRE_INDEPENDENT_APPROVAL",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-AI-002",
+      "ruleRef": "DT-POL13-AI",
+      "expected": "DENY_EXTERNAL_MODEL_UNSIGNED",
+      "actual": "DENY_EXTERNAL_MODEL_UNSIGNED",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-AI-003",
+      "ruleRef": "DT-POL13-AI",
+      "expected": "SUGGEST_ONLY",
+      "actual": "SUGGEST_ONLY",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-REL-001",
+      "ruleRef": "DT-POL17-RELEASE",
+      "expected": "DENY_RELEASE_HIGH_RISK",
+      "actual": "DENY_RELEASE_HIGH_RISK",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-REL-002",
+      "ruleRef": "DT-POL17-RELEASE",
+      "expected": "DENY_RELEASE_PROOF",
+      "actual": "DENY_RELEASE_PROOF",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-REL-003",
+      "ruleRef": "DT-POL17-RELEASE",
+      "expected": "RELEASE_PERMIT",
+      "actual": "RELEASE_PERMIT",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-AUTH-001",
+      "ruleRef": "DT-AUTH-HIGH-RISK",
+      "expected": "DENY_OR_REQUIRE_CONTROL",
+      "actual": "DENY_OR_REQUIRE_CONTROL",
+      "status": "PASS"
+    },
+    {
+      "id": "RO-AUTH-002",
+      "ruleRef": "DT-AUTH-HIGH-RISK",
+      "expected": "ALLOW_WITH_CONTROL",
+      "actual": "ALLOW_WITH_CONTROL",
+      "status": "PASS"
+    }
+  ]
+}

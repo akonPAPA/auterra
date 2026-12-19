@@ -1,7 +1,7 @@
 {
   "schema": "auterra.d0-validation/1.0",
   "version": "4.4.0-draft",
-  "evaluatedAt": "2026-12-19T13:07:37.753Z",
+  "evaluatedAt": "2026-12-19T13:08:35.983Z",
   "status": "D0_NOT_READY",
   "blockingFailedChecks": 11,
   "checksPassed": 4,
@@ -253,7 +253,8 @@
       "status": "FAIL",
       "blockingOnFail": true,
       "detail": {
-        "state": "MISSING"
+        "cases": null,
+        "status": "D0_6_INITIAL_DRAFT_NOT_ACCEPTANCE_READY"
       }
     },
     {

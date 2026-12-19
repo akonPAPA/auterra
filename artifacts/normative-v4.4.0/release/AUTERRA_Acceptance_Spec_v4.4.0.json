@@ -1,0 +1,239 @@
+{
+  "schema": "auterra.acceptance-spec/1.0",
+  "version": "4.4.0-draft",
+  "status": "D0_6_INITIAL_DRAFT_NOT_ACCEPTANCE_READY",
+  "note": "Initial executable reference-oracle cases for deterministic PROPOSED decision-table rules. Inherited v4.3.2 vectors are design-only and have NOT_EXECUTED. Product acceptance requires running against implementation.",
+  "referenceOracles": {
+    "file": "AUTERRA_Reference_Oracles_v4.4.0.json",
+    "tool": "../tools/d0-reference-oracles.cjs",
+    "total": 26,
+    "passed": 26,
+    "failed": 0
+  },
+  "newReferenceCases": [
+    {
+      "id": "ACC-PRICE-001",
+      "oracleId": "RO-PRICE-001",
+      "ruleRef": "DT-PRICE-PRECEDENCE",
+      "expected": "contract",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-PRICE-002",
+      "oracleId": "RO-PRICE-002",
+      "ruleRef": "DT-PRICE-PRECEDENCE",
+      "expected": "NO_BINDING_QUOTE",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-PRICE-003",
+      "oracleId": "RO-PRICE-003",
+      "ruleRef": "DT-PRICE-DISCOUNT-APPROVAL",
+      "expected": "NO_APPROVAL",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-PRICE-004",
+      "oracleId": "RO-PRICE-004",
+      "ruleRef": "DT-PRICE-DISCOUNT-APPROVAL",
+      "expected": "MANAGER_APPROVAL",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-PRICE-005",
+      "oracleId": "RO-PRICE-005",
+      "ruleRef": "DT-PRICE-DISCOUNT-APPROVAL",
+      "expected": "SECOND_APPROVAL_REQUIRED",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-PRICE-006",
+      "oracleId": "RO-PRICE-006",
+      "ruleRef": "DT-PRICE-DISCOUNT-APPROVAL",
+      "expected": "FINANCE_APPROVAL_REQUIRED",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-RES-001",
+      "oracleId": "RO-RES-001",
+      "ruleRef": "DT-RES-TTL",
+      "expected": 1800001800000,
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-RES-002",
+      "oracleId": "RO-RES-002",
+      "ruleRef": "DT-RES-TTL",
+      "expected": "RESERVATION_TTL_NOT_CONFIGURED",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-RES-003",
+      "oracleId": "RO-RES-003",
+      "ruleRef": "DT-RES-EXPIRY-RACE",
+      "expected": "HOLD_RECONCILE",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-RES-004",
+      "oracleId": "RO-RES-004",
+      "ruleRef": "DT-RES-EXPIRY-RACE",
+      "expected": "HOLD_RECONCILE",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-RES-005",
+      "oracleId": "RO-RES-005",
+      "ruleRef": "DT-RES-EXPIRY-RACE",
+      "expected": "RELEASE_PENDING",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-RES-006",
+      "oracleId": "RO-RES-006",
+      "ruleRef": "DT-RES-EXPIRY-RACE",
+      "expected": "EXPIRED",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-PAY-001",
+      "oracleId": "RO-PAY-001",
+      "ruleRef": "DT-PAY-CREDIT",
+      "expected": "REJECT_CREDIT",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-PAY-002",
+      "oracleId": "RO-PAY-002",
+      "ruleRef": "DT-PAY-CREDIT",
+      "expected": "REJECT_CREDIT_LIMIT_EXCEEDED",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-PAY-003",
+      "oracleId": "RO-PAY-003",
+      "ruleRef": "DT-PAY-CREDIT",
+      "expected": "CREDIT_AUTHORIZED",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-CORE-001",
+      "oracleId": "RO-CORE-001",
+      "ruleRef": "DT-IDEMPOTENCY",
+      "expected": "EXECUTE_ONCE",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-CORE-002",
+      "oracleId": "RO-CORE-002",
+      "ruleRef": "DT-IDEMPOTENCY",
+      "expected": "IDEMPOTENCY_CONFLICT",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-CORE-003",
+      "oracleId": "RO-CORE-003",
+      "ruleRef": "DT-IDEMPOTENCY",
+      "expected": "RETURN_STORED",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-AI-001",
+      "oracleId": "RO-AI-001",
+      "ruleRef": "DT-POL13-AI",
+      "expected": "REQUIRE_INDEPENDENT_APPROVAL",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-AI-002",
+      "oracleId": "RO-AI-002",
+      "ruleRef": "DT-POL13-AI",
+      "expected": "DENY_EXTERNAL_MODEL_UNSIGNED",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-AI-003",
+      "oracleId": "RO-AI-003",
+      "ruleRef": "DT-POL13-AI",
+      "expected": "SUGGEST_ONLY",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-REL-001",
+      "oracleId": "RO-REL-001",
+      "ruleRef": "DT-POL17-RELEASE",
+      "expected": "DENY_RELEASE_HIGH_RISK",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-REL-002",
+      "oracleId": "RO-REL-002",
+      "ruleRef": "DT-POL17-RELEASE",
+      "expected": "DENY_RELEASE_PROOF",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-REL-003",
+      "oracleId": "RO-REL-003",
+      "ruleRef": "DT-POL17-RELEASE",
+      "expected": "RELEASE_PERMIT",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-AUTH-001",
+      "oracleId": "RO-AUTH-001",
+      "ruleRef": "DT-AUTH-HIGH-RISK",
+      "expected": "DENY_OR_REQUIRE_CONTROL",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    },
+    {
+      "id": "ACC-AUTH-002",
+      "oracleId": "RO-AUTH-002",
+      "ruleRef": "DT-AUTH-HIGH-RISK",
+      "expected": "ALLOW_WITH_CONTROL",
+      "lastOracleResult": "PASS",
+      "status": "REFERENCE_ORACLE_PASS_PRODUCT_NOT_IMPLEMENTED"
+    }
+  ],
+  "inheritedDesignVectors": {
+    "stateVectors": 2455,
+    "stateVectorStatus": "NOT_EXECUTED",
+    "apiVectors": 1778,
+    "apiVectorStatus": "NOT_EXECUTED",
+    "faultScenarios": 62,
+    "faultStatus": "NOT_EXECUTED",
+    "freezeVectors": 37,
+    "freezeStatus": "NOT_EXECUTED",
+    "source": "source-v4.3.2/AUTERRA_test_vectors_v4.3.2.json"
+  },
+  "coverage": {
+    "newReferenceCases": 26,
+    "totalDesignVectorsInherited": 4332,
+    "pendingConversionToExecutableProductAcceptance": 4332
+  }
+}
