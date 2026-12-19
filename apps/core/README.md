@@ -16,6 +16,10 @@ Implemented and tested against a real PostgreSQL 18.4 database:
 - `SyntheticErpAdapter` — synthetic reservation authority only (no real 1C connection): retry with the
   same idempotency key after an unknown result returns the same reservation; concurrent same-key
   requests create one reservation.
+- `OutboxService` — two concurrent workers claim disjoint due events via `FOR UPDATE SKIP LOCKED`;
+  only the worker holding the claim can acknowledge it.
+- `InboxService.processOnce` — duplicate delivery of the same `(consumer, message_id)` causes one
+  local effect; the effect and the inbox marker share a transaction.
 
 ## Run integration tests
 
@@ -29,5 +33,5 @@ $env:AUTERRA_TEST_DB_PASSWORD='<local-lab-password>'
 mvn -q test
 ```
 
-Verified on 19.12.2026: **7 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
+Verified on 19.12.2026: **9 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
 Evidence: [surefire report](../../artifacts/g2a/core-foundation/).

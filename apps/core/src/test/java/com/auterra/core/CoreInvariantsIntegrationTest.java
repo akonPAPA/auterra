@@ -10,6 +10,7 @@ import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,10 +28,12 @@ class CoreInvariantsIntegrationTest {
     @Autowired ApprovalService approvals;
     @Autowired CreditService credit;
     @Autowired SyntheticErpAdapter erp;
+    @Autowired OutboxService outbox;
+    @Autowired InboxService inbox;
 
     @BeforeEach
     void clean() {
-        jdbc.execute("truncate table synthetic_erp_reservation, core_outbox, core_order, core_credit_account, core_approval");
+        jdbc.execute("truncate table synthetic_erp_reservation, core_inbox, core_outbox, core_order, core_credit_account, core_approval");
     }
 
     private UUID newApproval() {
@@ -137,5 +140,36 @@ class CoreInvariantsIntegrationTest {
         } finally { pool.shutdownNow(); }
         assertEquals(a, b);
         assertEquals(1, jdbc.queryForObject("select count(*) from synthetic_erp_reservation", Integer.class));
+    }
+
+    @Test
+    void concurrentOutboxWorkersClaimDisjointRowsAndOnlyOwnerCanAcknowledge() throws Exception {
+        UUID account = newAccount("1000");
+        credit.placeOrder(account, "outbox-a-" + UUID.randomUUID(), new BigDecimal("10"), 0);
+        credit.placeOrder(account, "outbox-b-" + UUID.randomUUID(), new BigDecimal("20"), 0);
+        CyclicBarrier barrier = new CyclicBarrier(2);
+        Callable<List<OutboxService.OutboxEvent>> w1 = () -> { barrier.await(); return outbox.claimBatch(1, "worker-1"); };
+        Callable<List<OutboxService.OutboxEvent>> w2 = () -> { barrier.await(); return outbox.claimBatch(1, "worker-2"); };
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        List<OutboxService.OutboxEvent> a; List<OutboxService.OutboxEvent> b;
+        try {
+            Future<List<OutboxService.OutboxEvent>> fa = pool.submit(w1); Future<List<OutboxService.OutboxEvent>> fb = pool.submit(w2);
+            a = fa.get(); b = fb.get();
+        } finally { pool.shutdownNow(); }
+        assertEquals(1, a.size()); assertEquals(1, b.size());
+        assertNotEquals(a.get(0).id(), b.get(0).id());
+        assertFalse(outbox.markPublished(a.get(0).id(), "worker-2"), "foreign worker cannot acknowledge");
+        assertTrue(outbox.markPublished(a.get(0).id(), "worker-1"));
+        assertTrue(outbox.markPublished(b.get(0).id(), "worker-2"));
+        assertEquals(2, jdbc.queryForObject("select count(*) from core_outbox where published = true", Integer.class));
+    }
+
+    @Test
+    void duplicateInboxDeliveryHasOneLocalEffect() {
+        AtomicInteger effects = new AtomicInteger();
+        assertTrue(inbox.processOnce("projection", "message-1", effects::incrementAndGet));
+        assertFalse(inbox.processOnce("projection", "message-1", effects::incrementAndGet));
+        assertEquals(1, effects.get());
+        assertEquals(1, jdbc.queryForObject("select count(*) from core_inbox", Integer.class));
     }
 }

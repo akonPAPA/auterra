@@ -28,6 +28,17 @@ CREATE TABLE IF NOT EXISTS core_outbox (
     published boolean NOT NULL DEFAULT false
 );
 
+ALTER TABLE core_outbox ADD COLUMN IF NOT EXISTS claimed_by varchar(128);
+ALTER TABLE core_outbox ADD COLUMN IF NOT EXISTS claimed_at timestamptz;
+ALTER TABLE core_outbox ADD COLUMN IF NOT EXISTS attempts integer NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS core_inbox (
+    consumer varchar(64) NOT NULL,
+    message_id varchar(128) NOT NULL,
+    processed_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (consumer, message_id)
+);
+
 -- Synthetic ERP authority used only for G2-A contract tests. Never connected to real 1C.
 CREATE TABLE IF NOT EXISTS synthetic_erp_reservation (
     id uuid PRIMARY KEY,
