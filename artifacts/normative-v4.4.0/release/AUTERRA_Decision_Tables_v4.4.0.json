@@ -4,247 +4,6 @@
   "status": "D0.2 first core tables; remaining domains must be completed before D0 exit",
   "tables": [
     {
-      "id": "DT-PRICE-PRECEDENCE",
-      "policy": "POL01",
-      "owner": "catalog/Sales",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
-      "hitPolicy": "FIRST_UNIQUE_ELIGIBLE_THEN_CONFLICT",
-      "inputs": [
-        {
-          "name": "candidateKind",
-          "type": "enum(contract,promo,priceList,base)"
-        },
-        {
-          "name": "eligible",
-          "type": "boolean"
-        },
-        {
-          "name": "samePriorityAmountCount",
-          "type": "integer"
-        },
-        {
-          "name": "currency",
-          "type": "char3"
-        }
-      ],
-      "rows": [
-        {
-          "priority": 1,
-          "when": "eligible && candidateKind=contract",
-          "result": "select this price if unique; equal priority different amount => NO_BINDING_QUOTE"
-        },
-        {
-          "priority": 2,
-          "when": "eligible && candidateKind=promo && compatible",
-          "result": "select according to signed promo precedence; no implicit stacking"
-        },
-        {
-          "priority": 3,
-          "when": "eligible && candidateKind=priceList",
-          "result": "select this price"
-        },
-        {
-          "priority": 4,
-          "when": "eligible && candidateKind=base",
-          "result": "select catalog price"
-        }
-      ],
-      "else": "NO_BINDING_QUOTE"
-    },
-    {
-      "id": "DT-PRICE-ROUNDING",
-      "policy": "POL01",
-      "owner": "catalog/Sales + account",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
-      "hitPolicy": "UNIQUE",
-      "inputs": [
-        {
-          "name": "lineAmountUnroundedMinor",
-          "type": "decimal"
-        },
-        {
-          "name": "vatRate",
-          "type": "decimal"
-        },
-        {
-          "name": "roundingMode",
-          "type": "enum(HALF_UP)"
-        },
-        {
-          "name": "scale",
-          "type": "integer"
-        }
-      ],
-      "rows": [
-        {
-          "when": "always",
-          "result": "round line to 0.01 minor unit HALF_UP; total=sum(rounded line totals); store roundingPolicyVersion and VAT rate version"
-        }
-      ],
-      "else": "INVALID_TAX_RATE if rate unknown"
-    },
-    {
-      "id": "DT-PRICE-DISCOUNT-APPROVAL",
-      "policy": "POL01",
-      "owner": "sales + finance",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
-      "hitPolicy": "FIRST",
-      "inputs": [
-        {
-          "name": "discountPercent",
-          "type": "decimal(0..100)"
-        },
-        {
-          "name": "belowCost",
-          "type": "boolean"
-        }
-      ],
-      "rows": [
-        {
-          "priority": 1,
-          "when": "belowCost",
-          "result": "FINANCE_APPROVAL_REQUIRED"
-        },
-        {
-          "priority": 2,
-          "when": "discountPercent > 10",
-          "result": "SECOND_APPROVAL_REQUIRED"
-        },
-        {
-          "priority": 3,
-          "when": "discountPercent > 0 && <= 10",
-          "result": "MANAGER_APPROVAL"
-        },
-        {
-          "priority": 4,
-          "when": "discountPercent = 0",
-          "result": "NO_APPROVAL"
-        }
-      ],
-      "else": "REJECT_INVALID_DISCOUNT"
-    },
-    {
-      "id": "DT-RES-TTL",
-      "policy": "POL02",
-      "owner": "sales/inventory",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
-      "hitPolicy": "FIRST",
-      "inputs": [
-        {
-          "name": "channel",
-          "type": "enum(web,b2b,marketplace)"
-        },
-        {
-          "name": "acceptedQuoteAt",
-          "type": "utcInstant"
-        },
-        {
-          "name": "now",
-          "type": "utcInstant"
-        }
-      ],
-      "rows": [
-        {
-          "priority": 1,
-          "when": "channel=web",
-          "result": "expiresAt=acceptedQuoteAt+30min; require confirmed native hold before setting"
-        },
-        {
-          "priority": 2,
-          "when": "channel=b2b",
-          "result": "TTL from signed operator policy; no silent default"
-        },
-        {
-          "priority": 3,
-          "when": "channel=marketplace",
-          "result": "TTL from provider contract only when verified"
-        }
-      ],
-      "else": "RESERVATION_TTL_NOT_CONFIGURED"
-    },
-    {
-      "id": "DT-RES-EXPIRY-RACE",
-      "policy": "POL02",
-      "owner": "sales/inventory",
-      "status": "NORMATIVE_V4_3_2_DERIVED",
-      "hitPolicy": "FIRST",
-      "inputs": [
-        {
-          "name": "paymentState",
-          "type": "enum(NONE,CONFIRMED,PARTIAL,UNKNOWN)"
-        },
-        {
-          "name": "extensionPending",
-          "type": "boolean"
-        },
-        {
-          "name": "nativeReleaseVerified",
-          "type": "boolean"
-        }
-      ],
-      "rows": [
-        {
-          "priority": 1,
-          "when": "paymentState in (CONFIRMED,PARTIAL,UNKNOWN) || extensionPending",
-          "result": "HOLD/RECONCILE; do not EXPIRED"
-        },
-        {
-          "priority": 2,
-          "when": "paymentState=NONE && !extensionPending && !nativeReleaseVerified",
-          "result": "RELEASE_PENDING; call native release with same correlation"
-        },
-        {
-          "priority": 3,
-          "when": "paymentState=NONE && nativeReleaseVerified",
-          "result": "EXPIRED"
-        }
-      ],
-      "else": "UNKNOWN -> reconcile, never assume success"
-    },
-    {
-      "id": "DT-PAY-CREDIT",
-      "policy": "POL03",
-      "owner": "finance",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
-      "hitPolicy": "FIRST",
-      "inputs": [
-        {
-          "name": "accountStatus",
-          "type": "enum(NEW,ACTIVE,OVERDUE,BLOCKED)"
-        },
-        {
-          "name": "creditLimitMinor",
-          "type": "int64"
-        },
-        {
-          "name": "usedMinor",
-          "type": "int64"
-        },
-        {
-          "name": "orderAmountMinor",
-          "type": "int64"
-        }
-      ],
-      "rows": [
-        {
-          "priority": 1,
-          "when": "accountStatus in (NEW,OVERDUE,BLOCKED)",
-          "result": "REJECT_CREDIT (limit 0 until approved/overdue cleared)"
-        },
-        {
-          "priority": 2,
-          "when": "usedMinor+orderAmountMinor > creditLimitMinor",
-          "result": "REJECT_CREDIT_LIMIT_EXCEEDED"
-        },
-        {
-          "priority": 3,
-          "when": "accountStatus=ACTIVE && used+amount <= limit",
-          "result": "CREDIT_AUTHORIZED under account row lock"
-        }
-      ],
-      "else": "REJECT"
-    },
-    {
       "id": "DT-AUTH-HIGH-RISK",
       "policy": "POL04",
       "owner": "access",
@@ -325,6 +84,774 @@
         }
       ],
       "else": "DENY"
+    },
+    {
+      "id": "DT-PAY-CREDIT",
+      "policy": "POL03",
+      "owner": "finance",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "accountStatus",
+          "type": "enum(NEW,ACTIVE,OVERDUE,BLOCKED)"
+        },
+        {
+          "name": "creditLimitMinor",
+          "type": "int64"
+        },
+        {
+          "name": "usedMinor",
+          "type": "int64"
+        },
+        {
+          "name": "orderAmountMinor",
+          "type": "int64"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "accountStatus in (NEW,OVERDUE,BLOCKED)",
+          "result": "REJECT_CREDIT (limit 0 until approved/overdue cleared)"
+        },
+        {
+          "priority": 2,
+          "when": "usedMinor+orderAmountMinor > creditLimitMinor",
+          "result": "REJECT_CREDIT_LIMIT_EXCEEDED"
+        },
+        {
+          "priority": 3,
+          "when": "accountStatus=ACTIVE && used+amount <= limit",
+          "result": "CREDIT_AUTHORIZED under account row lock"
+        }
+      ],
+      "else": "REJECT"
+    },
+    {
+      "id": "DT-POL05-WORKLOAD",
+      "policy": "POL05",
+      "owner": "tasks/HR",
+      "status": "DISABLED_UNVERIFIED",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "operation",
+          "type": "enum(auto_assign,workload_score,manual_assign)"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "operation in (auto_assign,workload_score)",
+          "result": "DENY: DISABLED_UNVERIFIED until HR+CEO sign workload policy"
+        },
+        {
+          "priority": 2,
+          "when": "operation=manual_assign",
+          "result": "manual assignment only under task permissions; SLA promise only if calendar signed"
+        }
+      ],
+      "else": "DENY"
+    },
+    {
+      "id": "DT-POL06-KPI",
+      "policy": "POL06",
+      "owner": "analytics",
+      "status": "DISABLED_UNVERIFIED",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "metricRegistered",
+          "type": "boolean"
+        },
+        {
+          "name": "datasetSigned",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "metricRegistered && datasetSigned",
+          "result": "allow typed AST metric with registered unit/window"
+        },
+        {
+          "priority": 2,
+          "when": "otherwise",
+          "result": "DENY_KPI_DISABLED_UNVERIFIED"
+        }
+      ],
+      "else": "DENY; no arbitrary SQL/expression"
+    },
+    {
+      "id": "DT-POL07-GPS",
+      "policy": "POL07",
+      "owner": "logistics/GIS",
+      "status": "DISABLED_UNVERIFIED",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "mode",
+          "type": "enum(simulator_readonly,live_ingest,live_map)"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "mode=simulator_readonly",
+          "result": "read-only synthetic simulator only, never shown as real delivery state"
+        },
+        {
+          "priority": 2,
+          "when": "mode in (live_ingest,live_map)",
+          "result": "DENY_GPS_DISABLED_UNVERIFIED until POL07 signed and devices qualified"
+        }
+      ],
+      "else": "DENY"
+    },
+    {
+      "id": "DT-POL08-WAREHOUSE",
+      "policy": "POL08",
+      "owner": "warehouse",
+      "status": "PROPOSED_PARTIAL_MANUAL_ONLY",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "operation",
+          "type": "enum(manual_receive,manual_issue,manual_move,manual_count,auto_pick,location_priority,ten_plus_ten,adjustment)"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "operation in (manual_receive,manual_issue,manual_move,manual_count)",
+          "result": "allow with role permission and audit; discrepancies require second confirmation"
+        },
+        {
+          "priority": 2,
+          "when": "operation=adjustment",
+          "result": "requires warehouse manager + accountant approval"
+        },
+        {
+          "priority": 3,
+          "when": "operation in (auto_pick,location_priority,ten_plus_ten)",
+          "result": "DENY: DISABLED_UNVERIFIED until POL08 signed"
+        }
+      ],
+      "else": "DENY"
+    },
+    {
+      "id": "DT-POL09-PROCUREMENT",
+      "policy": "POL09",
+      "owner": "procurement",
+      "status": "DISABLED_UNVERIFIED_AUTOMATION_ONLY",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "operation",
+          "type": "enum(manual_purchase_order,auto_forecast,auto_replenishment,illiquid_campaign)"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "operation=manual_purchase_order",
+          "result": "allowed with explicit approval limit from POL09/POL04; no automatic commitment"
+        },
+        {
+          "priority": 2,
+          "when": "operation in (auto_forecast,auto_replenishment,illiquid_campaign)",
+          "result": "DENY: DISABLED_UNVERIFIED until procurement+CEO sign all forecast/policy values"
+        }
+      ],
+      "else": "DENY"
+    },
+    {
+      "id": "DT-POL10-FINANCE",
+      "policy": "POL10",
+      "owner": "finance",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "operation",
+          "type": "enum(post_confirmed_ledger,auto_accrual,auto_debt_message,fx_revalue,reconciliation_autoclose)"
+        },
+        {
+          "name": "sourceConfirmed",
+          "type": "boolean"
+        },
+        {
+          "name": "rateApproved",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "operation=post_confirmed_ledger && sourceConfirmed",
+          "result": "post immutable ledger entry with correlation and currency/rate version"
+        },
+        {
+          "priority": 2,
+          "when": "operation in (auto_accrual,auto_debt_message,fx_revalue,reconciliation_autoclose) && !signedParameters",
+          "result": "DENY_FINANCE_AUTOMATION_UNSIGNED"
+        },
+        {
+          "priority": 3,
+          "when": "operation=fx_revalue && !rateApproved",
+          "result": "DENY_STALE_RATE"
+        }
+      ],
+      "else": "DENY"
+    },
+    {
+      "id": "DT-POL11-PRIVACY",
+      "policy": "POL11",
+      "owner": "security/legal",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "purposeApproved",
+          "type": "boolean"
+        },
+        {
+          "name": "dataClassAllowed",
+          "type": "boolean"
+        },
+        {
+          "name": "isAiCommunication",
+          "type": "boolean"
+        },
+        {
+          "name": "isBiometric",
+          "type": "boolean"
+        },
+        {
+          "name": "isCrossBorder",
+          "type": "boolean"
+        },
+        {
+          "name": "marketingConsent",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "!purposeApproved || !dataClassAllowed",
+          "result": "DENY_PURPOSE_NOT_APPROVED"
+        },
+        {
+          "priority": 2,
+          "when": "isAiCommunication || isBiometric || isCrossBorder",
+          "result": "DENY_UNVERIFIED_PRIVACY_PROCESSING until legal signoff + signed policy"
+        },
+        {
+          "priority": 3,
+          "when": "marketing && !marketingConsent",
+          "result": "DENY_NO_MARKETING_CONSENT; service messages separate"
+        },
+        {
+          "priority": 4,
+          "when": "otherwise approved",
+          "result": "allow minimum necessary fields, log access, enforce retention/legal hold"
+        }
+      ],
+      "else": "DENY"
+    },
+    {
+      "id": "DT-POL12-ENDPOINT",
+      "policy": "POL12",
+      "owner": "security/workplace",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "managedDevice",
+          "type": "boolean"
+        },
+        {
+          "name": "postureCompliant",
+          "type": "boolean"
+        },
+        {
+          "name": "vpnMfa",
+          "type": "boolean"
+        },
+        {
+          "name": "operation",
+          "type": "enum(internal_access,export_pii,export_other,public_storefront)"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "operation=public_storefront",
+          "result": "allow public storefront without internal access"
+        },
+        {
+          "priority": 2,
+          "when": "operation=internal_access && managedDevice && postureCompliant && vpnMfa",
+          "result": "allow scoped internal session, audit and short TTL"
+        },
+        {
+          "priority": 3,
+          "when": "operation=internal_access && otherwise",
+          "result": "DENY_INTERNAL_ACCESS_UNMANAGED"
+        },
+        {
+          "priority": 4,
+          "when": "operation=export_pii",
+          "result": "require explicit PII permission + one-time short TTL + audit; until signed policy DENY"
+        },
+        {
+          "priority": 5,
+          "when": "operation=export_other && permissionGranted",
+          "result": "allow one-time short TTL export with audit"
+        }
+      ],
+      "else": "DENY"
+    },
+    {
+      "id": "DT-POL13-AI",
+      "policy": "POL13",
+      "owner": "brain_control/security",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "actionRisk",
+          "type": "enum(LOW,MEDIUM,HIGH,PRIVILEGED)"
+        },
+        {
+          "name": "autoAllowlisted",
+          "type": "boolean"
+        },
+        {
+          "name": "approvalPresent",
+          "type": "boolean"
+        },
+        {
+          "name": "externalModelRequested",
+          "type": "boolean"
+        },
+        {
+          "name": "budgetAvailable",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "externalModelRequested && !signedCloudPolicy",
+          "result": "DENY_EXTERNAL_MODEL_UNSIGNED"
+        },
+        {
+          "priority": 2,
+          "when": "!budgetAvailable",
+          "result": "DENY_AI_BUDGET_EXCEEDED"
+        },
+        {
+          "priority": 3,
+          "when": "actionRisk in (HIGH,PRIVILEGED) && !approvalPresent",
+          "result": "REQUIRE_INDEPENDENT_APPROVAL"
+        },
+        {
+          "priority": 4,
+          "when": "actionRisk=LOW && autoAllowlisted && approvalPresent",
+          "result": "allow scoped action with audit"
+        },
+        {
+          "priority": 5,
+          "when": "otherwise",
+          "result": "suggest_only: no external effect"
+        }
+      ],
+      "else": "DENY default; LLM never grants itself tools"
+    },
+    {
+      "id": "DT-POL14-OPS",
+      "policy": "POL14",
+      "owner": "ops/security",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "mode",
+          "type": "enum(normal,degraded,read_only,recovery)"
+        },
+        {
+          "name": "backupVerified",
+          "type": "boolean"
+        },
+        {
+          "name": "retryCount",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "mode=normal && backupVerified",
+          "result": "normal operations; retries only bounded with jitter and same idempotency key"
+        },
+        {
+          "priority": 2,
+          "when": "mode=normal && !backupVerified",
+          "result": "DEGRADED: block new risky writes; alert operations"
+        },
+        {
+          "priority": 3,
+          "when": "mode in (degraded,read_only,recovery)",
+          "result": "only read/explicit recovery actions; no external side effects beyond recovery plan"
+        }
+      ],
+      "else": "DENY unknown mode; no production traffic until POL14 signed"
+    },
+    {
+      "id": "DT-POL15-CHANNEL",
+      "policy": "POL15",
+      "owner": "communications",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "channel",
+          "type": "enum(telegram,payment_provider,marketplace)"
+        },
+        {
+          "name": "providerVerified",
+          "type": "boolean"
+        },
+        {
+          "name": "recipientApproved",
+          "type": "boolean"
+        },
+        {
+          "name": "containsPii",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "!providerVerified",
+          "result": "DISABLED_UNVERIFIED: channel off"
+        },
+        {
+          "priority": 2,
+          "when": "channel=telegram && (!recipientApproved || containsPii)",
+          "result": "DENY_OR_REDACT: only approved recipient, no PII; manual fallback allowed"
+        },
+        {
+          "priority": 3,
+          "when": "providerVerified && recipientApproved",
+          "result": "send via signed template with retry/dedup/audit"
+        }
+      ],
+      "else": "DENY"
+    },
+    {
+      "id": "DT-POL16-ATTENDANCE",
+      "policy": "POL16",
+      "owner": "HR",
+      "status": "DISABLED_UNVERIFIED",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "operation",
+          "type": "enum(manual_leave,auto_attendance,biometric,cctv,audio_review)"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "operation=manual_leave",
+          "result": "manual leave request only without surveillance"
+        },
+        {
+          "priority": 2,
+          "when": "operation in (auto_attendance,biometric,cctv,audio_review)",
+          "result": "DENY: DISABLED_UNVERIFIED until HR+CEO sign and local legal review"
+        }
+      ],
+      "else": "DENY"
+    },
+    {
+      "id": "DT-POL17-RELEASE",
+      "policy": "POL17",
+      "owner": "release/quality",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "allApplicableGatesAccepted",
+          "type": "boolean"
+        },
+        {
+          "name": "signedScopeCapacity",
+          "type": "boolean"
+        },
+        {
+          "name": "unresolvedHighCritical",
+          "type": "integer"
+        },
+        {
+          "name": "restoreDrillPassed",
+          "type": "boolean"
+        },
+        {
+          "name": "rollbackRehearsed",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "unresolvedHighCritical > 0",
+          "result": "DENY_RELEASE: unresolved high/critical risk"
+        },
+        {
+          "priority": 2,
+          "when": "!allApplicableGatesAccepted || !signedScopeCapacity",
+          "result": "DENY_RELEASE: gate/capacity evidence missing"
+        },
+        {
+          "priority": 3,
+          "when": "!restoreDrillPassed || !rollbackRehearsed",
+          "result": "DENY_RELEASE: restore/rollback not proven"
+        },
+        {
+          "priority": 4,
+          "when": "all true",
+          "result": "release permit; feature flags default off, canary only"
+        }
+      ],
+      "else": "DENY; production deployment forbidden until signed"
+    },
+    {
+      "id": "DT-PRICE-DISCOUNT-APPROVAL",
+      "policy": "POL01",
+      "owner": "sales + finance",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "discountPercent",
+          "type": "decimal(0..100)"
+        },
+        {
+          "name": "belowCost",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "belowCost",
+          "result": "FINANCE_APPROVAL_REQUIRED"
+        },
+        {
+          "priority": 2,
+          "when": "discountPercent > 10",
+          "result": "SECOND_APPROVAL_REQUIRED"
+        },
+        {
+          "priority": 3,
+          "when": "discountPercent > 0 && <= 10",
+          "result": "MANAGER_APPROVAL"
+        },
+        {
+          "priority": 4,
+          "when": "discountPercent = 0",
+          "result": "NO_APPROVAL"
+        }
+      ],
+      "else": "REJECT_INVALID_DISCOUNT"
+    },
+    {
+      "id": "DT-PRICE-PRECEDENCE",
+      "policy": "POL01",
+      "owner": "catalog/Sales",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST_UNIQUE_ELIGIBLE_THEN_CONFLICT",
+      "inputs": [
+        {
+          "name": "candidateKind",
+          "type": "enum(contract,promo,priceList,base)"
+        },
+        {
+          "name": "eligible",
+          "type": "boolean"
+        },
+        {
+          "name": "samePriorityAmountCount",
+          "type": "integer"
+        },
+        {
+          "name": "currency",
+          "type": "char3"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "eligible && candidateKind=contract",
+          "result": "select this price if unique; equal priority different amount => NO_BINDING_QUOTE"
+        },
+        {
+          "priority": 2,
+          "when": "eligible && candidateKind=promo && compatible",
+          "result": "select according to signed promo precedence; no implicit stacking"
+        },
+        {
+          "priority": 3,
+          "when": "eligible && candidateKind=priceList",
+          "result": "select this price"
+        },
+        {
+          "priority": 4,
+          "when": "eligible && candidateKind=base",
+          "result": "select catalog price"
+        }
+      ],
+      "else": "NO_BINDING_QUOTE"
+    },
+    {
+      "id": "DT-PRICE-ROUNDING",
+      "policy": "POL01",
+      "owner": "catalog/Sales + account",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "UNIQUE",
+      "inputs": [
+        {
+          "name": "lineAmountUnroundedMinor",
+          "type": "decimal"
+        },
+        {
+          "name": "vatRate",
+          "type": "decimal"
+        },
+        {
+          "name": "roundingMode",
+          "type": "enum(HALF_UP)"
+        },
+        {
+          "name": "scale",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        {
+          "when": "always",
+          "result": "round line to 0.01 minor unit HALF_UP; total=sum(rounded line totals); store roundingPolicyVersion and VAT rate version"
+        }
+      ],
+      "else": "INVALID_TAX_RATE if rate unknown"
+    },
+    {
+      "id": "DT-RES-EXPIRY-RACE",
+      "policy": "POL02",
+      "owner": "sales/inventory",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "paymentState",
+          "type": "enum(NONE,CONFIRMED,PARTIAL,UNKNOWN)"
+        },
+        {
+          "name": "extensionPending",
+          "type": "boolean"
+        },
+        {
+          "name": "nativeReleaseVerified",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "paymentState in (CONFIRMED,PARTIAL,UNKNOWN) || extensionPending",
+          "result": "HOLD/RECONCILE; do not EXPIRED"
+        },
+        {
+          "priority": 2,
+          "when": "paymentState=NONE && !extensionPending && !nativeReleaseVerified",
+          "result": "RELEASE_PENDING; call native release with same correlation"
+        },
+        {
+          "priority": 3,
+          "when": "paymentState=NONE && nativeReleaseVerified",
+          "result": "EXPIRED"
+        }
+      ],
+      "else": "UNKNOWN -> reconcile, never assume success"
+    },
+    {
+      "id": "DT-RES-TTL",
+      "policy": "POL02",
+      "owner": "sales/inventory",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "channel",
+          "type": "enum(web,b2b,marketplace)"
+        },
+        {
+          "name": "acceptedQuoteAt",
+          "type": "utcInstant"
+        },
+        {
+          "name": "now",
+          "type": "utcInstant"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "channel=web",
+          "result": "expiresAt=acceptedQuoteAt+30min; require confirmed native hold before setting"
+        },
+        {
+          "priority": 2,
+          "when": "channel=b2b",
+          "result": "TTL from signed operator policy; no silent default"
+        },
+        {
+          "priority": 3,
+          "when": "channel=marketplace",
+          "result": "TTL from provider contract only when verified"
+        }
+      ],
+      "else": "RESERVATION_TTL_NOT_CONFIGURED"
     }
-  ]
+  ],
+  "coverage": {
+    "policiesWithTables": [
+      "POL01",
+      "POL02",
+      "POL03",
+      "POL04",
+      "POL05",
+      "POL06",
+      "POL07",
+      "POL08",
+      "POL09",
+      "POL10",
+      "POL11",
+      "POL12",
+      "POL13",
+      "POL14",
+      "POL15",
+      "POL16",
+      "POL17"
+    ],
+    "tableCount": 21,
+    "note": "One or more tables per POL01-POL17. Disabled statuses are explicit and deny affected operations."
+  }
 }

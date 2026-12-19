@@ -1,0 +1,443 @@
+{
+  "schema": "auterra.error-catalog/1.0",
+  "version": "4.4.0-draft",
+  "status": "D0.3 first catalog from business rules; HTTP mapping requires D0.5 confirmation",
+  "unknownCodePolicy": "deny action; emit safe generic error; log correlation only; never leak stack/PII",
+  "errors": [
+    {
+      "code": "ACCESS_DENIED",
+      "raisedByRules": [
+        "BR-AUTH-001"
+      ],
+      "retryable": false,
+      "httpStatus": 403
+    },
+    {
+      "code": "ACCOUNT_OVERDUE",
+      "raisedByRules": [
+        "BR-PAY-001"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "AI_AUTO_NOT_ALLOWED",
+      "raisedByRules": [
+        "BR-AI-001"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "AI_BUDGET_EXCEEDED",
+      "raisedByRules": [
+        "BR-AI-001"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "AMBIGUOUS_SKU",
+      "raisedByRules": [
+        "BR-PRICE-005"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "AMOUNT_MISMATCH",
+      "raisedByRules": [
+        "BR-PAY-002"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "APPROVAL_INTENT_MISMATCH",
+      "raisedByRules": [
+        "BR-CORE-002"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "APPROVAL_UNAVAILABLE",
+      "raisedByRules": [
+        "BR-CORE-002"
+      ],
+      "retryable": true,
+      "httpStatus": 409
+    },
+    {
+      "code": "BACKUP_UNVERIFIED",
+      "raisedByRules": [
+        "BR-OPS-001"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "CLAIM_NOT_OWNED",
+      "raisedByRules": [
+        "BR-CORE-003"
+      ],
+      "retryable": true,
+      "httpStatus": 409
+    },
+    {
+      "code": "COD_NOT_ALLOWED",
+      "raisedByRules": [
+        "BR-PAY-004"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "CREDIT_LIMIT_EXCEEDED",
+      "raisedByRules": [
+        "BR-PAY-001"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "CUSTOMER_ACCEPTANCE_REQUIRED",
+      "raisedByRules": [
+        "BR-RES-004"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "DATA_CLASS_FORBIDDEN",
+      "raisedByRules": [
+        "BR-PRIV-001"
+      ],
+      "retryable": false,
+      "httpStatus": 403
+    },
+    {
+      "code": "DEVICE_NOT_ASSIGNED",
+      "raisedByRules": [
+        "BR-GPS-001"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "DISCOUNT_APPROVAL_REQUIRED",
+      "raisedByRules": [
+        "BR-PRICE-004"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "DISCOUNT_BELOW_COST",
+      "raisedByRules": [
+        "BR-PRICE-004"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "ERP_RESULT_UNKNOWN",
+      "raisedByRules": [
+        "BR-ERP-001"
+      ],
+      "retryable": true,
+      "httpStatus": 409
+    },
+    {
+      "code": "ERP_UNAVAILABLE",
+      "raisedByRules": [
+        "BR-ERP-001"
+      ],
+      "retryable": true,
+      "httpStatus": 409
+    },
+    {
+      "code": "EVENT_ALREADY_PROCESSED",
+      "raisedByRules": [
+        "BR-CORE-003"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "EXTENSION_NOT_ALLOWED",
+      "raisedByRules": [
+        "BR-RES-002"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "FOUR_EYES_REQUIRED",
+      "raisedByRules": [
+        "BR-AUTH-002"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "GATE_NOT_ACCEPTED",
+      "raisedByRules": [
+        "BR-REL-001"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "GPS_POLICY_DISABLED",
+      "raisedByRules": [
+        "BR-GPS-001"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "IDEMPOTENCY_CONFLICT",
+      "raisedByRules": [
+        "BR-CORE-001"
+      ],
+      "retryable": true,
+      "httpStatus": 409
+    },
+    {
+      "code": "IDEMPOTENCY_IN_PROGRESS",
+      "raisedByRules": [
+        "BR-CORE-001"
+      ],
+      "retryable": true,
+      "httpStatus": 422
+    },
+    {
+      "code": "INSUFFICIENT_STOCK",
+      "raisedByRules": [
+        "BR-INV-001"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "INVALID_CURRENCY",
+      "raisedByRules": [
+        "BR-PRICE-003"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "INVALID_TAX_RATE",
+      "raisedByRules": [
+        "BR-PRICE-003"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "NATIVE_RELEASE_UNCONFIRMED",
+      "raisedByRules": [
+        "BR-RES-003"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "NO_BINDING_QUOTE",
+      "raisedByRules": [
+        "BR-PRICE-001",
+        "BR-PRICE-005"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "PARTIAL_NOT_ALLOWED",
+      "raisedByRules": [
+        "BR-RES-004"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "PAYMENT_UNKNOWN",
+      "raisedByRules": [
+        "BR-RES-003"
+      ],
+      "retryable": true,
+      "httpStatus": 409
+    },
+    {
+      "code": "PRICE_CONFLICT",
+      "raisedByRules": [
+        "BR-PRICE-001",
+        "BR-PRICE-002"
+      ],
+      "retryable": true,
+      "httpStatus": 409
+    },
+    {
+      "code": "PROMO_NOT_COMPATIBLE",
+      "raisedByRules": [
+        "BR-PRICE-002"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "PROVIDER_STATUS_UNKNOWN",
+      "raisedByRules": [
+        "BR-PAY-003"
+      ],
+      "retryable": true,
+      "httpStatus": 409
+    },
+    {
+      "code": "PURPOSE_NOT_APPROVED",
+      "raisedByRules": [
+        "BR-PRIV-001"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "RECOVERY_REQUIRED",
+      "raisedByRules": [
+        "BR-OPS-001"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "REFUND_EXCEEDS_AVAILABLE",
+      "raisedByRules": [
+        "BR-PAY-002"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "RESERVATION_TTL_NOT_CONFIGURED",
+      "raisedByRules": [
+        "BR-RES-001"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "REVOKED",
+      "raisedByRules": [
+        "BR-AUTH-003"
+      ],
+      "retryable": false,
+      "httpStatus": 403
+    },
+    {
+      "code": "ROLLBACK_NOT_PROVEN",
+      "raisedByRules": [
+        "BR-REL-001"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "SELF_APPROVAL_FORBIDDEN",
+      "raisedByRules": [
+        "BR-AUTH-002"
+      ],
+      "retryable": false,
+      "httpStatus": 403
+    },
+    {
+      "code": "SETTLEMENT_UNCONFIRMED",
+      "raisedByRules": [
+        "BR-PAY-004"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "SIGNATURE_INVALID",
+      "raisedByRules": [
+        "BR-PAY-003"
+      ],
+      "retryable": false,
+      "httpStatus": 403
+    },
+    {
+      "code": "STALE_EPOCH",
+      "raisedByRules": [
+        "BR-AUTH-001",
+        "BR-AUTH-003"
+      ],
+      "retryable": false,
+      "httpStatus": 403
+    },
+    {
+      "code": "STALE_POSITION",
+      "raisedByRules": [
+        "BR-GPS-001"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "STALE_RATE",
+      "raisedByRules": [
+        "BR-PRICE-005"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "STEP_UP_REQUIRED",
+      "raisedByRules": [
+        "BR-AUTH-002"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    },
+    {
+      "code": "TOOL_NOT_ALLOWED",
+      "raisedByRules": [
+        "BR-AI-001"
+      ],
+      "retryable": false,
+      "httpStatus": 403
+    },
+    {
+      "code": "UNKNOWN_SKU",
+      "raisedByRules": [
+        "BR-INV-001"
+      ],
+      "retryable": true,
+      "httpStatus": 404
+    },
+    {
+      "code": "UNRECONCILED_PAYMENT",
+      "raisedByRules": [
+        "BR-PAY-002"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "UNRESOLVED_HIGH_RISK",
+      "raisedByRules": [
+        "BR-REL-001"
+      ],
+      "retryable": false,
+      "httpStatus": 422
+    },
+    {
+      "code": "UNSUPPORTED_CURRENCY",
+      "raisedByRules": [
+        "BR-PRICE-001"
+      ],
+      "retryable": false,
+      "httpStatus": 409
+    }
+  ]
+}
