@@ -25,6 +25,8 @@ Implemented and tested against a real PostgreSQL 18.4 database:
 - `InventoryService.reserve` — local stock row lock; two concurrent buyers cannot reserve the same
   last unit; replay with the same key returns the same reservation without a second decrement.
   This is a local G2-A invariant, not a live 1C stock authority.
+- Expired outbox claim can be reclaimed by another worker; the expired owner is fenced from acknowledging.
+  A failed inbox business effect rolls back its inbox marker, so redelivery can be processed.
 
 ## Run integration tests
 
@@ -38,5 +40,5 @@ $env:AUTERRA_TEST_DB_PASSWORD='<local-lab-password>'
 mvn -q test
 ```
 
-Verified on 19.12.2026: **14 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
+Verified on 19.12.2026: **16 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
 Evidence: [surefire report](../../artifacts/g2a/core-foundation/).

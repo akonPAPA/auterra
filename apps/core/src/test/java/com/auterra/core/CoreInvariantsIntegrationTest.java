@@ -241,4 +241,34 @@ class CoreInvariantsIntegrationTest {
         assertEquals(1, jdbc.queryForObject("select on_hand from core_stock_item where sku = ?", Integer.class, sku));
         assertEquals(1, jdbc.queryForObject("select count(*) from core_stock_reservation where sku = ?", Integer.class, sku));
     }
+
+    @Test
+    void expiredWorkerClaimCanBeReclaimedAndOldWorkerIsFenced() {
+        UUID account = newAccount("1000");
+        credit.placeOrder(account, "lease-" + UUID.randomUUID(), new BigDecimal("10"), 0);
+        List<OutboxService.OutboxEvent> first = outbox.claimBatch(1, "dead-worker");
+        assertEquals(1, first.size());
+        long eventId = first.get(0).id();
+        jdbc.update("update core_outbox set claimed_at = now() - interval '60 seconds' where id = ?", eventId);
+        List<OutboxService.OutboxEvent> recovered = outbox.claimBatch(1, "recovery-worker");
+        assertEquals(1, recovered.size());
+        assertEquals(eventId, recovered.get(0).id());
+        assertEquals(2, recovered.get(0).attempts());
+        assertFalse(outbox.markPublished(eventId, "dead-worker"), "expired owner cannot acknowledge after takeover");
+        assertTrue(outbox.markPublished(eventId, "recovery-worker"));
+        assertEquals(1, jdbc.queryForObject("select count(*) from core_outbox where id = ? and published = true", Integer.class, eventId));
+    }
+
+    @Test
+    void failedInboxEffectRollsBackMarkerSoRedeliveryCanBeProcessed() {
+        AtomicInteger effects = new AtomicInteger();
+        assertThrows(IllegalStateException.class, () -> inbox.processOnce("projection", "message-rollback", () -> {
+            effects.incrementAndGet();
+            throw new IllegalStateException("business effect failed");
+        }));
+        assertEquals(0, jdbc.queryForObject("select count(*) from core_inbox where message_id = 'message-rollback'", Integer.class));
+        assertTrue(inbox.processOnce("projection", "message-rollback", effects::incrementAndGet));
+        assertEquals(2, effects.get());
+        assertEquals(1, jdbc.queryForObject("select count(*) from core_inbox where message_id = 'message-rollback'", Integer.class));
+    }
 }
