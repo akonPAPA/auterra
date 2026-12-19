@@ -1,0 +1,740 @@
+{
+  "version": "4.3.2",
+  "gate": "G1_PARTIAL_NOT_ACCEPTED",
+  "components": [
+    {
+      "id": "OS01",
+      "integration": "SERVICE Medusa v2.25.0 candidate, MIT core; проверить EE exclusion",
+      "selected_api_or_code": "packages/modules/product, cart, customer, order, pricing; packages/core/core-flows; supported module/workflow APIs, routes/subscribers",
+      "own_or_excluded": "auterra_bridge, Core reservation/payment checkout; не native complete-cart, не inventory authority, не чужой admin",
+      "evidence": "S, docs; test checkout bypass, external inventory and order projection",
+      "production_pin_status": "ARTIFACT_OBSERVED_RUNTIME_NOT_VERIFIED",
+      "G1_runtime_status": "ARTIFACT PASS / RUNTIME PENDING",
+      "G1_remaining_test": "Medusa npm получен; install, PostgreSQL, cart/reserve, Redis/Valkey и negative bypass",
+      "production_accepted": false,
+      "v431_remediation": "see evidence candidate locks, npm audit, peer and runtime results; production disabled until all checks pass",
+      "v431_g1_evidence": {
+        "id": "OS01",
+        "status": "PARTIAL_PASS",
+        "evidence": "Medusa 2.25.0 install, db:migrate PG17.4, health OK with Valkey; native complete no key HTTP400, installed source calls completeCartWorkflow; earlier ts-node/TS/serviceName failures fixed; v4.3.2 patched audit zero, peer/SBOM/migrate/health PASS without Valkey on patched build; Core route bypass regression pending",
+        "remaining": "Valid-key direct bypass negative against own Core bridge, checkout reservation/fulfillment projection and payment; security fixes and digest.; SCA 1 high / SBOM peer inconsistency requires remediation.",
+        "production_accepted": false,
+        "security_status": "BLOCKED_SCA: 6 records incl 1 high, SBOM ESBOMPROBLEMS"
+      }
+    },
+    {
+      "id": "OS02",
+      "integration": "SERVICE n8n candidate 2.50.16; fair-code, licensing and runtime pending",
+      "selected_api_or_code": "Webhook, HTTP Request, If, Switch (проверить typeVersions на pinned image), public API where permitted, authorized admin import fallback",
+      "own_or_excluded": "DSL compiler, policy registry, Core durable execution, 20 templates; не fork, не EE/source trimming, не произвольный код",
+      "evidence": "S/D; Node>=26 и pnpm>=12.4.2 в tag, отдельный образ, проверить API/community and license",
+      "production_pin_status": "UNPINNED_CANDIDATE",
+      "G1_runtime_status": "PIN LOOKUP FAIL",
+      "G1_remaining_test": "npm 3.7.4 404; candidate 2.50.16; install/import/run/replay/no unauthorized command",
+      "production_accepted": false,
+      "historical_rejected_pin": "3.7.4: registry lookup 404 in recorded G1",
+      "v431_remediation": "see evidence candidate locks, npm audit, peer and runtime results; production disabled until all checks pass",
+      "v431_g1_evidence": {
+        "id": "OS02",
+        "status": "PARTIAL_FAIL",
+        "evidence": "patched audit zero, PostgreSQL import and execute result 42 PASS; npm ls and SBOM FAIL; disable",
+        "remaining": "Core adapter integration: real webhook, signed tickets, outbox replay, wait/resume, node/egress deny, full n8n runtime start and security/SUL approval.; SCA 36 critical, 28 high package records and invalid peer deps, no security clearance.",
+        "production_accepted": false,
+        "security_status": "BLOCKED_SCA: 123 records incl 36 critical/28 high, SBOM ESBOMPROBLEMS"
+      }
+    },
+    {
+      "id": "OS03",
+      "integration": "ADAPT Operant (own proprietary)",
+      "selected_api_or_code": "точные Java файлы в §3",
+      "own_or_excluded": "не весь repo, не runtime guard/billing/tenant/auth/ORM/migrations",
+      "evidence": "S; rights + compile/safety spike",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "BUILD BLOCKED",
+      "G1_remaining_test": "Maven DNS/parent dependency; compile selected slice на новой версии Spring и unit tests",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS03",
+        "status": "BLOCKED",
+        "evidence": "Operant Maven test three retries; central curl 200 but Java trust/proxy PKIX/refused, parent not resolved; no compile; loopback verified-HTTPS mirror reached parent and BOM downloads, full Maven build still not demonstrated; mirror attempt timed out (124) during BOM resolution, no build.",
+        "remaining": "Approved CA/reproducible Maven build and selected slice tests, right to reuse; no whole proprietary copy.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS04",
+      "integration": "ADAPT 1C-integration (no root LICENSE found)",
+      "selected_api_or_code": "text_norm, queries, readonly_guard as concepts; export BSL snapshot pattern",
+      "own_or_excluded": "ErpPort, transactional BSL extension, PG staging; не MCP server/write_tool/SQLite runtime; legacy MCP server incompatible with observed SDK, no port wholesale; native HTTP/BSL adapter required",
+      "evidence": "S/T; partial tests failed, actual ERP required",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "PARTIAL FAIL",
+      "G1_remaining_test": "MCP mock failures; live 1С unavailable; native transaction proof",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS04",
+        "status": "PARTIAL_FAIL",
+        "evidence": "Prior actual legacy MCP mock/protocol fails with missing mcp.server.mcpserver; new PG14 synthetic UUID→commit→lost ACK reconciliation pass",
+        "remaining": "Native 1C test clone and BSL HTTP adapter; metadata, GUIDs, native reserve/post/cancel transaction; no direct SQL.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS05",
+      "integration": "ADAPT auto (private Odoo addon, manifest LGPL-3)",
+      "selected_api_or_code": "core/schema.py, documents.py, document_worker.py, policy.py patterns, email.py only if needed",
+      "own_or_excluded": "isolated parsers, domain policy rewritten, not Odoo models/controllers/ACL/cron, IMEI not auto parts",
+      "evidence": "S partial; full commit/rights/lock needed",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "право/полный checkout, parser/policy reimplementation",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS05",
+        "status": "NOT_RUN",
+        "evidence": "Private auto addon ownership/scope not verified, no runtime",
+        "remaining": "required only compatible approved parser/validation slice; build against actual Odoo only if needed, otherwise rewrite owned requirements.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS06",
+      "integration": "REUSE CLIENT Clefio/Clefio Teams (own private)",
+      "selected_api_or_code": "existing app BYOK and selection, work session adapter, authorized base URL; outbox pattern only",
+      "own_or_excluded": "corporate identity binding, sync seq/ack, permissions, no LiteLLM deployment or shared memory auto-grant",
+      "evidence": "S partial; verify Windows/macOS actual capability & provider routes/terms",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "полный клиент, corporate memory sync/ACL, fallback, Windows/macOS",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS06",
+        "status": "BLOCKED",
+        "evidence": "No Clefio source checkout/current team policy or managed endpoints in lab",
+        "remaining": "Windows/macOS actual client, corporate sync/enforced ACL and egress, local Qwen API, consent and cloud fallback gate.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS07",
+      "integration": "SERVICE/EXT PostgreSQL 17 latest security patch candidate, pgvector v1.0.0 candidate; PostgreSQL License",
+      "selected_api_or_code": "logical DB/roles, READ COMMITTED, constraints, row locks, SKIP LOCKED, pg_trgm/FTS/vector (exact ACL-filtered search first)",
+      "own_or_excluded": "app-level schema/migration, security policy, queues, no duplicate vector DB or direct 1С SQL",
+      "evidence": "S/D; build extension for actual major, PG15–18 provider matrix, benchmark restore",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "PG PASS / EXT PENDING",
+      "G1_remaining_test": "PG 17.4 7 tests; pgvector, pg_trgm actual pin/bench, PG production patch",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS07",
+        "status": "LAB_PASS",
+        "evidence": "PG17.4 17 real lab checks inc pg_trgm; vector and postgis CREATE EXTENSION fail extension unavailable; later pgvector Debian 0.8.0 installed inside lab PG17.4, vector HNSW index and distance result verified; not production candidate v1.0.0",
+        "remaining": "Test approved current pgvector (0.8.0 old; use supported patched pin), current PG security patch, ANN ACL and mixed workloads; native 1C not implied.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS08",
+      "integration": "SERVICE Keycloak 26.8.3 candidate, Apache-2.0",
+      "selected_api_or_code": "OIDC PKCE, confidential BFF, WebAuthn/TOTP, service clients, realm, logout/revocation",
+      "own_or_excluded": "Core business grants/field policy and version fence, authZ on each command; not own password server",
+      "evidence": "S/D; login/revoke/MFA/realm audience tests, PG17 documented supported",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "RUNTIME LAB PASS",
+      "G1_remaining_test": "Keycloak 26.8.3+PG17.4; production TLS, PKCE, MFA, revoke fence, role scope",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS08",
+        "status": "LAB_PASS",
+        "evidence": "Keycloak26.8.3 + PG17.4 9 checks incl PKCE S256 correct/wrong verifier/code replay/direct grant disabled/admin logout refresh deny",
+        "remaining": "Real TLS/PKCE browser, WebAuthn/TOTP step-up, actual device binding, Core epoch and audience under production tenancy; previous HTTP lab cookie explicitly loopback.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS09",
+      "integration": "SERVICE cloudflared, Apache-2.0",
+      "selected_api_or_code": "Tunnel outbound, Access where licensed, separate origin routes",
+      "own_or_excluded": "origin ACL, JWT verification, local DNS/TLS/private app routing; no public PG/AI",
+      "evidence": "S/D; actual tenant plan/remote client and offline test",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "cloudflared account/domain, public only; local outage test",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS09",
+        "status": "ARTIFACT_ONLY",
+        "evidence": "cloudflared 2026.5.0 binary fetched, --version executed",
+        "remaining": "Named tunnel/domain/auth, public route allowlist only, outage.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS10",
+      "integration": "SERVICE FreeRADIUS, GPL-2 text reviewed",
+      "selected_api_or_code": "EAP-TLS, cert auth, VLAN assignment if hardware supports",
+      "own_or_excluded": "CA and issuance/revoke policy, physical VLAN and ACL; no code linked into Core",
+      "evidence": "S; verify router/AP/switch/NAS capabilities, licensing obligations for redistribution",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "AP/EAP/VLAN actual hardware",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS10",
+        "status": "BLOCKED",
+        "evidence": "No AP/switch/EAP/RADIUS deployment or physical test",
+        "remaining": "Actual VLAN/AP switch inventory, FreeRADIUS and EAP-TLS, guest isolation.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS11",
+      "integration": "CLI restic BSD-2-Clause, pgBackRest MIT",
+      "selected_api_or_code": "pgBackRest backup/archive-push/restore; restic backup/check/restore encrypted repos",
+      "own_or_excluded": "1С supported native backup, backup manifests/keys/schedules; no running DB directory copy, no local-only backup",
+      "evidence": "S/D; exact release + storage restore with WAL, 1С portability",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "restic/pgBackRest restore including independent backup and native 1C",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS11",
+        "status": "LAB_PASS",
+        "evidence": "restic 0.18.0 encrypted local repo file backup/verify/restore plus clean-shutdown actual PG17.4 cluster restored, decimal 38103.55 verified",
+        "remaining": "pgBackRest/WAL PITR and native 1C, independent encrypted cloud backup/keys and full host DR/RTO.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS12",
+      "integration": "LIB React Grid Layout, TanStack Table/Query, dnd-kit, shadcn/ui MIT; ECharts Apache-2.0",
+      "selected_api_or_code": "grid layout / column filtering tables / query key caching / accessible drag / selected shadcn UI sources / chart option API",
+      "own_or_excluded": "widgets/permissions/metrics AST/data queries/custom style; no duplicated business policy in UI",
+      "evidence": "S manifests/license partial, freeze peer deps in React/TS build; no copy proprietary UI",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "peer deps and dashboard build",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS12",
+        "status": "LAB_PASS",
+        "evidence": "Vite7.2.2 React19.2.0 UI build with RGL2.1, TanStack Table/Query, dnd-kit, ECharts6; exact lock; bundle 2.65MB warning; shadcn not built",
+        "remaining": "Browser UI interaction/accessibility, managed browser compatibility, layout data guard, actual shadcn code provenance and bundle splitting.",
+        "production_accepted": false,
+        "security_status": "UI candidate patched ECharts6.1.0 MapLibre5.24.2 Vite7.3.8 dev; rebuilt, full npm audit 0, SBOM generated. Browser/production pending."
+      }
+    },
+    {
+      "id": "OS13",
+      "integration": "LIB xyflow/React Flow MIT",
+      "selected_api_or_code": "@xyflow/react nodes/edges, viewport, onConnect",
+      "own_or_excluded": "Core DSL compiler / lint / simulation / publish; graph is not executable authorization",
+      "evidence": "S; build peer React, invalid graph/unsafe action tests",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "React Flow build and compiler denial",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS13",
+        "status": "LAB_PASS",
+        "evidence": "@xyflow/react 12.10.0 actual composite Vite build",
+        "remaining": "Visual editor interactions/canonical compiler and deny paths, actual n8n template import.",
+        "production_accepted": false,
+        "security_status": "UI candidate patched ECharts6.1.0 MapLibre5.24.2 Vite7.3.8 dev; rebuilt, full npm audit 0, SBOM generated. Browser/production pending."
+      }
+    },
+    {
+      "id": "OS14",
+      "integration": "LIB Docling MIT, openpyxl MIT (verify package), PaddleOCR Apache-2.0",
+      "selected_api_or_code": "DocumentConverter/structured blocks, read_only Excel/data_only subject to formula detection, Paddle OCR CPU on demand",
+      "own_or_excluded": "bounded quarantine worker no network; no macro execution, no parallel model-heavy OCR",
+      "evidence": "S partial; independent CPU env, representative files and licenses/models",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "PARTIAL PASS",
+      "G1_remaining_test": "openpyxl only; docling/PaddleOCR quarantine bounded CPU",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS14",
+        "status": "PARTIAL_PASS",
+        "evidence": "Previous openpyxl roundtrip actual; Docling/PaddleOCR not installed/tested",
+        "remaining": "Bounded sandbox OCR/parser and file quarantine, malformed archive/CPU limits, locale.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS15",
+      "integration": "LIB aiogram MIT",
+      "selected_api_or_code": "Router, Dispatcher, Bot API, long polling with offset after durable inbox",
+      "own_or_excluded": "Telegram bind, service authorization, group redaction, outbox delivery, secure deep link",
+      "evidence": "S manifest requires Python>=3.11,<3.16 on inspected branch; stable pinned compatible",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "aiogram bot test and Telegram binding; credentials unavailable",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS15",
+        "status": "LAB_PASS",
+        "evidence": "aiogram 3.22.0 installed and actual Dispatcher route + mocked SendMessage transport",
+        "remaining": "Telegram API token/binding, real group/private delivery, signature and redaction, timeout/dedup.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS16",
+      "integration": "ADAPT OpenIntegrations MIT",
+      "selected_api_or_code": "src/en/BSL/OpenIntegrations/src/CommonModules/OPI_HTTPRequests/Module.bsl candidate only; source tree plus MIT header/function NewRequest inspected",
+      "own_or_excluded": "use platform-native HTTP/JSON if adequate, only needed functions with dependency closure/license; no SQL/CLI/MCP/purchase methods",
+      "evidence": "S tree/module/D; inspect selected dependency closure against installed 1С, no full extension required",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "1C platform native HTTP/BSL compile and license closure",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS16",
+        "status": "BLOCKED",
+        "evidence": "OpenIntegrations source contract only; no native 1C host/config/BSL tool",
+        "remaining": "Native BSL extension compile/runtime and permission; prove supported exact API.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS17",
+      "integration": "SERVICE SGLang OR vLLM Apache-2.0, one active",
+      "selected_api_or_code": "private supported OpenAI-style chat/completions endpoint, runtime model loading, batching, scheduling and GPU caches",
+      "own_or_excluded": "bounded caller/adapter/quotas, no raw service public, no duplicate model daemon",
+      "evidence": "S manifests/D model support, actual 5060 Ti quant/offload/quality spike",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "GPU runtime/model artifact/VRAM, 5060 Ti",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS17",
+        "status": "BLOCKED",
+        "evidence": "No target GPU/CUDA/model artifact, model/runtime not pinned",
+        "remaining": "Target 5060Ti, artifact license/model revision, SGLang or vLLM choice, quality/VRAM/mixed load.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS18",
+      "integration": "R&D FlashInfer Apache-2.0, Triton MIT, NVIDIA CUDA SDK separate license",
+      "selected_api_or_code": "fused MoE/quant decode and GEMM kernels, profiler APIs after compatible runtime",
+      "own_or_excluded": "PRC codec/mixed precision code and vectors; not mandatory dependency for ERP release",
+      "evidence": "S licenses/manifest; ABI driver/runtime/PyTorch/CUDA match, golden and perf benchmarks",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "NOT RUN R&D",
+      "G1_remaining_test": "GPU kernels, PRC quality and speed",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS18",
+        "status": "BLOCKED_RD",
+        "evidence": "No GPU/PRC benchmark/artifact",
+        "remaining": "Independent R&D suite; no production dependency or speed claim.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS19",
+      "integration": "LIB/CLI Zstandard BSD-3/GPL-2 dual license candidate (exact package verify)",
+      "selected_api_or_code": "streaming independent archives, checksum envelope; rely on restic dedup/compression for backup",
+      "own_or_excluded": "manifest, retention, checksum, encryption; do not raw compress live database",
+      "evidence": "P license exact file not retrieved in audit, verify at pin",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "LIB PASS",
+      "G1_remaining_test": "zstd roundtrip + corruption; backup pipeline not tested",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS19",
+        "status": "LAB_PASS",
+        "evidence": "Prior zstd 0.25 verified round trip and corruption detection",
+        "remaining": "Actual retention/backup compression throughput/restore.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS20",
+      "integration": "DEV Playwright Apache-2.0, Testcontainers MIT, JUnit EPL-2.0, pytest MIT, Trivy Apache-2.0 (candidate licenses verify releases)",
+      "selected_api_or_code": "Playwright browser tests, Testcontainers PG, JUnit, pytest, SBOM/scans",
+      "own_or_excluded": "business acceptance fixtures, failure injection, negative auth tests",
+      "evidence": "P; no prod daemons, no live PII or payment credentials in CI",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "PARTIAL TOOL USE",
+      "G1_remaining_test": "Maven attempted; custom Python harness; Playwright/Testcontainers/Trivy not run",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS20",
+        "status": "PARTIAL_PASS",
+        "evidence": "Python, libpq test harness, npm/Vite/actual PG, Java tested attempts; Playwright package present but browser missing; Testcontainers/Trivy/JUnit not run",
+        "remaining": "Pin/actual test suite, SBOM/CVE scan exact locked release; Docker absent.",
+        "production_accepted": false,
+        "security_status": "npm SCA performed for three candidate locks; no complete all-dependency scan"
+      }
+    },
+    {
+      "id": "OS21",
+      "integration": "REJECT whole Odoo/ERPNext/Twenty/Plane/Open WebUI/LiteLLM",
+      "selected_api_or_code": "conceptual reference only; library migration only with independent ADR/rights",
+      "own_or_excluded": "own CRM, ERP migration, task, Brain, control plane; no duplicated CRM or gateway",
+      "evidence": "decision; no deployment or code copying implied",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "EXCLUDED",
+      "G1_remaining_test": "No whole-suite deploy; decision not runtime test",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS21",
+        "status": "EXCLUDED",
+        "evidence": "Not selected as whole suite; no runtime required",
+        "remaining": "No dependency reintroduced without ADR and clearance.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS22",
+      "integration": "OPTIONAL Valkey BSD-3 or Redis release with approved license; prefer none",
+      "selected_api_or_code": "cache/locking/event implementation only if Medusa selected modules require supported runtime; Valkey compatibility is a test, not assumed",
+      "own_or_excluded": "no stock/payment authority or separate durable queue, n8n regular single-instance mode",
+      "evidence": "S Redis 8 license tri-choice incl AGPLv3, Valkey BSD-3; actual Medusa module/session/locking tests",
+      "production_pin_status": "pending_G1_spike",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "Medusa redis module/Valkey compatibility",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS22",
+        "status": "LAB_PASS",
+        "evidence": "Valkey8.1.0 source build, PING and actual BullMQ queue+worker result42; Medusa health with event_bus config",
+        "remaining": "Redis protocol polling/reconnect/replay/queue durability/production support and version security scan.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS23",
+      "integration": "WireGuard open-source VPN toolkit, optional direct route",
+      "selected_api_or_code": "upstream supported client/peer config, no own crypto/protocol, firewall/DNS and Core auth separate; no deploy if CGNAT/unsupported",
+      "own_or_excluded": "No unverified install; local adapter/native management only, no source reuse without license.",
+      "evidence": "actual network/router/client spike, keys/revoke/ACL, exact packages licenses",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "VPN wireguard on actual network",
+      "production_accepted": false,
+      "v4.3_decision": "WireGuard alternative only; OpenVPN OS33 baseline candidate for password+MFA+cert, no dual mandatory VPN",
+      "v431_g1_evidence": {
+        "id": "OS23",
+        "status": "OPTIONAL_DISABLED",
+        "evidence": "WireGuard alternate, not mandatory because OpenVPN baseline",
+        "remaining": "Only if chosen, actual route/device revocation; avoid duplicate VPN.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS24",
+      "integration": "Cloudflare One Client vendor service + cloudflared already OS09",
+      "selected_api_or_code": "remote private route under supported plan, only approved endpoints, device posture and Keycloak check; not OSS, avoid two tunnels by default",
+      "own_or_excluded": "No unverified install; local adapter/native management only, no source reuse without license.",
+      "evidence": "official private network docs and actual contract/plan test, offline local path",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "Cloudflare tenant/license/remote access",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS24",
+        "status": "BLOCKED",
+        "evidence": "No Cloudflare account/tenant access granted for G1 lab",
+        "remaining": "If selected actual client device posture and route, licensing and revocation; not substitute for Core auth.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS25",
+      "integration": "smallstep step-ca / approved existing CA toolkit candidate",
+      "selected_api_or_code": "per-device EAP/TLS certificate issue/renewal/revoke, separate admin key, protected offline root, verify FreeRADIUS revocation; not custom CA cryptography",
+      "own_or_excluded": "No unverified install; local adapter/native management only, no source reuse without license.",
+      "evidence": "upstream license/release/OCSP/CRL capability and actual device enrollment tests; if existing certified CA available reuse",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "CA lifecycle, EAP and revocation",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS25",
+        "status": "BLOCKED",
+        "evidence": "No existing CA/device inventory/renewal policy; step-ca not run",
+        "remaining": "CA certificate chain, issue/renew/CRL, secure key escrow and trust.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS26",
+      "integration": "osquery (inventory/posture library/daemon candidate)",
+      "selected_api_or_code": "allowlisted predefined work device posture queries only, no arbitrary query from model/admin UI, no personal browser/keyboard history; minimal endpoint reporting",
+      "own_or_excluded": "No unverified install; local adapter/native management only, no source reuse without license.",
+      "evidence": "upstream release/licensing, verify native data quality, resource budget; optional if OS-native reports sufficient",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "osquery enrolled device proof",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS26",
+        "status": "BLOCKED",
+        "evidence": "No managed device/osquery installed",
+        "remaining": "Actual Win/macOS query and inventory permission, no claim posture enforcement alone.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS27",
+      "integration": "Fleet (open core/free/premium) candidate",
+      "selected_api_or_code": "existing MDM/device management interface only if confirmed feature tier and Apple/Windows enrollment prerequisites; requires MySQL and Redis-compatible cache plus TLS; do not deploy full stack on same PC without resource/feature ADR, prefer native policy staged rollout for initial release",
+      "own_or_excluded": "No unverified install; local adapter/native management only, no source reuse without license.",
+      "evidence": "official docs; conditional MDM service, not assumed free endpoint enforcement",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN OPTIONAL",
+      "G1_remaining_test": "Fleet license tier and platform",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS27",
+        "status": "OPTIONAL_DISABLED",
+        "evidence": "Fleet optional product not installed; tier and rights TBD",
+        "remaining": "If selected verify policy features and license plus real endpoints.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS28",
+      "integration": "OS-native Windows App Control / BitLocker / managed policies, macOS FileVault/config profiles",
+      "selected_api_or_code": "existing platform functions, no copying proprietary code; auth through Core; no stealth agents",
+      "own_or_excluded": "No unverified install; local adapter/native management only, no source reuse without license.",
+      "evidence": "actual OS edition, supported management enrollment/supervision, pilot enforcement and recovery check",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "native device enforcement Win/macOS",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS28",
+        "status": "BLOCKED",
+        "evidence": "No Windows/macOS endpoints, OS edition, native control policy",
+        "remaining": "Real App Control/BitLocker/FileVault, download and egress bypass negative tests.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS29",
+      "integration": "Traccar local GPS server",
+      "selected_api_or_code": "REST/forwarding/WebSocket; protocol adapter, dedicated telemetry DB",
+      "own_or_excluded": "Integrate supported service/library, no unverified code import; Core owns business auth and policy.",
+      "evidence": "real model, firmware, carrier/TLS, pin/licence/soak",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "Traccar server/protocol actual device transport",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS29",
+        "status": "LAB_PASS",
+        "evidence": "Traccar6.9.0 actual portable server H2, REST user/device, simulated OsmAnd HTTP position 200, retrieved coordinates; Linux installer required privileges so portable package used",
+        "remaining": "Postgres stack exact release and WS, truck device model/SIM/credential/protocol, field GPS actual.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS30",
+      "integration": "MapLibre GL JS + licensed regional tiles",
+      "selected_api_or_code": "JS renderer; local or approved tiles, no GPS ingest",
+      "own_or_excluded": "Integrate supported service/library, no unverified code import; Core owns business auth and policy.",
+      "evidence": "tile license/storage/attribution, client tests",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "MapLibre actual browser/load and tile license",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS30",
+        "status": "LAB_PASS",
+        "evidence": "MapLibre GL JS5.10.0 in composite Vite build",
+        "remaining": "Real browser WebGL, licensed tiles/geocode provider and map scope, offline fallback.",
+        "production_accepted": false,
+        "security_status": "UI candidate patched ECharts6.1.0 MapLibre5.24.2 Vite7.3.8 dev; rebuilt, full npm audit 0, SBOM generated. Browser/production pending."
+      }
+    },
+    {
+      "id": "OS31",
+      "integration": "PostGIS spatial extension candidate",
+      "selected_api_or_code": "geometry/geography, GiST; projection only",
+      "own_or_excluded": "Integrate supported service/library, no unverified code import; Core owns business auth and policy.",
+      "evidence": "PG compatibility and spatial index test",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "PostGIS PG17 build/index",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS31",
+        "status": "LAB_PASS",
+        "evidence": "PostGIS 3.5.2 actual extension loaded on isolated PG17.4; ST_DWithin true; Debian package and private lab alternatives registration (initial failures retained)",
+        "remaining": "Approved patched Ubuntu build, spatial index and scoped fleet geofence/accuracy tests; no physical GPS proof.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS32",
+      "integration": "2GIS optional maps/geocoding/routing",
+      "selected_api_or_code": "documented provider ports, minimal address data",
+      "own_or_excluded": "Integrate supported service/library, no unverified code import; Core owns business auth and policy.",
+      "evidence": "contract/license/API/egress; default optional",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN OPTIONAL",
+      "G1_remaining_test": "2GIS contract/API",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS32",
+        "status": "OPTIONAL_DISABLED",
+        "evidence": "2GIS not selected as mandatory; no contract/API keys",
+        "remaining": "Select provider/mapping license, live test if enabled.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS33",
+      "integration": "OpenVPN Community",
+      "selected_api_or_code": "password/cert/MFA via supported identity integration, native clients",
+      "own_or_excluded": "Integrate supported service/library, no unverified code import; Core owns business auth and policy.",
+      "evidence": "credential lifecycle and firewall/cert/SIM/ISP tests",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "OpenVPN auth, MFA, network and clients",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS33",
+        "status": "BLOCKED",
+        "evidence": "No VPN server, CA, network/hardware credentials; OpenVPN not run",
+        "remaining": "Real username/password+MFA+cert, session kill, device compliance and VLAN scopes.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS34",
+      "integration": "AdGuard Home",
+      "selected_api_or_code": "local DNS filtering API/config, no admin exposure",
+      "own_or_excluded": "Integrate supported service/library, no unverified code import; Core owns business auth and policy.",
+      "evidence": "filter list license, DNS fail closed",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "AdGuard DNS policy and bypass",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS34",
+        "status": "LAB_PASS",
+        "evidence": "AdGuardHome0.107.60 actual binary local DNS rewrite 192.0.2.10; first missing work dir fixed",
+        "remaining": "Actual filter subscriptions/content policy/DoH bypass, endpoint egress and approved exceptions.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS35",
+      "integration": "uBlock Origin Lite",
+      "selected_api_or_code": "managed extension force-install, no extension fork",
+      "own_or_excluded": "Integrate supported service/library, no unverified code import; Core owns business auth and policy.",
+      "evidence": "OS/store/signature and policy enforcement",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "managed uBlock extension policy",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS35",
+        "status": "BLOCKED",
+        "evidence": "uBlock Origin Lite not run, no supported managed browsers available",
+        "remaining": "Browser policy force-install, ad/content distinction and exceptions.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS36",
+      "integration": "ClamAV",
+      "selected_api_or_code": "quarantine scan via local bounded service",
+      "own_or_excluded": "Integrate supported service/library, no unverified code import; Core owns business auth and policy.",
+      "evidence": "signatures archive timeout & malware test",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN",
+      "G1_remaining_test": "ClamAV quarantine test and updates",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS36",
+        "status": "NOT_RUN",
+        "evidence": "ClamAV not installed and signatures not verified",
+        "remaining": "Isolated scan/quarantine EICAR test with current signed database; no upload production file.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS37",
+      "integration": "OSRM optional regional routing",
+      "selected_api_or_code": "RoutingPort offline candidate, not main dependency",
+      "own_or_excluded": "Integrate supported service/library, no unverified code import; Core owns business auth and policy.",
+      "evidence": "route accuracy regional data storage and CPU capacity",
+      "production_pin": "PENDING",
+      "gate_status": "CANDIDATE_NOT_TESTED",
+      "G1_runtime_status": "NOT RUN OPTIONAL",
+      "G1_remaining_test": "OSRM regional data and route quality",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS37",
+        "status": "OPTIONAL_DISABLED",
+        "evidence": "OSRM not selected; no regional graph/tiles/runtime",
+        "remaining": "If selected route data license, coverage and correctness, real addresses approved.",
+        "production_accepted": false
+      }
+    },
+    {
+      "id": "OS38",
+      "integration": "USER-OWNED DEMO candidate (not open-source dependency); archive AUTERRA_OS_2026-12-18",
+      "selected_api_or_code": "Next/vinext UI shells, navigation, screen/dialog structure, RU/KZ content labels, sanitized fixtures, smoke and link coverage; reimplement approved API calls",
+      "own_or_excluded": "Do not reuse demo person/profile switching for auth, two-table SQLite/D1 jobs/reports as ERP, browser role as ACL, loose idempotency; no source personal data in fixtures; rights/license review",
+      "evidence": "Archive verified CRC and 273 checksums; tests passed on local demo only; three probes demonstrated loose demo permissions/idempotency; see audit",
+      "production_pin_status": "pending_G1_port_and_rights_review",
+      "G1_runtime_status": "DEMO PASS / PROD DENIED",
+      "G1_remaining_test": "68 direct calls/VM UI PASS; unacceptable demo auth and idempotency not port",
+      "production_accepted": false,
+      "v431_g1_evidence": {
+        "id": "OS38",
+        "status": "PARTIAL_FAIL",
+        "evidence": "Earlier 68 demo fixture/VM calls passed; insecure profile switching/idempotency/self-approval; not production",
+        "remaining": "Reuse UI design/safe isolated components only after rights+SBOM, reimplement traditional auth/business state.",
+        "production_accepted": false
+      }
+    }
+  ],
+  "observed_source_revisions": {
+    "Operant": "c2c163c97595de55799a48995e5e59ecee87e59c",
+    "1C-integration": "d22a40370a56b9b81e5a0847be261cba25b176b0",
+    "OpenIntegrations": "09be934991552b8a35a90322fef8ae186e01e9ab"
+  },
+  "observed_tag_candidates": {
+    "medusa": {
+      "tag": "v2.25.0",
+      "sha": "b3b738209dcb3e70dc9f27136a7444d8a60361e4"
+    },
+    "n8n": {
+      "tag": "n8n@3.7.4",
+      "sha": "f7b5fc4bcc11837d9ebc9d2c905a803c35c45c24"
+    },
+    "pgvector": {
+      "tag": "v1.0.0",
+      "sha": "5ffa949c3f286ec8fe3b37ec4c17dd24d2522afc"
+    },
+    "keycloak": {
+      "tag": "26.8.3",
+      "sha": "877a59c2b810b774b743818e805d132983803b0c"
+    }
+  },
+  "note": "Tags are source candidates, not verified production builds or image digests. OS23–28 are new candidate design decisions, not G1 inspected or installed.",
+  "formal_specification": "AUTERRA_formal_algorithms_v4.3.json"
+}

@@ -1,0 +1,36 @@
+{
+  "status": "MECHANICAL_CHECKS_PASS_NOT_RUNTIME; v4.3.2 preserves v4.3.1 design counts and adds verified lab/runtime evidence separately",
+  "findings": 37,
+  "scenarios": 173,
+  "tasks": 210,
+  "algorithms": 25,
+  "state_machines": 53,
+  "state_transitions": 331,
+  "state_vectors": 2455,
+  "api_operations": 201,
+  "api_vectors": 1778,
+  "fault_scenarios": 62,
+  "freeze_vectors": 37,
+  "workflow_templates": 31,
+  "integration_groups": 38,
+  "capabilities_disabled": 29,
+  "checks": [
+    "unique route",
+    "state reachability",
+    "edge states",
+    "scenario/task and algorithm reciprocal",
+    "task DAG",
+    "37 unique findings"
+  ],
+  "version": "4.3.2",
+  "pure_oracles": {
+    "pass": 31,
+    "fail": 0
+  },
+  "v4_3_2_verified_evidence": {
+    "b37": "CLOSED_LAB_GATE",
+    "g2_a_tests": "20/20 PASS",
+    "repo_audit": "0",
+    "g2a_full_acceptance": false
+  }
+}

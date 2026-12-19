@@ -1,0 +1,32 @@
+{
+  "schema": "auterra.d0-baseline/1.0",
+  "version": "4.4.0-draft",
+  "baselineVersion": "4.3.2",
+  "sourceZip": "source-v4.3.2/AUTERRA_v4.3.2_full.zip",
+  "sourceZipSha256": "0d27fa736ca950ef609fb8b22dd1e6ebd0859fb9f381a2ce63f121d5c9b5e47f",
+  "sourceManifest": "source-v4.3.2/AUTERRA_v4.3.2_release_manifest.json",
+  "sourceManifestSha256": "ed5e13751b9e69c793f486750a943cb12e1e94e3e2a02816a1e900c324b5aa46",
+  "baselineFileCount": 145,
+  "normativePrecedence": [
+    "4.4.0",
+    "4.3.2",
+    "4.3"
+  ],
+  "status": "D0.0_D0.1 baseline frozen; D0.1 decision pack awaiting owner signoff",
+  "counts": {
+    "findings": 37,
+    "scenarios": 173,
+    "tasks": 210,
+    "algorithms": 25,
+    "state_machines": 53,
+    "state_transitions": 331,
+    "state_vectors": 2455,
+    "api_operations": 201,
+    "api_vectors": 1778,
+    "fault_scenarios": 62,
+    "freeze_vectors": 37,
+    "workflow_templates": 31,
+    "integration_groups": 38,
+    "capabilities_disabled": 29
+  }
+}

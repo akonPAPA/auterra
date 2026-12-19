@@ -1,0 +1,426 @@
+{
+  "scope": "Pure reference cases only; no runtime, network, native source, concurrency or security proof",
+  "results": [
+    {
+      "id": "OR01",
+      "algorithm": "A02",
+      "function": "idem",
+      "input": [
+        "a",
+        "a"
+      ],
+      "expected": "REPLAY",
+      "actual": "REPLAY",
+      "status": "PASS"
+    },
+    {
+      "id": "OR02",
+      "algorithm": "A02",
+      "function": "idem",
+      "input": [
+        "a",
+        "b"
+      ],
+      "expected": "409",
+      "actual": "409",
+      "status": "PASS"
+    },
+    {
+      "id": "OR03",
+      "algorithm": "A02",
+      "function": "lease",
+      "input": [
+        4,
+        5
+      ],
+      "expected": "STALE",
+      "actual": "STALE",
+      "status": "PASS"
+    },
+    {
+      "id": "OR04",
+      "algorithm": "A02",
+      "function": "lease",
+      "input": [
+        5,
+        5
+      ],
+      "expected": "ACK",
+      "actual": "ACK",
+      "status": "PASS"
+    },
+    {
+      "id": "OR05",
+      "algorithm": "A05",
+      "function": "expiry",
+      "input": [
+        "PENDING",
+        "CONFIRMED",
+        true
+      ],
+      "expected": "RELEASE_PENDING",
+      "actual": "RELEASE_PENDING",
+      "status": "PASS"
+    },
+    {
+      "id": "OR06",
+      "algorithm": "A05",
+      "function": "expiry",
+      "input": [
+        "VERIFIED",
+        "CONFIRMED",
+        true
+      ],
+      "expected": "PROTECTED_RECONCILE",
+      "actual": "PROTECTED_RECONCILE",
+      "status": "PASS"
+    },
+    {
+      "id": "OR07",
+      "algorithm": "A05",
+      "function": "expiry",
+      "input": [
+        "PARTIALLY_VERIFIED",
+        "CONFIRMED",
+        true
+      ],
+      "expected": "PROTECTED_RECONCILE",
+      "actual": "PROTECTED_RECONCILE",
+      "status": "PASS"
+    },
+    {
+      "id": "OR08",
+      "algorithm": "A05",
+      "function": "expiry",
+      "input": [
+        "UNKNOWN",
+        "CONFIRMED",
+        true
+      ],
+      "expected": "PROTECTED_RECONCILE",
+      "actual": "PROTECTED_RECONCILE",
+      "status": "PASS"
+    },
+    {
+      "id": "OR09",
+      "algorithm": "A05",
+      "function": "expiry",
+      "input": [
+        "PENDING",
+        "UNKNOWN",
+        true
+      ],
+      "expected": "RECONCILE",
+      "actual": "RECONCILE",
+      "status": "PASS"
+    },
+    {
+      "id": "OR10",
+      "algorithm": "A05",
+      "function": "expiry",
+      "input": [
+        "PENDING",
+        "CONFIRMED",
+        false
+      ],
+      "expected": "KEEP",
+      "actual": "KEEP",
+      "status": "PASS"
+    },
+    {
+      "id": "OR11",
+      "algorithm": "A06",
+      "function": "allocation",
+      "input": [
+        "100",
+        [
+          "30",
+          "50"
+        ]
+      ],
+      "expected": [
+        "80",
+        "20",
+        "0"
+      ],
+      "actual": [
+        "80",
+        "20",
+        "0"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "OR12",
+      "algorithm": "A06",
+      "function": "allocation",
+      "input": [
+        "100",
+        [
+          "120"
+        ]
+      ],
+      "expected": [
+        "100",
+        "0",
+        "20"
+      ],
+      "actual": [
+        "100",
+        "0",
+        "20"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "OR13",
+      "algorithm": "A06",
+      "function": "refund",
+      "input": [
+        "80",
+        "0",
+        "40",
+        "70"
+      ],
+      "expected": "DENY",
+      "actual": "DENY",
+      "status": "PASS"
+    },
+    {
+      "id": "OR14",
+      "algorithm": "A06",
+      "function": "refund",
+      "input": [
+        "80",
+        "0",
+        "40",
+        "40"
+      ],
+      "expected": "ALLOW",
+      "actual": "ALLOW",
+      "status": "PASS"
+    },
+    {
+      "id": "OR15",
+      "algorithm": "A04",
+      "function": "price",
+      "input": [
+        [
+          "PURCHASE",
+          "RETAIL"
+        ],
+        [
+          "PURCHASE",
+          "RETAIL"
+        ],
+        [
+          "PURCHASE",
+          "RETAIL"
+        ]
+      ],
+      "expected": "RETAIL",
+      "actual": "RETAIL",
+      "status": "PASS"
+    },
+    {
+      "id": "OR16",
+      "algorithm": "A04",
+      "function": "price",
+      "input": [
+        [
+          "RETAIL"
+        ],
+        [],
+        [
+          "RETAIL"
+        ]
+      ],
+      "expected": "NO_BINDING_QUOTE",
+      "actual": "NO_BINDING_QUOTE",
+      "status": "PASS"
+    },
+    {
+      "id": "OR17",
+      "algorithm": "A04",
+      "function": "price",
+      "input": [
+        [
+          "RETAIL",
+          "RETAIL"
+        ],
+        [
+          "RETAIL"
+        ],
+        [
+          "RETAIL"
+        ]
+      ],
+      "expected": "AMBIGUOUS",
+      "actual": "AMBIGUOUS",
+      "status": "PASS"
+    },
+    {
+      "id": "OR18",
+      "algorithm": "A19",
+      "function": "gps",
+      "input": [
+        90,
+        100,
+        true
+      ],
+      "expected": "HISTORY_ONLY",
+      "actual": "HISTORY_ONLY",
+      "status": "PASS"
+    },
+    {
+      "id": "OR19",
+      "algorithm": "A19",
+      "function": "gps",
+      "input": [
+        110,
+        100,
+        true
+      ],
+      "expected": "UPDATE",
+      "actual": "UPDATE",
+      "status": "PASS"
+    },
+    {
+      "id": "OR20",
+      "algorithm": "A19",
+      "function": "gps",
+      "input": [
+        110,
+        100,
+        false
+      ],
+      "expected": "REJECT",
+      "actual": "REJECT",
+      "status": "PASS"
+    },
+    {
+      "id": "OR21",
+      "algorithm": "A19",
+      "function": "arrival",
+      "input": [
+        true,
+        false
+      ],
+      "expected": "ARRIVAL_CANDIDATE",
+      "actual": "ARRIVAL_CANDIDATE",
+      "status": "PASS"
+    },
+    {
+      "id": "OR22",
+      "algorithm": "A01",
+      "function": "grant",
+      "input": [
+        true,
+        1,
+        2,
+        true,
+        false
+      ],
+      "expected": "DENY",
+      "actual": "DENY",
+      "status": "PASS"
+    },
+    {
+      "id": "OR23",
+      "algorithm": "A01",
+      "function": "grant",
+      "input": [
+        true,
+        2,
+        2,
+        true,
+        true
+      ],
+      "expected": "DENY",
+      "actual": "DENY",
+      "status": "PASS"
+    },
+    {
+      "id": "OR24",
+      "algorithm": "A01",
+      "function": "grant",
+      "input": [
+        true,
+        2,
+        2,
+        true,
+        false
+      ],
+      "expected": "ALLOW",
+      "actual": "ALLOW",
+      "status": "PASS"
+    },
+    {
+      "id": "OR25",
+      "algorithm": "A15",
+      "function": "workload",
+      "input": [
+        "60",
+        "30",
+        "120"
+      ],
+      "expected": "0.75",
+      "actual": "0.75",
+      "status": "PASS"
+    },
+    {
+      "id": "OR26",
+      "algorithm": "A16",
+      "function": "kpi",
+      "input": [
+        "100",
+        "0"
+      ],
+      "expected": null,
+      "actual": null,
+      "status": "PASS"
+    },
+    {
+      "id": "OR27",
+      "algorithm": "A16",
+      "function": "kpi",
+      "input": [
+        "100",
+        "20"
+      ],
+      "expected": "5",
+      "actual": "5",
+      "status": "PASS"
+    },
+    {
+      "id": "OR28",
+      "algorithm": "A10",
+      "function": "cash",
+      "input": [
+        "100",
+        "20",
+        "35"
+      ],
+      "expected": "85",
+      "actual": "85",
+      "status": "PASS"
+    },
+    {
+      "id": "OR29",
+      "algorithm": "A17",
+      "function": "graph",
+      "input": [
+        [
+          "B",
+          "A"
+        ],
+        [
+          "A>B"
+        ]
+      ],
+      "expected": "ffd92b62cd8ff793da54f22cb2690c0e8b2736a022806fac1e3ffa259a2b1651",
+      "actual": "ffd92b62cd8ff793da54f22cb2690c0e8b2736a022806fac1e3ffa259a2b1651",
+      "status": "PASS"
+    }
+  ]
+}

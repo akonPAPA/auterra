@@ -1,0 +1,6 @@
+{
+  "version": "4.4.0-draft",
+  "status": "NO_SIGNED_VALUES_YET",
+  "signedValues": {},
+  "note": "Only SIGNED typed values in this file may activate policies; all other writes fail closed."
+}

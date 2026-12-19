@@ -1,0 +1,67 @@
+{
+  "schema_status": "logical data contract, not SQL or executable OpenAPI",
+  "metric_ast": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "KPI expression AST",
+    "type": "object",
+    "$ref": "#/$defs/node",
+    "$defs": {
+      "node": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "metric"
+            ],
+            "properties": {
+              "metric": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,63}$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "left",
+              "right"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "add",
+                  "subtract",
+                  "multiply",
+                  "divide"
+                ]
+              },
+              "left": {
+                "$ref": "#/$defs/node"
+              },
+              "right": {
+                "$ref": "#/$defs/node"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "common": {
+    "command": "tenant_uuid, effective_principal_uuid, original_actor_uuid, delegation_id?, action_id, idempotency_key, api_version, canonical_hash, resource_version, auth_epoch, purpose",
+    "event": "event_uuid, producer, aggregate_uuid, stream_id, seq:uint64, schema_version, occurred_at server UTC, causation_id, correlation_id, classified_payload",
+    "approval": "approval_uuid, intent_uuid, payload_hash, actor, approver, resource_version, epoch, policy_revision, expiry, consumed_at?",
+    "native_op": "op_uuid, kind, tenant, target, canonical_hash, source_generation, prior_stable_state, lease_fence, state, receipt_evidence?",
+    "tool_ticket": "nonce, subject, delegate, run, step, action, args_hash, resource_revision, epoch, expires_at, budgets",
+    "gps": "tracker_id, binding_epoch, boot_id, sequence, fix_at, lat, lon, accuracy; received_at assigned server",
+    "credit": "customer_id, currency, posted_open_debt_minor, unrepresented_live_holds_minor, unknown_holds_minor, limit_minor",
+    "ledger": "entry_uuid, provider_event_id, capture_id, allocation_id?, refund_id?, amount_minor:int64, ISO4217_currency, type, evidence_hash, immutable_posted_at",
+    "capability_evidence": "artifact/version/digest/license/SBOM, fixture, timestamp, executor, outcome, expiry, signer, dependencies, policy revisions",
+    "scope": "tenant, subject, device, epoch, purposes, resource_ids, field_mask, expiration",
+    "session_sync": "signed work_profile/session/message_id/hash/actor/sequence, durable ACK"
+  },
+  "metric_semantics": "registry-only metrics; units/currency/timezone; nonzero typed divisor; NULL+reason; bounded depth/cardinality/time/range; authorization before aggregate; no arbitrary string expression"
+}

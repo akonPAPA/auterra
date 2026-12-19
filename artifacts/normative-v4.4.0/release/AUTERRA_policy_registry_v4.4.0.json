@@ -1,0 +1,363 @@
+{
+  "version": "4.4.0-draft",
+  "activation_rule": "UNSET until signed actual values; default deny affected writes; baseline web 30 minutes retained as design proposal requiring native capability",
+  "policies": [
+    {
+      "id": "POL01",
+      "signers": "CEO+accountant",
+      "domain": "price",
+      "required_fields": "precedence table; eligible price kinds; tie and promo compatibility; currency/UOM/tax/rounding; discount limits",
+      "algorithm": "A04",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "Цены, скидки, НДС и округление",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": true,
+      "proposal": "Иерархия источников: утверждённая индивидуальная/договорная цена → активная промо/прайс-лист → базовая каталожная цена. Равный приоритет с разными суммами = конфликт, продажа блокируется до ручного решения. Валюта по умолчанию KZT; отрицательные цены запрещены. B2C-цена и НДС показываются включёнными, ставка НДС берётся из подписанного справочника. Денежные суммы в целых минорных единицах; округление line-level HALF_UP до 0.01, итог = сумма уже округлённых строк. Ручная скидка ≤10% — менеджер, >10% — второе согласование; промо не суммируются без явного правила.",
+      "if_not_signed": "Любая продажа с неразрешённой ценой/скидкой блокируется (fail-closed).",
+      "signoff": {
+        "required_signers": "CEO+accountant",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL02",
+      "signers": "CEO+sales+accountant",
+      "domain": "reservation",
+      "required_fields": "web unpaid 30 min baseline; B2B operator bounds; marketplace TTL; partial hold; extension limits; payment-vs-expiry decision",
+      "algorithm": "A05",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "Резерв, TTL, продление и частичный резерв",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": true,
+      "proposal": "Розничный неоплаченный резерв 30 минут с момента принятия котировки; не более одного продления +15 минут до истечения и только если нет платёжного UNKNOWN. Платёж, подтверждённый до истечения, защищает резерв от авто-истечения. После истечения новый резерв запрещён до reconciliation. Частичный резерв: клиент принимает точное доступное количество и новую цену в пределах TTL, иначе остаток освобождается. B2B и marketplace TTL задаются отдельными подписанными параметрами, а не этим значением.",
+      "if_not_signed": "Не подтверждать резерв/продление; read-only наличие.",
+      "signoff": {
+        "required_signers": "CEO+sales+accountant",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL03",
+      "signers": "accountant+CEO",
+      "domain": "payment/credit",
+      "required_fields": "allowed payment terms; credit limits overdue; allocation rules; refund thresholds; COD evidence",
+      "algorithm": "A06",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "Оплата, кредит, возвраты и COD",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": true,
+      "proposal": "Новый B2B-клиент: кредитный лимит 0 до утверждения лимита. Просрочка блокирует новые кредитные заказы. Аванс/полная оплата обязательны для B2C. Возвраты: подтверждённая переплата возвращается автоматически после сверки; возврат сверх подтверждённого объёма запрещён. Chargeback — отдельная reversal-запись. COD подтверждается только после сверки полученных денег. Числовые лимиты, сроки отсрочки, пороги ручного согласования и допустимые способы оплаты — отдельные подписанные параметры.",
+      "if_not_signed": "Кредитные/COD/постоплатные операции запрещены; разрешена только ранее подтверждённая полная предоплата.",
+      "signoff": {
+        "required_signers": "accountant+CEO",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL04",
+      "signers": "CEO+trusted admin",
+      "domain": "grant",
+      "required_fields": "delegable scopes and field masks; step-up actions; high-risk dual control; purposes and expiry",
+      "algorithm": "A01",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "Права, делегирование, step-up и dual control",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": true,
+      "proposal": "Default deny. Делегируются только явно перечисленные scopes/field masks с expiry и original actor. Step-up обязателен для refund сверх порога, изменения кредитного лимита, выдачи прав администратора, массового экспорта, изменения workflow/прав, отключения безопасности. Для этих же действий — независимое второе подтверждение (4-eyes), если инициатор не равен approver. Отзыв прав немедленно увеличивает epoch; токены со старым epoch отклоняются.",
+      "if_not_signed": "Привилегированные операции и делегирование выключены; действует default deny.",
+      "signoff": {
+        "required_signers": "CEO+trusted admin",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL05",
+      "signers": "CEO+HR",
+      "domain": "workload",
+      "required_fields": "time calendar, effort unit, scoring coefficients, normalized deadline/skill/handover risk, capacity threshold, SLA and escalation",
+      "algorithm": "A15",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "Загрузка сотрудников, календарь и SLA",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": false,
+      "proposal": "Первый production-контур не включает автоматическое распределение нагрузки и HR-скоринг без утверждения HR/CEO. Предлагается ручное назначение и SLA по рабочим дням; конкретные часы, коэффициенты и эскалации — подписанные параметры.",
+      "if_not_signed": "Автораспределение и HR-скоринг DISABLED_UNVERIFIED; задачи назначаются вручную.",
+      "signoff": {
+        "required_signers": "CEO+HR",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL06",
+      "signers": "CEO+domain owner",
+      "domain": "KPI",
+      "required_fields": "registered datasets, field types, units, query limits, exact KPI definitions, window/calendar",
+      "algorithm": "A16",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "KPI definitions",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": false,
+      "proposal": "Разрешить только зарегистрированные datasets/metrics из закрытого typed AST; никакого SQL/expression из текста. В первый релиз включить только KPI с подписанным определением (например, выручка по подтверждённым оплатам, число новых заказов, средний чек); окна — рабочий день Asia/Almaty. Остальные KPI выключены до утверждения владельцем домена.",
+      "if_not_signed": "KPI и дашборд-метрики DISABLED_UNVERIFIED.",
+      "signoff": {
+        "required_signers": "CEO+domain owner",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL07",
+      "signers": "CEO+IT security",
+      "domain": "GPS",
+      "required_fields": "device/vehicle mapping, time skew, stale threshold, accuracy, geofence/dwell, provider tile rights, proof",
+      "algorithm": "A19",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "GPS/GIS политика",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": false,
+      "proposal": "До реального тестирования трекеров: ingest выключен; допускается только read-only симулятор. При включении: привязка device↔vehicle по подписанному реестру, server received_at, отбрасывание future/skew вне порога, stale threshold, accuracy limit и geofence/dwell — подписанные параметры. Адрес виден только назначенной доставке и аудируется.",
+      "if_not_signed": "GPS ingest, live-карта и адресные раскрытия DISABLED_UNVERIFIED.",
+      "signoff": {
+        "required_signers": "CEO+IT security",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL08",
+      "signers": "warehouse+accountant",
+      "domain": "warehouse",
+      "required_fields": "row leads/reviewers, 10+10 eligibility, recount thresholds, location priority and picking policy, adjustment rights",
+      "algorithm": "A08",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "Склад и инвентаризация",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": false,
+      "proposal": "В первый production-контур включить только базовые приход/расход/перемещение и ручную инвентаризацию с двойным подтверждением расхождений. Политики location priority, picking, циклов пересчёта, 10+10 eligibility — подписанные параметры склада; до утверждения эти автоматизации выключены.",
+      "if_not_signed": "Автоматические рекомендации склада DISABLED_UNVERIFIED; ручные операции с аудитом.",
+      "signoff": {
+        "required_signers": "warehouse+accountant",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL09",
+      "signers": "procurement+CEO",
+      "domain": "procurement",
+      "required_fields": "sales window, demand target, illiquid thresholds, supplier tax/freight/FX, procurement approval",
+      "algorithm": "A09",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "Закупки и прогноз спроса",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": false,
+      "proposal": "Автозакупки/автозаказы выключены до утверждения procurement/CEO окон продаж, target, illiquid, налогов, доставки, FX и порогов согласования. Включён только ручной заказ поставщику с approval по сумме.",
+      "if_not_signed": "Автоматическое прогнозирование/закупка DISABLED_UNVERIFIED.",
+      "signoff": {
+        "required_signers": "procurement+CEO",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL10",
+      "signers": "accountant",
+      "domain": "finance",
+      "required_fields": "local business weeks/months, approved rates, cash plan assumptions, reconciliation tolerances, debt message approval",
+      "algorithm": "A10",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "Финансовый календарь, ставки и сверка",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": true,
+      "proposal": "Рабочий календарь и валюта KZT; фактические налоговые ставки, курсы, cash-plan assumptions, tolerance сверки и шаблоны debt-сообщений — только подписанные accountant/CEO. До этого financial dashboards read-only и без автоматических списаний/начислений.",
+      "if_not_signed": "Финансовые автоматизации и debt messaging DISABLED_UNVERIFIED; ledger только для подтверждённых операций.",
+      "signoff": {
+        "required_signers": "accountant",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL11",
+      "signers": "CEO+security+legal responsible",
+      "domain": "privacy",
+      "required_fields": "data classes, purpose, employee notice, access, retention, legal hold, cloud regions/processor transfer",
+      "algorithm": "A14",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "Приватность, хранение и legal hold",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": true,
+      "proposal": "Минимальный сбор; рабочие данные только для заявленной цели; доступ по роли/назначению; retention и legal hold — версионируемая политика. Без утверждения юридического ответственного нельзя включать AI-обработку личных/коммуникационных данных и трансграничную передачу. Согласие на рекламные рассылки — явное, отдельно от сервисных сообщений.",
+      "if_not_signed": "Обработка новых категорий персональных данных, AI-анализ переписки и маркетинговые коммуникации DISABLED_UNVERIFIED.",
+      "signoff": {
+        "required_signers": "CEO+security+legal responsible",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL12",
+      "signers": "CEO+security",
+      "domain": "endpoint",
+      "required_fields": "VPN scopes/MFA, posture TTL, deny categories, download/export limits, shared catalog quota, exceptions",
+      "algorithm": "A20",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "Endpoint, VPN и DLP",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": true,
+      "proposal": "Удалённый доступ сотрудников: только managed device + VPN с MFA и устройств. сертификатом. Без соответствия posture — доступ только к публичному storefront. Экспорт: только одноразовая короткоживущая ссылка после проверки прав, с аудитом и лимитом объёма; скачивание контактов/персональных данных — отдельное право. Конкретные TTL, лимиты и deny-категории — подписанные параметры.",
+      "if_not_signed": "Удалённый доступ к внутренним системам и экспорт ПДн DISABLED_UNVERIFIED.",
+      "signoff": {
+        "required_signers": "CEO+security",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL13",
+      "signers": "CEO+security",
+      "domain": "AI",
+      "required_fields": "mode per use case; allowed actions/data classes/cloud fallback/tool and context budgets, stop rules",
+      "algorithm": "A13",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "AI-режимы, инструменты и бюджеты",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": true,
+      "proposal": "Default: только suggest/manual. Auto разрешён только для узкого allowlist действий с низким риском и подписанным mode policy. Высокий риск (деньги, права, удаление, изменение 1С, экспорт) — всегда независимое approval. Бюджеты токенов/инструментов/времени/глубины — подписанные лимиты. Внешние модели/облако и произвольные MCP выключены до отдельного согласия.",
+      "if_not_signed": "AI-агенты не имеют права исполнять действия; доступен только текст без доступа к защищённым данным.",
+      "signoff": {
+        "required_signers": "CEO+security",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL14",
+      "signers": "technical lead+security",
+      "domain": "operations",
+      "required_fields": "timeouts/pool sizes/leases/retry ceilings, resource limits, disk threshold, backup cadence/RPO/RTO, incident escalation",
+      "algorithm": "A23",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "Эксплуатационные лимиты, backup/RPO/RTO",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": true,
+      "proposal": "Утвердить числовые значения после нагрузочного профиля: DB pool per service, lock_timeout, statement_timeout, outbox/inbox lease, max retries с jitter, disk thresholds, backup cadence, RPO/RTO, incident escalation. Базовый безопасный проект: lease 30с, 3 retry с экспоненциальной задержкой, DB timeout 5с, резервное копирование ежедневно + WAL/архив, но эти числа действуют только после подписи technical lead+security.",
+      "if_not_signed": "Не открывать production traffic; limits действуют только в локальной среде.",
+      "signoff": {
+        "required_signers": "technical lead+security",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL15",
+      "signers": "CEO+domain owner",
+      "domain": "channel",
+      "required_fields": "marketplace/payment provider proof, scopes and manual fallback, group redaction, consent and templates",
+      "algorithm": "A12",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "Каналы, marketplace, платёжные провайдеры",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": true,
+      "proposal": "Включать каждый платёжный/маркетплейс/Telegram-канал только после подтверждения провайдера, scopes, подписанных шаблонов и проверки доставки. До этого каналы DISABLED_UNVERIFIED. Telegram-группы: минимальная сводка без PII, с маппингом получателя и возможностью отзыва. Ручной fallback: оператор отправляет/подтверждает после проверки.",
+      "if_not_signed": "Новые внешние каналы и платёжные методы остаются выключенными.",
+      "signoff": {
+        "required_signers": "CEO+domain owner",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL16",
+      "signers": "HR+CEO",
+      "domain": "attendance",
+      "required_fields": "shift, offline TTL, leave approval, evidence, regulation locale/version, CCTV/audio permission",
+      "algorithm": "A22",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "Посещаемость, смены, биометрия/CCTV",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": false,
+      "proposal": "Первый production-контур не включает автоматическую посещаемость, биометрию и аудио/видеоконтроль. Только ручная отметка/leave workflow без наблюдения. Включение любых CCTV/биометрических функций требует отдельного юридического заключения HR+CEO и локальной правовой экспертизы.",
+      "if_not_signed": "Attendance/биометрия/CCTV DISABLED_UNVERIFIED.",
+      "signoff": {
+        "required_signers": "HR+CEO",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    },
+    {
+      "id": "POL17",
+      "signers": "technical lead+CEO",
+      "domain": "release",
+      "required_fields": "signed scope and capacity, acceptance thresholds, deployment and rollback evidence, capability exclusions",
+      "algorithm": "A24",
+      "status": "UNSET",
+      "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
+      "title": "Release, capacity и acceptance thresholds",
+      "v4_4_status": "PROPOSED",
+      "production_required_for_active_scope": true,
+      "proposal": "Production release только после G1–G8 exit evidence, подписанного scope/capacity, отсутствия unresolved critical/high, пройденной restore-репетиции и rollback rehearsal. Feature flags default off; каждый release имеет owner, release manifest, rollback plan и канареечную долю. Числовые пороги нагрузки/доступности и список исключений подписывает technical lead+CEO.",
+      "if_not_signed": "Production deployment и включение новых возможностей запрещены.",
+      "signoff": {
+        "required_signers": "technical lead+CEO",
+        "status": "PENDING",
+        "signed_at": null,
+        "signed_by": null
+      },
+      "signed_value": null
+    }
+  ]
+}

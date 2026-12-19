@@ -1,0 +1,199 @@
+{
+  "schema": "auterra.normative-release-manifest/2.0",
+  "product": "AUTERRA OS",
+  "version": "4.3.2",
+  "date": "2026-12-19",
+  "status": "COMPLETE_NORMATIVE_RELEASE_WITH_EXPLICIT_LIMITS",
+  "meaning": "Full v4.3.2 normative package derived from the verified v4.3.1 source plus the v4.3.2 B37 closure and G2-A foundation evidence. It is a design/engineering release, not production acceptance.",
+  "supersedes": {
+    "version": "4.3.1",
+    "scope": "statuses in registry, compatibility matrix, release gates, backlog metadata, validation and remediation report; technical design counts preserved"
+  },
+  "source": {
+    "archive": "release/source-v4.3.1/AUTERRA_Design_and_G1_Remediation_v4.3.1.zip",
+    "sha256": "b393ae4d6160801cef2457038e46758d9ff4281f01520f64663ea0e7ef4d5609",
+    "bytes": 1197522,
+    "sha256sumsEntriesChecked": 83,
+    "sha256sumsMismatches": 0,
+    "immutable": true
+  },
+  "release": {
+    "directory": "artifacts/normative-v4.3.2/release",
+    "fileCount": 143,
+    "checksumsFile": "release/SHA256SUMS",
+    "checksumsSha256": "a3f72b5bd03490ea50a92aff7ebf43bd5f29dd7b6a07a8454ffc7838b4c2513c",
+    "keyDocuments": [
+      {
+        "file": "AUTERRA_TZ_v4.3.2.md",
+        "sha256": "86f2b499be9dc6bba6f6eb584b9fa9abcdbdaaf5e5d80a830bd5e799cace0605",
+        "bytes": 854855
+      },
+      {
+        "file": "AUTERRA_Architecture_Freeze_v4.3.2.md",
+        "sha256": "b1275f693f219eb330a6b8abceeed2633e863d5892bbf26c3fbb09989eeedf08",
+        "bytes": 17105
+      },
+      {
+        "file": "AUTERRA_resolution_registry_v4.3.2.json",
+        "sha256": "26193458e20fa84728f667af591931b06c05a9a411c67889ad891ae262a8c494",
+        "bytes": 61616
+      },
+      {
+        "file": "AUTERRA_G1_Remediation_Report_v4.3.2.md",
+        "sha256": "26c6e19450dff63eaf8e7af623261cb358fe3f673fe07faa392a94653e348e0a",
+        "bytes": 5325
+      },
+      {
+        "file": "AUTERRA_backlog_v4.3.2.json",
+        "sha256": "35529cd02f2ea12fb423cf2e7db367e19d9bdb9f60577799b1a82b7a6db8fde6",
+        "bytes": 1086655
+      },
+      {
+        "file": "AUTERRA_design_validation_v4.3.2.json",
+        "sha256": "0f74edf506321d5b1f09e6d8718880ce3726d032bd5f75752bce4c7afcb2d0ef",
+        "bytes": 880
+      },
+      {
+        "file": "AUTERRA_G1_Compatibility_Matrix_v4.3.2.json",
+        "sha256": "d7562003c57dc610b23dcd0c6729ab62b65c60b1f9b51a3aaca7fcae5a9876c0",
+        "bytes": 14692
+      },
+      {
+        "file": "AUTERRA_release_gates_v4.3.2.json",
+        "sha256": "2ecee2470a5c3e55821a171a10ee9c815dfd8e5d1e516b54e6528363cd1163a0",
+        "bytes": 24767
+      },
+      {
+        "file": "AUTERRA_B37_Closure_Report_v4.3.2.md",
+        "sha256": "da23c3d4890d266a210536171802b317d473c79e87e4564230f178706dfc45f0",
+        "bytes": 19461
+      },
+      {
+        "file": "AUTERRA_B37_Closure_Evidence_v4.3.2.zip",
+        "sha256": "8bcbe0852a4a2aeb3b6c3a0bb90d79e543f8858dc2d4c6a3644deb943e0e2627",
+        "bytes": 679964
+      },
+      {
+        "file": "VALIDATION_v4.3.2.txt",
+        "sha256": "81ef94fad9e53d184498e7d64f2bb9d7e9996477cceaeb8092111fbf245c13fd",
+        "bytes": 538
+      },
+      {
+        "file": "README_v4.3.2.md",
+        "sha256": "6c579a5d6f13cac4d659a78f65f590f1ca7ba1850a0437d5d39098b0e9e3ee1d",
+        "bytes": 1377
+      }
+    ]
+  },
+  "changesFrom4_3_1": [
+    "B37 resolution status: PARTIALLY_REMEDIATED_N8N_PEER_SBOM_FAIL -> REMEDIATED_IN_LAB_PENDING_PRODUCTION_ACCEPTANCE; observed_result/closure evidence recorded.",
+    "Compatibility matrix: OS01 Medusa and OS02 n8n moved to LAB_PASS, production_accepted remains false; counts recalculated.",
+    "Release gates: G2 and G3 marked IN_PROGRESS; G1 remains PARTIAL_NOT_ACCEPTED; G4-G8 remain NOT_STARTED.",
+    "TZ and Architecture Freeze carry v4.3.2 status amendment; embedded Remediation Report replaced with v4.3.2 report.",
+    "Backlog metadata records G2-A partial foundation and preserves all 210 design tasks; no unverified task marked DONE.",
+    "Design validation counts recomputed: all 13 count checks match v4.3.1 design baseline; version 4.3.2; runtime evidence recorded separately.",
+    "Evidence v4.3.2 appended; original v4.3.1 evidence and source archive retained for traceability."
+  ],
+  "verifiedEvidence": {
+    "b37": {
+      "n8n": {
+        "version": "2.50.16",
+        "npmAuditRecords": 0,
+        "npmLsProblems": 0,
+        "sbomComponents": 1639,
+        "sbomLinks": 1640,
+        "postgres": "18.4",
+        "migrations": 388,
+        "publicTables": 194,
+        "workflowStatus": "success",
+        "workflowResult": 42
+      },
+      "medusa": {
+        "version": "2.25.0",
+        "testsInV431Evidence": "audit0, ls/SBOM/migrate/health PASS",
+        "repositoryRegression": "typecheck PASS, 25/25 unit, 5/5 integration; native checkout 409"
+      },
+      "repoAudit": {
+        "before": 10,
+        "after": 0,
+        "beforeHighCritical": 0,
+        "afterHighCritical": 0
+      },
+      "nativeAddons": {
+        "loaded": [
+          "sqlite3",
+          "isolated-vm",
+          "@parcel/watcher",
+          "msgpackr-extract",
+          "@sentry/node-cpu-profiler",
+          "@sentry/node-native-stacktrace",
+          "oracledb",
+          "protobufjs",
+          "ssh2",
+          "@confluentinc/kafka-javascript"
+        ],
+        "optionalDenied": [
+          "cpu-features"
+        ],
+        "kafkaBrokerConnectivity": "not tested"
+      }
+    },
+    "g2a": {
+      "path": "apps/core",
+      "language": "Java 21 / Spring Boot 3.5.15",
+      "database": "PostgreSQL 18.4",
+      "testsPass": 20,
+      "testsFail": 0,
+      "fullGateAccepted": false,
+      "archUnitRulesPass": 3
+    }
+  },
+  "counts": {
+    "findings": 37,
+    "scenarios": 173,
+    "tasks": 210,
+    "algorithms": 25,
+    "state_machines": 53,
+    "state_transitions": 331,
+    "state_vectors": 2455,
+    "api_operations": 201,
+    "api_vectors": 1778,
+    "fault_scenarios": 62,
+    "freeze_vectors": 37,
+    "workflow_templates": 31,
+    "integration_groups": 38,
+    "capabilities_disabled": 29
+  },
+  "gateStatus": {
+    "G1": "PARTIAL_NOT_ACCEPTED; B37 dependency gate CLOSED_LAB; external 1C/hardware/credentials/official Linux Redis-Valkey gates remain open",
+    "G2": "IN_PROGRESS: partial G2-A foundation only; 20 integration tests + 3 ArchUnit guards PASS; full gate NOT_ACCEPTED",
+    "G3": "IN_PROGRESS: local Medusa/storefront repo regression only; production ERP/payments/refunds/shipping not accepted",
+    "G4": "NOT_STARTED",
+    "G5": "NOT_STARTED",
+    "G6": "NOT_STARTED",
+    "G7": "NOT_STARTED",
+    "G8": "NOT_STARTED"
+  },
+  "evidenceDir": "artifacts/g1/b37-v4.3.2",
+  "evidenceZip": "artifacts/g1/AUTERRA_B37_Closure_Evidence_v4.3.2.zip",
+  "explicitlyNotDone": [
+    "Production acceptance of G1–G8 and independent security signoff",
+    "Live 1C adapter/reservation tests, target hardware/Wi-Fi/GPS/Clefio/payment credentials, official Linux production Valkey/Redis",
+    "Exact original rebuilt n8n lock from lost ChatGPT sandbox (replacement is a newly verified candidate; v4.3.1 failing lock retained historically)",
+    "Full G2-G8 implementation and acceptance"
+  ],
+  "missingExternalInputs": [
+    "test 1C clone",
+    "target hardware/network/GPS",
+    "corporate Clefio",
+    "payment sandbox credentials",
+    "official Linux Valkey/Redis host"
+  ],
+  "missingInputsRequiredForEarlierReissue": [],
+  "archiveFile": {
+    "path": "artifacts/normative-v4.3.2/AUTERRA_v4.3.2_full.zip",
+    "bytes": 3734006,
+    "sha256": "0d27fa736ca950ef609fb8b22dd1e6ebd0859fb9f381a2ce63f121d5c9b5e47f"
+  },
+  "updatedAt": "2026-12-19T12:26:17.743Z"
+}

@@ -1,0 +1,17 @@
+{
+  "allowScripts": [
+    {
+      "name": "cpu-features",
+      "changes": [
+        {
+          "key": "cpu-features@0.0.10",
+          "change": "removed-pinned-allow"
+        },
+        {
+          "key": "cpu-features",
+          "change": "added"
+        }
+      ]
+    }
+  ]
+}
