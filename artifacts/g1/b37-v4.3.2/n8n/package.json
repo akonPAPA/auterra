@@ -54,13 +54,13 @@
     "@sentry/node-cpu-profiler@2.5.0": true,
     "@sentry/node-native-stacktrace@0.5.2": true,
     "agent-browser@0.26.0": true,
-    "cpu-features@0.0.10": true,
     "isolated-vm@7.0.3": true,
     "msgpackr-extract@3.0.7": true,
     "oracledb@6.10.0": true,
     "protobufjs@7.6.6": true,
     "sqlite3@5.1.7": true,
     "ssh2@1.15.0": true,
-    "ssh2@1.17.0": true
+    "ssh2@1.17.0": true,
+    "cpu-features": false
   }
 }

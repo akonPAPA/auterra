@@ -20,6 +20,9 @@
       "installScriptsBlockedInitiallyByNpm12": 14,
       "nativeInstallScripts": {
         "approvedPinnedEntries": 14,
+        "deniedOptionalPinnedEntries": [
+          "cpu-features@0.0.10"
+        ],
         "successfulModuleChecks": [
           "sqlite3",
           "isolated-vm",
@@ -29,27 +32,30 @@
           "@sentry/node-native-stacktrace",
           "oracledb",
           "protobufjs",
-          "ssh2"
+          "ssh2",
+          "@confluentinc/kafka-javascript"
         ],
-        "failedModuleChecks": [
+        "failedOptionalModuleChecks": [
           {
             "name": "cpu-features",
             "reason": "Cannot find module '../build/Release/cpufeatures.node'"
-          },
-          {
-            "name": "@confluentinc/kafka-javascript",
-            "reason": "Could not locate the bindings file. Tried:"
           }
         ],
+        "kafkaPrebuilt": {
+          "url": "https://github.com/confluentinc/confluent-kafka-javascript/releases/download/v1.9.1/confluent-kafka-javascript-v1.9.1-node-v137-win32-unknown-x64.tar.gz",
+          "sha256": "9e5cf9f02b0502f1d0b804c1b1ef34f547594b239ff4cf9fccde589819c729b5",
+          "installedManually": "Official release archive extracted into node_modules/@confluentinc/kafka-javascript/build/Release after node-pre-gyp/tar mismatch; require succeeded."
+        },
         "notes": [
-          "sqlite3 prebuild loaded and executed an in-memory query returning id=42",
+          "sqlite3 prebuilt loaded and executed an in-memory query returning id=42",
           "isolated-vm compiled and executed 40+2 returning 42",
-          "cpu-features is optional for ssh2; ssh2 itself loaded",
-          "@confluentinc/kafka-javascript native addon failed: node-pre-gyp/tar override incompatibility and no usable prebuild for Node 24 Windows"
+          "Kafka addon loads after manual extraction of the official Node-v137 win32-x64 prebuilt release; Kafka server connectivity was not tested",
+          "cpu-features is optional for ssh2 and was explicitly denied; ssh2 itself loaded",
+          "All other approved pinned install scripts exited 0; @scarf/scarf and agent-browser do not expose a module to require"
         ],
         "exceptions": [
-          "cpu-features (optional)",
-          "@confluentinc/kafka-javascript (Kafka integration not verified)"
+          "cpu-features (optional, explicitly denied)",
+          "Kafka broker connectivity (addon require only)"
         ]
       }
     },
@@ -267,5 +273,5 @@
     },
     "repositoryAuditNote": "Current workspace root npm audit is 0 after remediation; 25 unit, 5 integration and typecheck passed after change. Production security review is still separate."
   },
-  "updatedAt": "2026-12-19T11:19:34.605Z"
+  "updatedAt": "2026-12-19T11:23:15.716Z"
 }

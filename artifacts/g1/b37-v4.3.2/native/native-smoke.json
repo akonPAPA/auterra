@@ -98,8 +98,19 @@
     },
     {
       "name": "@confluentinc/kafka-javascript",
-      "ok": false,
-      "error": "Could not locate the bindings file. Tried:\n → C:\\auterra\\.work\\n8n-native\\node_modules\\@confluentinc\\kafka-javascript\\build\\confluent-kafka-javascript.node\n → C:\\auterra\\.work\\n8n-native\\node_modules\\@confluentinc\\kafka-javascript\\build\\Debug\\confluent-kafka-javascript.node\n → C:\\auterra\\.work\\n8n-native\\node_modules\\@confluentinc\\kafka-javascript\\build\\Release\\confluent-kafka-javascript.node\n → C:\\auterra\\.work\\n8n-native\\node_modules\\@confluentinc\\kafka-javascript\\out\\Debug\\confluent-kafka-javascript.node\n → C:\\auterra\\.work\\n8n-native\\node_modules\\@confluentinc\\kafka-javascript\\Debug\\confluent-kafka-javascript.node\n → C:\\auterra\\.work\\n8n-native\\node_modules\\@confluentinc\\kafka-javascript\\out\\Release\\confluent-kafka-javascript.node\n → C:\\auterra\\.work\\n8n-native\\node_modules\\@confluentinc\\kafka-javascript\\Release\\confluent-kafka-javascript.node\n → C:\\auterra\\.work\\n8n-native\\node_modules\\@confluentinc\\kafka-javascript\\build\\default\\confluent-kafka-javascript.node\n → C:\\auterra\\.work\\n8n-native\\node_modules\\@confluentinc\\kafka-javascript\\compiled\\24.17.0\\win32\\x64\\confluent-kafka-javascript.node\n → C:\\auterra\\.work\\n8n-native\\node_modules\\@confluentinc\\kafka-javascript\\addon-build\\release\\install-root\\confluent-kafka-javascript.node\n → C:\\auterra\\.work\\n8n-native\\node_modules\\@confluentinc\\kafka-javascript\\addon-build\\debug\\install-root\\confluent-kafka-javascript.node\n → C:\\auterra\\.work\\n8n-native\\node_modules\\@confluentinc\\kafka-javascript\\addon-build\\default\\install-root\\confluent-kafka-javascript.node\n → C:\\auterra\\.work\\n8n-native\\node_modules\\@confluentinc\\kafka-javascript\\lib\\binding\\node-v137-win32-x64\\confluent-kafka-javascript.node"
+      "ok": true,
+      "detail": {
+        "exports": [
+          "Consumer",
+          "Producer",
+          "HighLevelProducer",
+          "AdminClient",
+          "KafkaConsumer",
+          "createReadStream",
+          "createWriteStream",
+          "CODES"
+        ]
+      }
     }
   ]
 }
