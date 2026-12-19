@@ -1,0 +1,2857 @@
+{
+  "schema": "auterra.domain-model/1.0",
+  "version": "4.4.0-draft",
+  "status": "D0.2 derived from v4.3.2; decisions with unsigned policy remain PROPOSED/disabled",
+  "baseline": "4.3.2",
+  "normativePrecedence": [
+    "4.4.0",
+    "4.3.2",
+    "4.3"
+  ],
+  "sources": [
+    "AUTERRA_state_machines_v4.3.2.json",
+    "AUTERRA_formal_algorithms_v4.3.2.json",
+    "AUTERRA_logical_types_v4.3.2.json"
+  ],
+  "bounded_contexts": [
+    {
+      "owner": "access",
+      "aggregates": [
+        "employee"
+      ],
+      "algorithms": [
+        "A01"
+      ]
+    },
+    {
+      "owner": "analytics",
+      "aggregates": [
+        "metric"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "analytics/dashboard",
+      "aggregates": [],
+      "algorithms": [
+        "A16"
+      ]
+    },
+    {
+      "owner": "approvals",
+      "aggregates": [
+        "approval"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "brain_control",
+      "aggregates": [
+        "ai_run"
+      ],
+      "algorithms": [
+        "A13"
+      ]
+    },
+    {
+      "owner": "brain_memory",
+      "aggregates": [
+        "document",
+        "knowledge"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "brain_memory/documents",
+      "aggregates": [],
+      "algorithms": [
+        "A14"
+      ]
+    },
+    {
+      "owner": "catalog",
+      "aggregates": [
+        "product_media"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "catalog/Sales",
+      "aggregates": [],
+      "algorithms": [
+        "A04"
+      ]
+    },
+    {
+      "owner": "communication",
+      "aggregates": [
+        "audio_review"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "communications",
+      "aggregates": [
+        "channel_delivery"
+      ],
+      "algorithms": [
+        "A18"
+      ]
+    },
+    {
+      "owner": "compliance",
+      "aggregates": [
+        "incident"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "core",
+      "aggregates": [],
+      "algorithms": [
+        "A02"
+      ]
+    },
+    {
+      "owner": "crm",
+      "aggregates": [
+        "lead",
+        "ticket"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "crm/support",
+      "aggregates": [],
+      "algorithms": [
+        "A07"
+      ]
+    },
+    {
+      "owner": "dashboard",
+      "aggregates": [
+        "kpi_appeal"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "documents",
+      "aggregates": [
+        "regulation"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "erp",
+      "aggregates": [],
+      "algorithms": [
+        "A03"
+      ]
+    },
+    {
+      "owner": "finance",
+      "aggregates": [
+        "accounting",
+        "credit_hold",
+        "debt_reminder",
+        "cash_plan",
+        "financial_closure"
+      ],
+      "algorithms": [
+        "A10"
+      ]
+    },
+    {
+      "owner": "fulfillment",
+      "aggregates": [
+        "fulfillment",
+        "return_request"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "hr",
+      "aggregates": [
+        "attendance_review"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "hr/documents",
+      "aggregates": [],
+      "algorithms": [
+        "A22"
+      ]
+    },
+    {
+      "owner": "inference",
+      "aggregates": [],
+      "algorithms": [
+        "A25"
+      ]
+    },
+    {
+      "owner": "integration_owner",
+      "aggregates": [
+        "external_operation",
+        "import_batch"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "inventory",
+      "aggregates": [
+        "reservation",
+        "transfer"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "logistics",
+      "aggregates": [
+        "delivery_trip",
+        "delivery_stop"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "logistics/GIS",
+      "aggregates": [],
+      "algorithms": [
+        "A19"
+      ]
+    },
+    {
+      "owner": "marketplace",
+      "aggregates": [],
+      "algorithms": [
+        "A12"
+      ]
+    },
+    {
+      "owner": "migration/data",
+      "aggregates": [],
+      "algorithms": [
+        "A21"
+      ]
+    },
+    {
+      "owner": "ops",
+      "aggregates": [
+        "release"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "ops/security",
+      "aggregates": [],
+      "algorithms": [
+        "A23"
+      ]
+    },
+    {
+      "owner": "owner_db",
+      "aggregates": [
+        "outbox_delivery"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "payments",
+      "aggregates": [
+        "payment_axis",
+        "payment_attempt",
+        "refund_operation"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "payments/finance",
+      "aggregates": [],
+      "algorithms": [
+        "A06"
+      ]
+    },
+    {
+      "owner": "procurement",
+      "aggregates": [
+        "purchase",
+        "price_comparison",
+        "demand_batch"
+      ],
+      "algorithms": [
+        "A09"
+      ]
+    },
+    {
+      "owner": "release/quality",
+      "aggregates": [],
+      "algorithms": [
+        "A24"
+      ]
+    },
+    {
+      "owner": "sales",
+      "aggregates": [
+        "quote",
+        "order_commercial",
+        "preorder",
+        "cancellation_plan"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "sales/inventory",
+      "aggregates": [],
+      "algorithms": [
+        "A05"
+      ]
+    },
+    {
+      "owner": "settings",
+      "aggregates": [
+        "policy_revision",
+        "capability"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "store",
+      "aggregates": [],
+      "algorithms": [
+        "A11"
+      ]
+    },
+    {
+      "owner": "tasks",
+      "aggregates": [
+        "task",
+        "issue_record"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "tasks/analytics",
+      "aggregates": [],
+      "algorithms": [
+        "A15"
+      ]
+    },
+    {
+      "owner": "warehouse",
+      "aggregates": [
+        "row_acceptance",
+        "stock_count_session"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "warehouse/fulfillment",
+      "aggregates": [],
+      "algorithms": [
+        "A08"
+      ]
+    },
+    {
+      "owner": "workflows",
+      "aggregates": [
+        "workflow_version",
+        "workflow_run"
+      ],
+      "algorithms": [
+        "A17"
+      ]
+    },
+    {
+      "owner": "workplace",
+      "aggregates": [
+        "device",
+        "export",
+        "enrollment",
+        "file_intake",
+        "video_evidence"
+      ],
+      "algorithms": []
+    },
+    {
+      "owner": "workplace/network",
+      "aggregates": [],
+      "algorithms": [
+        "A20"
+      ]
+    }
+  ],
+  "aggregates": [
+    {
+      "aggregate": "device",
+      "owner": "workplace",
+      "states": [
+        "NEW",
+        "ENROLL_PENDING",
+        "POLICY_PENDING",
+        "COMPLIANT",
+        "NONCOMPLIANT",
+        "QUARANTINED",
+        "LOST",
+        "REVOKED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "REVOKED"
+      ],
+      "transitionCount": 8,
+      "algorithmIds": [
+        "A01",
+        "A20",
+        "A22",
+        "A23"
+      ],
+      "scenarioIds": [
+        "SC01",
+        "SC02",
+        "SC03",
+        "SC138",
+        "SC139",
+        "SC160",
+        "SC161",
+        "SC163",
+        "SC166",
+        "SC167",
+        "SC172",
+        "SC60",
+        "SC78",
+        "SC79",
+        "SC80",
+        "SC81"
+      ]
+    },
+    {
+      "aggregate": "policy_revision",
+      "owner": "settings",
+      "states": [
+        "DRAFT",
+        "VALIDATED",
+        "PILOT",
+        "APPROVED",
+        "ACTIVE",
+        "SUPERSEDED",
+        "REJECTED"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "SUPERSEDED",
+        "REJECTED"
+      ],
+      "transitionCount": 6,
+      "algorithmIds": [
+        "A01",
+        "A20",
+        "A22",
+        "A23"
+      ],
+      "scenarioIds": [
+        "SC04",
+        "SC138",
+        "SC139",
+        "SC160",
+        "SC161",
+        "SC163",
+        "SC166",
+        "SC167",
+        "SC172",
+        "SC79"
+      ]
+    },
+    {
+      "aggregate": "export",
+      "owner": "workplace",
+      "states": [
+        "REQUESTED",
+        "APPROVED",
+        "PREPARING",
+        "READY",
+        "CONSUMED",
+        "EXPIRED",
+        "REVOKED",
+        "FAILED"
+      ],
+      "initial": "REQUESTED",
+      "terminal": [
+        "CONSUMED",
+        "EXPIRED",
+        "REVOKED"
+      ],
+      "transitionCount": 8,
+      "algorithmIds": [
+        "A13",
+        "A14",
+        "A20",
+        "A21",
+        "A23"
+      ],
+      "scenarioIds": [
+        "SC139",
+        "SC142",
+        "SC153",
+        "SC154",
+        "SC155",
+        "SC160",
+        "SC161",
+        "SC162",
+        "SC163",
+        "SC172",
+        "SC44",
+        "SC82",
+        "SC83"
+      ]
+    },
+    {
+      "aggregate": "lead",
+      "owner": "crm",
+      "states": [
+        "NEW",
+        "QUALIFIED",
+        "QUOTED",
+        "WON",
+        "LOST"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "WON",
+        "LOST"
+      ],
+      "transitionCount": 5,
+      "algorithmIds": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A07",
+        "A11"
+      ],
+      "scenarioIds": [
+        "SC10",
+        "SC11",
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC15",
+        "SC150",
+        "SC162",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173"
+      ]
+    },
+    {
+      "aggregate": "ticket",
+      "owner": "crm",
+      "states": [
+        "OPEN",
+        "ASSIGNED",
+        "WAITING",
+        "RESOLVED",
+        "CLOSED",
+        "REOPENED"
+      ],
+      "initial": "OPEN",
+      "terminal": [
+        "CLOSED"
+      ],
+      "transitionCount": 6,
+      "algorithmIds": [
+        "A07",
+        "A18"
+      ],
+      "scenarioIds": [
+        "SC158",
+        "SC166",
+        "SC31"
+      ]
+    },
+    {
+      "aggregate": "quote",
+      "owner": "sales",
+      "states": [
+        "DRAFT",
+        "OFFERED",
+        "ACCEPTED",
+        "SUPERSEDED",
+        "EXPIRED",
+        "WITHDRAWN"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "SUPERSEDED",
+        "EXPIRED",
+        "WITHDRAWN"
+      ],
+      "transitionCount": 5,
+      "algorithmIds": [
+        "A04",
+        "A05",
+        "A06",
+        "A10",
+        "A11"
+      ],
+      "scenarioIds": [
+        "SC11",
+        "SC12",
+        "SC13",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC150",
+        "SC169",
+        "SC173",
+        "SC18"
+      ]
+    },
+    {
+      "aggregate": "order_commercial",
+      "owner": "sales",
+      "states": [
+        "DRAFT",
+        "ACCEPTED",
+        "CANCEL_REQUESTED",
+        "CANCELLED",
+        "COMPLETED"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "CANCELLED",
+        "COMPLETED"
+      ],
+      "transitionCount": 4,
+      "algorithmIds": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A08",
+        "A10",
+        "A11"
+      ],
+      "scenarioIds": [
+        "SC13",
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC14",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC15",
+        "SC150",
+        "SC151",
+        "SC162",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC18",
+        "SC24",
+        "SC25"
+      ]
+    },
+    {
+      "aggregate": "reservation",
+      "owner": "inventory",
+      "states": [
+        "NOT_REQUESTED",
+        "PENDING",
+        "CONFIRMED",
+        "PARTIAL_AWAIT_CONSENT",
+        "PARTIAL",
+        "EXTEND_PENDING",
+        "RELEASE_PENDING",
+        "RELEASED",
+        "EXPIRED",
+        "REJECTED",
+        "UNKNOWN"
+      ],
+      "initial": "NOT_REQUESTED",
+      "terminal": [
+        "RELEASED",
+        "EXPIRED",
+        "REJECTED"
+      ],
+      "transitionCount": 15,
+      "algorithmIds": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A08",
+        "A11"
+      ],
+      "scenarioIds": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC15",
+        "SC150",
+        "SC151",
+        "SC16",
+        "SC162",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC18",
+        "SC24",
+        "SC27"
+      ]
+    },
+    {
+      "aggregate": "payment_axis",
+      "owner": "payments",
+      "states": [
+        "NOT_REQUIRED",
+        "PENDING",
+        "PARTIALLY_VERIFIED",
+        "VERIFIED",
+        "REFUND_PENDING",
+        "REFUNDED",
+        "UNKNOWN",
+        "DISPUTED"
+      ],
+      "initial": "NOT_REQUIRED",
+      "terminal": [],
+      "transitionCount": 1,
+      "algorithmIds": [
+        "A02",
+        "A03",
+        "A05",
+        "A06",
+        "A10",
+        "A11",
+        "A12"
+      ],
+      "scenarioIds": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC162",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC19",
+        "SC20",
+        "SC21",
+        "SC26",
+        "SC76"
+      ]
+    },
+    {
+      "aggregate": "fulfillment",
+      "owner": "fulfillment",
+      "states": [
+        "NOT_READY",
+        "PICKING",
+        "PACKED",
+        "PARTIAL",
+        "DISPATCHED",
+        "DELIVERED",
+        "EXCEPTION",
+        "RETURNED"
+      ],
+      "initial": "NOT_READY",
+      "terminal": [
+        "RETURNED"
+      ],
+      "transitionCount": 7,
+      "algorithmIds": [
+        "A03",
+        "A05",
+        "A06",
+        "A08",
+        "A11",
+        "A19"
+      ],
+      "scenarioIds": [
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC151",
+        "SC159",
+        "SC162",
+        "SC169",
+        "SC170",
+        "SC173",
+        "SC22",
+        "SC23",
+        "SC24",
+        "SC25"
+      ]
+    },
+    {
+      "aggregate": "accounting",
+      "owner": "finance",
+      "states": [
+        "NOT_POSTED",
+        "PENDING",
+        "POSTED",
+        "REVERSED",
+        "UNKNOWN"
+      ],
+      "initial": "NOT_POSTED",
+      "terminal": [
+        "REVERSED"
+      ],
+      "transitionCount": 5,
+      "algorithmIds": [
+        "A02",
+        "A03",
+        "A05",
+        "A06",
+        "A09",
+        "A10",
+        "A11"
+      ],
+      "scenarioIds": [
+        "SC13",
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC152",
+        "SC162",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC19",
+        "SC21",
+        "SC26",
+        "SC29"
+      ]
+    },
+    {
+      "aggregate": "credit_hold",
+      "owner": "finance",
+      "states": [
+        "PENDING",
+        "HELD",
+        "CONSUMED",
+        "RELEASED",
+        "UNKNOWN"
+      ],
+      "initial": "PENDING",
+      "terminal": [
+        "CONSUMED",
+        "RELEASED"
+      ],
+      "transitionCount": 5,
+      "algorithmIds": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A08",
+        "A10",
+        "A11"
+      ],
+      "scenarioIds": [
+        "SC13",
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC15",
+        "SC150",
+        "SC151",
+        "SC162",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC24"
+      ]
+    },
+    {
+      "aggregate": "purchase",
+      "owner": "procurement",
+      "states": [
+        "DRAFT",
+        "SUBMITTED",
+        "APPROVED",
+        "ORDERED",
+        "PARTIAL",
+        "RECEIVED",
+        "CLOSED",
+        "CANCELLED"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "CLOSED",
+        "CANCELLED"
+      ],
+      "transitionCount": 7,
+      "algorithmIds": [
+        "A03",
+        "A09"
+      ],
+      "scenarioIds": [
+        "SC142",
+        "SC143",
+        "SC152",
+        "SC162",
+        "SC28",
+        "SC29"
+      ]
+    },
+    {
+      "aggregate": "return_request",
+      "owner": "fulfillment",
+      "states": [
+        "REQUESTED",
+        "APPROVED",
+        "INSPECTED",
+        "PENDING_ERP",
+        "CONFIRMED",
+        "REJECTED",
+        "UNKNOWN"
+      ],
+      "initial": "REQUESTED",
+      "terminal": [
+        "CONFIRMED",
+        "REJECTED"
+      ],
+      "transitionCount": 6,
+      "algorithmIds": [
+        "A05",
+        "A06",
+        "A08",
+        "A10",
+        "A11"
+      ],
+      "scenarioIds": [
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC151",
+        "SC169",
+        "SC173",
+        "SC25",
+        "SC26"
+      ]
+    },
+    {
+      "aggregate": "task",
+      "owner": "tasks",
+      "states": [
+        "DRAFT",
+        "OPEN",
+        "IN_PROGRESS",
+        "SUBMITTED",
+        "NEEDS_REVIEW",
+        "VERIFIED",
+        "REOPENED",
+        "CANCELLED"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "CANCELLED"
+      ],
+      "transitionCount": 8,
+      "algorithmIds": [
+        "A13",
+        "A15",
+        "A17",
+        "A25"
+      ],
+      "scenarioIds": [
+        "SC139",
+        "SC153",
+        "SC155",
+        "SC157",
+        "SC165",
+        "SC173",
+        "SC34",
+        "SC35",
+        "SC36",
+        "SC48"
+      ]
+    },
+    {
+      "aggregate": "approval",
+      "owner": "approvals",
+      "states": [
+        "PENDING",
+        "APPROVED",
+        "REJECTED",
+        "STALE",
+        "EXPIRED",
+        "CONSUMED"
+      ],
+      "initial": "PENDING",
+      "terminal": [
+        "REJECTED",
+        "STALE",
+        "EXPIRED",
+        "CONSUMED"
+      ],
+      "transitionCount": 5,
+      "algorithmIds": [
+        "A01",
+        "A02",
+        "A13",
+        "A17",
+        "A22",
+        "A23",
+        "A25"
+      ],
+      "scenarioIds": [
+        "SC04",
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC153",
+        "SC155",
+        "SC157",
+        "SC160",
+        "SC163",
+        "SC165",
+        "SC166",
+        "SC167",
+        "SC171",
+        "SC173",
+        "SC37",
+        "SC47"
+      ]
+    },
+    {
+      "aggregate": "document",
+      "owner": "brain_memory",
+      "states": [
+        "QUARANTINED",
+        "PARSING",
+        "REVIEW",
+        "PUBLISHED",
+        "FAILED",
+        "REVOKED",
+        "ARCHIVED"
+      ],
+      "initial": "QUARANTINED",
+      "terminal": [
+        "REVOKED",
+        "ARCHIVED"
+      ],
+      "transitionCount": 7,
+      "algorithmIds": [
+        "A13",
+        "A14",
+        "A20",
+        "A21"
+      ],
+      "scenarioIds": [
+        "SC139",
+        "SC142",
+        "SC153",
+        "SC154",
+        "SC155",
+        "SC160",
+        "SC161",
+        "SC162",
+        "SC172",
+        "SC42",
+        "SC43",
+        "SC44"
+      ]
+    },
+    {
+      "aggregate": "knowledge",
+      "owner": "brain_memory",
+      "states": [
+        "PROPOSED",
+        "NEEDS_REVIEW",
+        "VERIFIED",
+        "PUBLISHED",
+        "STALE",
+        "REJECTED",
+        "REVOKED"
+      ],
+      "initial": "PROPOSED",
+      "terminal": [
+        "REJECTED",
+        "REVOKED"
+      ],
+      "transitionCount": 6,
+      "algorithmIds": [
+        "A13",
+        "A14",
+        "A21",
+        "A25"
+      ],
+      "scenarioIds": [
+        "SC139",
+        "SC142",
+        "SC153",
+        "SC154",
+        "SC155",
+        "SC162",
+        "SC165",
+        "SC44",
+        "SC49"
+      ]
+    },
+    {
+      "aggregate": "ai_run",
+      "owner": "brain_control",
+      "states": [
+        "RECEIVED",
+        "AUTHORIZED",
+        "QUEUED",
+        "CONTEXT",
+        "PLAN_VALIDATED",
+        "RUNNING",
+        "WAIT_APPROVAL",
+        "WAIT_OPERATION",
+        "VERIFY",
+        "COMPLETED",
+        "FAILED",
+        "CANCEL_REQUESTED",
+        "CANCELLED",
+        "UNKNOWN",
+        "NEEDS_REVIEW"
+      ],
+      "initial": "RECEIVED",
+      "terminal": [
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED",
+        "NEEDS_REVIEW"
+      ],
+      "transitionCount": 16,
+      "algorithmIds": [
+        "A02",
+        "A13",
+        "A14",
+        "A15",
+        "A17",
+        "A23",
+        "A25"
+      ],
+      "scenarioIds": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC153",
+        "SC154",
+        "SC155",
+        "SC157",
+        "SC163",
+        "SC165",
+        "SC167",
+        "SC171",
+        "SC173",
+        "SC45",
+        "SC46",
+        "SC47",
+        "SC48",
+        "SC50",
+        "SC63"
+      ]
+    },
+    {
+      "aggregate": "workflow_version",
+      "owner": "workflows",
+      "states": [
+        "DRAFT",
+        "VALIDATED",
+        "DRY_RUN_PASSED",
+        "APPROVED",
+        "DEPLOYING",
+        "ACTIVE",
+        "PAUSED",
+        "SUPERSEDED",
+        "REJECTED",
+        "FAILED"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "SUPERSEDED",
+        "REJECTED"
+      ],
+      "transitionCount": 11,
+      "algorithmIds": [
+        "A02",
+        "A17",
+        "A23",
+        "A24"
+      ],
+      "scenarioIds": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC157",
+        "SC163",
+        "SC164",
+        "SC167",
+        "SC168",
+        "SC171",
+        "SC173",
+        "SC56",
+        "SC57",
+        "SC75"
+      ]
+    },
+    {
+      "aggregate": "workflow_run",
+      "owner": "workflows",
+      "states": [
+        "QUEUED",
+        "RUNNING",
+        "WAIT_APPROVAL",
+        "WAIT_OPERATION",
+        "PAUSED",
+        "UNKNOWN",
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED"
+      ],
+      "initial": "QUEUED",
+      "terminal": [
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED"
+      ],
+      "transitionCount": 11,
+      "algorithmIds": [
+        "A02",
+        "A05",
+        "A17",
+        "A23"
+      ],
+      "scenarioIds": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC157",
+        "SC163",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC56",
+        "SC57",
+        "SC77"
+      ]
+    },
+    {
+      "aggregate": "external_operation",
+      "owner": "integration_owner",
+      "states": [
+        "NEW",
+        "AUTHORIZED",
+        "READY",
+        "IN_FLIGHT",
+        "CONFIRMED",
+        "DEFINITIVE_REJECTED",
+        "UNKNOWN",
+        "RECONCILING",
+        "MANUAL_REVIEW"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "CONFIRMED",
+        "DEFINITIVE_REJECTED"
+      ],
+      "transitionCount": 10,
+      "algorithmIds": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A10",
+        "A11",
+        "A23"
+      ],
+      "scenarioIds": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC15",
+        "SC150",
+        "SC162",
+        "SC163",
+        "SC167",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC19",
+        "SC21",
+        "SC26",
+        "SC77"
+      ]
+    },
+    {
+      "aggregate": "outbox_delivery",
+      "owner": "owner_db",
+      "states": [
+        "READY",
+        "LEASED",
+        "RETRY",
+        "ACKED",
+        "DLQ"
+      ],
+      "initial": "READY",
+      "terminal": [
+        "ACKED"
+      ],
+      "transitionCount": 5,
+      "algorithmIds": [
+        "A02",
+        "A03",
+        "A05",
+        "A11",
+        "A21",
+        "A23",
+        "A24"
+      ],
+      "scenarioIds": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC162",
+        "SC163",
+        "SC164",
+        "SC167",
+        "SC168",
+        "SC169",
+        "SC171",
+        "SC173",
+        "SC73",
+        "SC74",
+        "SC77"
+      ]
+    },
+    {
+      "aggregate": "channel_delivery",
+      "owner": "communications",
+      "states": [
+        "QUEUED",
+        "SENDING",
+        "SENT",
+        "RETRY",
+        "UNKNOWN",
+        "FAILED",
+        "SUPPRESSED"
+      ],
+      "initial": "QUEUED",
+      "terminal": [
+        "SENT",
+        "FAILED",
+        "SUPPRESSED"
+      ],
+      "transitionCount": 7,
+      "algorithmIds": [
+        "A14",
+        "A18"
+      ],
+      "scenarioIds": [
+        "SC154",
+        "SC155",
+        "SC158",
+        "SC166",
+        "SC51",
+        "SC52",
+        "SC53"
+      ]
+    },
+    {
+      "aggregate": "incident",
+      "owner": "compliance",
+      "states": [
+        "OPEN",
+        "TRIAGED",
+        "CONTAINED",
+        "RECOVERY",
+        "RESOLVED",
+        "CLOSED"
+      ],
+      "initial": "OPEN",
+      "terminal": [
+        "CLOSED"
+      ],
+      "transitionCount": 6,
+      "algorithmIds": [
+        "A02",
+        "A05",
+        "A13",
+        "A20",
+        "A23",
+        "A24",
+        "A25"
+      ],
+      "scenarioIds": [
+        "SC137",
+        "SC138",
+        "SC139",
+        "SC140",
+        "SC141",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC153",
+        "SC155",
+        "SC160",
+        "SC161",
+        "SC163",
+        "SC164",
+        "SC165",
+        "SC167",
+        "SC168",
+        "SC169",
+        "SC171",
+        "SC172",
+        "SC173",
+        "SC61",
+        "SC62",
+        "SC70",
+        "SC84"
+      ]
+    },
+    {
+      "aggregate": "capability",
+      "owner": "settings",
+      "states": [
+        "DISABLED",
+        "PROBING",
+        "VERIFIED",
+        "PILOT",
+        "ENABLED",
+        "DEGRADED",
+        "PAUSED",
+        "BLOCKED"
+      ],
+      "initial": "DISABLED",
+      "terminal": [],
+      "transitionCount": 9,
+      "algorithmIds": [
+        "A05",
+        "A11",
+        "A12",
+        "A13",
+        "A17",
+        "A20",
+        "A23",
+        "A24",
+        "A25"
+      ],
+      "scenarioIds": [
+        "SC139",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC153",
+        "SC155",
+        "SC157",
+        "SC160",
+        "SC161",
+        "SC163",
+        "SC164",
+        "SC165",
+        "SC168",
+        "SC169",
+        "SC172",
+        "SC173",
+        "SC55",
+        "SC60",
+        "SC63",
+        "SC70",
+        "SC85"
+      ]
+    },
+    {
+      "aggregate": "employee",
+      "owner": "access",
+      "states": [
+        "INVITED",
+        "ENROLLED",
+        "ACTIVE",
+        "SUSPENDED",
+        "OFFBOARDED"
+      ],
+      "initial": "INVITED",
+      "terminal": [
+        "OFFBOARDED"
+      ],
+      "transitionCount": 5,
+      "algorithmIds": [
+        "A01",
+        "A20",
+        "A22"
+      ],
+      "scenarioIds": [
+        "SC01",
+        "SC02",
+        "SC03",
+        "SC138",
+        "SC139",
+        "SC160",
+        "SC161",
+        "SC166",
+        "SC167",
+        "SC172"
+      ]
+    },
+    {
+      "aggregate": "enrollment",
+      "owner": "workplace",
+      "states": [
+        "ISSUED",
+        "CHALLENGED",
+        "APPROVED",
+        "CONSUMED",
+        "EXPIRED",
+        "REJECTED"
+      ],
+      "initial": "ISSUED",
+      "terminal": [
+        "CONSUMED",
+        "EXPIRED",
+        "REJECTED"
+      ],
+      "transitionCount": 5,
+      "algorithmIds": [
+        "A01",
+        "A20",
+        "A23"
+      ],
+      "scenarioIds": [
+        "SC138",
+        "SC139",
+        "SC160",
+        "SC161",
+        "SC163",
+        "SC167",
+        "SC172",
+        "SC78",
+        "SC80"
+      ]
+    },
+    {
+      "aggregate": "import_batch",
+      "owner": "integration_owner",
+      "states": [
+        "STAGED",
+        "VALIDATED",
+        "REVIEW",
+        "APPROVED",
+        "IMPORTING",
+        "PARTIAL",
+        "RECONCILING",
+        "COMPLETED",
+        "FAILED",
+        "CANCELLED"
+      ],
+      "initial": "STAGED",
+      "terminal": [
+        "COMPLETED",
+        "CANCELLED"
+      ],
+      "transitionCount": 10,
+      "algorithmIds": [
+        "A03",
+        "A05",
+        "A07",
+        "A11",
+        "A12",
+        "A18",
+        "A21"
+      ],
+      "scenarioIds": [
+        "SC06",
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC158",
+        "SC162",
+        "SC166",
+        "SC169",
+        "SC173",
+        "SC43",
+        "SC54",
+        "SC55",
+        "SC65"
+      ]
+    },
+    {
+      "aggregate": "metric",
+      "owner": "analytics",
+      "states": [
+        "DRAFT",
+        "VALIDATED",
+        "APPROVED",
+        "ACTIVE",
+        "ARCHIVED",
+        "REJECTED"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "ARCHIVED",
+        "REJECTED"
+      ],
+      "transitionCount": 5,
+      "algorithmIds": [
+        "A03",
+        "A06",
+        "A10",
+        "A16"
+      ],
+      "scenarioIds": [
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC156",
+        "SC162",
+        "SC30",
+        "SC38",
+        "SC39",
+        "SC40"
+      ]
+    },
+    {
+      "aggregate": "preorder",
+      "owner": "sales",
+      "states": [
+        "REQUESTED",
+        "WAIT_SUPPLY",
+        "AVAILABLE",
+        "RESERVE_PENDING",
+        "CONVERTED",
+        "CANCELLED"
+      ],
+      "initial": "REQUESTED",
+      "terminal": [
+        "CONVERTED",
+        "CANCELLED"
+      ],
+      "transitionCount": 6,
+      "algorithmIds": [
+        "A03",
+        "A05",
+        "A09",
+        "A11"
+      ],
+      "scenarioIds": [
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC152",
+        "SC162",
+        "SC169",
+        "SC17",
+        "SC173",
+        "SC29"
+      ]
+    },
+    {
+      "aggregate": "transfer",
+      "owner": "inventory",
+      "states": [
+        "REQUESTED",
+        "APPROVED",
+        "PENDING_ERP",
+        "IN_TRANSIT",
+        "RECEIVED",
+        "REJECTED",
+        "UNKNOWN"
+      ],
+      "initial": "REQUESTED",
+      "terminal": [
+        "RECEIVED",
+        "REJECTED"
+      ],
+      "transitionCount": 6,
+      "algorithmIds": [
+        "A03",
+        "A05",
+        "A08"
+      ],
+      "scenarioIds": [
+        "SC142",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC151",
+        "SC162",
+        "SC169",
+        "SC27"
+      ]
+    },
+    {
+      "aggregate": "release",
+      "owner": "ops",
+      "states": [
+        "DRAFT",
+        "STAGING",
+        "ACCEPTED",
+        "MAINTENANCE",
+        "CANARY",
+        "ACTIVE",
+        "PAUSED",
+        "RECOVERY",
+        "ROLLED_BACK",
+        "REJECTED"
+      ],
+      "initial": "DRAFT",
+      "terminal": [
+        "ROLLED_BACK",
+        "REJECTED"
+      ],
+      "transitionCount": 10,
+      "algorithmIds": [
+        "A23",
+        "A24"
+      ],
+      "scenarioIds": [
+        "SC163",
+        "SC164",
+        "SC168",
+        "SC173",
+        "SC69",
+        "SC70",
+        "SC86"
+      ]
+    },
+    {
+      "aggregate": "delivery_trip",
+      "owner": "logistics",
+      "states": [
+        "PLANNED",
+        "DISPATCHED",
+        "IN_PROGRESS",
+        "EXCEPTION",
+        "COMPLETED",
+        "CANCELLED"
+      ],
+      "initial": "PLANNED",
+      "terminal": [
+        "COMPLETED",
+        "CANCELLED"
+      ],
+      "transitionCount": 6,
+      "algorithmIds": [
+        "A19"
+      ],
+      "scenarioIds": [
+        "SC159",
+        "SC170",
+        "SC97",
+        "SC98"
+      ]
+    },
+    {
+      "aggregate": "delivery_stop",
+      "owner": "logistics",
+      "states": [
+        "PLANNED",
+        "EN_ROUTE",
+        "ARRIVAL_CANDIDATE",
+        "PROOF_PENDING",
+        "DELIVERED",
+        "EXCEPTION",
+        "CANCELLED"
+      ],
+      "initial": "PLANNED",
+      "terminal": [
+        "DELIVERED",
+        "CANCELLED"
+      ],
+      "transitionCount": 8,
+      "algorithmIds": [
+        "A19"
+      ],
+      "scenarioIds": [
+        "SC159",
+        "SC170",
+        "SC97",
+        "SC98"
+      ]
+    },
+    {
+      "aggregate": "file_intake",
+      "owner": "workplace",
+      "states": [
+        "REQUESTED",
+        "APPROVED_FETCH",
+        "QUARANTINED",
+        "SCANNING",
+        "READY_FOR_RELEASE",
+        "RELEASED",
+        "REJECTED",
+        "EXPIRED",
+        "FAILED"
+      ],
+      "initial": "REQUESTED",
+      "terminal": [
+        "RELEASED",
+        "REJECTED",
+        "EXPIRED",
+        "FAILED"
+      ],
+      "transitionCount": 8,
+      "algorithmIds": [
+        "A20",
+        "A23"
+      ],
+      "scenarioIds": [
+        "SC102",
+        "SC105",
+        "SC160",
+        "SC161",
+        "SC163",
+        "SC172"
+      ]
+    },
+    {
+      "aggregate": "row_acceptance",
+      "owner": "warehouse",
+      "states": [
+        "NEW",
+        "ACCEPTED",
+        "CANCELLED",
+        "DRAFT",
+        "REJECTED",
+        "SUBMITTED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "CANCELLED"
+      ],
+      "transitionCount": 5,
+      "algorithmIds": [
+        "A08"
+      ],
+      "scenarioIds": [
+        "SC107",
+        "SC151"
+      ]
+    },
+    {
+      "aggregate": "stock_count_session",
+      "owner": "warehouse",
+      "states": [
+        "NEW",
+        "ADJUST_PENDING",
+        "CANCELLED",
+        "CLOSED",
+        "COUNTING",
+        "RECOUNT"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "CLOSED",
+        "CANCELLED"
+      ],
+      "transitionCount": 10,
+      "algorithmIds": [
+        "A08",
+        "A21"
+      ],
+      "scenarioIds": [
+        "SC108",
+        "SC109",
+        "SC142",
+        "SC151",
+        "SC162"
+      ]
+    },
+    {
+      "aggregate": "product_media",
+      "owner": "catalog",
+      "states": [
+        "NEW",
+        "APPROVED",
+        "PUBLISHED",
+        "QUARANTINED",
+        "REJECTED",
+        "REVIEW_READY",
+        "REVOKED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "REVOKED"
+      ],
+      "transitionCount": 5,
+      "algorithmIds": [
+        "A11"
+      ],
+      "scenarioIds": [
+        "SC110",
+        "SC169",
+        "SC173"
+      ]
+    },
+    {
+      "aggregate": "debt_reminder",
+      "owner": "finance",
+      "states": [
+        "NEW",
+        "APPROVED",
+        "DISPATCHED",
+        "DISPATCH_PENDING",
+        "DRAFT",
+        "INVALIDATED",
+        "REJECTED",
+        "UNKNOWN"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "INVALIDATED",
+        "REJECTED",
+        "DISPATCHED"
+      ],
+      "transitionCount": 6,
+      "algorithmIds": [
+        "A06",
+        "A10",
+        "A18"
+      ],
+      "scenarioIds": [
+        "SC113",
+        "SC144",
+        "SC145",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC158",
+        "SC166"
+      ]
+    },
+    {
+      "aggregate": "price_comparison",
+      "owner": "procurement",
+      "states": [
+        "NEW",
+        "APPROVED",
+        "REJECTED",
+        "REVIEW_READY",
+        "STAGED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "APPROVED",
+        "REJECTED"
+      ],
+      "transitionCount": 3,
+      "algorithmIds": [
+        "A04",
+        "A09",
+        "A10"
+      ],
+      "scenarioIds": [
+        "SC114",
+        "SC145",
+        "SC148",
+        "SC149",
+        "SC150",
+        "SC152"
+      ]
+    },
+    {
+      "aggregate": "issue_record",
+      "owner": "tasks",
+      "states": [
+        "NEW",
+        "CANCELLED",
+        "IN_PROGRESS",
+        "OPEN",
+        "REOPENED",
+        "SUBMITTED",
+        "VERIFIED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "CANCELLED"
+      ],
+      "transitionCount": 6,
+      "algorithmIds": [
+        "A07",
+        "A13",
+        "A15",
+        "A22"
+      ],
+      "scenarioIds": [
+        "SC118",
+        "SC139",
+        "SC153",
+        "SC155",
+        "SC166"
+      ]
+    },
+    {
+      "aggregate": "kpi_appeal",
+      "owner": "dashboard",
+      "states": [
+        "NEW",
+        "CORRECTED",
+        "PENDING",
+        "UPHELD"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "UPHELD",
+        "CORRECTED"
+      ],
+      "transitionCount": 2,
+      "algorithmIds": [
+        "A10",
+        "A13",
+        "A15",
+        "A16",
+        "A22"
+      ],
+      "scenarioIds": [
+        "SC119",
+        "SC139",
+        "SC145",
+        "SC148",
+        "SC149",
+        "SC153",
+        "SC155",
+        "SC156",
+        "SC166"
+      ]
+    },
+    {
+      "aggregate": "demand_batch",
+      "owner": "procurement",
+      "states": [
+        "NEW",
+        "APPROVED",
+        "DRAFT",
+        "REJECTED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "APPROVED",
+        "REJECTED"
+      ],
+      "transitionCount": 2,
+      "algorithmIds": [
+        "A09"
+      ],
+      "scenarioIds": [
+        "SC120",
+        "SC152"
+      ]
+    },
+    {
+      "aggregate": "cash_plan",
+      "owner": "finance",
+      "states": [
+        "NEW",
+        "APPROVED",
+        "DRAFT",
+        "REJECTED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "APPROVED",
+        "REJECTED"
+      ],
+      "transitionCount": 2,
+      "algorithmIds": [
+        "A06",
+        "A10"
+      ],
+      "scenarioIds": [
+        "SC122",
+        "SC144",
+        "SC145",
+        "SC147",
+        "SC148",
+        "SC149"
+      ]
+    },
+    {
+      "aggregate": "attendance_review",
+      "owner": "hr",
+      "states": [
+        "NEW",
+        "ACCEPTED",
+        "REJECTED",
+        "REVIEW_PENDING"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "ACCEPTED",
+        "REJECTED"
+      ],
+      "transitionCount": 2,
+      "algorithmIds": [
+        "A21",
+        "A22"
+      ],
+      "scenarioIds": [
+        "SC124",
+        "SC142",
+        "SC162",
+        "SC166"
+      ]
+    },
+    {
+      "aggregate": "video_evidence",
+      "owner": "workplace",
+      "states": [
+        "NEW",
+        "APPROVED",
+        "AVAILABLE",
+        "EXPIRED",
+        "FAILED",
+        "REJECTED",
+        "REQUESTED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "REJECTED",
+        "EXPIRED"
+      ],
+      "transitionCount": 5,
+      "algorithmIds": [
+        "A08",
+        "A14",
+        "A22"
+      ],
+      "scenarioIds": [
+        "SC125",
+        "SC151",
+        "SC154",
+        "SC155",
+        "SC166"
+      ]
+    },
+    {
+      "aggregate": "regulation",
+      "owner": "documents",
+      "states": [
+        "NEW",
+        "DRAFT",
+        "PUBLISHED",
+        "SUPERSEDED",
+        "WITHDRAWN"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "SUPERSEDED",
+        "WITHDRAWN"
+      ],
+      "transitionCount": 4,
+      "algorithmIds": [
+        "A14",
+        "A15",
+        "A22"
+      ],
+      "scenarioIds": [
+        "SC126",
+        "SC153",
+        "SC154",
+        "SC155",
+        "SC166"
+      ]
+    },
+    {
+      "aggregate": "audio_review",
+      "owner": "communication",
+      "states": [
+        "NEW",
+        "APPROVED",
+        "QUARANTINED",
+        "REJECTED",
+        "REVIEW_PENDING"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "APPROVED",
+        "REJECTED"
+      ],
+      "transitionCount": 3,
+      "algorithmIds": [
+        "A14",
+        "A18",
+        "A22"
+      ],
+      "scenarioIds": [
+        "SC135",
+        "SC154",
+        "SC155",
+        "SC158",
+        "SC166"
+      ]
+    },
+    {
+      "aggregate": "payment_attempt",
+      "owner": "payments",
+      "states": [
+        "NEW",
+        "PENDING",
+        "UNKNOWN",
+        "CAPTURED",
+        "REJECTED"
+      ],
+      "initial": "NEW",
+      "terminal": [
+        "CAPTURED",
+        "REJECTED"
+      ],
+      "transitionCount": 5,
+      "algorithmIds": [
+        "A06"
+      ],
+      "scenarioIds": [
+        "SC112",
+        "SC113",
+        "SC122",
+        "SC123",
+        "SC13",
+        "SC14",
+        "SC144",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC19",
+        "SC20",
+        "SC21",
+        "SC24",
+        "SC25",
+        "SC26",
+        "SC30",
+        "SC41",
+        "SC66",
+        "SC76"
+      ]
+    },
+    {
+      "aggregate": "refund_operation",
+      "owner": "payments",
+      "states": [
+        "REQUESTED",
+        "APPROVED",
+        "PENDING",
+        "UNKNOWN",
+        "REFUNDED",
+        "REJECTED"
+      ],
+      "initial": "REQUESTED",
+      "terminal": [
+        "REFUNDED",
+        "REJECTED"
+      ],
+      "transitionCount": 5,
+      "algorithmIds": [
+        "A06",
+        "A10"
+      ],
+      "scenarioIds": [
+        "SC112",
+        "SC113",
+        "SC114",
+        "SC119",
+        "SC122",
+        "SC123",
+        "SC13",
+        "SC14",
+        "SC144",
+        "SC145",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC19",
+        "SC20",
+        "SC21",
+        "SC24",
+        "SC25",
+        "SC26",
+        "SC30",
+        "SC41",
+        "SC66",
+        "SC67",
+        "SC76"
+      ]
+    },
+    {
+      "aggregate": "financial_closure",
+      "owner": "finance",
+      "states": [
+        "OPEN",
+        "PENDING_RECONCILIATION",
+        "SETTLED",
+        "DISPUTED"
+      ],
+      "initial": "OPEN",
+      "terminal": [],
+      "transitionCount": 1,
+      "algorithmIds": [
+        "A06",
+        "A10"
+      ],
+      "scenarioIds": [
+        "SC112",
+        "SC113",
+        "SC114",
+        "SC119",
+        "SC122",
+        "SC123",
+        "SC13",
+        "SC14",
+        "SC144",
+        "SC145",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC19",
+        "SC20",
+        "SC21",
+        "SC24",
+        "SC25",
+        "SC26",
+        "SC30",
+        "SC41",
+        "SC66",
+        "SC67",
+        "SC76"
+      ]
+    },
+    {
+      "aggregate": "cancellation_plan",
+      "owner": "sales",
+      "states": [
+        "REQUESTED",
+        "APPROVAL_PENDING",
+        "APPROVED",
+        "COMPENSATING",
+        "UNKNOWN",
+        "COMPLETED",
+        "REJECTED"
+      ],
+      "initial": "REQUESTED",
+      "terminal": [
+        "COMPLETED",
+        "REJECTED"
+      ],
+      "transitionCount": 7,
+      "algorithmIds": [
+        "A05",
+        "A06"
+      ],
+      "scenarioIds": [
+        "SC112",
+        "SC113",
+        "SC122",
+        "SC123",
+        "SC128",
+        "SC13",
+        "SC14",
+        "SC143",
+        "SC144",
+        "SC145",
+        "SC146",
+        "SC147",
+        "SC148",
+        "SC149",
+        "SC15",
+        "SC16",
+        "SC169",
+        "SC17",
+        "SC18",
+        "SC19",
+        "SC20",
+        "SC21",
+        "SC22",
+        "SC23",
+        "SC24",
+        "SC25",
+        "SC26",
+        "SC27",
+        "SC30",
+        "SC41",
+        "SC55",
+        "SC66",
+        "SC76",
+        "SC77",
+        "SC84",
+        "SC91"
+      ]
+    }
+  ],
+  "algorithms": [
+    {
+      "id": "A01",
+      "title": "Identity, grant и единое решение AuthN/AuthZ",
+      "owner": "access",
+      "gate": "G2",
+      "inputSummary": "issuer/sub, session, device_id, action, resource_id, field set, grant revision, purpose",
+      "outputSummary": "ALLOW с field mask и epoch либо DENY",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A02",
+      "title": "Транзакционный command kernel, idempotency и outbox",
+      "owner": "core",
+      "gate": "G2",
+      "inputSummary": "tenant, actor, action, idempotency_key, payload, expected_version, correlation_id",
+      "outputSummary": "result/ref или typed error; durable event",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A03",
+      "title": "1С native adapter, bootstrap, delta и сверка",
+      "owner": "erp",
+      "gate": "G2",
+      "inputSummary": "external_operation UUID, expected native ref/revision, source cursor, source contract",
+      "outputSummary": "confirmed native ref, projection watermark, discrepancy",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A04",
+      "title": "SKU identity и шесть ценовых типов",
+      "owner": "catalog/Sales",
+      "gate": "G2",
+      "inputSummary": "native sku/version, customer, channel, qty/UOM, quote date, approved price policy, eligibility",
+      "outputSummary": "versioned quote lines + authority references, or reason",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A05",
+      "title": "Order, multi-channel reservation, TTL, expiry and cancel",
+      "owner": "sales/inventory",
+      "gate": "G2",
+      "inputSummary": "accepted quote/version, all lines, channel, verified payments, reserve policy, native UUID",
+      "outputSummary": "order commercial + reservation/payment/fulfillment/accounting axes",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A06",
+      "title": "Payment allocation, refund, reconciliation and credit",
+      "owner": "payments/finance",
+      "gate": "G3",
+      "inputSummary": "provider event, payment ref, amount/currency, verified order, entitlement, provider revision",
+      "outputSummary": "payment axis, immutable allocations, reconcile case",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A07",
+      "title": "CRM, lead, B2B handover, support and escalation",
+      "owner": "crm/support",
+      "gate": "G2",
+      "inputSummary": "contact provenance, verified identifiers, consent, assignment, SLA calendar",
+      "outputSummary": "contact/lead/ticket, handover or merge proposal",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A08",
+      "title": "Warehouse pick, four rows, counts, movement, returns",
+      "owner": "warehouse/fulfillment",
+      "gate": "G2",
+      "inputSummary": "native reservation, bin/row, scan SKU, UOM, count session, reviewer",
+      "outputSummary": "fulfillment, row acceptance, native transfer/return",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A09",
+      "title": "Demand, supplier offers, purchase orders and illiquid campaign",
+      "owner": "procurement",
+      "gate": "G2",
+      "inputSummary": "sales history window, verified stock/reserves/inbound, policy, supplier price data",
+      "outputSummary": "ranked demand batch / approved purchase / campaign",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A10",
+      "title": "Financial planning, debt and monthly reconciliation",
+      "owner": "finance",
+      "gate": "G2",
+      "inputSummary": "native postings, due dates, actual balances, forecast rules, calendar",
+      "outputSummary": "ledger projection, cash plan, debt reminder drafts",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A11",
+      "title": "Medusa storefront + controlled public checkout",
+      "owner": "store",
+      "gate": "G3",
+      "inputSummary": "cart/session, catalog projection, quote, identity, native reserve receipt",
+      "outputSummary": "public DTO, checkout ref, order/customer projection",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A12",
+      "title": "Kaspi/Ozon/WB and acquiring capability onboarding",
+      "owner": "marketplace",
+      "gate": "G3",
+      "inputSummary": "channel capability, signed provider credentials/events, external order ID, mapping",
+      "outputSummary": "verified channel status, order/settlement links",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A13",
+      "title": "Backend-driven AI run, agents and approvals",
+      "owner": "brain_control",
+      "gate": "G4",
+      "inputSummary": "principal/delegation, mode, requested action, approved tool schemas, model context",
+      "outputSummary": "validated proposal, authorized command or refusal",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A14",
+      "title": "Corporate memory, ingestion, retrieval and knowledge",
+      "owner": "brain_memory/documents",
+      "gate": "G4",
+      "inputSummary": "work session/event, document hash, owner, classification, retention policy",
+      "outputSummary": "scoped memory/document/version, verified knowledge",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A15",
+      "title": "Task planning, workload and corrective action",
+      "owner": "tasks/analytics",
+      "gate": "G4",
+      "inputSummary": "eligible staff, capacity/calendar, pending tasks and efforts, deadline, policy weights",
+      "outputSummary": "ranked candidate/task proposal, SLA/issue state",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A16",
+      "title": "Dashboard, typed KPI DSL and user customization",
+      "owner": "analytics/dashboard",
+      "gate": "G4",
+      "inputSummary": "principal, widget config, metric DSL, dataset schema, time range, policy",
+      "outputSummary": "filtered aggregate, validated metric revision, saved layout",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A17",
+      "title": "n8n authoring compiler and runtime",
+      "owner": "workflows",
+      "gate": "G5",
+      "inputSummary": "visual graph / AI proposal / proactive suggestion, typed node catalog and schemas",
+      "outputSummary": "canonical workflow version, dry-run evidence, runtime execution",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A18",
+      "title": "Telegram, notifications and work conversations",
+      "owner": "communications",
+      "gate": "G5",
+      "inputSummary": "outbox event, recipient binding, class, template, delivery id",
+      "outputSummary": "channel status + audit; ingested message",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A19",
+      "title": "GPS, routes, delivery proof and AI location",
+      "owner": "logistics/GIS",
+      "gate": "G4",
+      "inputSummary": "approved tracker binding, native seq/boot, event time, ingest time, coords, accuracy",
+      "outputSummary": "telemetry record/current location, trip/stop/alert",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A20",
+      "title": "Managed endpoints, VPN, Wi-Fi, blocker, download and DLP",
+      "owner": "workplace/network",
+      "gate": "G6",
+      "inputSummary": "device certificate, user credentials/MFA, posture, policy revision, file request and classification",
+      "outputSummary": "network admission, policy status, approved release/export",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A21",
+      "title": "Migration, quality, retention and domain cutover",
+      "owner": "migration/data",
+      "gate": "G6",
+      "inputSummary": "source snapshot+watermark, mapping rev, source file hash, target owner",
+      "outputSummary": "staged batch, reconciled report, approved cutover",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A22",
+      "title": "HR, work calendar, attendance, regulations, CCTV/audio",
+      "owner": "hr/documents",
+      "gate": "G4",
+      "inputSummary": "authorized HR evidence, shift, leave request, offline event, regulation/evidence hash",
+      "outputSummary": "attendance review, signed regulation/version, limited evidence link",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A23",
+      "title": "Health, backup, incidents, recovery and isolation",
+      "owner": "ops/security",
+      "gate": "G6",
+      "inputSummary": "dependency health, capacity, backup manifests, signed release/config",
+      "outputSummary": "mode, alert, restored verified state",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A24",
+      "title": "Release gates, regression and capability JIT activation",
+      "owner": "release/quality",
+      "gate": "G7/G8",
+      "inputSummary": "pinned artifacts/license/SBOM, test evidence, UAT, policy owner signoff",
+      "outputSummary": "release gate decision, capability toggle",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    },
+    {
+      "id": "A25",
+      "title": "Model serving, Clefio, priority and fallback",
+      "owner": "inference",
+      "gate": "G4",
+      "inputSummary": "model/runtime digest, request class, estimated KV/context, policy and queue",
+      "outputSummary": "queued response or explicit failure/fallback",
+      "stepCount": 1,
+      "implementationStatus": "NOT_STARTED"
+    }
+  ],
+  "value_objects": [
+    {
+      "name": "Money",
+      "type": "string[int64 minor units]",
+      "invariants": [
+        "no float",
+        "same currency for a line/total",
+        "no implicit currency mixing"
+      ]
+    },
+    {
+      "name": "Quantity",
+      "type": "integer or decimal only if UOM permits",
+      "invariants": [
+        "> 0 for order lines",
+        "0 allowed only for explicit remove/cancel actions",
+        "source UOM is preserved"
+      ]
+    },
+    {
+      "name": "Uom",
+      "type": "versioned dictionary reference",
+      "invariants": [
+        "conversion factor > 0",
+        "effective_at and version required"
+      ]
+    },
+    {
+      "name": "SkuRef",
+      "type": "native GUID + optional aliases",
+      "invariants": [
+        "same OEM/title alone never merges SKU identities"
+      ]
+    },
+    {
+      "name": "Quote",
+      "type": "aggregate",
+      "invariants": [
+        "accepted offer immutable; change creates new revision",
+        "quote hash includes inputs, prices, tax, rounding, policy version"
+      ]
+    },
+    {
+      "name": "IdempotencyKey",
+      "type": "scoped string",
+      "invariants": [
+        "same scope+key+request hash returns stored result; different hash conflicts"
+      ]
+    },
+    {
+      "name": "AuthorizationEpoch",
+      "type": "integer, monotonic per grant",
+      "invariants": [
+        "revocation increases epoch",
+        "stale epoch denied"
+      ]
+    },
+    {
+      "name": "ResourceVersion",
+      "type": "integer, optimistic concurrency",
+      "invariants": [
+        "mutating command must present current version; stale version rejected"
+      ]
+    },
+    {
+      "name": "Approval",
+      "type": "aggregate",
+      "invariants": [
+        "consumed atomically at most once",
+        "rollback returns to AVAILABLE"
+      ]
+    },
+    {
+      "name": "OutboxEvent",
+      "type": "durable event",
+      "invariants": [
+        "written in same local transaction as aggregate change",
+        "leased claim has owner/fencing"
+      ]
+    },
+    {
+      "name": "InboxMarker",
+      "type": "consumer+message_id unique",
+      "invariants": [
+        "local business effect executes at most once per marker"
+      ]
+    }
+  ],
+  "invariants": [
+    "INV-01: no two concurrent buyers may reserve the same last unit",
+    "INV-02: two concurrent credit orders cannot exceed the approved credit limit",
+    "INV-03: stale authorization epoch rejects the mutating command",
+    "INV-04: unknown external result is not success or failure; retry is idempotent under the same key",
+    "INV-05: refused/replayed orders create no extra charge, stock reservation or outbox event",
+    "INV-06: approval and its intent/outbox are atomic; rollback releases approval",
+    "INV-07: revoked grant is denied even with otherwise fresh session",
+    "INV-08: every mutating command has explicit actor, permission, resource version and idempotency scope"
+  ],
+  "error_envelope": {
+    "required": [
+      "code",
+      "messageKey",
+      "correlationId",
+      "details?"
+    ],
+    "forbidden": [
+      "stack trace",
+      "personal data",
+      "secret values"
+    ],
+    "unknownCodePolicy": "deny action and alert operationally"
+  },
+  "status_of_untouched_domains": "The 25 algorithms and 53 aggregates remain design contracts until implemented; D0.2 adds structured business rules on top and does not claim runtime pass."
+}

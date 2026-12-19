@@ -1,0 +1,837 @@
+{
+  "schema": "auterra.business-rules/1.0",
+  "version": "4.4.0-draft",
+  "status": "D0.2 initial catalog; policy-dependent rules remain PROPOSED until signed; DISABLED rules are not active",
+  "normativity": "NORMATIVE_V4_3_2_DERIVED rules summarize existing signed design; PROPOSED_PENDING_POLICY_SIGNATURE activates only after SIGNED values in Policy_Values; unlisted behavior is denied for new risky actions and stays governed by v4.3.2 algorithms.",
+  "ruleCount": 26,
+  "statusCounts": {
+    "PROPOSED_PENDING_POLICY_SIGNATURE": 13,
+    "NORMATIVE_V4_3_2_DERIVED": 12,
+    "DISABLED_UNVERIFIED_PENDING_POLICY": 1
+  },
+  "rules": [
+    {
+      "id": "BR-PRICE-001",
+      "title": "Детерминированный выбор цены",
+      "domain": "price",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "policies": [
+        "POL01"
+      ],
+      "algorithms": [
+        "A04"
+      ],
+      "owner": "catalog/Sales",
+      "priorityClass": "P1",
+      "input": [
+        "skuRef",
+        "customer",
+        "channel",
+        "quantity",
+        "uom",
+        "quoteDate",
+        "entitlements"
+      ],
+      "evaluation": "filter active eligible price rules; order by signed precedence; exactly one winning amount or deny",
+      "output": [
+        "quoteLine",
+        "priceAuthorityRef",
+        "reasonCode"
+      ],
+      "errors": [
+        "NO_BINDING_QUOTE",
+        "PRICE_CONFLICT",
+        "UNSUPPORTED_CURRENCY"
+      ],
+      "forbidden": [
+        "choose cheapest/any on tie without signed rule",
+        "use purchase price as selling candidate"
+      ]
+    },
+    {
+      "id": "BR-PRICE-002",
+      "title": "Промо и скидки не суммируются неявно",
+      "domain": "price",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "policies": [
+        "POL01"
+      ],
+      "algorithms": [
+        "A04"
+      ],
+      "owner": "catalog/Sales",
+      "input": [
+        "eligiblePromotions",
+        "compatibilityGroup"
+      ],
+      "evaluation": "apply only explicitly compatible set; at most one best-price rule from a mutually exclusive set; tie => deny",
+      "output": [
+        "appliedPromotionIds"
+      ],
+      "errors": [
+        "PRICE_CONFLICT",
+        "PROMO_NOT_COMPATIBLE"
+      ],
+      "forbidden": [
+        "stack all discounts",
+        "silently pick first"
+      ]
+    },
+    {
+      "id": "BR-PRICE-003",
+      "title": "Деньги, налог и округление",
+      "domain": "price",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "policies": [
+        "POL01"
+      ],
+      "algorithms": [
+        "A04"
+      ],
+      "owner": "catalog/Sales + account",
+      "input": [
+        "unitPriceMinor",
+        "quantity",
+        "vatRate",
+        "uomFactor"
+      ],
+      "evaluation": "calculate line amounts from source UOM; convert minor units; round each line HALF_UP to 0.01; total equals sum of rounded lines; store currency+taxRateVersion",
+      "output": [
+        "lineNetMinor",
+        "lineVatMinor",
+        "lineTotalMinor",
+        "roundingPolicyVersion"
+      ],
+      "errors": [
+        "INVALID_CURRENCY",
+        "INVALID_TAX_RATE"
+      ],
+      "forbidden": [
+        "binary float",
+        "round grand total after summing unrounded lines"
+      ]
+    },
+    {
+      "id": "BR-PRICE-004",
+      "title": "Порог ручной скидки",
+      "domain": "price",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "policies": [
+        "POL01",
+        "POL04"
+      ],
+      "algorithms": [
+        "A04"
+      ],
+      "owner": "sales manager / CEO delegate",
+      "input": [
+        "basePriceMinor",
+        "discountPercent",
+        "actor"
+      ],
+      "evaluation": "<=10% manager approval; >10% second independent approval; discount resulting below cost requires explicit finance approval",
+      "output": [
+        "approvalRequirement"
+      ],
+      "errors": [
+        "DISCOUNT_APPROVAL_REQUIRED",
+        "DISCOUNT_BELOW_COST"
+      ],
+      "forbidden": [
+        "operator sets arbitrary price",
+        "approve own >10% discount"
+      ]
+    },
+    {
+      "id": "BR-PRICE-005",
+      "title": "Неполная или неоднозначная цена",
+      "domain": "price",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "policies": [
+        "POL01"
+      ],
+      "algorithms": [
+        "A04"
+      ],
+      "owner": "catalog/Sales",
+      "input": [
+        "nativeSku",
+        "priceCandidates"
+      ],
+      "evaluation": "missing native price/ambiguous alias/unsupported tax/currency/stale rate/missing precedence => NO_BINDING_QUOTE, document discrepancy not auto-correct",
+      "output": [
+        "deny"
+      ],
+      "errors": [
+        "NO_BINDING_QUOTE",
+        "AMBIGUOUS_SKU",
+        "STALE_RATE"
+      ],
+      "forbidden": [
+        "invent price",
+        "merge SKU by title only"
+      ]
+    },
+    {
+      "id": "BR-RES-001",
+      "title": "Базовый TTL резерва",
+      "domain": "reservation",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "policies": [
+        "POL02"
+      ],
+      "algorithms": [
+        "A05"
+      ],
+      "owner": "sales/inventory",
+      "input": [
+        "channel",
+        "acceptedQuote",
+        "paymentState"
+      ],
+      "evaluation": "web unpaid expiration = acceptedQuoteAt + 30 minutes; only confirmed native hold gets expires_at; B2B/marketplace use their signed parameters",
+      "output": [
+        "expiresAt"
+      ],
+      "errors": [
+        "RESERVATION_TTL_NOT_CONFIGURED"
+      ],
+      "forbidden": [
+        "expire before native confirmation",
+        "apply retail 30 min to B2B without signed rule"
+      ]
+    },
+    {
+      "id": "BR-RES-002",
+      "title": "Продление резерва",
+      "domain": "reservation",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "policies": [
+        "POL02"
+      ],
+      "algorithms": [
+        "A05"
+      ],
+      "owner": "sales/inventory",
+      "input": [
+        "reservationState",
+        "expiresAt",
+        "now",
+        "paymentUnknown",
+        "extensionsUsed"
+      ],
+      "evaluation": "allowed only before expiry, once, +15 min, when no UNKNOWN/in-flight payment and order not cancelled",
+      "output": [
+        "newExpiresAt"
+      ],
+      "errors": [
+        "EXTENSION_NOT_ALLOWED"
+      ],
+      "forbidden": [
+        "extend expired or paid-protected hold",
+        "second extension"
+      ]
+    },
+    {
+      "id": "BR-RES-003",
+      "title": "Истечение и гонка с платежом",
+      "domain": "reservation",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "policies": [
+        "POL02"
+      ],
+      "algorithms": [
+        "A05"
+      ],
+      "owner": "sales/inventory",
+      "input": [
+        "reservation",
+        "paymentAxis",
+        "nativeReleaseStatus"
+      ],
+      "evaluation": "on expiry lock order then re-read payment/provider/native operation; confirmed or UNKNOWN payment => reconcile/hold, not EXPIRED; EXPIRED only after verified native release; verified late payment => freeze+reconcile; no resurrection of cancelled order",
+      "output": [
+        "EXPIRED|RELEASE_PENDING|RECONCILE"
+      ],
+      "errors": [
+        "PAYMENT_UNKNOWN",
+        "NATIVE_RELEASE_UNCONFIRMED"
+      ],
+      "forbidden": [
+        "release when payment UNKNOWN",
+        "reuse reservation after verified release without new hold"
+      ]
+    },
+    {
+      "id": "BR-RES-004",
+      "title": "Частичный резерв",
+      "domain": "reservation",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "policies": [
+        "POL02"
+      ],
+      "algorithms": [
+        "A05"
+      ],
+      "owner": "sales/inventory",
+      "input": [
+        "requestedQty",
+        "availableQty",
+        "customerAcceptance",
+        "priceRevision"
+      ],
+      "evaluation": "only if policy allows partial and customer explicitly accepts exact available quantity and new price within TTL; otherwise reject whole line",
+      "output": [
+        "acceptedQty",
+        "outstandingQty"
+      ],
+      "errors": [
+        "PARTIAL_NOT_ALLOWED",
+        "CUSTOMER_ACCEPTANCE_REQUIRED"
+      ],
+      "forbidden": [
+        "infer acceptance from silence"
+      ]
+    },
+    {
+      "id": "BR-PAY-001",
+      "title": "Кредитный лимит B2B",
+      "domain": "payment-credit",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "policies": [
+        "POL03"
+      ],
+      "algorithms": [
+        "A06"
+      ],
+      "owner": "finance",
+      "input": [
+        "account",
+        "creditLimitMinor",
+        "usedMinor",
+        "orderAmountMinor",
+        "overdue"
+      ],
+      "evaluation": "under row lock: new account limit=0 until approved; overdue account cannot add credit order; used+amount<=limit; concurrent orders serialized",
+      "output": [
+        "CREDIT_AUTHORIZED|REJECTED"
+      ],
+      "errors": [
+        "CREDIT_LIMIT_EXCEEDED",
+        "ACCOUNT_OVERDUE"
+      ],
+      "forbidden": [
+        "check-then-act without lock",
+        "auto increase limit"
+      ]
+    },
+    {
+      "id": "BR-PAY-002",
+      "title": "Аллокация платежа и возврат",
+      "domain": "payment-credit",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "policies": [
+        "POL03"
+      ],
+      "algorithms": [
+        "A06"
+      ],
+      "owner": "payments/finance",
+      "input": [
+        "verifiedCapture",
+        "confirmedReversals",
+        "obligations",
+        "pendingRefundHolds"
+      ],
+      "evaluation": "received_verified=sum confirmed captures - confirmed reversals; allocate by approved order; overpayment is unallocated credit/review not revenue; refund limited by original allocation minus returns/pending holds; never delete ledger",
+      "output": [
+        "allocations",
+        "refundOperation"
+      ],
+      "errors": [
+        "AMOUNT_MISMATCH",
+        "REFUND_EXCEEDS_AVAILABLE",
+        "UNRECONCILED_PAYMENT"
+      ],
+      "forbidden": [
+        "refund to arbitrary destination",
+        "recognize unallocated overpayment as revenue"
+      ]
+    },
+    {
+      "id": "BR-PAY-003",
+      "title": "Неизвестный платёжный результат",
+      "domain": "payment-credit",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "policies": [
+        "POL03"
+      ],
+      "algorithms": [
+        "A06",
+        "A02"
+      ],
+      "owner": "payments/finance",
+      "input": [
+        "providerEvent",
+        "idempotencyKey",
+        "authSignature"
+      ],
+      "evaluation": "verify signature, fetch authoritative status where available, dedup, keep UNKNOWN until confirmed; repeat same operation key; provider retry creates no duplicate charge",
+      "output": [
+        "paymentAxis status",
+        "reconcileCase"
+      ],
+      "errors": [
+        "SIGNATURE_INVALID",
+        "PROVIDER_STATUS_UNKNOWN"
+      ],
+      "forbidden": [
+        "treat timeout as paid or failed",
+        "new key on retry"
+      ]
+    },
+    {
+      "id": "BR-PAY-004",
+      "title": "COD и постоплата",
+      "domain": "payment-credit",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "policies": [
+        "POL03"
+      ],
+      "algorithms": [
+        "A06"
+      ],
+      "owner": "finance",
+      "input": [
+        "channel",
+        "settlementProof",
+        "nativePosting"
+      ],
+      "evaluation": "COD/pay-on-invoice only on approved terms; funds become verified only after settlement proof; native posting confirmation required separately",
+      "output": [
+        "paymentState"
+      ],
+      "errors": [
+        "COD_NOT_ALLOWED",
+        "SETTLEMENT_UNCONFIRMED"
+      ],
+      "forbidden": [
+        "fulfill COD merely on courier note"
+      ]
+    },
+    {
+      "id": "BR-AUTH-001",
+      "title": "Default deny и серверный AuthZ",
+      "domain": "authorization",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "policies": [
+        "POL04"
+      ],
+      "algorithms": [
+        "A01"
+      ],
+      "owner": "access",
+      "input": [
+        "verifiedSession",
+        "principal",
+        "resource",
+        "action",
+        "epoch"
+      ],
+      "evaluation": "no grant => deny; server evaluates current grant, scope and field policy; UI snapshot not authority",
+      "output": [
+        "allow/deny"
+      ],
+      "errors": [
+        "ACCESS_DENIED",
+        "STALE_EPOCH"
+      ],
+      "forbidden": [
+        "trust role from client",
+        "allow if grant missing"
+      ]
+    },
+    {
+      "id": "BR-AUTH-002",
+      "title": "Высокорисковые действия и 4-eyes",
+      "domain": "authorization",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "policies": [
+        "POL04"
+      ],
+      "algorithms": [
+        "A01"
+      ],
+      "owner": "access",
+      "input": [
+        "action",
+        "amountMinor?",
+        "actionClass",
+        "initiator",
+        "approver"
+      ],
+      "evaluation": "refund over threshold, credit limit change, admin grant, bulk export, workflow/security change require step-up and independent second confirmation; initiator != approver",
+      "output": [
+        "approvalRequirement"
+      ],
+      "errors": [
+        "STEP_UP_REQUIRED",
+        "FOUR_EYES_REQUIRED",
+        "SELF_APPROVAL_FORBIDDEN"
+      ],
+      "forbidden": [
+        "self-approval",
+        "reuse expired step-up"
+      ]
+    },
+    {
+      "id": "BR-AUTH-003",
+      "title": "Отзыв и epoch fencing",
+      "domain": "authorization",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "policies": [
+        "POL04"
+      ],
+      "algorithms": [
+        "A01"
+      ],
+      "owner": "access",
+      "input": [
+        "grant",
+        "presentedEpoch"
+      ],
+      "evaluation": "revoke => revoked=true and epoch++; any command with epoch not equal current => deny",
+      "output": [
+        "ACCESS_DENIED"
+      ],
+      "errors": [
+        "REVOKED",
+        "STALE_EPOCH"
+      ],
+      "forbidden": [
+        "accept older cached access snapshot"
+      ]
+    },
+    {
+      "id": "BR-CORE-001",
+      "title": "Идемпотентность команд",
+      "domain": "core",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "policies": [
+        "POL14"
+      ],
+      "algorithms": [
+        "A02"
+      ],
+      "owner": "core",
+      "input": [
+        "scope",
+        "key",
+        "requestHash",
+        "action"
+      ],
+      "evaluation": "first request executes and stores canonical response; same key+hash returns same response without rerun; same key different hash => conflict; concurrent same key once",
+      "output": [
+        "response"
+      ],
+      "errors": [
+        "IDEMPOTENCY_CONFLICT",
+        "IDEMPOTENCY_IN_PROGRESS"
+      ],
+      "forbidden": [
+        "rerun action on replay",
+        "reuse key for different payload"
+      ]
+    },
+    {
+      "id": "BR-CORE-002",
+      "title": "Approval consume and rollback",
+      "domain": "core",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "policies": [
+        "POL04"
+      ],
+      "algorithms": [
+        "A01",
+        "A02"
+      ],
+      "owner": "approvals",
+      "input": [
+        "approvalId",
+        "actor",
+        "intent"
+      ],
+      "evaluation": "row-lock approval; must be AVAILABLE and exact intent hash matches; transition to CONSUMED in same transaction as intent/outbox; rollback restores",
+      "output": [
+        "consumed"
+      ],
+      "errors": [
+        "APPROVAL_UNAVAILABLE",
+        "APPROVAL_INTENT_MISMATCH"
+      ],
+      "forbidden": [
+        "consume outside transaction",
+        "reuse approval for changed payload"
+      ]
+    },
+    {
+      "id": "BR-CORE-003",
+      "title": "Transactional outbox/inbox",
+      "domain": "core",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "policies": [
+        "POL14"
+      ],
+      "algorithms": [
+        "A02"
+      ],
+      "owner": "core",
+      "input": [
+        "aggregateChange",
+        "event",
+        "workerClaim"
+      ],
+      "evaluation": "outbox insert shares local transaction; claims use lock skip locked and fencing; expired lease reclaimable; only claim owner ack; inbox unique consumer+message id makes one local effect",
+      "output": [
+        "delivery claim",
+        "inbox result"
+      ],
+      "errors": [
+        "CLAIM_NOT_OWNED",
+        "EVENT_ALREADY_PROCESSED"
+      ],
+      "forbidden": [
+        "send event before commit",
+        "claim business reads with skip locked"
+      ]
+    },
+    {
+      "id": "BR-INV-001",
+      "title": "Защита последней единицы и идемпотентный резерв",
+      "domain": "inventory",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "policies": [
+        "POL02",
+        "POL08"
+      ],
+      "algorithms": [
+        "A05",
+        "A08"
+      ],
+      "owner": "inventory",
+      "input": [
+        "sku",
+        "idempotencyKey",
+        "quantity"
+      ],
+      "evaluation": "lock stock row; replay same key returns existing reservation without second decrement; reject if on_hand<quantity; two buyers cannot both reserve last unit",
+      "output": [
+        "reservationId|null"
+      ],
+      "errors": [
+        "INSUFFICIENT_STOCK",
+        "UNKNOWN_SKU"
+      ],
+      "forbidden": [
+        "oversell by read-then-write without row lock"
+      ]
+    },
+    {
+      "id": "BR-ERP-001",
+      "title": "Неизвестный результат 1С и повтор операции",
+      "domain": "erp-integration",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "policies": [
+        "POL14"
+      ],
+      "algorithms": [
+        "A03"
+      ],
+      "owner": "erp",
+      "input": [
+        "nativeOperationKey",
+        "requestHash",
+        "response?"
+      ],
+      "evaluation": "external UNKNOWN never assumed success/failure; persist intent and same idempotency key; query authoritative native result/reconcile; native reserve is authoritative only in test/sandbox until G1-C signoff",
+      "output": [
+        "CONFIRMED|FAILED|UNKNOWN"
+      ],
+      "errors": [
+        "ERP_UNAVAILABLE",
+        "ERP_RESULT_UNKNOWN"
+      ],
+      "forbidden": [
+        "retry with new key",
+        "treat timeout as reservation confirmed"
+      ]
+    },
+    {
+      "id": "BR-AI-001",
+      "title": "AI default manual and high-risk approvals",
+      "domain": "ai-control",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "policies": [
+        "POL04",
+        "POL13",
+        "POL11"
+      ],
+      "algorithms": [
+        "A13",
+        "A25"
+      ],
+      "owner": "brain_control",
+      "input": [
+        "principal",
+        "action",
+        "riskClass",
+        "toolPermissions",
+        "budgets"
+      ],
+      "evaluation": "no implicit auto-execution; suggest-only by default; auto only signed allowlist low-risk; money/rights/delete/1C mutation/export always independent approval; external model/cloud/MCP disabled until signed",
+      "output": [
+        "run decision"
+      ],
+      "errors": [
+        "AI_AUTO_NOT_ALLOWED",
+        "AI_BUDGET_EXCEEDED",
+        "TOOL_NOT_ALLOWED"
+      ],
+      "forbidden": [
+        "LLM grants own tools",
+        "autonomous privileged mutation"
+      ]
+    },
+    {
+      "id": "BR-PRIV-001",
+      "title": "Минимизация и запрет неразрешённой обработки",
+      "domain": "privacy",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "policies": [
+        "POL11",
+        "POL12",
+        "POL16"
+      ],
+      "algorithms": [
+        "A20",
+        "A21"
+      ],
+      "owner": "security/legal",
+      "input": [
+        "dataClass",
+        "purpose",
+        "recipient",
+        "retentionClass"
+      ],
+      "evaluation": "collect/use only for approved purpose; field-level least privilege; marketing consent separate from service messages; AI processing of communications/biometrics/cross-border transfer disabled until legal signoff",
+      "output": [
+        "allow/deny",
+        "audit"
+      ],
+      "errors": [
+        "PURPOSE_NOT_APPROVED",
+        "DATA_CLASS_FORBIDDEN"
+      ],
+      "forbidden": [
+        "silent secondary use",
+        "export PII without audit"
+      ]
+    },
+    {
+      "id": "BR-GPS-001",
+      "title": "GPS fail-closed before devices",
+      "domain": "gis",
+      "status": "DISABLED_UNVERIFIED_PENDING_POLICY",
+      "policies": [
+        "POL07"
+      ],
+      "algorithms": [
+        "A19"
+      ],
+      "owner": "logistics/GIS",
+      "input": [
+        "device",
+        "vehicle",
+        "timestamp",
+        "accuracy"
+      ],
+      "evaluation": "until signed POL07 only read-only simulator; future: check device↔vehicle registry, server time, skew/accuracy/stale thresholds, geofence rules",
+      "output": [
+        "position accepted|rejected"
+      ],
+      "errors": [
+        "GPS_POLICY_DISABLED",
+        "DEVICE_NOT_ASSIGNED",
+        "STALE_POSITION"
+      ],
+      "forbidden": [
+        "enable live GPS by default"
+      ]
+    },
+    {
+      "id": "BR-REL-001",
+      "title": "Release и capability activation",
+      "domain": "release",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "policies": [
+        "POL17",
+        "POL14"
+      ],
+      "algorithms": [
+        "A24"
+      ],
+      "owner": "release/quality",
+      "input": [
+        "gate evidence",
+        "scope",
+        "capacity",
+        "rollback plan",
+        "feature flags"
+      ],
+      "evaluation": "prod release only after all applicable gates accepted; signed scope/capacity; no unresolved critical/high; backup/restore and rollback rehearsal; flags off by default",
+      "output": [
+        "release permit"
+      ],
+      "errors": [
+        "GATE_NOT_ACCEPTED",
+        "UNRESOLVED_HIGH_RISK",
+        "ROLLBACK_NOT_PROVEN"
+      ],
+      "forbidden": [
+        "auto-enable external capability on deploy"
+      ]
+    },
+    {
+      "id": "BR-OPS-001",
+      "title": "Backup, restore и деградация",
+      "domain": "operations",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "policies": [
+        "POL14",
+        "POL17"
+      ],
+      "algorithms": [
+        "A23"
+      ],
+      "owner": "ops/security",
+      "input": [
+        "backupManifest",
+        "restoreDrill",
+        "healthState"
+      ],
+      "evaluation": "restore is not accepted until independent restore verified; invalid backup => degraded/blocked writes per policy; external side effects not exactly once unless provider supports idempotency; reconciliation for UNKNOWN",
+      "output": [
+        "mode",
+        "alert"
+      ],
+      "errors": [
+        "BACKUP_UNVERIFIED",
+        "RECOVERY_REQUIRED"
+      ],
+      "forbidden": [
+        "claim restore success without test",
+        "delete source during recovery"
+      ]
+    }
+  ]
+}

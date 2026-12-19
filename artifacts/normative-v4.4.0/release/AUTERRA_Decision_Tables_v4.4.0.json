@@ -1,0 +1,330 @@
+{
+  "schema": "auterra.decision-tables/1.0",
+  "version": "4.4.0-draft",
+  "status": "D0.2 first core tables; remaining domains must be completed before D0 exit",
+  "tables": [
+    {
+      "id": "DT-PRICE-PRECEDENCE",
+      "policy": "POL01",
+      "owner": "catalog/Sales",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST_UNIQUE_ELIGIBLE_THEN_CONFLICT",
+      "inputs": [
+        {
+          "name": "candidateKind",
+          "type": "enum(contract,promo,priceList,base)"
+        },
+        {
+          "name": "eligible",
+          "type": "boolean"
+        },
+        {
+          "name": "samePriorityAmountCount",
+          "type": "integer"
+        },
+        {
+          "name": "currency",
+          "type": "char3"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "eligible && candidateKind=contract",
+          "result": "select this price if unique; equal priority different amount => NO_BINDING_QUOTE"
+        },
+        {
+          "priority": 2,
+          "when": "eligible && candidateKind=promo && compatible",
+          "result": "select according to signed promo precedence; no implicit stacking"
+        },
+        {
+          "priority": 3,
+          "when": "eligible && candidateKind=priceList",
+          "result": "select this price"
+        },
+        {
+          "priority": 4,
+          "when": "eligible && candidateKind=base",
+          "result": "select catalog price"
+        }
+      ],
+      "else": "NO_BINDING_QUOTE"
+    },
+    {
+      "id": "DT-PRICE-ROUNDING",
+      "policy": "POL01",
+      "owner": "catalog/Sales + account",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "UNIQUE",
+      "inputs": [
+        {
+          "name": "lineAmountUnroundedMinor",
+          "type": "decimal"
+        },
+        {
+          "name": "vatRate",
+          "type": "decimal"
+        },
+        {
+          "name": "roundingMode",
+          "type": "enum(HALF_UP)"
+        },
+        {
+          "name": "scale",
+          "type": "integer"
+        }
+      ],
+      "rows": [
+        {
+          "when": "always",
+          "result": "round line to 0.01 minor unit HALF_UP; total=sum(rounded line totals); store roundingPolicyVersion and VAT rate version"
+        }
+      ],
+      "else": "INVALID_TAX_RATE if rate unknown"
+    },
+    {
+      "id": "DT-PRICE-DISCOUNT-APPROVAL",
+      "policy": "POL01",
+      "owner": "sales + finance",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "discountPercent",
+          "type": "decimal(0..100)"
+        },
+        {
+          "name": "belowCost",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "belowCost",
+          "result": "FINANCE_APPROVAL_REQUIRED"
+        },
+        {
+          "priority": 2,
+          "when": "discountPercent > 10",
+          "result": "SECOND_APPROVAL_REQUIRED"
+        },
+        {
+          "priority": 3,
+          "when": "discountPercent > 0 && <= 10",
+          "result": "MANAGER_APPROVAL"
+        },
+        {
+          "priority": 4,
+          "when": "discountPercent = 0",
+          "result": "NO_APPROVAL"
+        }
+      ],
+      "else": "REJECT_INVALID_DISCOUNT"
+    },
+    {
+      "id": "DT-RES-TTL",
+      "policy": "POL02",
+      "owner": "sales/inventory",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "channel",
+          "type": "enum(web,b2b,marketplace)"
+        },
+        {
+          "name": "acceptedQuoteAt",
+          "type": "utcInstant"
+        },
+        {
+          "name": "now",
+          "type": "utcInstant"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "channel=web",
+          "result": "expiresAt=acceptedQuoteAt+30min; require confirmed native hold before setting"
+        },
+        {
+          "priority": 2,
+          "when": "channel=b2b",
+          "result": "TTL from signed operator policy; no silent default"
+        },
+        {
+          "priority": 3,
+          "when": "channel=marketplace",
+          "result": "TTL from provider contract only when verified"
+        }
+      ],
+      "else": "RESERVATION_TTL_NOT_CONFIGURED"
+    },
+    {
+      "id": "DT-RES-EXPIRY-RACE",
+      "policy": "POL02",
+      "owner": "sales/inventory",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "paymentState",
+          "type": "enum(NONE,CONFIRMED,PARTIAL,UNKNOWN)"
+        },
+        {
+          "name": "extensionPending",
+          "type": "boolean"
+        },
+        {
+          "name": "nativeReleaseVerified",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "paymentState in (CONFIRMED,PARTIAL,UNKNOWN) || extensionPending",
+          "result": "HOLD/RECONCILE; do not EXPIRED"
+        },
+        {
+          "priority": 2,
+          "when": "paymentState=NONE && !extensionPending && !nativeReleaseVerified",
+          "result": "RELEASE_PENDING; call native release with same correlation"
+        },
+        {
+          "priority": 3,
+          "when": "paymentState=NONE && nativeReleaseVerified",
+          "result": "EXPIRED"
+        }
+      ],
+      "else": "UNKNOWN -> reconcile, never assume success"
+    },
+    {
+      "id": "DT-PAY-CREDIT",
+      "policy": "POL03",
+      "owner": "finance",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "accountStatus",
+          "type": "enum(NEW,ACTIVE,OVERDUE,BLOCKED)"
+        },
+        {
+          "name": "creditLimitMinor",
+          "type": "int64"
+        },
+        {
+          "name": "usedMinor",
+          "type": "int64"
+        },
+        {
+          "name": "orderAmountMinor",
+          "type": "int64"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "accountStatus in (NEW,OVERDUE,BLOCKED)",
+          "result": "REJECT_CREDIT (limit 0 until approved/overdue cleared)"
+        },
+        {
+          "priority": 2,
+          "when": "usedMinor+orderAmountMinor > creditLimitMinor",
+          "result": "REJECT_CREDIT_LIMIT_EXCEEDED"
+        },
+        {
+          "priority": 3,
+          "when": "accountStatus=ACTIVE && used+amount <= limit",
+          "result": "CREDIT_AUTHORIZED under account row lock"
+        }
+      ],
+      "else": "REJECT"
+    },
+    {
+      "id": "DT-AUTH-HIGH-RISK",
+      "policy": "POL04",
+      "owner": "access",
+      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "actionClass",
+          "type": "enum(REFUND_OVER_THRESHOLD,CREDIT_LIMIT_CHANGE,ADMIN_GRANT,BULK_EXPORT,WORKFLOW_OR_SECURITY_CHANGE,NORMAL)"
+        },
+        {
+          "name": "initiator",
+          "type": "principal"
+        },
+        {
+          "name": "approver",
+          "type": "principal"
+        },
+        {
+          "name": "stepUpFresh",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "actionClass in high-risk list",
+          "result": "require fresh step-up AND independent approver != initiator"
+        },
+        {
+          "priority": 2,
+          "when": "actionClass=NORMAL",
+          "result": "normal server-side AuthZ + epoch check"
+        }
+      ],
+      "else": "DENY default"
+    },
+    {
+      "id": "DT-IDEMPOTENCY",
+      "policy": "POL14",
+      "owner": "core",
+      "status": "NORMATIVE_V4_3_2_DERIVED",
+      "hitPolicy": "FIRST",
+      "inputs": [
+        {
+          "name": "existingKey",
+          "type": "boolean"
+        },
+        {
+          "name": "requestHashMatch",
+          "type": "boolean"
+        },
+        {
+          "name": "storedResponsePresent",
+          "type": "boolean"
+        }
+      ],
+      "rows": [
+        {
+          "priority": 1,
+          "when": "!existingKey",
+          "result": "execute once, store canonical response, return response"
+        },
+        {
+          "priority": 2,
+          "when": "existingKey && !requestHashMatch",
+          "result": "IDEMPOTENCY_CONFLICT (409)"
+        },
+        {
+          "priority": 3,
+          "when": "existingKey && requestHashMatch && storedResponsePresent",
+          "result": "return stored response, do not rerun action"
+        },
+        {
+          "priority": 4,
+          "when": "existingKey && requestHashMatch && !storedResponsePresent",
+          "result": "wait/retry; if still in progress IDEMPOTENCY_IN_PROGRESS"
+        }
+      ],
+      "else": "DENY"
+    }
+  ]
+}
