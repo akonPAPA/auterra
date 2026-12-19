@@ -31,10 +31,11 @@ class CoreInvariantsIntegrationTest {
     @Autowired OutboxService outbox;
     @Autowired InboxService inbox;
     @Autowired IdempotencyService idempotency;
+    @Autowired InventoryService inventory;
 
     @BeforeEach
     void clean() {
-        jdbc.execute("truncate table synthetic_erp_reservation, core_inbox, core_outbox, core_order, core_credit_account, core_approval, core_idempotency");
+        jdbc.execute("truncate table synthetic_erp_reservation, core_inbox, core_outbox, core_order, core_credit_account, core_approval, core_idempotency, core_stock_reservation, core_stock_item");
     }
 
     private UUID newApproval() {
@@ -210,5 +211,34 @@ class CoreInvariantsIntegrationTest {
         assertEquals(a, b);
         assertEquals(1, calls.get());
         assertEquals(1, jdbc.queryForObject("select count(*) from core_idempotency", Integer.class));
+    }
+
+    @Test
+    void twoConcurrentBuyersCannotReserveSameLastUnit() throws Exception {
+        String sku = "SKU-" + UUID.randomUUID();
+        jdbc.update("insert into core_stock_item (sku, on_hand) values (?, 1)", sku);
+        CyclicBarrier barrier = new CyclicBarrier(2);
+        Callable<UUID> buyer = () -> { barrier.await(); return inventory.reserve(sku, "buy-" + UUID.randomUUID(), 1); };
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        UUID a; UUID b;
+        try {
+            Future<UUID> fa = pool.submit(buyer); Future<UUID> fb = pool.submit(buyer);
+            a = fa.get(); b = fb.get();
+        } finally { pool.shutdownNow(); }
+        assertTrue((a == null) ^ (b == null), "exactly one buyer gets the last unit");
+        assertEquals(0, jdbc.queryForObject("select on_hand from core_stock_item where sku = ?", Integer.class, sku));
+        assertEquals(1, jdbc.queryForObject("select count(*) from core_stock_reservation where sku = ?", Integer.class, sku));
+    }
+
+    @Test
+    void stockReservationReplayDoesNotDecrementTwice() {
+        String sku = "SKU-" + UUID.randomUUID();
+        jdbc.update("insert into core_stock_item (sku, on_hand) values (?, 2)", sku);
+        String key = "stock-" + UUID.randomUUID();
+        UUID first = inventory.reserve(sku, key, 1);
+        UUID replay = inventory.reserve(sku, key, 1);
+        assertEquals(first, replay);
+        assertEquals(1, jdbc.queryForObject("select on_hand from core_stock_item where sku = ?", Integer.class, sku));
+        assertEquals(1, jdbc.queryForObject("select count(*) from core_stock_reservation where sku = ?", Integer.class, sku));
     }
 }

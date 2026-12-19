@@ -48,6 +48,19 @@ CREATE TABLE IF NOT EXISTS core_idempotency (
     PRIMARY KEY (scope, idem_key)
 );
 
+CREATE TABLE IF NOT EXISTS core_stock_item (
+    sku varchar(64) PRIMARY KEY,
+    on_hand integer NOT NULL CHECK (on_hand >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS core_stock_reservation (
+    id uuid PRIMARY KEY,
+    sku varchar(64) NOT NULL REFERENCES core_stock_item(sku),
+    idempotency_key varchar(128) NOT NULL UNIQUE,
+    quantity integer NOT NULL CHECK (quantity > 0),
+    status varchar(16) NOT NULL CHECK (status IN ('ACTIVE', 'RELEASED'))
+);
+
 -- Synthetic ERP authority used only for G2-A contract tests. Never connected to real 1C.
 CREATE TABLE IF NOT EXISTS synthetic_erp_reservation (
     id uuid PRIMARY KEY,

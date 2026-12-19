@@ -22,6 +22,9 @@ Implemented and tested against a real PostgreSQL 18.4 database:
   local effect; the effect and the inbox marker share a transaction.
 - `IdempotencyService.execute` — scope-isolated `(scope, key)` with request-hash conflict detection;
   replay returns the canonical stored JSON response, concurrent same-key action runs once.
+- `InventoryService.reserve` — local stock row lock; two concurrent buyers cannot reserve the same
+  last unit; replay with the same key returns the same reservation without a second decrement.
+  This is a local G2-A invariant, not a live 1C stock authority.
 
 ## Run integration tests
 
@@ -35,5 +38,5 @@ $env:AUTERRA_TEST_DB_PASSWORD='<local-lab-password>'
 mvn -q test
 ```
 
-Verified on 19.12.2026: **12 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
+Verified on 19.12.2026: **14 tests, 0 failures, 0 errors** (Spring Boot 3.5.15, PostgreSQL 18.4).
 Evidence: [surefire report](../../artifacts/g2a/core-foundation/).
