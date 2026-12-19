@@ -123,12 +123,30 @@
       ]
     },
     "G2": {
-      "status": "NOT_STARTED",
-      "note": "Business Core/IAM/PostgreSQL transactional engine not implemented"
+      "status": "IN_PROGRESS_PARTIAL_FOUNDATION_ONLY",
+      "evidence": "apps/core Spring Boot 3.5.15/Java21/PostgreSQL 18.4; 14/14 integration tests PASS; artifacts/g2a/core-foundation",
+      "completedSlices": [
+        "atomic approval consume and rollback",
+        "row-locked credit limit",
+        "idempotent order plus outbox",
+        "SKIP LOCKED outbox claims and fencing",
+        "inbox deduplication",
+        "scope-isolated idempotency with request-hash conflict",
+        "synthetic ERP idempotent reservation",
+        "last-stock-unit row lock"
+      ],
+      "notDone": [
+        "Core IAM/OIDC/MFA",
+        "ArchUnit/module boundaries",
+        "full CRM/order/reservation domain",
+        "live 1C transactional ERP adapter",
+        "complete schema/migration downgrade strategy",
+        "full G2 exit evidence and independent acceptance"
+      ]
     },
     "G3": {
       "status": "PARTIAL_PRE_GATE",
-      "note": "first local Medusa/storefront commerce release exists; production ERP/payment/refund requirements not met"
+      "note": "first local Medusa/storefront commerce release plus concurrent local account/Keycloak work; production ERP/payment/refund requirements not met"
     },
     "G4": {
       "status": "NOT_ACCEPTED"
@@ -151,5 +169,12 @@
     "Full updated backlog, scenarios, API contracts, state machines, test vectors and validation for v4.3.1",
     "Exact original n8n lockfile from ChatGPT sandbox (lost with session); replacement is a newly built verified candidate",
     "G2–G8 implementation and acceptance"
-  ]
+  ],
+  "updatedAt": "2026-12-19T11:39:35.296Z",
+  "git": {
+    "branch": "goal/auterra-g1-b37-closure",
+    "pullRequest": "https://github.com/akonPAPA/auterra/pull/2",
+    "latestCommit": "c3835df",
+    "note": "additional concurrent agent changes exist in working tree and were not included in owned-path commits"
+  }
 }
