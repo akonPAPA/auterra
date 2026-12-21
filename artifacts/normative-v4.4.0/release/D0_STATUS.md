@@ -1,5 +1,7 @@
 # D0 status
 
+**Additional remediation (round 17):** **AUD-H-05 partially addressed** — `tools/validate-d0.cjs` D0-API-01 now independently reads the OpenAPI file and recomputes ops=201, bearerAuth scheme, per-op security arrays, common error responses, query styles and zero prose/placeholders instead of trusting only generator self-report; D0-DATA-01 recomputes RLS 63/63, tables63/columns504. AUD-H-05 remains OPEN pending re-audit; D0-FSM guard metadata remains structurally self-attested. Audit verdict still FINDINGS_OPEN.
+
 **Additional remediation (round 16):** **AUD-M-07 fixed** — machine-readable `AUTERRA_Risk_Matrix_v4.4.0.json` defines A0–A3, non-waivable A2/A3 approvals/step-up/4-eyes and binding to RACAC acceptance; linked from Launch Profile. **AUD-M-05 partially** — trace status aligned to `D0_7_STRUCTURAL_TRACE_COMPLETE_SEMANTIC_LINKS_PARTIAL`, note discloses narrow semantic coverage. **AUD-M-06 partially** — oracle script now loads actual Decision Tables and verifies all 26 ruleRefs exist with approved/normative status; still 9/21 tables and reference JS evaluators are not product tests. Audit remains OPEN pending re-audit.
 
 Обновлено: 2026-12-21 после решения пользователя `ADAPTIVE_SAFE_AUTONOMY — APPROVE_WITH_CHANGES`.

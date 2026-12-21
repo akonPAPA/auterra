@@ -46,9 +46,21 @@ const transitionPayloads = events.events.filter(e => e.payloadSchema && e.payloa
 const completePayloads = events.events.filter(e => e.schemaStatus === 'TYPED_V1_COMPLETE').length;
 add('D0-EVENT-01', 'Все типы событий имеют полную типизированную domain payload-схему', completePayloads === events.eventCount, { eventCount: events.eventCount, transitionLevelSchemas: transitionPayloads, completeTypedPayloadSchemas: completePayloads, status: events.payloadSchemaStatus, pending: events.events.filter(e => e.schemaStatus !== 'TYPED_V1_COMPLETE').length }, true);
 add('D0-ERROR-01', 'Все коды ошибок из правил присутствуют в каталоге', rules.rules.every(r => r.errors.every(e => errors.errors.some(x => x.code === e))), { errorCount: errors.errors.length }, true);
-add('D0-DATA-01', 'Reference DDL покрывает все домены и прошёл проверку на пустой PostgreSQL', data.validation && data.validation.exitCode === 0 && data.validation.coverageComplete === true, { status: data.status, tables: data.tables.length, validation: data.validation }, true);
-if (!exists('AUTERRA_API_Contracts_v4.4.0.json')) add('D0-API-01', 'OpenAPI/JSON Schema контракты v4.4.0 выпущены и валидированы', false, { file: 'AUTERRA_API_Contracts_v4.4.0.json', state: 'MISSING' }, true);
-else { const api = read('AUTERRA_API_Contracts_v4.4.0.json'); add('D0-API-01', 'OpenAPI/JSON Schema контракты v4.4.0 выпущены и валидированы', api.validation && api.validation.valid === true, { operations: api.operationsCount, validation: api.validation }, true); }
+const dataOk = data.validation && data.validation.exitCode === 0 && data.validation.coverageComplete === true && data.validation.rlsPolicies === 63 && data.validation.rlsForceEnabledTables === 63 && data.validation.tenantTablesWithoutRls === 0 && data.validation.typedColumnDictionary?.columnCount === 504 && data.tables.length === 63;
+add('D0-DATA-01', 'Reference DDL покрывает все домены, 63/63 RLS подтверждены, словарь 504 колонки', dataOk, { status: data.status, tables: data.tables.length, validation: data.validation }, true);
+if (!exists('AUTERRA_API_Contracts_v4.4.0.json')) add('D0-API-01', 'OpenAPI/JSON Schema контракты v4.4.0 выпущены и независимо пересчитаны', false, { file: 'AUTERRA_API_Contracts_v4.4.0.json', state: 'MISSING' }, true);
+else {
+  const api = read('AUTERRA_API_Contracts_v4.4.0.json');
+  const oasFile = path.join(rel, 'contracts', 'openapi', 'openapi_v4.4.0.json');
+  const oas = fs.existsSync(oasFile) ? JSON.parse(fs.readFileSync(oasFile, 'utf8')) : null;
+  const ops = oas ? Object.values(oas.paths).flatMap(item => Object.values(item)) : [];
+  const secureCount = ops.filter(op => Array.isArray(op.security)).length;
+  const errorResponsesCount = ops.filter(op => ['400','401','403','404','409','422','503'].every(code => op.responses && op.responses[code])).length;
+  const queryParams = ops.flatMap(op => op.parameters || []).filter(p => p.in === 'query');
+  const styledQuery = queryParams.filter(p => p.style).length;
+  const independentOk = !!oas && ops.length === 201 && oas.components?.securitySchemes?.bearerAuth?.type === 'http' && secureCount === 201 && errorResponsesCount === 201 && styledQuery === queryParams.length && api.validation?.valid === true && api.validation?.proseUnresolvedOperations === 0 && api.validation?.operationsWithDtoPlaceholders === 0;
+  add('D0-API-01', 'OpenAPI/JSON Schema 201 ops и независимо пересчитанные security/error/query проверки', independentOk, { operations: ops.length, security: oas?.components?.securitySchemes?.bearerAuth, opsWithSecurityArray: secureCount, opsWithCommonErrorResponses: errorResponsesCount, queryStyled: `${styledQuery}/${queryParams.length}`, validation: api.validation }, true);
+}
 if (!exists('AUTERRA_Acceptance_Spec_v4.4.0.json')) add('D0-ACC-01', 'Acceptance spec и reference-оракулы выпущены', false, { state: 'MISSING' }, true);
 else { const a = read('AUTERRA_Acceptance_Spec_v4.4.0.json'); add('D0-ACC-01', 'Acceptance spec и reference-оракулы выпущены', a.status === 'D0_ACCEPTANCE_READY', { cases: a.cases ? a.cases.length : null, status: a.status }, true); }
 if (!exists('AUTERRA_Traceability_v4.4.0.json')) add('D0-TRACE-01', 'Трассировка построена и не имеет blocking-разрывов', false, { state: 'MISSING' }, true);
