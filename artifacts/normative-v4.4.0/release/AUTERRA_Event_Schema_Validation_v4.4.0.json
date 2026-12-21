@@ -1,0 +1,10 @@
+{
+  "schema": "auterra.event-schema-validation/1.0",
+  "version": "4.4.0",
+  "compiledBy": "ajv/dist/2020",
+  "transitionContractsCompiled": 240,
+  "eventCount": 240,
+  "errors": 0,
+  "status": "TRANSITION_CONTRACT_V1_ONLY_DOMAIN_FIELDS_PENDING",
+  "note": "Schemas type the transition fields action/fromState/toState and optional reason; event-specific domain payload fields are not yet complete."
+}
