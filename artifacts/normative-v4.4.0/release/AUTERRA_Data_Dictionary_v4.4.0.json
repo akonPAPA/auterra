@@ -2,10 +2,10 @@
   "schema": "auterra.data-dictionary/1.0",
   "version": "4.4.0",
   "status": "D0_4_TYPED_COLUMNS_EXTRACTED_FROM_VALIDATED_DDL",
-  "source": "PostgreSQL 18.4 information_schema.columns on auterra_d0_schema_test after clean apply 0001-0005",
+  "source": "PostgreSQL 18.4 information_schema.columns on auterra_d0_schema_test after clean apply 0001-0006",
   "tableCount": 63,
-  "columnCount": 490,
-  "note": "Typed physical column dictionary for 63 reference tables. 33 aggregate roots use common typed columns plus attributes jsonb; attribute schemas are governed by business contracts.",
+  "columnCount": 504,
+  "note": "Typed physical dictionary for 63 tables / 504 columns. All 63 tenant tables have FORCE RLS. 33 aggregate-root tables keep domain attributes in jsonb; attribute schemas still AUD-M-04.",
   "columns": [
     {
       "schema": "access",
@@ -107,6 +107,19 @@
       "udt": "timestamptz",
       "nullable": false,
       "default": "now()",
+      "maxLength": null,
+      "precision": null,
+      "scale": null
+    },
+    {
+      "schema": "access",
+      "table": "business_grant",
+      "column": "tenant_id",
+      "ordinal": 9,
+      "dataType": "uuid",
+      "udt": "uuid",
+      "nullable": false,
+      "default": null,
       "maxLength": null,
       "precision": null,
       "scale": null
@@ -567,6 +580,19 @@
       "scale": null
     },
     {
+      "schema": "approvals",
+      "table": "approval",
+      "column": "tenant_id",
+      "ordinal": 8,
+      "dataType": "uuid",
+      "udt": "uuid",
+      "nullable": false,
+      "default": null,
+      "maxLength": null,
+      "precision": null,
+      "scale": null
+    },
+    {
       "schema": "audit",
       "table": "audit_log",
       "column": "id",
@@ -706,6 +732,19 @@
       "nullable": false,
       "default": null,
       "maxLength": 64,
+      "precision": null,
+      "scale": null
+    },
+    {
+      "schema": "audit",
+      "table": "audit_log",
+      "column": "tenant_id",
+      "ordinal": 12,
+      "dataType": "uuid",
+      "udt": "uuid",
+      "nullable": false,
+      "default": null,
+      "maxLength": null,
       "precision": null,
       "scale": null
     },
@@ -1270,6 +1309,19 @@
     },
     {
       "schema": "catalog",
+      "table": "price_rule",
+      "column": "tenant_id",
+      "ordinal": 13,
+      "dataType": "uuid",
+      "udt": "uuid",
+      "nullable": false,
+      "default": null,
+      "maxLength": null,
+      "precision": null,
+      "scale": null
+    },
+    {
+      "schema": "catalog",
       "table": "product_media",
       "column": "id",
       "ordinal": 1,
@@ -1620,6 +1672,19 @@
       "scale": null
     },
     {
+      "schema": "catalog",
+      "table": "quote_line",
+      "column": "tenant_id",
+      "ordinal": 10,
+      "dataType": "uuid",
+      "udt": "uuid",
+      "nullable": false,
+      "default": null,
+      "maxLength": null,
+      "precision": null,
+      "scale": null
+    },
+    {
       "schema": "comms",
       "table": "audio_review",
       "column": "id",
@@ -1894,6 +1959,19 @@
     },
     {
       "schema": "core",
+      "table": "command_idempotency",
+      "column": "tenant_id",
+      "ordinal": 6,
+      "dataType": "uuid",
+      "udt": "uuid",
+      "nullable": false,
+      "default": null,
+      "maxLength": null,
+      "precision": null,
+      "scale": null
+    },
+    {
+      "schema": "core",
       "table": "inbox",
       "column": "consumer",
       "ordinal": 1,
@@ -1941,6 +2019,19 @@
       "nullable": true,
       "default": null,
       "maxLength": 64,
+      "precision": null,
+      "scale": null
+    },
+    {
+      "schema": "core",
+      "table": "inbox",
+      "column": "tenant_id",
+      "ordinal": 5,
+      "dataType": "uuid",
+      "udt": "uuid",
+      "nullable": false,
+      "default": null,
+      "maxLength": null,
       "precision": null,
       "scale": null
     },
@@ -2135,6 +2226,19 @@
       "udt": "timestamptz",
       "nullable": false,
       "default": "now()",
+      "maxLength": null,
+      "precision": null,
+      "scale": null
+    },
+    {
+      "schema": "core",
+      "table": "outbox",
+      "column": "tenant_id",
+      "ordinal": 16,
+      "dataType": "uuid",
+      "udt": "uuid",
+      "nullable": false,
+      "default": null,
       "maxLength": null,
       "precision": null,
       "scale": null
@@ -3492,6 +3596,19 @@
       "scale": null
     },
     {
+      "schema": "integration",
+      "table": "synthetic_erp_reservation",
+      "column": "tenant_id",
+      "ordinal": 8,
+      "dataType": "uuid",
+      "udt": "uuid",
+      "nullable": false,
+      "default": null,
+      "maxLength": null,
+      "precision": null,
+      "scale": null
+    },
+    {
       "schema": "inventory",
       "table": "reservation",
       "column": "id",
@@ -3617,6 +3734,19 @@
       "udt": "timestamptz",
       "nullable": false,
       "default": "now()",
+      "maxLength": null,
+      "precision": null,
+      "scale": null
+    },
+    {
+      "schema": "inventory",
+      "table": "reservation",
+      "column": "tenant_id",
+      "ordinal": 11,
+      "dataType": "uuid",
+      "udt": "uuid",
+      "nullable": false,
+      "default": null,
       "maxLength": null,
       "precision": null,
       "scale": null
@@ -3750,6 +3880,19 @@
       "maxLength": null,
       "precision": 64,
       "scale": 0
+    },
+    {
+      "schema": "inventory",
+      "table": "stock_item",
+      "column": "tenant_id",
+      "ordinal": 4,
+      "dataType": "uuid",
+      "udt": "uuid",
+      "nullable": false,
+      "default": null,
+      "maxLength": null,
+      "precision": null,
+      "scale": null
     },
     {
       "schema": "inventory",
@@ -4312,6 +4455,19 @@
     },
     {
       "schema": "payments",
+      "table": "allocation",
+      "column": "tenant_id",
+      "ordinal": 7,
+      "dataType": "uuid",
+      "udt": "uuid",
+      "nullable": false,
+      "default": null,
+      "maxLength": null,
+      "precision": null,
+      "scale": null
+    },
+    {
+      "schema": "payments",
       "table": "payment_attempt",
       "column": "id",
       "ordinal": 1,
@@ -4566,6 +4722,19 @@
       "udt": "timestamptz",
       "nullable": false,
       "default": "now()",
+      "maxLength": null,
+      "precision": null,
+      "scale": null
+    },
+    {
+      "schema": "payments",
+      "table": "refund_operation",
+      "column": "tenant_id",
+      "ordinal": 10,
+      "dataType": "uuid",
+      "udt": "uuid",
+      "nullable": false,
+      "default": null,
       "maxLength": null,
       "precision": null,
       "scale": null
@@ -5385,6 +5554,19 @@
       "udt": "timestamptz",
       "nullable": false,
       "default": "now()",
+      "maxLength": null,
+      "precision": null,
+      "scale": null
+    },
+    {
+      "schema": "settings",
+      "table": "policy_value",
+      "column": "tenant_id",
+      "ordinal": 11,
+      "dataType": "uuid",
+      "udt": "uuid",
+      "nullable": false,
+      "default": null,
       "maxLength": null,
       "precision": null,
       "scale": null

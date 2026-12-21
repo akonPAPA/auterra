@@ -1,8 +1,8 @@
 # AUTERRA Data Model v4.4.0 (D0.4 reference schema)
 
-Status: D0_4_REFERENCE_DATA_MODEL_STRUCTURALLY_COMPLETE: 63 tables, 49 RLS; 33 aggregate-root tables use typed structural columns plus attributes jsonb.
+Status: 0006_complete_tenant_rls.sql applied. D0_4_REFERENCE_DATA_MODEL_STRUCTURALLY_COMPLETE: 63 tables, 49 RLS; 33 aggregate-root tables use typed structural columns plus attributes jsonb.
 
-DDL files: [0001_foundation.sql](contracts/sql/0001_foundation.sql), [0002_price_payment_policy.sql](contracts/sql/0002_price_payment_policy.sql), [0003_operations_domain.sql](contracts/sql/0003_operations_domain.sql), [0004_tenant_rls.sql](contracts/sql/0004_tenant_rls.sql), [0005_aggregate_roots.sql](contracts/sql/0005_aggregate_roots.sql). Clean test database PostgreSQL 18.4 `auterra_d0_schema_test`: **63 base tables, 49 FORCE RLS policies, 490 typed columns**; `coverageComplete:true` structurally. Product DB not changed.
+DDL files: [0001_foundation.sql](contracts/sql/0001_foundation.sql), [0002_price_payment_policy.sql](contracts/sql/0002_price_payment_policy.sql), [0003_operations_domain.sql](contracts/sql/0003_operations_domain.sql), [0004_tenant_rls.sql](contracts/sql/0004_tenant_rls.sql), [0005_aggregate_roots.sql](contracts/sql/0005_aggregate_roots.sql). Clean test database PostgreSQL 18.4 `auterra_d0_schema_test`: **63 base tables, 63 FORCE RLS policies, 504 typed columns**; `coverageComplete:true` structurally. Product DB not changed.
 
 All 53 FSM aggregates have an explicit table mapping in `aggregateTableMap`. The 33 aggregate-root tables (`0005`) use common typed structural columns (id, tenant_id, state, version, attributes jsonb, timestamps); domain-specific attribute shapes are governed by business rules/contracts and are not separately JSON-Schema-typed yet.
 
