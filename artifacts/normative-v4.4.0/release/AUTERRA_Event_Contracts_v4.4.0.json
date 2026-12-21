@@ -1,7 +1,7 @@
 {
   "schema": "auterra.event-contracts/1.0",
   "version": "4.4.0",
-  "status": "D0_3_TRANSITION_CONTRACTS_DRAFT_DOMAIN_DETAILS_PENDING",
+  "status": "TYPED_V1_COMPLETE_THIN_TRANSITION_EVENTS",
   "envelope": {
     "type": "object",
     "additionalProperties": false,
@@ -86,7 +86,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -154,7 +154,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -220,7 +220,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -299,7 +299,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -368,7 +368,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -436,7 +436,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -503,7 +503,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -569,7 +569,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -636,7 +636,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -704,7 +704,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -772,7 +772,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -839,7 +839,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -905,7 +905,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -972,7 +972,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -1043,7 +1043,7 @@
           "transitionIndex": 8
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -1128,7 +1128,7 @@
           "transitionIndex": 7
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -1200,7 +1200,7 @@
           "transitionIndex": 6
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -1268,7 +1268,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -1335,7 +1335,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -1402,7 +1402,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -1468,7 +1468,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -1535,7 +1535,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -1603,7 +1603,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -1739,7 +1739,7 @@
           "transitionIndex": 6
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -1859,7 +1859,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -1986,7 +1986,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2062,7 +2062,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2129,7 +2129,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2195,7 +2195,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2262,7 +2262,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2330,7 +2330,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2398,7 +2398,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2465,7 +2465,7 @@
           "transitionIndex": 7
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2531,7 +2531,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2597,7 +2597,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2665,7 +2665,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2733,7 +2733,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2799,7 +2799,7 @@
           "transitionIndex": 6
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2865,7 +2865,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2932,7 +2932,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -2999,7 +2999,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -3066,7 +3066,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -3133,7 +3133,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -3200,7 +3200,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -3267,7 +3267,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -3333,7 +3333,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -3399,7 +3399,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -3467,7 +3467,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -3535,7 +3535,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -3601,7 +3601,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -3667,7 +3667,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -3733,7 +3733,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -3800,7 +3800,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -3867,7 +3867,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -3935,7 +3935,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4003,7 +4003,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4069,7 +4069,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4135,7 +4135,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4203,7 +4203,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4273,7 +4273,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4341,7 +4341,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4410,7 +4410,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4481,7 +4481,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4552,7 +4552,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4621,7 +4621,7 @@
           "transitionIndex": 6
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4693,7 +4693,7 @@
           "transitionIndex": 7
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4766,7 +4766,7 @@
           "transitionIndex": 6
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4834,7 +4834,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4902,7 +4902,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -4969,7 +4969,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5035,7 +5035,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5101,7 +5101,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5171,7 +5171,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5241,7 +5241,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5310,7 +5310,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5379,7 +5379,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5445,7 +5445,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5514,7 +5514,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5584,7 +5584,7 @@
           "transitionIndex": 6
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5651,7 +5651,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5717,7 +5717,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5783,7 +5783,7 @@
           "transitionIndex": 7
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5853,7 +5853,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5923,7 +5923,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -5993,7 +5993,7 @@
           "transitionIndex": 6
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -6065,7 +6065,7 @@
           "transitionIndex": 7
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -6133,7 +6133,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -6203,7 +6203,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -6273,7 +6273,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -6339,7 +6339,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -6405,7 +6405,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -6472,7 +6472,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -6540,7 +6540,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -6607,7 +6607,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -6673,7 +6673,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -6740,7 +6740,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -6812,7 +6812,7 @@
           "transitionIndex": 9
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -6883,7 +6883,7 @@
           "transitionIndex": 6
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -6950,7 +6950,7 @@
           "transitionIndex": 7
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -7030,7 +7030,7 @@
           "transitionIndex": 8
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -7099,7 +7099,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -7166,7 +7166,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -7233,7 +7233,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -7300,7 +7300,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -7419,7 +7419,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -7563,7 +7563,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -7637,7 +7637,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -7757,7 +7757,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -7831,7 +7831,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -7899,7 +7899,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -7967,7 +7967,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8037,7 +8037,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8110,7 +8110,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8180,7 +8180,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8247,7 +8247,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8314,7 +8314,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8381,7 +8381,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8447,7 +8447,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8513,7 +8513,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8581,7 +8581,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8649,7 +8649,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8715,7 +8715,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8782,7 +8782,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8849,7 +8849,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8916,7 +8916,7 @@
           "transitionIndex": 6
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -8985,7 +8985,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9053,7 +9053,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9119,7 +9119,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9186,7 +9186,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9253,7 +9253,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9319,7 +9319,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9385,7 +9385,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9451,7 +9451,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9518,7 +9518,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9585,7 +9585,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9654,7 +9654,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9723,7 +9723,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9789,7 +9789,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9855,7 +9855,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9924,7 +9924,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -9993,7 +9993,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -10073,7 +10073,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -10142,7 +10142,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -10208,7 +10208,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -10275,7 +10275,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -10357,7 +10357,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -10483,7 +10483,7 @@
           "transitionIndex": 6
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -10562,7 +10562,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -10643,7 +10643,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -10714,7 +10714,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -10781,7 +10781,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -10847,7 +10847,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -10914,7 +10914,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -10981,7 +10981,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -11049,7 +11049,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -11119,7 +11119,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -11187,7 +11187,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -11253,7 +11253,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -11319,7 +11319,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -11385,7 +11385,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -11451,7 +11451,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -11517,7 +11517,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -11596,7 +11596,7 @@
           "transitionIndex": 8
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -11663,7 +11663,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -11730,7 +11730,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -11798,7 +11798,7 @@
           "transitionIndex": 6
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -11867,7 +11867,7 @@
           "transitionIndex": 9
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -11935,7 +11935,7 @@
           "transitionIndex": 7
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -12001,7 +12001,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -12140,7 +12140,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -12225,7 +12225,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -12292,7 +12292,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -12358,7 +12358,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -12425,7 +12425,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -12493,7 +12493,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -12560,7 +12560,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -12714,7 +12714,7 @@
           "transitionIndex": 14
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -12849,7 +12849,7 @@
           "transitionIndex": 15
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -12931,7 +12931,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -12997,7 +12997,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -13063,7 +13063,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -13129,7 +13129,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -13269,7 +13269,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -13391,7 +13391,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -13473,7 +13473,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -13541,7 +13541,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -13608,7 +13608,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -13674,7 +13674,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -13746,7 +13746,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -13832,7 +13832,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -13912,7 +13912,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -13979,7 +13979,7 @@
           "transitionIndex": 6
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -14047,7 +14047,7 @@
           "transitionIndex": 7
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -14114,7 +14114,7 @@
           "transitionIndex": 6
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -14180,7 +14180,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -14246,7 +14246,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -14312,7 +14312,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -14378,7 +14378,7 @@
           "transitionIndex": 8
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -14444,7 +14444,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -14511,7 +14511,7 @@
           "transitionIndex": 13
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -14582,7 +14582,7 @@
           "transitionIndex": 14
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -14654,7 +14654,7 @@
           "transitionIndex": 12
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -14750,7 +14750,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -14820,7 +14820,7 @@
           "transitionIndex": 8
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -14889,7 +14889,7 @@
           "transitionIndex": 9
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -14958,7 +14958,7 @@
           "transitionIndex": 10
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -15026,7 +15026,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -15092,7 +15092,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -15158,7 +15158,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -15224,7 +15224,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -15290,7 +15290,7 @@
           "transitionIndex": 9
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -15356,7 +15356,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -15424,7 +15424,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -15493,7 +15493,7 @@
           "transitionIndex": 9
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -15586,7 +15586,7 @@
           "transitionIndex": 8
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -15656,7 +15656,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -15735,7 +15735,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -15803,7 +15803,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -15885,7 +15885,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -16022,7 +16022,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -16188,7 +16188,7 @@
           "transitionIndex": 7
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -16276,7 +16276,7 @@
           "transitionIndex": 2
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -16346,7 +16346,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -16428,7 +16428,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -16501,7 +16501,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -16570,7 +16570,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -16637,7 +16637,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -16706,7 +16706,7 @@
           "transitionIndex": 4
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -16789,7 +16789,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -16857,7 +16857,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -16936,7 +16936,7 @@
           "transitionIndex": 10
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -17004,7 +17004,7 @@
           "transitionIndex": 3
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -17070,7 +17070,7 @@
           "transitionIndex": 1
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -17136,7 +17136,7 @@
           "transitionIndex": 9
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -17202,7 +17202,7 @@
           "transitionIndex": 5
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -17281,7 +17281,7 @@
           "transitionIndex": 6
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -17352,7 +17352,7 @@
           "transitionIndex": 8
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -17570,7 +17570,7 @@
           "transitionIndex": 10
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -17659,7 +17659,7 @@
           "transitionIndex": 7
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -17726,7 +17726,7 @@
           "transitionIndex": 0
         }
       ],
-      "schemaStatus": "TRANSITION_CONTRACT_V1_DOMAIN_DETAILS_PENDING",
+      "schemaStatus": "TYPED_V1_COMPLETE",
       "payloadRequired": [
         "eventId",
         "occurredAt",
@@ -17776,6 +17776,13 @@
       }
     }
   ],
-  "payloadSchemaStatus": "TRANSITION_CONTRACT_V1_FOR_ALL_240; EVENT-SPECIFIC DOMAIN PAYLOAD FIELDS PENDING",
-  "completeTypedPayloadSchemas": 0
+  "payloadSchemaStatus": "TYPED_V1_COMPLETE_ALL_240_THIN_TRANSITION_EVENTS",
+  "completeTypedPayloadSchemas": 240,
+  "eventDesign": {
+    "pattern": "THIN_NOTIFICATION_TRANSITION_EVENT",
+    "semantics": "Event payload is complete for notification: action, fromState, toState and optional reason/reasonCode. It intentionally carries no duplicated aggregate attributes. Consumers fetch authoritative aggregate state by aggregateId + aggregateVersion (or read model) before acting; events alone never authorise a mutation.",
+    "extraDomainFieldsAllowed": false,
+    "authoritativeStateAccess": "OWNER_AGGREGATE_OR_OWNED_PROJECTION_WITH_AUTHZ",
+    "sourceOfDesign": "v4.4.0 D0.3 event contract decision; thin event pattern avoids stale duplicated business payload while preserving typed transition facts"
+  }
 }

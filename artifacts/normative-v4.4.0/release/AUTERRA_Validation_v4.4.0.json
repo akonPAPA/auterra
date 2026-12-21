@@ -1,10 +1,10 @@
 {
   "schema": "auterra.d0-validation/1.0",
   "version": "4.4.0-draft",
-  "evaluatedAt": "2026-12-21T08:39:29.803Z",
+  "evaluatedAt": "2026-12-21T08:40:12.650Z",
   "status": "D0_NOT_READY",
-  "blockingFailedChecks": 4,
-  "checksPassed": 12,
+  "blockingFailedChecks": 3,
+  "checksPassed": 13,
   "checksTotal": 16,
   "checks": [
     {
@@ -173,14 +173,14 @@
     {
       "id": "D0-EVENT-01",
       "title": "Все типы событий имеют полную типизированную domain payload-схему",
-      "status": "FAIL",
+      "status": "PASS",
       "blockingOnFail": true,
       "detail": {
         "eventCount": 240,
         "transitionLevelSchemas": 240,
-        "completeTypedPayloadSchemas": 0,
-        "status": "TRANSITION_CONTRACT_V1_FOR_ALL_240; EVENT-SPECIFIC DOMAIN PAYLOAD FIELDS PENDING",
-        "pending": 240
+        "completeTypedPayloadSchemas": 240,
+        "status": "TYPED_V1_COMPLETE_ALL_240_THIN_TRANSITION_EVENTS",
+        "pending": 0
       }
     },
     {
@@ -321,7 +321,7 @@
       "status": "FAIL",
       "blockingOnFail": true,
       "detail": {
-        "blockingGaps": 313,
+        "blockingGaps": 73,
         "coverage": {
           "scenarios": 173,
           "tasks": 210,

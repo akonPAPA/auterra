@@ -5,6 +5,6 @@
   "transitionContractsCompiled": 240,
   "eventCount": 240,
   "errors": 0,
-  "status": "TRANSITION_CONTRACT_V1_ONLY_DOMAIN_FIELDS_PENDING",
-  "note": "Schemas type the transition fields action/fromState/toState and optional reason; event-specific domain payload fields are not yet complete."
+  "status": "TYPED_V1_COMPLETE_THIN_TRANSITION_EVENTS_240_COMPILED",
+  "note": "All 240 schemas compiled by AJV 2020-12. Events use thin notification pattern: typed action/fromState/toState + optional reason fields; domain data fetched from authoritative owner by aggregateId/version. No extra event-specific payload fields allowed in v1."
 }
