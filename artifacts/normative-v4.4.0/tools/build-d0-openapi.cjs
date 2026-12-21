@@ -9,10 +9,13 @@ const components = {
   Money: { type: 'object', additionalProperties: false, required: ['amountMinor', 'currency'], properties: { amountMinor: { type: 'integer', format: 'int64' }, currency: { type: 'string', pattern: '^[A-Z]{3}$' } } },
   OperationAck: { type: 'object', additionalProperties: false, required: ['opId', 'status'], properties: { opId: { type: 'string', format: 'uuid' }, status: { type: 'string' }, aggregateId: { type: 'string', format: 'uuid' }, version: { type: 'integer', minimum: 0 }, correlationId: { type: 'string', format: 'uuid' } } }
 };
-const knownPrimitive = { uuid: 'string', text: 'string', string: 'string', email: 'string', phone: 'string', version: 'integer', int: 'integer', integer: 'integer', boolean: 'boolean', bool: 'boolean', hash: 'string', ref: 'string', scope: 'string', utc: 'string', date: 'string', datetime: 'string', dateTime: 'string', mime: 'string', qty: 'string', decimal: 'string', bytes: 'string', unit: 'string', currency: 'string', enum: 'string' };
+const knownPrimitive = { uuid: 'string', text: 'string', string: 'string', email: 'string', phone: 'string', version: 'integer', int: 'integer', integer: 'integer', boolean: 'boolean', bool: 'boolean', hash: 'string', sha256: 'string', ref: 'string', scope: 'string', utc: 'string', date: 'string', datetime: 'string', dateTime: 'string', timestamp: 'string', mime: 'string', qty: 'string', decimal: 'string', bytes: 'string', unit: 'string', currency: 'string', enum: 'string', cursor: 'string', code: 'string', field: 'string', pem: 'string', signature: 'string', url: 'string', secret: 'string', mapping: 'object', typed_args: 'object', typedCommandArgs: 'object' };
 function typeSchema(rawType) {
-  let t = rawType.trim().replace(/[.;]+$/, '');
+  let t = rawType.trim().replace(/[.;]+$/, '').replace(/\?$/, '');
   let arr = false;
+  let maxItems;
+  const fixed = t.match(/^(.+)\[(\d+)\]$/);
+  if (fixed) { arr = true; t = fixed[1].trim(); maxItems = Number(fixed[2]); }
   if (t.endsWith('[]')) { arr = true; t = t.slice(0, -2); }
   let s;
   if (tIncludesAny(t, ['/'])) {
@@ -22,12 +25,13 @@ function typeSchema(rawType) {
     s = { type: knownPrimitive[t] };
     if (t === 'uuid') s.format = 'uuid';
     if (t === 'email') s.format = 'email';
-    if (t === 'hash') s.pattern = '^[0-9a-f]{64}$';
-    if (t === 'utc' || t === 'datetime' || t === 'dateTime') s.format = 'date-time';
+    if (t === 'hash' || t === 'sha256') s.pattern = '^[0-9a-f]{64}$';
+    if (t === 'utc' || t === 'datetime' || t === 'dateTime' || t === 'timestamp') s.format = 'date-time';
     if (t === 'date') s.format = 'date';
     if (t === 'version') s.minimum = 0;
     if (t === 'qty' || t === 'decimal') s.pattern = '^-?[0-9]+(\\.[0-9]+)?$';
     if (t === 'bytes') s.contentEncoding = 'base64';
+    if (t === 'url') s.format = 'uri';
   } else if (t === 'money') {
     s = { $ref: '#/components/schemas/Money' };
   } else if (t === 'string') {
@@ -45,7 +49,7 @@ function typeSchema(rawType) {
     if (!components['Logical_' + safe]) components['Logical_' + safe] = { type: 'object', description: 'PENDING TYPED DTO: ' + t, additionalProperties: true };
     s = { $ref: '#/components/schemas/Logical_' + safe };
   }
-  return arr ? { type: 'array', items: s } : s;
+  return arr ? { type: 'array', items: s, ...(maxItems ? { maxItems } : {}) } : s;
 }
 function tIncludesAny(x, arr) { return arr.some(v => x.includes(v)); }
 function parseFields(raw, where, action) {

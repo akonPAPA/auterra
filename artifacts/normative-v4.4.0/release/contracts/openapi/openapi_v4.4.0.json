@@ -220,8 +220,8 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "principal_id:uuid,permission:permission,scope:scope,field_mask:field[],valid_until:utc,reason:text,approval_ref?:uuid,expected_epoch:version",
         "x-output-raw": "grant_id:uuid,epoch:version,state:enum",
         "responses": {
@@ -286,7 +286,7 @@
                   "field_mask": {
                     "type": "array",
                     "items": {
-                      "$ref": "#/components/schemas/Logical_field"
+                      "type": "string"
                     }
                   },
                   "valid_until": {
@@ -343,8 +343,8 @@
           "A23"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "reason:text,expected_version:version",
         "x-output-raw": "epoch:version,version:version,state:enum",
         "responses": {
@@ -445,7 +445,7 @@
           "A22"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
         "x-input-raw": "cursor?:cursor,limit?:int",
         "x-output-raw": "items:sessionSummary[],next_cursor?:cursor",
@@ -465,7 +465,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -492,7 +492,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           },
           {
@@ -649,7 +649,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -684,7 +684,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           }
         ]
@@ -1044,7 +1044,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -1071,7 +1071,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           },
           {
@@ -1122,7 +1122,7 @@
                       "format": "uuid"
                     },
                     "one_time_challenge": {
-                      "$ref": "#/components/schemas/Logical_secret"
+                      "type": "string"
                     },
                     "expires_at": {
                       "type": "string",
@@ -1262,17 +1262,17 @@
                 "additionalProperties": false,
                 "properties": {
                   "challenge": {
-                    "$ref": "#/components/schemas/Logical_secret"
+                    "type": "string"
                   },
                   "public_key_fp": {
                     "type": "string",
                     "pattern": "^[0-9a-f]{64}$"
                   },
                   "csr": {
-                    "$ref": "#/components/schemas/Logical_pem"
+                    "type": "string"
                   },
                   "proof_signature": {
-                    "$ref": "#/components/schemas/Logical_signature"
+                    "type": "string"
                   },
                   "os_version": {
                     "type": "string"
@@ -1493,7 +1493,7 @@
                     "$ref": "#/components/schemas/Logical_postureDTO"
                   },
                   "signature": {
-                    "$ref": "#/components/schemas/Logical_signature"
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -1588,10 +1588,10 @@
                 "additionalProperties": false,
                 "properties": {
                   "csr": {
-                    "$ref": "#/components/schemas/Logical_pem"
+                    "type": "string"
                   },
                   "proof_signature": {
-                    "$ref": "#/components/schemas/Logical_signature"
+                    "type": "string"
                   },
                   "nonce": {
                     "type": "string"
@@ -1817,7 +1817,7 @@
                     "format": "date-time"
                   },
                   "signature": {
-                    "$ref": "#/components/schemas/Logical_signature"
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -1925,7 +1925,7 @@
                   "fields": {
                     "type": "array",
                     "items": {
-                      "$ref": "#/components/schemas/Logical_field"
+                      "type": "string"
                     }
                   },
                   "format": {
@@ -2169,7 +2169,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "download_token": {
-                      "$ref": "#/components/schemas/Logical_secret"
+                      "type": "string"
                     },
                     "expires_at": {
                       "type": "string",
@@ -2442,7 +2442,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -2477,7 +2477,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           },
           {
@@ -2839,7 +2839,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -2883,7 +2883,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           }
         ]
@@ -3127,7 +3127,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -3162,7 +3162,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           }
         ]
@@ -3321,7 +3321,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     },
                     "as_of": {
                       "type": "string",
@@ -3390,7 +3390,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           },
           {
@@ -4477,7 +4477,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -4513,7 +4513,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           }
         ]
@@ -5820,7 +5820,8 @@
                       "type": "string"
                     },
                     "hosted_url": {
-                      "$ref": "#/components/schemas/Logical_url"
+                      "type": "string",
+                      "format": "uri"
                     }
                   },
                   "required": [
@@ -6516,7 +6517,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -6560,7 +6561,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           }
         ]
@@ -6980,7 +6981,7 @@
                   "dimensions": {
                     "type": "array",
                     "items": {
-                      "$ref": "#/components/schemas/Logical_field"
+                      "type": "string"
                     }
                   },
                   "unit": {
@@ -7041,7 +7042,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -7068,7 +7069,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           }
         ]
@@ -7692,7 +7693,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -7727,7 +7728,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           },
           {
@@ -7931,7 +7932,7 @@
                     "type": "string"
                   },
                   "column_mapping": {
-                    "$ref": "#/components/schemas/Logical_mapping"
+                    "type": "object"
                   },
                   "file_ref": {
                     "type": "string"
@@ -8702,7 +8703,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     },
                     "coverage": {
                       "type": "string"
@@ -8741,7 +8742,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           },
           {
@@ -9544,13 +9545,13 @@
                 "additionalProperties": false,
                 "properties": {
                   "ticket": {
-                    "$ref": "#/components/schemas/Logical_secret"
+                    "type": "string"
                   },
                   "command_id": {
                     "type": "string"
                   },
                   "args": {
-                    "$ref": "#/components/schemas/Logical_typedCommandArgs"
+                    "type": "object"
                   }
                 },
                 "required": [
@@ -9601,7 +9602,7 @@
                   "additionalProperties": false,
                   "properties": {
                     "binding_challenge": {
-                      "$ref": "#/components/schemas/Logical_secret"
+                      "type": "string"
                     },
                     "expires_at": {
                       "type": "string",
@@ -9899,7 +9900,7 @@
                       "type": "string"
                     },
                     "last_error": {
-                      "$ref": "#/components/schemas/Logical_code"
+                      "type": "string"
                     },
                     "version": {
                       "type": "integer",
@@ -10664,7 +10665,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -10717,7 +10718,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           },
           {
@@ -10791,7 +10792,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           }
         ]
@@ -10937,7 +10938,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -10972,7 +10973,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           },
           {
@@ -11685,7 +11686,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -11712,7 +11713,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           },
           {
@@ -12064,7 +12065,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -12099,7 +12100,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           }
         ]
@@ -12237,7 +12238,7 @@
                       "$ref": "#/components/schemas/Logical_countDTO"
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -12273,7 +12274,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           }
         ]
@@ -12317,7 +12318,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -12344,7 +12345,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           },
           {
@@ -12587,7 +12588,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -12622,7 +12623,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           }
         ]
@@ -12859,7 +12860,7 @@
                       "format": "date-time"
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -12911,7 +12912,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           }
         ]
@@ -13154,7 +13155,7 @@
                       }
                     },
                     "next_cursor": {
-                      "$ref": "#/components/schemas/Logical_cursor"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -13181,7 +13182,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Logical_cursor"
+              "type": "string"
             }
           }
         ]
@@ -14680,7 +14681,11 @@
                     "type": "integer"
                   },
                   "items": {
-                    "$ref": "#/components/schemas/Logical_RowItem_20_"
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Logical_RowItem"
+                    },
+                    "maxItems": 20
                   },
                   "evidence_ids": {
                     "type": "array",
@@ -14779,7 +14784,8 @@
                     "type": "string"
                   },
                   "evidence_hash": {
-                    "$ref": "#/components/schemas/Logical_sha256"
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
                   }
                 },
                 "required": [
@@ -14935,7 +14941,8 @@
                     "format": "uuid"
                   },
                   "parent_id": {
-                    "$ref": "#/components/schemas/Logical_uuid_"
+                    "type": "string",
+                    "format": "uuid"
                   },
                   "kind": {
                     "type": "string"
@@ -15118,7 +15125,8 @@
                     "format": "uuid"
                   },
                   "evidence_id": {
-                    "$ref": "#/components/schemas/Logical_uuid_"
+                    "type": "string",
+                    "format": "uuid"
                   }
                 },
                 "required": [
@@ -15389,7 +15397,8 @@
                     "format": "uuid"
                   },
                   "sha256": {
-                    "$ref": "#/components/schemas/Logical_sha256"
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
                   },
                   "rights_ref": {
                     "type": "string",
@@ -15847,7 +15856,8 @@
                     ]
                   },
                   "render_hash": {
-                    "$ref": "#/components/schemas/Logical_sha256"
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
                   }
                 },
                 "required": [
@@ -16269,7 +16279,8 @@
                     "format": "uuid"
                   },
                   "commitments_hash": {
-                    "$ref": "#/components/schemas/Logical_sha256"
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
                   }
                 },
                 "required": [
@@ -16345,7 +16356,8 @@
                     "type": "string"
                   },
                   "contact_ref": {
-                    "$ref": "#/components/schemas/Logical_uuid_"
+                    "type": "string",
+                    "format": "uuid"
                   },
                   "review_id": {
                     "type": "string",
@@ -16432,7 +16444,8 @@
                     "type": "string"
                   },
                   "due_at": {
-                    "$ref": "#/components/schemas/Logical_timestamp"
+                    "type": "string",
+                    "format": "date-time"
                   }
                 },
                 "required": [
@@ -16516,7 +16529,8 @@
                     "format": "uuid"
                   },
                   "due_at": {
-                    "$ref": "#/components/schemas/Logical_timestamp"
+                    "type": "string",
+                    "format": "date-time"
                   },
                   "evidence_ids": {
                     "type": "array",
@@ -17064,7 +17078,8 @@
                     "format": "uuid"
                   },
                   "effective_at": {
-                    "$ref": "#/components/schemas/Logical_timestamp"
+                    "type": "string",
+                    "format": "date-time"
                   },
                   "approval_id": {
                     "type": "string",
@@ -17309,7 +17324,8 @@
                     ]
                   },
                   "source_hash": {
-                    "$ref": "#/components/schemas/Logical_sha256"
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
                   }
                 },
                 "required": [
@@ -17388,7 +17404,8 @@
                     "format": "uuid"
                   },
                   "source_hash": {
-                    "$ref": "#/components/schemas/Logical_sha256"
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
                   }
                 },
                 "required": [
@@ -17633,10 +17650,12 @@
                     "format": "uuid"
                   },
                   "from": {
-                    "$ref": "#/components/schemas/Logical_timestamp"
+                    "type": "string",
+                    "format": "date-time"
                   },
                   "to": {
-                    "$ref": "#/components/schemas/Logical_timestamp"
+                    "type": "string",
+                    "format": "date-time"
                   },
                   "reason": {
                     "type": "string"
@@ -17818,7 +17837,8 @@
                     "format": "uuid"
                   },
                   "content_hash": {
-                    "$ref": "#/components/schemas/Logical_sha256"
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
                   },
                   "audience_ids": {
                     "type": "array",
@@ -17915,7 +17935,8 @@
                     "format": "uuid"
                   },
                   "effective_at": {
-                    "$ref": "#/components/schemas/Logical_timestamp"
+                    "type": "string",
+                    "format": "date-time"
                   }
                 },
                 "required": [
@@ -17999,7 +18020,8 @@
                     "type": "integer"
                   },
                   "content_hash": {
-                    "$ref": "#/components/schemas/Logical_sha256"
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
                   }
                 },
                 "required": [
@@ -18175,7 +18197,8 @@
                     ]
                   },
                   "note_hash": {
-                    "$ref": "#/components/schemas/Logical_sha256"
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
                   }
                 },
                 "required": [
@@ -18325,7 +18348,7 @@
                     "format": "uuid"
                   },
                   "exception_code": {
-                    "$ref": "#/components/schemas/Logical_string_"
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -18601,16 +18624,6 @@
           }
         }
       },
-      "Logical_field": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: field",
-        "additionalProperties": true
-      },
-      "Logical_cursor": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: cursor",
-        "additionalProperties": true
-      },
       "Logical_sessionSummary": {
         "type": "object",
         "description": "PENDING TYPED DTO: sessionSummary",
@@ -18634,21 +18647,6 @@
       "Logical_deviceSummary": {
         "type": "object",
         "description": "PENDING TYPED DTO: deviceSummary",
-        "additionalProperties": true
-      },
-      "Logical_secret": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: secret",
-        "additionalProperties": true
-      },
-      "Logical_pem": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: pem",
-        "additionalProperties": true
-      },
-      "Logical_signature": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: signature",
         "additionalProperties": true
       },
       "Logical_postureDTO": {
@@ -18696,11 +18694,6 @@
         "description": "PENDING TYPED DTO: qtyLine",
         "additionalProperties": true
       },
-      "Logical_url": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: url",
-        "additionalProperties": true
-      },
       "Logical_report": {
         "type": "object",
         "description": "PENDING TYPED DTO: report",
@@ -18731,11 +18724,6 @@
         "description": "PENDING TYPED DTO: documentRefDTO",
         "additionalProperties": true
       },
-      "Logical_mapping": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: mapping",
-        "additionalProperties": true
-      },
       "Logical_stepSummary": {
         "type": "object",
         "description": "PENDING TYPED DTO: stepSummary",
@@ -18761,19 +18749,9 @@
         "description": "PENDING TYPED DTO: simulationDTO",
         "additionalProperties": true
       },
-      "Logical_typedCommandArgs": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: typedCommandArgs",
-        "additionalProperties": true
-      },
       "Logical_channelDTO": {
         "type": "object",
         "description": "PENDING TYPED DTO: channelDTO",
-        "additionalProperties": true
-      },
-      "Logical_code": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: code",
         "additionalProperties": true
       },
       "Logical_eventEnvelope": {
@@ -18901,44 +18879,24 @@
         "description": "PENDING TYPED DTO: healthDTO",
         "additionalProperties": true
       },
-      "Logical_RowItem_20_": {
+      "Logical_RowItem": {
         "type": "object",
-        "description": "PENDING TYPED DTO: RowItem[20]",
-        "additionalProperties": true
-      },
-      "Logical_sha256": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: sha256",
-        "additionalProperties": true
-      },
-      "Logical_uuid_": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: uuid?",
-        "additionalProperties": true
-      },
-      "Logical_timestamp": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: timestamp",
+        "description": "PENDING TYPED DTO: RowItem",
         "additionalProperties": true
       },
       "Logical_AttendanceEvent": {
         "type": "object",
         "description": "PENDING TYPED DTO: AttendanceEvent",
         "additionalProperties": true
-      },
-      "Logical_string_": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: string?",
-        "additionalProperties": true
       }
     }
   },
   "x-auterra-status": "D0_5_INITIAL_DRAFT_INCOMPLETE",
   "x-auterra-source-ops": 201,
-  "x-auterra-unresolved-type-count": 66,
+  "x-auterra-unresolved-type-count": 53,
   "x-auterra-unresolved-types": [
     "AttendanceEvent",
-    "RowItem[20]",
+    "RowItem",
     "approvalDTO",
     "artifactMeta",
     "assignmentDTO",
@@ -18948,11 +18906,9 @@
     "capabilityDTO",
     "caseDTO",
     "channelDTO",
-    "code",
     "contactPatch",
     "contactSummary",
     "countDTO",
-    "cursor",
     "customerOrderDTO",
     "deviceSummary",
     "diagnostic",
@@ -18961,18 +18917,15 @@
     "employeePatch",
     "erpProjectionDTO",
     "eventEnvelope",
-    "field",
     "healthDTO",
     "importPreviewDTO",
     "layoutDTO",
     "leadDTO",
-    "mapping",
     "metricAst",
     "metricRefDTO",
     "metricResult",
     "modeCaps",
     "orderDTO",
-    "pem",
     "pickDTO",
     "policyAst",
     "policySummary",
@@ -18983,21 +18936,13 @@
     "queryAst",
     "quoteLineInput",
     "report",
-    "secret",
     "sessionSummary",
-    "sha256",
-    "signature",
     "simulationDTO",
     "stepSummary",
-    "string?",
     "supplierDTO",
     "taskDTO",
     "ticketDTO",
     "timelineDTO",
-    "timestamp",
-    "typedCommandArgs",
-    "url",
-    "uuid?",
     "visibleMessage",
     "widgetConfig",
     "widgetRef",
