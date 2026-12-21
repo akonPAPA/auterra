@@ -10,7 +10,7 @@
 - D0.4 data model: structural coverage complete — 63 tables in 0001–0005 (30 dedicated + 33 aggregate-root), 49 FORCE RLS policies, 490-column typed dictionary; all 53 FSM aggregates mapped; clean PostgreSQL 18.4 apply PASS; `coverageComplete:true`. Caveat: the 33 new aggregate roots store domain fields in `attributes jsonb`; their attribute shapes are governed by business contracts, not yet separate JSON Schemas.
 - D0.5 API contracts: DRAFT — 201 ops mapped to OpenAPI 3.1; after normalization: **32 prose-unresolved** (41 `OperationRef` outputs mapped to typed `OperationAck`), 62 operations with DTO placeholders, 53 unresolved domain type names; 56 component schemas; validation.valid=false.
 - D0.6 acceptance spec: **D0_ACCEPTANCE_READY** for implementation — 4370 cases: 26 reference-oracle PASS, 2455 state (given/when/then normalized), 1778 API, 62 fault, 37 freeze, 12 RAdAC declared. Product/RAdAC/inherited vectors remain NOT_EXECUTED until implementation; this is not runtime acceptance.
-- D0.7 traceability: blockingGaps=**32** (0 tasks without spec refs; 0 events lacking typed payload under thin-event v1 contract; 32 unresolved API operations; algorithm gaps 0). Backlog v4.4 created; implementation statuses remain todo.
+- D0.7 traceability: blockingGaps=**94** (corrected to unique incomplete API operations: 32 prose + 62 DTO placeholders; overlap accounted; 0 tasks, 0 events, 0 algorithm gaps). Backlog v4.4 created; implementation statuses remain todo.
 - Validator: `D0_NOT_READY` — **13/16 PASS, 3 blocking FAIL** (pending: API normalization, traceability which depends on API, independent audit).
 - D0.8 independent audit/release: pending.
 

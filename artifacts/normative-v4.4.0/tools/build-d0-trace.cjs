@@ -24,19 +24,27 @@ const algorithmGaps = algorithmsMatrix.filter(a => !a.scenarioIds.length || !a.t
 const taskSpecGaps = tasks.filter(t => !t.specification_refs || !t.specification_refs.length).map(t => t.id);
 const eventSchemaGaps = events.filter(e => e.schemaStatus !== 'TYPED_V1_COMPLETE').map(e => e.event);
 const runtimeVectorsPending = { state: 2455, api: 1778, fault: 62, freeze: 37 };
-const apiDraftGaps = apiDoc?.validation ? { valid: apiDoc.validation.valid, proseUnresolvedOperations: apiDoc.validation.proseUnresolvedOperations, operationsWithDtoPlaceholders: apiDoc.validation.operationsWithDtoPlaceholders, unresolvedTypeNames: apiDoc.validation.unresolvedTypeNames.length } : { missing: true };
+const oasPath = rel + '/contracts/openapi/openapi_v4.4.0.json';
+const oas = fs.existsSync(oasPath) ? JSON.parse(fs.readFileSync(oasPath, 'utf8')) : null;
+const incompleteApiOps = [];
+if (oas) for (const item of Object.values(oas.paths)) for (const op of Object.values(item)) {
+  const prose = op['x-input-parse-status'] === 'PROSE_UNRESOLVED' || op['x-output-parse-status'] === 'PROSE_UNRESOLVED';
+  const dto = JSON.stringify(op).includes('Logical_');
+  if (prose || dto) incompleteApiOps.push({ actionId: op.operationId, prose, dtoPlaceholder: dto });
+}
+const apiDraftGaps = apiDoc?.validation ? { valid: apiDoc.validation.valid, proseUnresolvedOperations: apiDoc.validation.proseUnresolvedOperations, operationsWithDtoPlaceholders: apiDoc.validation.operationsWithDtoPlaceholders, operationsNeedingNormalization: incompleteApiOps.length, unresolvedTypeNames: apiDoc.validation.unresolvedTypeNames.length } : { missing: true };
 const coverage = {
   scenarios: scenarios.length, tasks: tasks.length, tasksWithSpecificationRefs: tasks.length - taskSpecGaps.length, algorithms: algorithms.length, apiOperations: api.length, stateMachines: states.length,
   rules: rules.length, decisionTables: tables.length, policies: policies.length,
   algorithmCoverage: { withScenarios: algorithmsMatrix.filter(a => a.scenarioIds.length).length, withTasks: algorithmsMatrix.filter(a => a.taskIds.length).length, withApi: algorithmsMatrix.filter(a => a.apiActionIds.length).length, withRules: algorithmsMatrix.filter(a => a.ruleIds.length).length, gaps: algorithmGaps.length }
 };
-const blockingGaps = algorithmGaps.length + taskSpecGaps.length + eventSchemaGaps.length + (apiDoc?.validation.valid ? 0 : apiDoc?.validation?.proseUnresolvedOperations || 1);
+const blockingGaps = algorithmGaps.length + taskSpecGaps.length + eventSchemaGaps.length + (apiDoc?.validation.valid ? 0 : (oas ? incompleteApiOps.length : 1));
 const result = {
   schema: 'auterra.traceability/1.0', version: '4.4.0-draft', status: 'D0_7_INITIAL_DRAFT_INCOMPLETE', generatedAt: new Date().toISOString(),
   note: 'Traceability among inherited v4.3.2 design artifacts and v4.4.0 additions. Blocking gaps count is intentionally non-zero until D0 closure.',
   coverage, blockingGaps,
-  blockingGapBreakdown: { algorithmGaps: algorithmGaps.length, tasksWithoutSpecificationRefs: taskSpecGaps.length, eventsWithoutPayloadSchema: eventSchemaGaps.length, apiDraftUnresolvedOperations: apiDraftGaps.proseUnresolvedOperations || 0 },
-  gaps: { algorithmGaps, tasksWithoutSpecificationRefs: taskSpecGaps, eventsWithoutPayloadSchema: eventSchemaGaps, apiDraft: apiDraftGaps, inheritedRuntimeVectorsPending: runtimeVectorsPending },
+  blockingGapBreakdown: { algorithmGaps: algorithmGaps.length, tasksWithoutSpecificationRefs: taskSpecGaps.length, eventsWithoutPayloadSchema: eventSchemaGaps.length, apiDraftUnresolvedOperations: oas ? incompleteApiOps.length : (apiDraftGaps.proseUnresolvedOperations || 1) },
+  gaps: { algorithmGaps, tasksWithoutSpecificationRefs: taskSpecGaps, eventsWithoutPayloadSchema: eventSchemaGaps, apiDraft: apiDraftGaps, apiOperationsNeedingNormalization: incompleteApiOps, inheritedRuntimeVectorsPending: runtimeVectorsPending },
   policyCoverage: policies.map(p => ({ policy: p.id, rules: rules.filter(r => r.policies.includes(p.id)).map(r => r.id), tables: tables.filter(t => t.policy === p.id).map(t => t.id), signoff: p.signoff ? p.signoff.status : 'UNSET' })),
   algorithmMatrix: algorithmsMatrix
 };

@@ -2,7 +2,7 @@
   "schema": "auterra.traceability/1.0",
   "version": "4.4.0-draft",
   "status": "D0_7_INITIAL_DRAFT_INCOMPLETE",
-  "generatedAt": "2026-12-21T08:41:05.516Z",
+  "generatedAt": "2026-12-21T08:41:49.189Z",
   "note": "Traceability among inherited v4.3.2 design artifacts and v4.4.0 additions. Blocking gaps count is intentionally non-zero until D0 closure.",
   "coverage": {
     "scenarios": 173,
@@ -22,12 +22,12 @@
       "gaps": 0
     }
   },
-  "blockingGaps": 32,
+  "blockingGaps": 94,
   "blockingGapBreakdown": {
     "algorithmGaps": 0,
     "tasksWithoutSpecificationRefs": 0,
     "eventsWithoutPayloadSchema": 0,
-    "apiDraftUnresolvedOperations": 32
+    "apiDraftUnresolvedOperations": 94
   },
   "gaps": {
     "algorithmGaps": [],
@@ -37,8 +37,481 @@
       "valid": false,
       "proseUnresolvedOperations": 32,
       "operationsWithDtoPlaceholders": 62,
+      "operationsNeedingNormalization": 94,
       "unresolvedTypeNames": 53
     },
+    "apiOperationsNeedingNormalization": [
+      {
+        "actionId": "ACCESS_SESSIONS",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "POLICY_LIST",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "POLICY_DRAFT",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "POLICY_VALIDATE",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "DEVICE_LIST",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "DEVICE_POSTURE",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "EXPORT_REQUEST",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "EXPORT_STATUS",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "EXPORT_DOWNLOAD",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "CONTACT_LIST",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "LEAD_LIST",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "TICKET_LIST",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "PRODUCT_LIST",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "QUOTE_CREATE",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "QUOTE_REPRICE",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "ORDER_CREATE",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "ORDER_READ",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "PICK_LIST",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "DISPATCH",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "DELIVERY_PROOF",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "TRANSFER_CREATE",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "COUNT_RECORD",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "PURCHASE_REQUEST",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "PURCHASE_RECEIPT",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "PAYMENT_CALLBACK",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "FIN_REPORT",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "TASK_LIST",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "METRIC_DRAFT",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "METRIC_LIST",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "METRIC_PREVIEW",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "METRIC_QUERY",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "LAYOUT_UPDATE",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "LAYOUT_READ",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "DOCUMENT_SEARCH",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "AI_RUN_STATUS",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "AI_TOOL",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "AI_MODE",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "MEMORY_VIEW",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "WORKFLOW_DRAFT",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "WORKFLOW_VALIDATE",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "WORKFLOW_DRYRUN",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "CHANNEL_INTAKE",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "OP_RECONCILE",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "EVENT_DELIVERY",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "CAPABILITY_GET",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "CAPABILITY_ACTIVATE",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "AUDIT_QUERY",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "EVENT_STREAM",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "CONTACT_UPDATE",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "CONTACT_TIMELINE",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "EMPLOYEE_PROFILE",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "EMPLOYEE_UPDATE",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "CALENDAR_UPDATE",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "CAMPAIGN_REPORT",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "CONTENT_DRAFT",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "SUPPLIER_LIST",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "TASK_PROPOSE_ASSIGN",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "APPROVAL_LIST",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "DOCUMENT_STATUS",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "IMPORT_PREVIEW",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "WORKFLOW_LIST",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "WORKFLOW_RUN_STATUS",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "MARKETPLACE_CASES",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "STORE_TRACK",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "STORE_PUBLIC_SEARCH",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "ERP_DELTA",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "BACKUP_STATUS",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "HEALTH_STATUS",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "FLEET_VEHICLES",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "FLEET_BIND",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "FLEET_POSITION_INGEST",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "FLEET_HISTORY",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "FLEET_LIVE",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "DELIVERY_TRIP_CREATE",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "DELIVERY_ADDRESS_VALIDATE",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "DELIVERY_TRIP_TRANSITION",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "DELIVERY_STATUS_READ",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "DELIVERY_ROUTE_READ",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "VPN_STATUS",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "VPN_REVOKE",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "WEB_EXCEPTION",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "WEB_EXCEPTION_DECIDE",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "FILE_INTAKE_REQUEST",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "FILE_INTAKE_TRANSITION",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "CATALOG_PART_SEARCH",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "CATALOG_BULK_EXPORT_REQUEST",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "ROW_ACT_SUBMIT",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "WHOLESALER_CARD",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "ILLIQUID_REPORT",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "ATTENDANCE_SYNC",
+        "prose": false,
+        "dtoPlaceholder": true
+      },
+      {
+        "actionId": "DRIVER_TRIP_READ",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "ORDER_PARTIAL_CONSENT",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "FINANCIAL_CLOSURE_READ",
+        "prose": true,
+        "dtoPlaceholder": false
+      },
+      {
+        "actionId": "REFUND_STATUS",
+        "prose": true,
+        "dtoPlaceholder": false
+      }
+    ],
     "inheritedRuntimeVectorsPending": {
       "state": 2455,
       "api": 1778,
