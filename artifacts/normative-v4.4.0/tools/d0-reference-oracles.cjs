@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const rel = path.resolve(__dirname, '..', 'release');
 const outFile = path.join(rel, 'AUTERRA_Reference_Oracles_v4.4.0.json');
+const decisionTables = JSON.parse(fs.readFileSync(path.join(rel, 'AUTERRA_Decision_Tables_v4.4.0.json'), 'utf8')).tables;
 const cases = [];
 function test(id, ruleRef, expected, fn) { const actual = fn(); const pass = JSON.stringify(actual) === JSON.stringify(expected); cases.push({ id, ruleRef, expected, actual, status: pass ? 'PASS' : 'FAIL' }); }
 const pricePrecedence = (c) => {
@@ -48,6 +49,8 @@ test('RO-REL-003', 'DT-POL17-RELEASE', 'RELEASE_PERMIT', () => release({}));
 const highRisk = ({actionClass='NORMAL', initiator='u1', approver='u2', stepUp=true}) => ['REFUND_OVER_THRESHOLD','CREDIT_LIMIT_CHANGE','ADMIN_GRANT','BULK_EXPORT','WORKFLOW_OR_SECURITY_CHANGE'].includes(actionClass) ? (stepUp && initiator !== approver ? 'ALLOW_WITH_CONTROL' : 'DENY_OR_REQUIRE_CONTROL') : 'NORMAL_AUTHZ';
 test('RO-AUTH-001', 'DT-AUTH-HIGH-RISK', 'DENY_OR_REQUIRE_CONTROL', () => highRisk({actionClass:'ADMIN_GRANT',initiator:'u1',approver:'u1'}));
 test('RO-AUTH-002', 'DT-AUTH-HIGH-RISK', 'ALLOW_WITH_CONTROL', () => highRisk({actionClass:'ADMIN_GRANT',initiator:'u1',approver:'u2'}));
+const tableMap = new Map(decisionTables.map(t => [t.id, t]));
+for (const c of cases) { const t = tableMap.get(c.ruleRef); c.decisionTableExists = !!t; c.decisionTableStatus = t ? t.status : null; if (!t || !/^APPROVED_BASELINE|^NORMATIVE/.test(t.status)) c.status = 'FAIL'; }
 const result = { schema: 'auterra.reference-oracles/1.0', version: '4.4.0-draft', status: cases.every(c=>c.status==='PASS') ? 'D0_REFERENCE_ORACLES_PASS' : 'FAIL', note: 'Pure evaluators of PROPOSED decision tables; not product runtime tests; policy still requires owner signature.', total: cases.length, passed: cases.filter(c=>c.status==='PASS').length, failed: cases.filter(c=>c.status==='FAIL').length, cases };
 fs.writeFileSync(outFile, JSON.stringify(result, null, 2) + '\n');
 console.log(JSON.stringify({ total: result.total, passed: result.passed, failed: result.failed }));

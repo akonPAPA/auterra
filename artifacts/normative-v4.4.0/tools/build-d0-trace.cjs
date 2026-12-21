@@ -41,8 +41,8 @@ const coverage = {
 };
 const blockingGaps = algorithmGaps.length + taskSpecGaps.length + eventSchemaGaps.length + (apiDoc?.validation.valid ? 0 : (oas ? incompleteApiOps.length : 1));
 const result = {
-  schema: 'auterra.traceability/1.0', version: '4.4.0-draft', status: 'D0_7_INITIAL_DRAFT_INCOMPLETE', generatedAt: new Date().toISOString(),
-  note: 'Traceability among inherited v4.3.2 design artifacts and v4.4.0 additions. Blocking gaps count is intentionally non-zero until D0 closure.',
+  schema: 'auterra.traceability/1.0', version: '4.4.0', status: blockingGaps === 0 ? 'D0_7_STRUCTURAL_TRACE_COMPLETE_SEMANTIC_LINKS_PARTIAL' : 'D0_7_INITIAL_DRAFT_INCOMPLETE', generatedAt: new Date().toISOString(),
+  note: 'Structural links exist for tasks, events, algorithms and typed API operations. Coverage does not yet link every acceptance case to BR/DT rule IDs or trace every guard/error/data artifact; audit AUD-M-05 remains open.',
   coverage, blockingGaps,
   blockingGapBreakdown: { algorithmGaps: algorithmGaps.length, tasksWithoutSpecificationRefs: taskSpecGaps.length, eventsWithoutPayloadSchema: eventSchemaGaps.length, apiDraftUnresolvedOperations: oas ? incompleteApiOps.length : (apiDraftGaps.proseUnresolvedOperations || 1) },
   gaps: { algorithmGaps, tasksWithoutSpecificationRefs: taskSpecGaps, eventsWithoutPayloadSchema: eventSchemaGaps, apiDraft: apiDraftGaps, apiOperationsNeedingNormalization: incompleteApiOps, inheritedRuntimeVectorsPending: runtimeVectorsPending },

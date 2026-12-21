@@ -1,0 +1,63 @@
+{
+  "schema": "auterra.autonomy-risk-matrix/1.0",
+  "version": "4.4.0",
+  "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
+  "decisionRef": "DIRECTIVE-RADAC-2026-12-21",
+  "principle": "Baseline is the fail-closed minimum. Adaptive expansion TTL/limits/step-up is implementation-gated by RAdAC contextual scoring and instant rollback. A2/A3 human controls are non-waivable.",
+  "classes": {
+    "A0": {
+      "label": "READ_ONLY_LOW_IMPACT",
+      "examples": ["health/readiness", "registered catalog read", "own authorized projection read", "metric read within scope"],
+      "baselineAutonomy": "AUTO_ALLOWED_WITHIN_AUTHZ_AND_RATE_LIMIT",
+      "approvalRequired": false,
+      "adaptiveMayWaiveApproval": false,
+      "notes": "No external side effect. Access still requires server AuthZ and registered read scope."
+    },
+    "A1": {
+      "label": "REVERSIBLE_LOW_RISK_INTERNAL",
+      "examples": ["internal draft", "task suggestion", "reminder draft", "sandbox simulation", "document draft"],
+      "baselineAutonomy": "SUGGEST_OR_PREPARE_ONLY",
+      "executionRequires": ["signed_allowlist_capability", "audit", "reversible_compensation"],
+      "approvalRequired": false,
+      "adaptiveMayExpandOnlyWithin": ["TTL", "limits", "step_up"],
+      "adaptiveMayEnableNewAction": false,
+      "notes": "Autonomous execution of an A1 action is permitted only when that exact action is explicitly allowlisted in a signed policy and RAdAC+rollback gate is accepted. Baseline remains suggest/prepare."
+    },
+    "A2": {
+      "label": "SIGNIFICANT_BUSINESS_EFFECT",
+      "examples": ["manual discount above manager threshold", "refund within approved limit beyond automatic threshold", "price/content publication", "large export with PII minimized", "stock adjustment"],
+      "baselineAutonomy": "HUMAN_APPROVAL_REQUIRED",
+      "approvalRequired": true,
+      "stepUp": "PER_POLICY_THRESHOLD",
+      "adaptiveMayWaiveApproval": false,
+      "adaptiveMayExpandOnlyWithin": ["TTL", "limits", "step_up"],
+      "notes": "RAdAC may tighten controls or adjust bounded thresholds only inside signed hard ceilings; it never removes human approval."
+    },
+    "A3": {
+      "label": "HIGH_RISK_IRREVERSIBLE_OR_PRIVILEGED",
+      "examples": ["credit limit change", "admin grant/revocation", "money movement over limit", "high-risk refund or chargeback", "1C mutation", "workflow/security change", "PII export", "delete"],
+      "baselineAutonomy": "HUMAN_STEP_UP_PLUS_INDEPENDENT_APPROVAL_ALWAYS",
+      "approvalRequired": true,
+      "stepUpRequired": true,
+      "independentFourEyes": true,
+      "adaptiveMayWaiveApproval": false,
+      "adaptiveMayRelaxStepUp": false,
+      "notes": "Never autonomous. RAdAC may only escalate controls. Self-approval is forbidden. Client cannot classify action as lower risk."
+    }
+  },
+  "binding": {
+    "serverClassifiesEveryActionBySignedPolicy": true,
+    "clientSuppliedRiskClassIgnored": true,
+    "unknownClass": "DENY_OR_A3_FAIL_CLOSED",
+    "highRiskActionsNonWaivable": ["credit_limit_change", "admin_grant_or_revoke", "irreversible_delete", "1C_mutation", "PII_export", "workflow_or_security_change", "refund_over_threshold"],
+    "policyRefs": ["POL04", "POL13", "POL14", "POL17"],
+    "radacPrerequisites": ["RADAC_CONTEXT_RISK_SCORING_IMPLEMENTED_AND_ACCEPTED", "INSTANT_ROLLBACK_AND_EPOCH_ENFORCEMENT_IMPLEMENTED_AND_TESTED"],
+    "bindingAcceptance": ["RADAC-ACC-02", "RADAC-ACC-03", "RADAC-ACC-09", "RADAC-ACC-11"]
+  },
+  "nonWaivable": [
+    "A2/A3 approval and step-up never removed by autonomy or adaptive score",
+    "A3 independent four-eyes and no self-approval",
+    "server-side authorization and default deny",
+    "A0/A1 do not gain mutation authority beyond allowlisted capability"
+  ]
+}
