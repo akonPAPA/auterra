@@ -51,7 +51,7 @@ test('RO-AUTH-001', 'DT-AUTH-HIGH-RISK', 'DENY_OR_REQUIRE_CONTROL', () => highRi
 test('RO-AUTH-002', 'DT-AUTH-HIGH-RISK', 'ALLOW_WITH_CONTROL', () => highRisk({actionClass:'ADMIN_GRANT',initiator:'u1',approver:'u2'}));
 const tableMap = new Map(decisionTables.map(t => [t.id, t]));
 for (const c of cases) { const t = tableMap.get(c.ruleRef); c.decisionTableExists = !!t; c.decisionTableStatus = t ? t.status : null; if (!t || !/^APPROVED_BASELINE|^NORMATIVE/.test(t.status)) c.status = 'FAIL'; }
-const result = { schema: 'auterra.reference-oracles/1.0', version: '4.4.0-draft', status: cases.every(c=>c.status==='PASS') ? 'D0_REFERENCE_ORACLES_PASS' : 'FAIL', note: 'Pure evaluators of PROPOSED decision tables; not product runtime tests; policy still requires owner signature.', total: cases.length, passed: cases.filter(c=>c.status==='PASS').length, failed: cases.filter(c=>c.status==='FAIL').length, cases };
+const result = { schema: 'auterra.reference-oracles/1.0', version: '4.4.0', status: cases.every(c=>c.status==='PASS') ? 'D0_REFERENCE_ORACLES_PASS' : 'FAIL', note: 'Inline JS reference evaluators of APPROVED_BASELINE decision tables; verify ruleRef existence in Decision Tables. Not a generic interpreter and not a product runtime test.', total: cases.length, passed: cases.filter(c=>c.status==='PASS').length, failed: cases.filter(c=>c.status==='FAIL').length, cases };
 fs.writeFileSync(outFile, JSON.stringify(result, null, 2) + '\n');
 console.log(JSON.stringify({ total: result.total, passed: result.passed, failed: result.failed }));
 process.exit(result.failed ? 1 : 0);

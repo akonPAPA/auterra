@@ -65,7 +65,9 @@ if (!exists('AUTERRA_Acceptance_Spec_v4.4.0.json')) add('D0-ACC-01', 'Acceptance
 else { const a = read('AUTERRA_Acceptance_Spec_v4.4.0.json'); add('D0-ACC-01', 'Acceptance spec и reference-оракулы выпущены', a.status === 'D0_ACCEPTANCE_READY', { cases: a.cases ? a.cases.length : null, status: a.status }, true); }
 if (!exists('AUTERRA_Traceability_v4.4.0.json')) add('D0-TRACE-01', 'Трассировка построена и не имеет blocking-разрывов', false, { state: 'MISSING' }, true);
 else { const t = read('AUTERRA_Traceability_v4.4.0.json'); add('D0-TRACE-01', 'Трассировка построена и не имеет blocking-разрывов', t.blockingGaps === 0, { blockingGaps: t.blockingGaps, coverage: t.coverage }, true); }
-add('D0-AUDIT-01', 'Независимый аудит завершён, high/medium findings = 0', exists('AUTERRA_Audit_v4.4.0.json') && read('AUTERRA_Audit_v4.4.0.json').openHighMedium === 0, { state: exists('AUTERRA_Audit_v4.4.0.json') ? read('AUTERRA_Audit_v4.4.0.json') : 'MISSING' }, true);
+const auditFile = exists('AUTERRA_Reaudit_v4.4.0.json') ? 'AUTERRA_Reaudit_v4.4.0.json' : 'AUTERRA_Audit_v4.4.0.json';
+const auditCurrent = exists(auditFile) ? read(auditFile) : null;
+add('D0-AUDIT-01', 'Независимый аудит завершён, high/medium findings = 0', !!auditCurrent && auditCurrent.openHighMedium === 0 && auditCurrent.verdict === 'D0_V4_4_0_AUDIT_PASS', { auditFile, verdict: auditCurrent?.verdict || 'MISSING', openHighMedium: auditCurrent?.openHighMedium ?? null, openHigh: auditCurrent?.openHigh ?? null, openMedium: auditCurrent?.openMedium ?? null }, true);
 
 const summary = {
   schema: 'auterra.d0-validation/1.0', version: '4.4.0-draft', evaluatedAt: new Date().toISOString(),

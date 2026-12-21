@@ -1,0 +1,289 @@
+{
+  "auditor": "d0-reauditor (independent subagent)",
+  "reviewedAt": "2026-12-21",
+  "previousAudit": "AUTERRA_Audit_v4.4.0.json",
+  "snapshot": {
+    "commit": "db30b7d41b97082c83c36061d3dad2a789712be0",
+    "releaseDir": "artifacts/normative-v4.4.0/release",
+    "previousAuditOpen": "5 HIGH / 7 MEDIUM / 3 LOW / 3 INFO (openHighMedium=12)",
+    "artifactsCleanAtReview": true
+  },
+  "openHighMedium": 10,
+  "openHigh": 3,
+  "openMedium": 7,
+  "openLow": 5,
+  "openInfo": 1,
+  "verdict": "D0_V4_4_0_AUDIT_FINDINGS_OPEN",
+  "summary": "Re-audit of D0 v4.4.0 after remediation rounds 16-18. Genuine progress is confirmed: all 63 tables now have tenant_id NOT NULL + ENABLE/FORCE RLS (H-04 fixed at DDL level); OpenAPI has bearerAuth, global+per-op security, servers, 114/114 id path params as uuid, styled query params and common error status codes (H-01 partially fixed); event payloads are required and constrained by per-producer anyOf clauses (681/681 real tuples accepted, 0/3145 invalid combinations accepted) (M-01 partially fixed); GET parameter placement and duplicate body IDs are corrected (M-02 fixed); trace status is honest; an A0-A3 risk matrix exists. However D0 is still NOT implementation-ready: 3 HIGH remain. H-02: 25 generic ReadDTO aliases are still used in 28 op positions (29 ops transitively reference ReadDTO), plus 6 untyped object arrays and 8 free-form success objects. H-03: guard bindings are unchanged aggregate-level metadata; 255/331 transitions cite pending BR-ALG rules and no typed per-transition guard exists. H-05: the validator only added narrow independent OpenAPI checks; on an isolated copy I blanked all event payload schemas, replaced all FSM rule/policy refs with nonexistent IDs, emptied the acceptance cases, corrupted trace status/gaps, deleted 0006 SQL and replaced all 201 per-op security requirements with a wrong scheme, and it still reported 15/16 PASS (only D0-AUDIT-01 failed, against the superseded audit). H-01 is downgraded to MEDIUM residual and remains open (no machine-readable scopes/roles, 429 absent, common 4xx/5xx responses have no schema). M-03..M-07 remain partial/open. New low-severity regressions: stale contradictory RLS documentation after 0006, and D0_STATUS claims that overstate closure (M-01/M-07 'fixed'; false claim that D0-DATA-01 recomputes RLS). No product/runtime acceptance is claimed.",
+  "remediationStatuses": [
+    {
+      "findingId": "AUD-H-01",
+      "previousSeverity": "HIGH",
+      "status": "PARTIALLY_FIXED",
+      "evidence": "f0d9b79 + build-d0-openapi.cjs: OpenAPI 3.1 now has components.securitySchemes.bearerAuth (http/bearer/JWT), global security [{bearerAuth:[]}], servers [{url:'/'}], security on 201/201 ops (197 [{bearerAuth:[]}] + 4 explicit public []: STORE_CHECKOUT, STORE_TRACK, STORE_PUBLIC_SEARCH, STORE_PUBLIC_AI), 81/81 query params styled form/deepObject with explode, 114/118 path params uuid typed (the 4 non-uuid are non-ID provider/tool/step/consumer tokens), and 400/401/403/404/409/422/503 keys on 201/201 ops. Independent counts reproduced from contracts/openapi/openapi_v4.4.0.json.",
+      "note": "Residual rated MEDIUM (down from HIGH). NOT fully fixed against its own requiredFix: bearerAuth has no scopes and no machine-readable role/scope mapping exists (only 195 distinct prose x-actor-scope values; 0/201 ops declare required scopes); 429 is absent; all 1407 common non-2xx responses are description-only (no content/Error schema; only 'default' is typed); no OpenAPI 3.1 linter run and no auth-matrix test evidence. Validator D0-API-01 only counts security arrays, not scheme identity (a copy with all ops set to [{wrongScheme:[]}] still passed). Core protocol-level authentication gap is closed; remaining gap overlaps AUD-H-03 and AUD-M-03."
+    },
+    {
+      "findingId": "AUD-H-02",
+      "previousSeverity": "HIGH",
+      "status": "PARTIALLY_FIXED",
+      "evidence": "db30b7d fixed three sub-items: countDTO is now explicit {total,valid,rejected} non-negative integers and IMPORT_PREVIEW.summary references Logical_countDTO; ReadDTO.authorizedFields is now array<string> (logical_dtos_v4.4.0.json:24-30); DRIVER_TRIP_READ now returns $ref Logical_ReadDTO instead of a paginated untyped items snapshot. Independently counted: 54 DTO types, of which 25 are still pure $ref aliases to Logical_ReadDTO (assignmentDTO, auditDTO, capabilityDTO, caseDTO, contactSummary, customerOrderDTO, deviceSummary, employeeDTO, importPreviewDTO, layoutDTO, leadDTO, orderDTO, pickDTO, policySummary, productPublic, report, sessionSummary, simulationDTO, stepSummary, supplierDTO, taskDTO, ticketDTO, timelineDTO, visibleMessage, workflowDTO); they are referenced in 28 op positions, and 29/201 success schemas transitively reference Logical_ReadDTO. ReadDTO exposes only id/state/version/updatedAt/authorizedFields/relatedRefs - no order/ticket/lead/productPublic/task/contact fields. 6 success schemas still contain items:{type:'object'} arrays (FLEET_VEHICLES, FLEET_HISTORY, DELIVERY_ROUTE_READ, CATALOG_PART_SEARCH, WHOLESALER_CARD, ILLIQUID_REPORT); 8 success ops contain free-form object fields (those 6 plus FLEET_BIND.assignment and DELIVERY_STATUS_READ.address); 2 object query params remain untyped (METRIC_QUERY.typed_parameters, FLEET_VEHICLES.filters); policyAst/queryAst/metricAst/workflowAst/erpProjectionDTO/eventEnvelope.payload still contain untyped objects.",
+      "note": "Residual HIGH. Headline semantic DTO gap remains: 29 ops still return generic ReadDTO or arrays of untyped objects; DRIVER_TRIP_READ now returns generic ReadDTO, not a semantic trip DTO."
+    },
+    {
+      "findingId": "AUD-H-03",
+      "previousSeverity": "HIGH",
+      "status": "OPEN",
+      "evidence": "No remediation commit touched FSM guard bindings. Independent analysis of AUTERRA_State_Machines_v4.4.0.json: 331 transitions in 53 aggregates; all carry v4_4_guard_binding RULE_BOUND_V1, but 8 of 11 fields are single constants across all 331 (evaluationSide, actorRequirement, authorizationCheck, versionPrecondition, stepUpAndApproval, missingOrUnknownContext, failureErrorCode=GUARD_DENIED, bindingVersion); ruleRefs (47 distinct sets) and policyRefs (14 distinct sets) are identical across all transitions of each aggregate (0/53 aggregates have >1 set; 51 aggregates have >1 transition); guardText is free text (328 distinct). 255/331 transitions reference at least one of 11 BR-ALG-* rules with complete_typed_rule_pending:true (465 pending refs); 27/331 reference only pending rules; 44 transitions in 9 aggregates (ticket, purchase, channel_delivery, row_acceptance, product_media, demand_batch, video_evidence, regulation, audio_review) have no APPROVED_BASELINE rule. No typed evidence/actor-predicate/approval/step-up fields exist. State_Machines status still says 'Full typed guard/tx review pending D0.3 completion' (line 4); D0_STATUS still records AUD-H-03 open.",
+      "note": "OPEN HIGH. Unchanged by remediation. 331/331 'guard bindings' are still aggregate-level metadata, not a typed transition-guard contract; pending-rule dependency unchanged."
+    },
+    {
+      "findingId": "AUD-H-04",
+      "previousSeverity": "HIGH",
+      "status": "FIXED",
+      "evidence": "be3e884 adds contracts/sql/0006_complete_tenant_rls.sql: adds tenant_id (then SET NOT NULL), ENABLE+FORCE RLS and one tenant_isolation policy (USING/WITH CHECK tenant_id = core.current_tenant_id()) for the 14 previously uncovered tables. Independent static parse of 0001-0006: 63 unique CREATE TABLE; 49 tables declare tenant_id inline + 14 via ALTER = 63 with tenant_id NOT NULL; policies 16 (0004) + 14 (0006) + 33 (0005 static) = 63; 0 tables lack ENABLE/FORCE RLS; Data_Dictionary has 504 columns and 63 tenant_id rows (uuid, NOT NULL), including all 14 new tables; Data_Model.validation records rlsPolicies=63, rlsForceEnabledTables=63, tenantTablesWithoutRls=0. Recorded PostgreSQL 18.4 clean apply exitCode=0 (not re-executed here).",
+      "note": "FIXED at the DDL/isolation level. Residual documentation contradictions are tracked as AUD-L-04 (0004:42-46 still calls 13 tables exceptions whose contract 'must be finalized before D0 exit' and omits integration.synthetic_erp_reservation; Data_Model.md:3 still says '49 RLS' and its DDL list at :5 omits 0006; Data_Model.json:14 says 'not yet applied'). Cross-tenant DB tests and validator-level RLS recomputation were not delivered and remain under AUD-I-03 / AUD-H-05."
+    },
+    {
+      "findingId": "AUD-H-05",
+      "previousSeverity": "HIGH",
+      "status": "PARTIALLY_FIXED",
+      "evidence": "d893795 adds independent recomputation only in D0-API-01 (ops=201, global bearerAuth type, ops with security array, ops with the 7 error-code keys, query params with any style) and numeric equality checks on self-reported data.validation in D0-DATA-01. It still trusts api.validation.valid/proseUnresolvedOperations/operationsWithDtoPlaceholders, event schemaStatus (D0-EVENT-01), FSM presence (D0-FSM-01), acceptance status (D0-ACC-01), trace blockingGaps (D0-TRACE-01), and still accepts complete_typed_rule_pending (D0-RULE-02). D0-DATA-01 does not read any SQL/0006, although D0_STATUS round 17 claims it 'recomputes RLS 63/63, tables63/columns504'. Controlled mutation test on an isolated temp copy: (1) all 240 event payloadSchema blanked, (2) all FSM ruleRefs=['BR-DOES-NOT-EXIST'] and policyRefs=['POL99'], (3) acceptance.cases emptied, (4) trace status set to D0_7_INITIAL_DRAFT_INCOMPLETE with non-empty gaps, (5) 0006_complete_tenant_rls.sql deleted while data.validation kept, (6) all 201 per-op security replaced by [{wrongScheme:[]}] - validate-d0.cjs still reported 15/16 PASS with only D0-AUDIT-01 FAIL. D0-AUDIT-01 still reads the superseded AUTERRA_Audit_v4.4.0.json (openHighMedium=12), not this re-audit.",
+      "note": "Residual HIGH. D0-API-01 is a genuine but narrow improvement; the 15/16 result still cannot establish D0 readiness and the D0_STATUS claim of independent RLS recomputation is false."
+    },
+    {
+      "findingId": "AUD-M-01",
+      "previousSeverity": "MEDIUM",
+      "status": "PARTIALLY_FIXED",
+      "evidence": "f0d9b79: Event_Contracts.envelope required now equals eventEnvelope DTO required (11 fields incl payload, schemaVersion, sourceModule, classification, companyId); aggregateType removed; payload is required; payloadRequired=[action,fromState,toState] on 240/240 events and matches every anyOf clause's required. Independent AJV 2020-12: 240/240 payloads compile; 329 anyOf clauses cover all 331 producers (2 exact duplicate producer tuples merged: state.ambiguous payment_attempt/refund_operation and state.reject payment_attempt/refund_operation); 681/681 FSM tuples accepted; 0 of 3145 invalid cross-product combinations accepted; 0 uncovered producer tuples and 0 clauses without a producer. Residual: Event_Contracts.envelope still allows optional actorId while eventEnvelope DTO has additionalProperties:false and no actorId - a contract-valid event containing actorId fails the DTO; no meta-schema ties eventType to payloadSchema (envelope eventType is a plain string, payload a plain object); shared eventTypes (state.ambiguous has 4 producers/aggregates, integration.failed 6) have deduplicated action/from/to clauses with no aggregate discriminator, and the envelope no longer carries aggregateType.",
+      "note": "PARTIALLY_FIXED; residual MEDIUM. Payload requirement, payloadRequired and multi-producer tuple constraint are fixed; canonical-envelope actorId mismatch, missing eventType-to-payload meta-schema and aggregate discrimination remain."
+    },
+    {
+      "findingId": "AUD-M-02",
+      "previousSeverity": "MEDIUM",
+      "status": "FIXED",
+      "evidence": "f0d9b79 + build-api-overrides: DELIVERY_STATUS_READ and DELIVERY_ROUTE_READ now declare only the path {id} (duplicate query delivery_id/trip_id removed); OP_RECONCILE and CAPABILITY_ACTIVATE no longer require op_id/capability_id in the body; independent scan found 0 required body fields duplicating path IDs, 0 GET query params duplicating path placeholders, 81/81 query params with style+explode (form for scalars; deepObject for METRIC_QUERY.typed_parameters and FLEET_VEHICLES.filters), and 114/114 path parameters named id are uuid typed (4 other path params are provider/tool/step/consumer strings).",
+      "note": "FIXED as a parameter-placement/serialization finding. No dedicated per-operation parameter tests were added; inherited API acceptance cases remain generic (tracked under AUD-M-06). The two deepObject query schemas are still free-form {type:'object'} (typing tracked under AUD-H-02)."
+    },
+    {
+      "findingId": "AUD-M-03",
+      "previousSeverity": "MEDIUM",
+      "status": "PARTIALLY_FIXED",
+      "evidence": "All 201 ops now declare 400/401/403/404/409/422/503, but: all 1407 such responses are description-only with no content or Error schema (only 'default' references Error); 0/201 ops declare 429; 0/201 mention any of the 56 catalog codes; Error.code is an unconstrained string and details an untyped object; AUTERRA_Error_Catalog.status still says 'HTTP mapping requires D0.5 confirmation' (line 4); only 2/56 errors have descriptions; httpStatus values remain heuristic (403:8, 404:1, 409:25, 422:22; no 400/401/429/503 codes); retryable exists on 56/56.",
+      "note": "PARTIALLY_FIXED; residual MEDIUM. Common status codes are declared, but catalog-to-operation linkage, typed error bodies, 429/Retry-After, description completeness and confirmation of the HTTP mapping remain open."
+    },
+    {
+      "findingId": "AUD-M-04",
+      "previousSeverity": "MEDIUM",
+      "status": "OPEN",
+      "evidence": "Unchanged. 0005_aggregate_roots.sql still creates 33 aggregate-root tables with only id, tenant_id, state varchar(48), version (CHECK version > 0 only), attributes jsonb, timestamps; no state CHECK/enum and no per-aggregate attribute JSON Schema. AUTERRA_Data_Model.validation.aggregateCoverage.genericAttributeAggregateRoots=33 and coverageComplete=true; coverageCaveat now names AUD-M-04 and admits the semantic typing gap. D0-DATA-01 still treats coverageComplete as pass; 0006 did not add state checks or domain columns.",
+      "note": "OPEN; residual MEDIUM. The caveat is honest, but the requested semantic flag/rename or typed attribute schemas were not added, so 'coverageComplete:true' remains structural-only."
+    },
+    {
+      "findingId": "AUD-M-05",
+      "previousSeverity": "MEDIUM",
+      "status": "PARTIALLY_FIXED",
+      "evidence": "2f8f6a9 + build-d0-trace.cjs:44-45 now emit status D0_7_STRUCTURAL_TRACE_COMPLETE_SEMANTIC_LINKS_PARTIAL and a note stating AUD-M-05 remains open; shipped trace matches. blockingGaps=0 and its breakdown remain narrow (algorithm gaps, task specification_refs, event schemaStatus, API placeholders only). Independent checks: 0/4370 acceptance cases mention any BR-* ID; only 26 reference cases carry ruleRef and those values are DT IDs (9/21 tables; 12 tables never referenced); 0/210 backlog tasks mention a BR or DT ID; trace has no rule/decision/guard/error/data/acceptance integrity or referenced-ID existence check. Trace MD heading is still '(D0.7 initial)'.",
+      "note": "PARTIALLY_FIXED; residual MEDIUM. Self-contradictory status fixed; zero-gap metric remains narrow and semantic links are absent."
+    },
+    {
+      "findingId": "AUD-M-06",
+      "previousSeverity": "MEDIUM",
+      "status": "PARTIALLY_FIXED",
+      "evidence": "2f8f6a9 added Decision-Table lookups in d0-reference-oracles.cjs:52-53: all 26 oracle ruleRefs resolve to existing tables with status APPROVED_BASELINE or NORMATIVE (cases now carry decisionTableExists/decisionTableStatus). But expected values are still produced by inline JS lambdas (lines 11-51) with hard-coded expected values, not by evaluating DT rows; oracle inputs still differ from table inputs (RO-PRICE-001 uses kind/eligible/priority/amount vs DT-PRICE-PRECEDENCE candidateKind/eligible/samePriorityAmountCount/currency; discount uses pct vs discountPercent). Only 9/21 tables are covered by any oracle. Acceptance remains 4344/4370 NOT_EXECUTED (4332 implementation + 12 RAdAC), 26 PASS; 2455 state cases have only two expected values; 1234/1778 API cases share one generic expected string; 0/12 RAdAC tests executed.",
+      "note": "PARTIALLY_FIXED; residual MEDIUM. The script now reads Decision Tables for existence/status verification only, not for computing expected outcomes; the 26 PASS remain specification self-tests, not table execution or product acceptance."
+    },
+    {
+      "findingId": "AUD-M-07",
+      "previousSeverity": "MEDIUM",
+      "status": "PARTIALLY_FIXED",
+      "evidence": "2f8f6a9 adds AUTERRA_Risk_Matrix_v4.4.0.json: A0-A3 classes with examples and approvalRequired/stepUpRequired/independentFourEyes/adaptiveMayWaiveApproval flags, a 4-item nonWaivable list, 7 high-risk action tokens and bindingAcceptance [RADAC-ACC-02,03,09,11]; AUTERRA_Launch_Profile_v4.4.0.json references riskMatrixFile, riskClasses and nonWaivableHumanControls; activationGate NOT_SATISFIED_PENDING_IMPLEMENTATION; adaptive enabled=false. Residual: the matrix is not referenced or encoded in Policy_Values, Decision_Tables or typed guards (State_Machines still only carries the pre-existing constant 'A2/A3 HUMAN CONTROLS NOT WAIVED'; 0 mentions of Risk_Matrix; 0 typed action-to-class bindings); the action->class mapping is examples only, not a deterministic mapping of the 331 transitions/201 ops; RADAC-ACC-11 is still DECLARED_NOT_EXECUTED_PENDING_IMPLEMENTATION (0/12 RAdAC executed); the matrix has no explicit signoff/approval block (status + decisionRef only); Launch_Profile MD does not mention the matrix.",
+      "note": "PARTIALLY_FIXED; residual MEDIUM. A machine-readable A0-A3 matrix now exists and is linked from Launch Profile, and A2/A3 non-waiver is explicit; it is not yet bound into policies/decisions/typed guards or executed acceptance, so D0_STATUS 'AUD-M-07 fixed' overstates closure."
+    },
+    {
+      "findingId": "AUD-L-01",
+      "previousSeverity": "LOW",
+      "status": "OPEN",
+      "evidence": "Unchanged: all 17 signedValues have adaptiveExpansion.allowed=true, enabled=false, hardCeilingRequired=true, state IMPLEMENTATION_GATED, surfaces [TTL,limits,step_up], noCeilingMeans NO_EXPANSION, and prerequisite refs to RAdAC + instant rollback; no signed ceiling/risk-band/typed-bound schema exists in release. Runtime expansion remains off, so this is not a directive violation.",
+      "note": "OPEN LOW. No policy-specific ceiling, risk band or typed bounds were added; 'allowed:true' still applies to all 17 policies including privacy/retention/release."
+    },
+    {
+      "findingId": "AUD-L-02",
+      "previousSeverity": "LOW",
+      "status": "PARTIALLY_FIXED",
+      "evidence": "Per-operation tags were added (34 distinct tags, e.g. access, store_bridge). Still absent: top-level tags array (0), examples (0 occurrences in the document), meaningful summaries (201/201 summaries equal operationId), and meaningful operation docs (201 descriptions remain the raw guard/actor prose). No request/response/idempotency/conflict examples.",
+      "note": "PARTIALLY_FIXED LOW. Tags improved; the rest of the documentation-usability finding remains open."
+    },
+    {
+      "findingId": "AUD-L-03",
+      "previousSeverity": "LOW",
+      "status": "PARTIALLY_FIXED",
+      "evidence": "Trace generator is improved: build-d0-trace.cjs:44-45 emits the honest partial status/note and the shipped trace JSON matches (though the MD heading at line 1 is still '# AUTERRA Traceability v4.4.0 (D0.7 initial)' and build-d0-trace.cjs:53 still writes that heading). Oracle regression: the shipped AUTERRA_Reference_Oracles_v4.4.0.json now says version '4.4.0-draft' (line 3) and note 'Pure evaluators of PROPOSED decision tables ... policy still requires owner signature' (line 5), although 17/17 policies and 21/21 tables are APPROVED_BASELINE; d0-reference-oracles.cjs:2,54 still hard-codes PROPOSED / 4.4.0-draft. The prior audit observed the shipped oracle was 4.4.0/APPROVED and re-running regressed it; after remediation the shipped artifact itself carries the stale draft/PROPOSED metadata.",
+      "note": "PARTIALLY_FIXED LOW; oracle metadata regression. Tool output now matches the shipped file but the status/version contradicts the approved baseline."
+    },
+    {
+      "findingId": "AUD-I-01",
+      "previousSeverity": "INFO",
+      "status": "FIXED",
+      "evidence": "Directive fidelity still holds: 17/17 policies signed as APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE; Open_Decisions_Register 17/17 approved with changes; all capabilities in scope, postponedCapabilities=[]; adaptive runtime disabled; RAdAC + instant rollback required before expansion; RADAC-ACC-01..12 declared; no role countersignatures fabricated. The new A0-A3 risk matrix reinforces non-waiver of A2/A3 human controls.",
+      "note": "Informational; confirmed unchanged. This is not runtime or implementation acceptance, and implementability of A2/A3 enforcement still depends on AUD-H-03 and AUD-M-07."
+    },
+    {
+      "findingId": "AUD-I-02",
+      "previousSeverity": "INFO",
+      "status": "FIXED",
+      "evidence": "Structural claims independently reproduced this round: AJV 2020-12 compiled 57/57 components, 350/350 request+success schemas and 199 parameter schemas with 0 errors; 240/240 event payloads compile; 331 producers map to 681 FSM tuples with 0 missing and 0 extra; 63 tables and 63 RLS; 37 rules, 21 decision tables, 17 policies; 26/26 oracle cases pass as standalone checks.",
+      "note": "Informational; structure remains sound. Evidentiary value of the 26 oracle PASS is limited by AUD-M-06."
+    },
+    {
+      "findingId": "AUD-I-03",
+      "previousSeverity": "INFO",
+      "status": "OPEN",
+      "evidence": "No PostgreSQL/psql re-execution of 0001-0006, no cross-tenant deny test and no product/API acceptance run were performed for this re-audit (no database harness used; psql not necessary per scope). DB claims rely on recorded PostgreSQL 18.4 clean apply (exitCode 0) and static SQL parsing. No OpenAPI 3.1 linter was installed/run. Validator and oracle were run only on isolated temp copies; the release AUTERRA_Validation_v4.4.0.json was not modified (SHA-256 98BAD0B3BD2F6653F044A2EF2C071D2F9DF6400A493AAF9D568C72627A5B2130 before and after).",
+      "note": "Informational limitation; persists by design of this static re-audit. Not counted in openHigh/openMedium/openLow."
+    }
+  ],
+  "remainingFindings": [
+    {
+      "id": "AUD-H-02",
+      "severity": "HIGH",
+      "title": "Semantic DTO typing still incomplete: 25 generic ReadDTO aliases used in 29 ops, 6 untyped override arrays and 8 free-form success objects",
+      "evidence": "25 pure $ref aliases to Logical_ReadDTO remain (assignmentDTO, auditDTO, capabilityDTO, caseDTO, contactSummary, customerOrderDTO, deviceSummary, employeeDTO, importPreviewDTO, layoutDTO, leadDTO, orderDTO, pickDTO, policySummary, productPublic, report, sessionSummary, simulationDTO, stepSummary, supplierDTO, taskDTO, ticketDTO, timelineDTO, visibleMessage, workflowDTO); 28 op positions reference them and 29/201 success schemas transitively reference Logical_ReadDTO. ReadDTO has only id/state/version/updatedAt/authorizedFields(array<string>)/relatedRefs - no domain fields for order, ticket, productPublic, lead, task, contact or messages. 6 success responses still have items:{type:'object'} arrays (FLEET_VEHICLES, FLEET_HISTORY, DELIVERY_ROUTE_READ, CATALOG_PART_SEARCH, WHOLESALER_CARD, ILLIQUID_REPORT); 8 success ops contain free-form object fields (those 6 + FLEET_BIND.assignment, DELIVERY_STATUS_READ.address); 2 object query params remain untyped; policyAst/queryAst/metricAst/workflowAst/erpProjectionDTO/eventEnvelope.payload contain untyped objects. countDTO, authorizedFields array typing and DRIVER_TRIP_READ's paginated-array removal were fixed, but DRIVER_TRIP_READ now returns generic ReadDTO.",
+      "requiredFix": "Replace the 25 ReadDTO aliases with concrete per-domain DTOs (at minimum order, ticket, lead, task, productPublic, contactSummary, audit, employee, supplier, workflow, report, message, timeline and count/summary types) containing required domain fields and enums; type authorizedFields against a published projection registry or per-projection field enums; replace the 6 items:{type:'object'} arrays and 8 free-form objects with typed DTOs; type the 2 deepObject query schemas; return a semantic trip DTO from DRIVER_TRIP_READ; add contract tests that reject unknown/missing domain fields per operation."
+    },
+    {
+      "id": "AUD-H-03",
+      "severity": "HIGH",
+      "title": "Guard binding remains aggregate-level metadata, not a typed transition guard; 255/331 transitions cite pending BR-ALG rules",
+      "evidence": "331 transitions / 53 aggregates; 8 of 11 binding fields are single constants across all 331 transitions; ruleRefs and policyRefs are identical across all transitions of each aggregate (0/53 aggregates have >1 set; 51 have >1 transition); guardText is free text. No typed evidence, actor-predicate, approval-level, step-up or failure-code fields exist. 255/331 transitions reference at least one of 11 BR-ALG-* rules flagged complete_typed_rule_pending:true (465 refs); 27/331 reference only pending rules; 44 transitions in 9 aggregates have no APPROVED_BASELINE rule. State_Machines line 4 still says 'Full typed guard/tx review pending D0.3 completion'.",
+      "requiredFix": "Define and validate a typed per-transition guard schema: required evidence fields and types, actor/scope predicate, state/version preconditions, approval/step-up level including A2/A3, failure error code per transition; bind rule IDs per transition, not per aggregate; resolve the 11 pending BR-ALG rules into typed decision rules (or mark them D0-blocking and keep them out of 'complete'); ensure every transition has an approved-baseline rule; validate every ruleRef resolves to an approved rule and run guard-true/false acceptance cases."
+    },
+    {
+      "id": "AUD-H-05",
+      "severity": "HIGH",
+      "title": "Validator still self-attests FSM/event/trace/acceptance/data status; new independent checks are narrow and pass on corrupted artifacts",
+      "evidence": "validate-d0.cjs remains 15/16 PASS with only D0-AUDIT-01 FAIL. D0-DATA-01 reads only data.validation numbers (it does not parse 0001-0006), yet D0_STATUS round 17 claims it recomputes RLS 63/63. D0-EVENT-01 counts schemaStatus; D0-FSM-01 checks binding-field presence; D0-ACC-01 checks status; D0-TRACE-01 checks blockingGaps only; D0-RULE-02 accepts complete_typed_rule_pending. On an isolated copy, blanking all 240 event payloads, setting every FSM ruleRef/policyRef to nonexistent IDs, emptying acceptance cases, corrupting trace status/gaps, deleting 0006 SQL and changing all 201 per-op security to [{wrongScheme:[]}] still produced 15/16 PASS (only D0-AUDIT-01 failed). D0-API-01 independently counts ops/security arrays/error-code keys/query styles but does not verify security scheme identity, path-param types, error bodies, DTO semantics or the 429 requirement, and trusts api.validation. D0-AUDIT-01 still reads the superseded AUTERRA_Audit_v4.4.0.json (openHighMedium=12) rather than the current re-audit.",
+      "requiredFix": "Make D0-FSM-01 validate a typed guard schema, per-transition rule approval and rule existence; make D0-EVENT-01 compile payloads and verify tuple/envelope correlation; derive D0-DATA-01 RLS/tenant/column counts by parsing 0001-0006 or running a clean database; make D0-ACC-01/D0-TRACE-01 assert execution counts and semantic-link coverage; make D0-API-01 verify scheme identity per op, path IDs, error schema/content and security scope coverage; remove generator-written booleans from gate decisions; wire D0-AUDIT-01 to the current re-audit artifact; correct the false D0_STATUS D0-DATA-01 claim."
+    },
+    {
+      "id": "AUD-H-01",
+      "severity": "MEDIUM",
+      "title": "Auth contract incomplete: no machine-readable scopes/roles, no 429, common error responses have no schema, no linter/auth-matrix evidence",
+      "evidence": "bearerAuth scheme, global+per-op security, servers, uuid id path params and 400/401/403/404/409/422/503 response keys were added (197 bearer ops + 4 explicit public []). Still missing: scopes on bearerAuth or any required-scope/role mapping (195 distinct prose x-actor-scope strings; 0/201 ops declare scopes); 429 response (0/201); content/Error schema on all 1407 common non-2xx responses (only 'default' is typed); OpenAPI 3.1 linter evidence and auth-matrix test; validator checks count security arrays rather than verifying bearerAuth on protected ops (wrongScheme copy passes). Residual severity downgraded from HIGH to MEDIUM because protocol-level authentication is now representable.",
+      "requiredFix": "Add machine-readable scope/role requirements per operation derived from x-actor-scope (e.g. scopes on bearerAuth plus per-op scopes or an x-required-roles extension mapped to server policy); add 429 where relevant with Retry-After; attach the shared Error schema/contents to every declared 4xx/5xx response; run an OpenAPI 3.1 linter and an auth-matrix test; make the validator assert scheme identity and protected-op coverage."
+    },
+    {
+      "id": "AUD-M-01",
+      "severity": "MEDIUM",
+      "title": "Residual event-envelope mismatch (actorId) and missing eventType-to-payload meta-schema",
+      "evidence": "Envelope required lists, required payload, payloadRequired and producer-tuple anyOf clauses are fixed (240/240 compile; 681/681 valid tuples accepted; 0/3145 invalid combinations; 329 clauses cover 331 producers with 2 exact duplicates merged). Residual: Event_Contracts.envelope allows optional actorId while eventEnvelope DTO forbids it via additionalProperties:false; no meta-schema ties eventType to payloadSchema (eventType plain string, payload plain object); shared eventTypes have deduplicated action/from/to clauses with no aggregate discriminator and the envelope has no aggregateType.",
+      "requiredFix": "Choose one canonical envelope and align actorId (add it as optional to the DTO or remove it from the contract); publish a registry/meta-schema that maps eventType to the matching payloadSchema and validates the whole envelope; document or add aggregate discrimination for shared eventTypes."
+    },
+    {
+      "id": "AUD-M-03",
+      "severity": "MEDIUM",
+      "title": "Error catalog still disconnected from API responses; common responses are description-only; 429 absent and catalog status stale",
+      "evidence": "All 201 ops list 400/401/403/404/409/422/503 but all 1407 are description-only (no content/Error schema); 0/201 ops mention any of the 56 catalog codes; 0/201 declare 429; Error.code is unconstrained string and details untyped; Error_Catalog.status still says 'HTTP mapping requires D0.5 confirmation'; only 2/56 errors have descriptions; httpStatus values remain heuristic (403:8, 404:1, 409:25, 422:22) with no 400/401/429/503 codes; retryable exists for all 56.",
+      "requiredFix": "Confirm/freeze and re-derive the 56-code HTTP/retry mapping; add operation-specific error responses/codes (or a documented mapping extension) referencing the shared Error schema; attach content schemas to declared 4xx/5xx responses; constrain Error.code via enum/pattern; add Retry-After/429 and 503 retry semantics; document every code and remove the stale D0.5-confirmation status; validate catalog-to-operation coverage."
+    },
+    {
+      "id": "AUD-M-04",
+      "severity": "MEDIUM",
+      "title": "coverageComplete:true remains structural only; 33 aggregate roots keep domain fields in state varchar(48) + untyped attributes jsonb",
+      "evidence": "0005_aggregate_roots.sql creates 33 tables with id, tenant_id, state varchar(48), version (only CHECK version>0), attributes jsonb and timestamps; no state CHECK/enum and no per-aggregate attribute JSON Schema. Data_Model.validation records genericAttributeAggregateRoots:33 and coverageComplete:true while coverageCaveat admits the semantic typing gap; D0-DATA-01 still treats coverageComplete as pass.",
+      "requiredFix": "Rename the flag to structuralCoverageComplete and mark semantic coverage false/pending, or add per-aggregate attribute JSON Schemas and state CHECK constraints; scope D0-DATA-01 and D0_STATUS wording to structural coverage only."
+    },
+    {
+      "id": "AUD-M-05",
+      "severity": "MEDIUM",
+      "title": "Traceability status fixed but blockingGaps remains a narrow self-referential metric; semantic links absent",
+      "evidence": "Trace status is now D0_7_STRUCTURAL_TRACE_COMPLETE_SEMANTIC_LINKS_PARTIAL with an honest note, but blockingGaps=0 still only reflects algorithm gaps, task specification_refs, event schemaStatus and API placeholders. 0/4370 acceptance cases mention a BR-* rule; only 26 reference cases carry ruleRef (DT IDs) covering 9/21 tables; 0/210 backlog tasks mention BR/DT; no integrity check for rule/table/guard/error/data/acceptance links or referenced-ID existence; trace MD heading still '(D0.7 initial)'.",
+      "requiredFix": "Define blocking gaps across rule, decision table, FSM transition/guard, event, API operation, data table and acceptance case; validate referenced IDs exist; add rule/table refs to acceptance cases and tasks; report unlinked rules/tables/tests as gaps; fix the stale trace MD heading."
+    },
+    {
+      "id": "AUD-M-06",
+      "severity": "MEDIUM",
+      "title": "Reference oracles still inline JS self-tests; Decision Tables checked only for existence; 4344/4370 cases NOT_EXECUTED",
+      "evidence": "All 26 oracle ruleRefs now resolve to existing approved/normative tables and carry decisionTableExists/decisionTableStatus, but expected values are still hard-coded in inline JS lambdas with hard-coded expected values (d0-reference-oracles.cjs:11-51), not computed from DT rows; oracle inputs still differ from table inputs (kind/priority/amount vs candidateKind/samePriorityAmountCount/currency; pct vs discountPercent); only 9/21 tables are covered. Acceptance: 4344/4370 NOT_EXECUTED (4332 implementation + 12 RAdAC), 26 reference PASS; 2455 state cases use only 2 expected values; 1234/1778 API cases share one generic expected string; 0 RADAC executed.",
+      "requiredFix": "Generate evaluators from the Decision Tables (inputs, hit policy, rows, else) or map oracle inputs to the table input schema and assert table-derived outputs; cover all 21 tables and guard true/false variants; attach ruleRef/table refs to all cases; keep the NOT_EXECUTED disclosure and add executed RAdAC tests before the adaptive gate."
+    },
+    {
+      "id": "AUD-M-07",
+      "severity": "MEDIUM",
+      "title": "A0-A3 risk matrix exists but is not encoded in policies/decision tables/typed guards or executed acceptance; action mapping is examples-only",
+      "evidence": "AUTERRA_Risk_Matrix_v4.4.0.json defines A0-A3 classes, approval/step-up/four-eyes flags, nonWaivable list, high-risk action tokens and bindingAcceptance; Launch_Profile.json references riskMatrixFile/riskClasses/nonWaivableHumanControls and activationGate NOT_SATISFIED. But Policy_Values, Decision_Tables and State_Machines make no reference to the matrix; State_Machines only repeats the pre-existing constant 'A2/A3 HUMAN CONTROLS NOT WAIVED'; no typed action->class binding exists for the 331 transitions/201 ops; RADAC-ACC-11 is DECLARED_NOT_EXECUTED_PENDING_IMPLEMENTATION (0/12 executed); matrix has no explicit signoff/approval block; Launch_Profile MD omits the matrix.",
+      "requiredFix": "Encode the action/AI risk classification in Policy_Values/Decision_Tables and typed per-transition guards (or publish a deterministic action->class mapping with unknown->DENY/A3); reference it from Launch Profile MD; add an executed RADAC-ACC-11 test (and related A2/A3 tests) before the adaptive gate; record explicit signoff metadata; if user action-class mapping is still required, record it as an open Launch Profile decision."
+    },
+    {
+      "id": "AUD-L-01",
+      "severity": "LOW",
+      "title": "adaptiveExpansion.allowed=true on all 17 policies with no policy-specific ceiling or typed bounds",
+      "evidence": "All 17 signedValues have adaptiveExpansion.allowed=true, enabled=false, hardCeilingRequired=true, state IMPLEMENTATION_GATED and noCeilingMeans NO_EXPANSION; no signed ceiling/risk-band/typed bound exists in release. Runtime expansion remains OFF and RAdAC+rollback prerequisites are stated, so this is not a directive violation.",
+      "requiredFix": "Allow adaptive expansion per policy only where a signed ceiling/risk-band schema exists and attach ceiling references; mark policies with no adaptive surface not applicable; track typed-bound conversion as a post-D0 prerequisite."
+    },
+    {
+      "id": "AUD-L-02",
+      "severity": "LOW",
+      "title": "OpenAPI still lacks examples, top-level tags and meaningful operation documentation",
+      "evidence": "Per-operation tags added (34 distinct), but 0 top-level tags, 0 example occurrences, 201/201 summaries equal operationId and 201 descriptions are still raw guard/actor prose; no request/response/idempotency/conflict examples.",
+      "requiredFix": "Add a top-level tags array, meaningful summaries/descriptions and request/response/error/idempotency/conflict examples; document binary/SSE success and replay behaviour."
+    },
+    {
+      "id": "AUD-L-03",
+      "severity": "LOW",
+      "title": "Shipped oracle metadata regressed to 4.4.0-draft / PROPOSED; trace MD heading still says initial",
+      "evidence": "AUTERRA_Reference_Oracles_v4.4.0.json:3,5 says version '4.4.0-draft' and 'Pure evaluators of PROPOSED decision tables ... policy still requires owner signature', contradicting 17/17 approved policies and 21/21 approved tables; d0-reference-oracles.cjs:2,54 still hard-codes PROPOSED/4.4.0-draft. Trace generator was fixed for status but its MD heading (build-d0-trace.cjs:53) still says '(D0.7 initial)'.",
+      "requiredFix": "Emit approved-baseline metadata from an authoritative release status; remove PROPOSED/draft/owner-signature text from oracle tool and shipped JSON; fix trace MD heading; add a regeneration no-diff check for released artifact metadata."
+    },
+    {
+      "id": "AUD-L-04",
+      "severity": "LOW",
+      "title": "Stale and contradictory RLS documentation remains after 0006 (49 RLS, 13-table exception list, 'not yet applied')",
+      "evidence": "contracts/sql/0004_tenant_rls.sql:42-46 still lists 13 'tenant-global reference/control tables without tenant_id' (omits integration.synthetic_erp_reservation) and says their isolation/ownership contract 'must be finalized before D0 exit'; AUTERRA_Data_Model_v4.4.0.md:3 still says '63 tables, 49 RLS' and its DDL list at line 5 omits 0006, contradicting the next paragraph's 63 FORCE RLS / 504 columns; AUTERRA_Data_Model_v4.4.0.json:14 conventions.tenant_isolation still says 'not yet applied in foundation DDL where tenant context is external'.",
+      "requiredFix": "Reconcile all RLS prose to 63/63 tenant_id + FORCE RLS: update/retire the 0004 exception comment, add 0006 to Data_Model DDL lists, fix the 49-RLS status line and the tenant_isolation convention; add a consistency check for counts in prose."
+    },
+    {
+      "id": "AUD-L-05",
+      "severity": "LOW",
+      "title": "D0_STATUS overstates remediation: M-01 and M-07 labeled 'fixed'; D0-DATA-01 claimed to recompute RLS",
+      "evidence": "D0_STATUS.md line 7 says 'AUD-M-07 fixed' while the matrix is not encoded in policies/decisions/typed guards/executed acceptance; line 11 says 'M-01 fixed' while envelope actorId mismatch and missing eventType->payload meta-schema remain; line 5 says D0-DATA-01 'recomputes RLS 63/63, tables63/columns504' although validate-d0.cjs:49 only checks fields inside data.validation (and a copy with 0006 deleted still passes D0-DATA-01).",
+      "requiredFix": "Correct D0_STATUS to match this re-audit (M-01/M-07 partially fixed, H-01 residual open at MEDIUM, no independent RLS recomputation in D0-DATA-01); only claim fixed when the finding's requiredFix is fully evidenced."
+    }
+  ],
+  "verification": {
+    "method": "Static independent review of the release artifacts at commit db30b7d plus read-only node/JSON/AJV analysis and isolated-copy validator runs. No product code, no database harness, no psql, no product/runtime acceptance. Only the two re-audit files were written under artifacts/normative-v4.4.0/release.",
+    "validator": {
+      "command": "node artifacts/normative-v4.4.0/tools/validate-d0.cjs (run on isolated copy)",
+      "observed": "D0_NOT_READY; 15/16 PASS; only D0-AUDIT-01 FAIL (reads superseded AUTERRA_Audit_v4.4.0.json openHighMedium=12).",
+      "workspaceSideEffects": "None; release AUTERRA_Validation_v4.4.0.json SHA-256 unchanged before/after (98BAD0B3BD2F6653F044A2EF2C071D2F9DF6400A493AAF9D568C72627A5B2130); artifacts clean in git at review."
+    },
+    "independentChecks": {
+      "openapi": "201 operations, 201 unique operationIds; 57/57 components, 350/350 request+success schemas, 199 parameter schemas compiled with AJV 2020-12 (0 errors); 201/201 security arrays (197 bearerAuth, 4 public []); 114/118 path params uuid; 81/81 query params styled; 7 common error codes on 201/201 ops but 0 have content; 0/201 have 429; 0 examples; 34 op tags, no top-level tags; 25 ReadDTO aliases used in 29 ops.",
+      "events": "240 payloads compile; 240/240 payloadRequired = [action,fromState,toState] and match anyOf clause required; 329 clauses cover 331 producers (2 duplicate producer tuples merged); 681/681 FSM tuples accepted; 0/3145 invalid cross-product combinations accepted; envelope required matches DTO required but optional actorId exists only in contract envelope.",
+      "fsm": "53 aggregates, 331 transitions; 0/53 aggregates have >1 ruleRefs set across their transitions; 255/331 reference >=1 pending BR-ALG rule; 44/331 (9 aggregates) have no approved-baseline rule; 0 unknown refs; no typed guard fields.",
+      "sql": "63 tables; 63 tenant_id NOT NULL (49 inline + 14 ALTER); 16+14+33=63 RLS policies, all ENABLE+FORCE; 504 dictionary columns; 63 tenant_id uuid NOT NULL; 33 aggregate roots still state varchar + attributes jsonb with no state CHECK.",
+      "acceptance": "4370 cases; 26 REFERENCE_ORACLE_PASS, 4332 NOT_EXECUTED_IMPLEMENTATION_REQUIRED, 12 NOT_EXECUTED_PENDING_RADAC_IMPLEMENTATION; 0 cases mention BR-*; 26 carry DT ruleRef (9/21 tables); RADAC-ACC-11 not executed; 0/210 tasks mention BR/DT.",
+      "trace": "status D0_7_STRUCTURAL_TRACE_COMPLETE_SEMANTIC_LINKS_PARTIAL, blockingGaps=0, breakdown narrow; 0 acceptance rule links; 0 task rule links."
+    },
+    "mutationTest": "On an isolated copy: blanked 240 event payloadSchema objects, set all FSM ruleRefs to ['BR-DOES-NOT-EXIST'] and policyRefs to ['POL99'], set acceptance.cases=[], set trace.status to D0_7_INITIAL_DRAFT_INCOMPLETE with non-empty gaps, deleted 0006_complete_tenant_rls.sql, and set all 201 op.security=[{wrongScheme:[]}]. validate-d0.cjs still returned D0_NOT_READY, 15/16 PASS, only D0-AUDIT-01 FAIL (blockingFailedChecks=1)."
+  },
+  "newRegressionChecks": {
+    "prohibitedWrites": "No product/normative files were modified. Working tree under artifacts/normative-v4.4.0 was clean at commit db30b7d before and after; only AUTERRA_Reaudit_v4.4.0.json/.md added.",
+    "regressionsFound": [
+      "AUD-L-03: shipped Reference_Oracles metadata regressed to 4.4.0-draft / PROPOSED / owner-signature-required.",
+      "AUD-L-04: RLS remediation left contradictory 49-RLS/13-exception/'not yet applied' prose in 0004, Data_Model MD and Data_Model JSON conventions.",
+      "AUD-L-05: D0_STATUS claims M-01 and M-07 fixed and claims D0-DATA-01 recomputes RLS; all three are contradicted by code/artifact evidence."
+    ],
+    "regressionsNotFound": [
+      "countDTO, authorizedFields array typing and DRIVER_TRIP_READ fix did not break other DTOs; 57/57 components compile.",
+      "0006 tenant_id additions did not duplicate existing tenant_id columns (49 inline + 14 ALTER = 63; 504 columns = 490 + 14).",
+      "Event anyOf producer clauses accept all 331 real producer tuples and reject all 3145 invalid cross-product combinations."
+    ]
+  },
+  "limitations": [
+    "No PostgreSQL/psql re-execution of 0001-0006, no cross-tenant deny test and no product/API acceptance run were performed; DDL/RLS claims are static plus recorded evidence.",
+    "No OpenAPI 3.1 linter was installed or run; OpenAPI checks were hand-coded structural checks plus independent AJV compile.",
+    "Validator and oracle were run only on isolated copies; artifacts/normative-v4.4.0/release/AUTERRA_Validation_v4.4.0.json was not updated by this re-auditor.",
+    "This is a specification audit at 2026-12-21, not runtime/production acceptance. D0 remains NOT implementation-ready while openHighMedium=10."
+  ]
+}
