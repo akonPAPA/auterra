@@ -1,10 +1,12 @@
 {
   "schema": "auterra.event-schema-validation/1.0",
   "version": "4.4.0",
-  "compiledBy": "ajv/dist/2020",
-  "transitionContractsCompiled": 240,
-  "eventCount": 240,
+  "compiler": "AJV 2020-12 validateFormats=false",
+  "compiled": 240,
   "errors": 0,
+  "transitionTuplesExpected": 681,
+  "transitionTuplesAccepted": 681,
+  "envelopeValid": true,
   "status": "TYPED_V1_COMPLETE_THIN_TRANSITION_EVENTS_240_COMPILED",
-  "note": "All 240 schemas compiled by AJV 2020-12. Events use thin notification pattern: typed action/fromState/toState + optional reason fields; domain data fetched from authoritative owner by aggregateId/version. No extra event-specific payload fields allowed in v1."
+  "note": "Payload schema is anyOf producer action/fromState/toState clauses; reason optional. Envelope aligned with TZ EventEnvelope DTO."
 }

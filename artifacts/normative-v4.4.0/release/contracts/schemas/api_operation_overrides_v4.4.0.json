@@ -231,10 +231,6 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "op_id": {
-            "type": "string",
-            "format": "uuid"
-          },
           "kind": {
             "type": "string"
           },
@@ -246,7 +242,6 @@
           }
         },
         "required": [
-          "op_id",
           "kind",
           "source_generation",
           "evidence"
@@ -287,10 +282,6 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "capability_id": {
-            "type": "string",
-            "format": "uuid"
-          },
           "evidence_manifest": {
             "type": "object"
           },
@@ -302,7 +293,6 @@
           }
         },
         "required": [
-          "capability_id",
           "evidence_manifest",
           "policy_revisions"
         ]
@@ -680,15 +670,7 @@
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {
-          "delivery_id": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "delivery_id"
-        ]
+        "properties": {}
       },
       "outputSchema": {
         "type": "object",
@@ -723,15 +705,7 @@
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {
-          "trip_id": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "trip_id"
-        ]
+        "properties": {}
       },
       "outputSchema": {
         "type": "object",

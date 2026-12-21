@@ -90,19 +90,20 @@ for (const op of logicalOps) {
   if (pathItem[method]) throw new Error('duplicate route ' + op.method + ' ' + op.path);
   if (opIds.has(op.action_id)) throw new Error('duplicate action id ' + op.action_id); opIds.add(op.action_id);
   const parameters = [];
-  for (const name of [...op.path.matchAll(/\{([^}]+)\}/g)].map(x => x[1])) if (!parameters.find(p => p.name === name)) parameters.push({ name, in: 'path', required: true, schema: { type: 'string' } });
+  for (const name of [...op.path.matchAll(/\{([^}]+)\}/g)].map(x => x[1])) if (!parameters.find(p => p.name === name)) parameters.push({ name, in: 'path', required: true, schema: name === 'id' ? { type: 'string', format: 'uuid' } : { type: 'string', minLength: 1 } });
   if (input.parseStatus !== 'PROSE_UNRESOLVED') {
     for (const [name, schema] of Object.entries(input.schema.properties || {})) {
       if (parameters.find(p => p.name === name)) continue;
-      if (method === 'get') parameters.push({ name, in: 'query', required: (input.schema.required || []).includes(name), schema });
+      if (method === 'get') parameters.push({ name, in: 'query', required: (input.schema.required || []).includes(name), schema, ...(schema.type === 'object' ? { style: 'deepObject', explode: true } : schema.type === 'array' ? { style: 'form', explode: true } : { style: 'form', explode: true }) });
     }
   }
   const opObj = {
     operationId: op.action_id, summary: op.action_id, tags: [op.owner],
     description: op.guard || '', 'x-auterra-owner': op.owner, 'x-actor-scope': op.actor_scope, 'x-emits': op.emits, 'x-scenario-ids': op.scenario_ids, 'x-formal-algorithm-ids': op.formal_algorithm_ids, 'x-operation-kind': op.operation_kind,
+    security: op.path.startsWith('/store/') ? [] : [{ bearerAuth: [] }],
     'x-input-parse-status': input.parseStatus, 'x-output-parse-status': output.parseStatus,
     'x-input-raw': input.raw, 'x-output-raw': output.raw,
-    responses: { [ov?.responseStatus || '200']: { description: 'Typed success response per D0.5 contract', content: { [ov?.responseContentType || 'application/json']: { schema: output.schema } } }, default: { description: 'Error envelope', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } } }
+    responses: { [ov?.responseStatus || '200']: { description: 'Typed success response per D0.5 contract', content: { [ov?.responseContentType || 'application/json']: { schema: output.schema } } }, '400': { description: 'Malformed/invalid request (safe error envelope)' }, '401': { description: 'Unauthenticated session/token' }, '403': { description: 'Denied by server AuthZ, epoch, scope or policy' }, '404': { description: 'Not found or hidden by authorization' }, '409': { description: 'Conflict: stale version, idempotency hash conflict, state conflict' }, '422': { description: 'Business rule/policy rejection' }, '503': { description: 'Dependency unavailable/degraded; retry same idempotency key with reconciliation' }, default: { description: 'Error envelope; code from AUTERRA_Error_Catalog_v4.4.0.json or safe unknown-code deny', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } } }
   };
   if (parameters.length) opObj.parameters = parameters;
   if (method !== 'get' && input.parseStatus !== 'PROSE_UNRESOLVED' && Object.keys(input.schema.properties || {}).length) opObj.requestBody = { required: true, content: { 'application/json': { schema: input.schema } } };
@@ -113,7 +114,8 @@ const placeholderNames = Object.entries(components).filter(([, v]) => typeof v.d
 for (const item of Object.values(paths)) for (const opObj of Object.values(item)) if (placeholderNames.some(n => JSON.stringify(opObj).includes(n))) opsWithPlaceholders++;
 const validationValid = prose === 0 && unresolved.size === 0 && opsWithPlaceholders === 0;
 const openapiStatus = validationValid ? 'D0_5_API_CONTRACTS_READY' : 'D0_5_INITIAL_DRAFT_INCOMPLETE';
-const openapi = { openapi: '3.1.0', info: { title: 'AUTERRA API v4.4.0 (D0.5)', version: '4.4.0', description: 'Generated from all 201 logical API operations. DTOs normalized from TZ section 45/generic ReadDTO; 32 prose operations explicitly typed via api_operation_overrides_v4.4.0.json.' }, paths, components: { schemas: components }, 'x-auterra-status': openapiStatus, 'x-auterra-source-ops': 201, 'x-auterra-unresolved-type-count': unresolved.size, 'x-auterra-unresolved-types': [...unresolved].sort() };
+const errorRef = '#/components/responses/ErrorEnvelope';
+const openapi = { openapi: '3.1.0', info: { title: 'AUTERRA API v4.4.0 (D0.5)', version: '4.4.0', description: 'Generated from all 201 logical API operations. DTOs normalized from TZ section 45/generic ReadDTO; 32 prose operations explicitly typed via api_operation_overrides_v4.4.0.json. Bearer JWT security and common non-2xx error responses declared; operation-specific errors are governed by AUTERRA_Error_Catalog_v4.4.0.json and server policy.' }, servers: [{ url: '/', description: 'Same-origin deployment base; host/TLS configured per environment' }], security: [{ bearerAuth: [] }], paths, components: { schemas: components, securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT', description: 'OIDC access token; server must verify issuer/audience/scope/device/epoch and ignore any client-supplied actor authority.' } }, responses: { ErrorEnvelope: { description: 'Error envelope', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } } } }, 'x-auterra-status': openapiStatus, 'x-auterra-source-ops': 201, 'x-auterra-unresolved-type-count': unresolved.size, 'x-auterra-unresolved-types': [...unresolved].sort() };
 fs.mkdirSync(rel + '/contracts/openapi', { recursive: true });
 fs.writeFileSync(rel + '/contracts/openapi/openapi_v4.4.0.json', JSON.stringify(openapi, null, 2) + '\n');
 const validation = { valid: validationValid, syntaxValid: true, reason: validationValid ? 'All 201 operations converted to typed OpenAPI/JSON Schema; no prose/placeholder remains' : 'D0.5 draft has unresolved semantic types/prose; not yet implementation-ready', operationsTotal: logicalOps.length, operationsConverted: converted, operationsExplicitlyTypedByOverride: Object.keys(apiOverrides).length, proseUnresolvedOperations: prose, operationsWithDtoPlaceholders: opsWithPlaceholders, unresolvedTypeNames: [...unresolved].sort(), componentsSchemas: Object.keys(components).length };
