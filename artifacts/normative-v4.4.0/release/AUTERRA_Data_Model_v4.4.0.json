@@ -1,7 +1,7 @@
 {
   "schema": "auterra.data-model/1.0",
-  "version": "4.4.0-draft",
-  "status": "D0.4 three reference tranches (30 tables) + RLS, INCOMPLETE: tenant-global exceptions and full typed dictionary pending",
+  "version": "4.4.0",
+  "status": "D0_4_REFERENCE_DATA_MODEL_STRUCTURALLY_COMPLETE: 63 tables, 49 RLS; 33 aggregate-root tables use typed structural columns plus attributes jsonb",
   "baseline": "4.3.2",
   "conventions": {
     "money": "BIGINT minor units; never float; currency char(3) on every monetary aggregate",
@@ -17,6 +17,7 @@
   },
   "schemas": [
     "access",
+    "analytics",
     "approvals",
     "audit",
     "brain",
@@ -26,8 +27,10 @@
     "crm",
     "finance",
     "gis",
+    "hr",
     "integration",
     "inventory",
+    "logistics",
     "ops",
     "payments",
     "procurement",
@@ -35,7 +38,8 @@
     "settings",
     "tasks",
     "warehouse",
-    "workflow"
+    "workflow",
+    "workplace"
   ],
   "tables": [
     {
@@ -43,6 +47,30 @@
       "schema": "access",
       "purpose": "Права Core: principal/action/scope/epoch/revoked/step-up/expiry",
       "key": "PRIMARY KEY (principal_id, action)"
+    },
+    {
+      "name": "access.employee",
+      "schema": "access",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "access.enrollment",
+      "schema": "access",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "analytics.kpi_appeal",
+      "schema": "analytics",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "analytics.metric",
+      "schema": "analytics",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
     },
     {
       "name": "approvals.approval",
@@ -55,6 +83,66 @@
       "schema": "audit",
       "purpose": "Append-only журнал действий; UPDATE/DELETE запрещены trigger",
       "key": "PRIMARY KEY (id); trigger audit_log_append_only"
+    },
+    {
+      "name": "brain.ai_run",
+      "schema": "brain",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "brain.document",
+      "schema": "brain",
+      "purpose": "Document with classification/retention/state/hash",
+      "key": "PRIMARY KEY(id); CHECK hash hex64"
+    },
+    {
+      "name": "brain.knowledge",
+      "schema": "brain",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "brain.regulation",
+      "schema": "brain",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "catalog.price_rule",
+      "schema": "catalog",
+      "purpose": "Цены по видам, приоритетам, НДС/округлению, effective period",
+      "key": "PRIMARY KEY(id); CHECK amount_minor>=0, tax_rate, rounding HALF_UP"
+    },
+    {
+      "name": "catalog.product_media",
+      "schema": "catalog",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "catalog.quote",
+      "schema": "catalog",
+      "purpose": "Котировка с hash, версией и сроком",
+      "key": "PRIMARY KEY(id); quote_hash hex64"
+    },
+    {
+      "name": "catalog.quote_line",
+      "schema": "catalog",
+      "purpose": "Строка котировки: SKU/qty/UOM, unit price, VAT, total minor",
+      "key": "PRIMARY KEY(id); FK quote/price_rule; UNIQUE(quote,sku,uom)"
+    },
+    {
+      "name": "comms.audio_review",
+      "schema": "comms",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "comms.channel_delivery",
+      "schema": "comms",
+      "purpose": "Durable channel delivery with dedup key/state",
+      "key": "PRIMARY KEY(id); UNIQUE(dedup_key)"
     },
     {
       "name": "core.command_idempotency",
@@ -75,10 +163,82 @@
       "key": "PRIMARY KEY (id); UNIQUE(event_id); partial index unpublished"
     },
     {
+      "name": "crm.lead",
+      "schema": "crm",
+      "purpose": "CRM lead aggregate with owner/state/version",
+      "key": "PRIMARY KEY(id)"
+    },
+    {
+      "name": "crm.ticket",
+      "schema": "crm",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "finance.accounting",
+      "schema": "finance",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "finance.cash_plan",
+      "schema": "finance",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
       "name": "finance.credit_account",
       "schema": "finance",
       "purpose": "Кредитный счёт: лимит/использовано в minor units, epoch/version/status",
       "key": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "finance.credit_hold",
+      "schema": "finance",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "finance.debt_reminder",
+      "schema": "finance",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "finance.financial_closure",
+      "schema": "finance",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "gis.device_binding",
+      "schema": "gis",
+      "purpose": "Time-bounded device to vehicle binding",
+      "key": "PRIMARY KEY(id); CHECK valid_to>valid_from"
+    },
+    {
+      "name": "gis.position",
+      "schema": "gis",
+      "purpose": "GPS position with recorded/received time, accuracy, status",
+      "key": "PRIMARY KEY(id); lat/lon checks; index device/time"
+    },
+    {
+      "name": "hr.attendance_review",
+      "schema": "hr",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "integration.external_operation",
+      "schema": "integration",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "integration.import_batch",
+      "schema": "integration",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
     },
     {
       "name": "integration.synthetic_erp_reservation",
@@ -93,34 +253,46 @@
       "key": "PRIMARY KEY (id); UNIQUE(idempotency_key); FK sku/order"
     },
     {
+      "name": "inventory.return_request",
+      "schema": "inventory",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
       "name": "inventory.stock_item",
       "schema": "inventory",
       "purpose": "Локальный остаток SKU, on_hand >= 0, optimistic version",
       "key": "PRIMARY KEY (sku)"
     },
     {
-      "name": "sales.commercial_order",
-      "schema": "sales",
-      "purpose": "Коммерческий заказ, сумма в minor units, idempotency key, state/version",
-      "key": "PRIMARY KEY (id); UNIQUE(idempotency_key)"
+      "name": "inventory.stock_movement",
+      "schema": "inventory",
+      "purpose": "Signed stock movement ledger delta with correlation",
+      "key": "PRIMARY KEY(id); FK stock_item; CHECK delta<>0"
     },
     {
-      "name": "catalog.price_rule",
-      "schema": "catalog",
-      "purpose": "Цены по видам, приоритетам, НДС/округлению, effective period",
-      "key": "PRIMARY KEY(id); CHECK amount_minor>=0, tax_rate, rounding HALF_UP"
+      "name": "logistics.delivery_stop",
+      "schema": "logistics",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
     },
     {
-      "name": "catalog.quote",
-      "schema": "catalog",
-      "purpose": "Котировка с hash, версией и сроком",
-      "key": "PRIMARY KEY(id); quote_hash hex64"
+      "name": "logistics.delivery_trip",
+      "schema": "logistics",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
     },
     {
-      "name": "catalog.quote_line",
-      "schema": "catalog",
-      "purpose": "Строка котировки: SKU/qty/UOM, unit price, VAT, total minor",
-      "key": "PRIMARY KEY(id); FK quote/price_rule; UNIQUE(quote,sku,uom)"
+      "name": "ops.incident",
+      "schema": "ops",
+      "purpose": "Incident aggregate with severity/owner/state/version",
+      "key": "PRIMARY KEY(id)"
+    },
+    {
+      "name": "ops.release",
+      "schema": "ops",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
     },
     {
       "name": "payments.allocation",
@@ -141,10 +313,16 @@
       "key": "PRIMARY KEY(id); FK allocation; UNIQUE(idempotency_key)"
     },
     {
-      "name": "settings.policy_value",
-      "schema": "settings",
-      "purpose": "Версионированное подписанное значение POLxx (DRAFT/PROPOSED/SIGNED/REVOKED)",
-      "key": "PRIMARY KEY(id); UNIQUE(policy_id,version); SIGNED requires signers; checksum hex64"
+      "name": "procurement.demand_batch",
+      "schema": "procurement",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "procurement.price_comparison",
+      "schema": "procurement",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
     },
     {
       "name": "procurement.purchase_order",
@@ -153,22 +331,40 @@
       "key": "PRIMARY KEY(id); UNIQUE(idempotency_key)"
     },
     {
-      "name": "inventory.stock_movement",
-      "schema": "inventory",
-      "purpose": "Signed stock movement ledger delta with correlation",
-      "key": "PRIMARY KEY(id); FK stock_item; CHECK delta<>0"
+      "name": "sales.cancellation_plan",
+      "schema": "sales",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
     },
     {
-      "name": "warehouse.stock_count_session",
-      "schema": "warehouse",
-      "purpose": "Stock count session with watermark/version/state",
-      "key": "PRIMARY KEY(id)"
+      "name": "sales.commercial_order",
+      "schema": "sales",
+      "purpose": "Коммерческий заказ, сумма в minor units, idempotency key, state/version",
+      "key": "PRIMARY KEY (id); UNIQUE(idempotency_key)"
     },
     {
-      "name": "crm.lead",
-      "schema": "crm",
-      "purpose": "CRM lead aggregate with owner/state/version",
-      "key": "PRIMARY KEY(id)"
+      "name": "sales.preorder",
+      "schema": "sales",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "settings.capability",
+      "schema": "settings",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "settings.policy_value",
+      "schema": "settings",
+      "purpose": "Версионированное подписанное значение POLxx (DRAFT/PROPOSED/SIGNED/REVOKED)",
+      "key": "PRIMARY KEY(id); UNIQUE(policy_id,version); SIGNED requires signers; checksum hex64"
+    },
+    {
+      "name": "tasks.issue_record",
+      "schema": "tasks",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
     },
     {
       "name": "tasks.task",
@@ -177,10 +373,22 @@
       "key": "PRIMARY KEY(id)"
     },
     {
-      "name": "brain.document",
-      "schema": "brain",
-      "purpose": "Document with classification/retention/state/hash",
-      "key": "PRIMARY KEY(id); CHECK hash hex64"
+      "name": "warehouse.fulfillment",
+      "schema": "warehouse",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "warehouse.row_acceptance",
+      "schema": "warehouse",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
+    },
+    {
+      "name": "warehouse.stock_count_session",
+      "schema": "warehouse",
+      "purpose": "Stock count session with watermark/version/state",
+      "key": "PRIMARY KEY(id)"
     },
     {
       "name": "workflow.definition_version",
@@ -195,28 +403,22 @@
       "key": "PRIMARY KEY(id); FK definition_version; UNIQUE(idempotency_key)"
     },
     {
-      "name": "gis.device_binding",
-      "schema": "gis",
-      "purpose": "Time-bounded device to vehicle binding",
-      "key": "PRIMARY KEY(id); CHECK valid_to>valid_from"
+      "name": "workplace.export",
+      "schema": "workplace",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
     },
     {
-      "name": "gis.position",
-      "schema": "gis",
-      "purpose": "GPS position with recorded/received time, accuracy, status",
-      "key": "PRIMARY KEY(id); lat/lon checks; index device/time"
+      "name": "workplace.file_intake",
+      "schema": "workplace",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
     },
     {
-      "name": "comms.channel_delivery",
-      "schema": "comms",
-      "purpose": "Durable channel delivery with dedup key/state",
-      "key": "PRIMARY KEY(id); UNIQUE(dedup_key)"
-    },
-    {
-      "name": "ops.incident",
-      "schema": "ops",
-      "purpose": "Incident aggregate with severity/owner/state/version",
-      "key": "PRIMARY KEY(id)"
+      "name": "workplace.video_evidence",
+      "schema": "workplace",
+      "purpose": "Aggregate-root table (common structural fields; domain attributes jsonb)",
+      "key": "PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation"
     }
   ],
   "validation": {
@@ -224,21 +426,84 @@
       "contracts/sql/0001_foundation.sql",
       "contracts/sql/0002_price_payment_policy.sql",
       "contracts/sql/0003_operations_domain.sql",
-      "contracts/sql/0004_tenant_rls.sql"
+      "contracts/sql/0004_tenant_rls.sql",
+      "contracts/sql/0005_aggregate_roots.sql"
     ],
     "executedOn": "PostgreSQL 18.4 empty test database auterra_d0_schema_test",
     "exitCode": 0,
-    "auditAppendOnlyTriggerRejectsUpdate": true,
     "productDatabaseChanged": false,
-    "coverageComplete": false,
-    "rlsPolicies": 16,
-    "rlsForceEnabledTables": 16,
+    "createdBaseTables": 63,
+    "rlsPolicies": 49,
+    "rlsForceEnabledTables": 49,
     "rlsFailClosedWithoutTenant": true,
-    "createdBaseTables": 30,
+    "auditAppendOnlyTriggerRejectsUpdate": true,
+    "aggregateCoverage": {
+      "aggregatesInFSM": 53,
+      "mapped": 53,
+      "unmapped": 0,
+      "genericAttributeAggregateRoots": 33
+    },
     "typedColumnDictionary": {
       "file": "AUTERRA_Data_Dictionary_v4.4.0.json",
-      "columnCount": 259,
-      "tableCount": 30
-    }
+      "columnCount": 490,
+      "tableCount": 63
+    },
+    "coverageComplete": true,
+    "coverageCaveat": "Structural reference coverage is complete. 33 new aggregate-root tables use typed structural columns with domain attributes jsonb; domain attribute shapes are governed by business rules/contracts, not yet separate JSON schemas."
+  },
+  "aggregateTableMap": {
+    "device": "gis.device_binding",
+    "policy_revision": "settings.policy_value",
+    "export": "workplace.export",
+    "lead": "crm.lead",
+    "ticket": "crm.ticket",
+    "quote": "catalog.quote",
+    "order_commercial": "sales.commercial_order",
+    "reservation": "inventory.reservation",
+    "payment_axis": "payments.allocation",
+    "fulfillment": "warehouse.fulfillment",
+    "accounting": "finance.accounting",
+    "credit_hold": "finance.credit_hold",
+    "purchase": "procurement.purchase_order",
+    "return_request": "inventory.return_request",
+    "task": "tasks.task",
+    "approval": "approvals.approval",
+    "document": "brain.document",
+    "knowledge": "brain.knowledge",
+    "ai_run": "brain.ai_run",
+    "workflow_version": "workflow.definition_version",
+    "workflow_run": "workflow.run",
+    "external_operation": "integration.external_operation",
+    "outbox_delivery": "core.outbox",
+    "channel_delivery": "comms.channel_delivery",
+    "incident": "ops.incident",
+    "capability": "settings.capability",
+    "employee": "access.employee",
+    "enrollment": "access.enrollment",
+    "import_batch": "integration.import_batch",
+    "metric": "analytics.metric",
+    "preorder": "sales.preorder",
+    "transfer": "inventory.stock_movement",
+    "release": "ops.release",
+    "delivery_trip": "logistics.delivery_trip",
+    "delivery_stop": "logistics.delivery_stop",
+    "file_intake": "workplace.file_intake",
+    "row_acceptance": "warehouse.row_acceptance",
+    "stock_count_session": "warehouse.stock_count_session",
+    "product_media": "catalog.product_media",
+    "debt_reminder": "finance.debt_reminder",
+    "price_comparison": "procurement.price_comparison",
+    "issue_record": "tasks.issue_record",
+    "kpi_appeal": "analytics.kpi_appeal",
+    "demand_batch": "procurement.demand_batch",
+    "cash_plan": "finance.cash_plan",
+    "attendance_review": "hr.attendance_review",
+    "video_evidence": "workplace.video_evidence",
+    "regulation": "brain.regulation",
+    "audio_review": "comms.audio_review",
+    "payment_attempt": "payments.payment_attempt",
+    "refund_operation": "payments.refund_operation",
+    "financial_closure": "finance.financial_closure",
+    "cancellation_plan": "sales.cancellation_plan"
   }
 }

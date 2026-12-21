@@ -1,8 +1,10 @@
-# AUTERRA Data Model v4.4.0 (D0.4 working draft)
+# AUTERRA Data Model v4.4.0 (D0.4 reference schema)
 
-Status: D0.4 three reference tranches (29 tables), INCOMPLETE: RLS, full invariants and remaining contracts pending.
+Status: D0_4_REFERENCE_DATA_MODEL_STRUCTURALLY_COMPLETE: 63 tables, 49 RLS; 33 aggregate-root tables use typed structural columns plus attributes jsonb.
 
-DDL: [0001_foundation.sql](contracts/sql/0001_foundation.sql), [0002_price_payment_policy.sql](contracts/sql/0002_price_payment_policy.sql), [0003_operations_domain.sql](contracts/sql/0003_operations_domain.sql). Validated on empty PostgreSQL 18.4 auterra_d0_schema_test: 30 base tables, audit trigger rejects UPDATE/DELETE. Product database not changed.
+DDL files: [0001_foundation.sql](contracts/sql/0001_foundation.sql), [0002_price_payment_policy.sql](contracts/sql/0002_price_payment_policy.sql), [0003_operations_domain.sql](contracts/sql/0003_operations_domain.sql), [0004_tenant_rls.sql](contracts/sql/0004_tenant_rls.sql), [0005_aggregate_roots.sql](contracts/sql/0005_aggregate_roots.sql). Clean test database PostgreSQL 18.4 `auterra_d0_schema_test`: **63 base tables, 49 FORCE RLS policies, 490 typed columns**; `coverageComplete:true` structurally. Product DB not changed.
+
+All 53 FSM aggregates have an explicit table mapping in `aggregateTableMap`. The 33 aggregate-root tables (`0005`) use common typed structural columns (id, tenant_id, state, version, attributes jsonb, timestamps); domain-specific attribute shapes are governed by business rules/contracts and are not separately JSON-Schema-typed yet.
 
 ## Conventions
 
@@ -22,34 +24,65 @@ DDL: [0001_foundation.sql](contracts/sql/0001_foundation.sql), [0002_price_payme
 | Table | Owner | Purpose | Keys/constraints |
 |---|---|---|---|
 | access.business_grant | access | Права Core: principal/action/scope/epoch/revoked/step-up/expiry | PRIMARY KEY (principal_id, action) |
+| access.employee | access | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| access.enrollment | access | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| analytics.kpi_appeal | analytics | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| analytics.metric | analytics | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
 | approvals.approval | approvals | Одноразовые согласования с intent hash и сроком | PRIMARY KEY (id) |
 | audit.audit_log | audit | Append-only журнал действий; UPDATE/DELETE запрещены trigger | PRIMARY KEY (id); trigger audit_log_append_only |
+| brain.ai_run | brain | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| brain.document | brain | Document with classification/retention/state/hash | PRIMARY KEY(id); CHECK hash hex64 |
+| brain.knowledge | brain | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| brain.regulation | brain | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| catalog.price_rule | catalog | Цены по видам, приоритетам, НДС/округлению, effective period | PRIMARY KEY(id); CHECK amount_minor>=0, tax_rate, rounding HALF_UP |
+| catalog.product_media | catalog | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| catalog.quote | catalog | Котировка с hash, версией и сроком | PRIMARY KEY(id); quote_hash hex64 |
+| catalog.quote_line | catalog | Строка котировки: SKU/qty/UOM, unit price, VAT, total minor | PRIMARY KEY(id); FK quote/price_rule; UNIQUE(quote,sku,uom) |
+| comms.audio_review | comms | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| comms.channel_delivery | comms | Durable channel delivery with dedup key/state | PRIMARY KEY(id); UNIQUE(dedup_key) |
 | core.command_idempotency | core | Идемпотентность команд: scope/key/request hash/response | PRIMARY KEY (scope, idem_key) |
 | core.inbox | core | Дедупликация доставки consumer+message_id | PRIMARY KEY (consumer, message_id) |
 | core.outbox | core | Transactional outbox с claim/lease/attempts | PRIMARY KEY (id); UNIQUE(event_id); partial index unpublished |
+| crm.lead | crm | CRM lead aggregate with owner/state/version | PRIMARY KEY(id) |
+| crm.ticket | crm | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| finance.accounting | finance | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| finance.cash_plan | finance | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
 | finance.credit_account | finance | Кредитный счёт: лимит/использовано в minor units, epoch/version/status | PRIMARY KEY (id) |
+| finance.credit_hold | finance | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| finance.debt_reminder | finance | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| finance.financial_closure | finance | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| gis.device_binding | gis | Time-bounded device to vehicle binding | PRIMARY KEY(id); CHECK valid_to>valid_from |
+| gis.position | gis | GPS position with recorded/received time, accuracy, status | PRIMARY KEY(id); lat/lon checks; index device/time |
+| hr.attendance_review | hr | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| integration.external_operation | integration | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| integration.import_batch | integration | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
 | integration.synthetic_erp_reservation | integration | Только synthetic test adapter, не живая 1С | PRIMARY KEY (id); UNIQUE(idempotency_key) |
 | inventory.reservation | inventory | Резерв SKU/заказа с TTL, state и version | PRIMARY KEY (id); UNIQUE(idempotency_key); FK sku/order |
+| inventory.return_request | inventory | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
 | inventory.stock_item | inventory | Локальный остаток SKU, on_hand >= 0, optimistic version | PRIMARY KEY (sku) |
-| sales.commercial_order | sales | Коммерческий заказ, сумма в minor units, idempotency key, state/version | PRIMARY KEY (id); UNIQUE(idempotency_key) |
-| catalog.price_rule | catalog | Цены по видам, приоритетам, НДС/округлению, effective period | PRIMARY KEY(id); CHECK amount_minor>=0, tax_rate, rounding HALF_UP |
-| catalog.quote | catalog | Котировка с hash, версией и сроком | PRIMARY KEY(id); quote_hash hex64 |
-| catalog.quote_line | catalog | Строка котировки: SKU/qty/UOM, unit price, VAT, total minor | PRIMARY KEY(id); FK quote/price_rule; UNIQUE(quote,sku,uom) |
+| inventory.stock_movement | inventory | Signed stock movement ledger delta with correlation | PRIMARY KEY(id); FK stock_item; CHECK delta<>0 |
+| logistics.delivery_stop | logistics | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| logistics.delivery_trip | logistics | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| ops.incident | ops | Incident aggregate with severity/owner/state/version | PRIMARY KEY(id) |
+| ops.release | ops | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
 | payments.allocation | payments | Аллокация подтверждённого платежа на заказ | PRIMARY KEY(id); FK payment_attempt |
 | payments.payment_attempt | payments | Попытка оплаты провайдера с idempotency и UNKNOWN состоянием | PRIMARY KEY(id); UNIQUE(idempotency_key); UNIQUE(provider,provider_ref) |
 | payments.refund_operation | payments | Возврат по исходной аллокации с idempotency и state/version | PRIMARY KEY(id); FK allocation; UNIQUE(idempotency_key) |
-| settings.policy_value | settings | Версионированное подписанное значение POLxx (DRAFT/PROPOSED/SIGNED/REVOKED) | PRIMARY KEY(id); UNIQUE(policy_id,version); SIGNED requires signers; checksum hex64 |
+| procurement.demand_batch | procurement | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| procurement.price_comparison | procurement | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
 | procurement.purchase_order | procurement | Purchase order aggregate (versioned, idempotent) | PRIMARY KEY(id); UNIQUE(idempotency_key) |
-| inventory.stock_movement | inventory | Signed stock movement ledger delta with correlation | PRIMARY KEY(id); FK stock_item; CHECK delta<>0 |
-| warehouse.stock_count_session | warehouse | Stock count session with watermark/version/state | PRIMARY KEY(id) |
-| crm.lead | crm | CRM lead aggregate with owner/state/version | PRIMARY KEY(id) |
+| sales.cancellation_plan | sales | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| sales.commercial_order | sales | Коммерческий заказ, сумма в minor units, idempotency key, state/version | PRIMARY KEY (id); UNIQUE(idempotency_key) |
+| sales.preorder | sales | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| settings.capability | settings | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| settings.policy_value | settings | Версионированное подписанное значение POLxx (DRAFT/PROPOSED/SIGNED/REVOKED) | PRIMARY KEY(id); UNIQUE(policy_id,version); SIGNED requires signers; checksum hex64 |
+| tasks.issue_record | tasks | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
 | tasks.task | tasks | Task/work item aggregate with assignee/state/version | PRIMARY KEY(id) |
-| brain.document | brain | Document with classification/retention/state/hash | PRIMARY KEY(id); CHECK hash hex64 |
+| warehouse.fulfillment | warehouse | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| warehouse.row_acceptance | warehouse | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| warehouse.stock_count_session | warehouse | Stock count session with watermark/version/state | PRIMARY KEY(id) |
 | workflow.definition_version | workflow | Immutable numbered workflow definition graph with approval ref | PRIMARY KEY(id); UNIQUE(tenant_id,workflow_key,version) |
 | workflow.run | workflow | Workflow run with idempotency/correlation/state | PRIMARY KEY(id); FK definition_version; UNIQUE(idempotency_key) |
-| gis.device_binding | gis | Time-bounded device to vehicle binding | PRIMARY KEY(id); CHECK valid_to>valid_from |
-| gis.position | gis | GPS position with recorded/received time, accuracy, status | PRIMARY KEY(id); lat/lon checks; index device/time |
-| comms.channel_delivery | comms | Durable channel delivery with dedup key/state | PRIMARY KEY(id); UNIQUE(dedup_key) |
-| ops.incident | ops | Incident aggregate with severity/owner/state/version | PRIMARY KEY(id) |
-
-Still pending before D0 exit: RLS policies, explicit aggregate-to-table contract links, typed column dictionary and remaining policy/settings tables review.
+| workplace.export | workplace | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| workplace.file_intake | workplace | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
+| workplace.video_evidence | workplace | Aggregate-root table (common structural fields; domain attributes jsonb) | PRIMARY KEY(id); tenant_id; state; version; attributes jsonb; FORCE RLS tenant_isolation |
