@@ -1156,31 +1156,7 @@
         "properties": {}
       },
       "outputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          },
-          "source_watermark": {
-            "type": "string"
-          },
-          "version": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "next_cursor": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "items",
-          "source_watermark",
-          "version"
-        ]
+        "$ref": "#/components/schemas/Logical_ReadDTO"
       }
     },
     "ORDER_PARTIAL_CONSENT": {

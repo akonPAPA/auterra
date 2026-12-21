@@ -1,0 +1,50 @@
+const fs = require('node:fs');
+const rel = 'C:/auterra/artifacts/normative-v4.4.0/release';
+const s = (t, extra = {}) => ({ type: t, ...extra });
+const hex64 = { type: 'string', pattern: '^[0-9a-f]{64}$' };
+const uuid = { type: 'string', format: 'uuid' };
+const dt = { type: 'string', format: 'date-time' };
+const obj = (properties, required = []) => ({ type: 'object', additionalProperties: false, properties, ...(required.length ? { required } : {}) });
+const ReadDTO = obj({ id: uuid, state: s('string'), version: s('integer', { minimum: 0 }), updatedAt: dt, authorizedFields: { type: 'array', items: s('string'), description: 'field names from the registered projection, filtered by server AuthZ' }, relatedRefs: { type: 'array', items: s('string') } }, ['id', 'state', 'version', 'updatedAt', 'authorizedFields']);
+const types = {
+  ReadDTO,
+  approvalDTO: obj({ approvalId: uuid, subjectType: s('string'), subjectId: uuid, subjectHash: hex64, subjectVersion: s('integer', { minimum: 0 }), approverId: uuid, decision: s('string'), decidedAt: dt, validity: dt, policyEpoch: s('integer', { minimum: 0 }) }, ['approvalId', 'subjectType', 'subjectId', 'subjectHash', 'subjectVersion', 'approverId', 'decision', 'decidedAt', 'policyEpoch']),
+  postureDTO: obj({ deviceId: uuid, seq: s('integer', { minimum: 0 }), collectedAt: dt, nonce: s('string'), osVersion: s('string'), agentVersion: s('string'), policyRevision: s('string'), diskEncryption: s('string'), firewall: s('string'), managedProfile: s('string'), appControl: s('string'), patchLevel: s('string'), evidenceDigest: hex64, signature: s('string') }, ['deviceId', 'seq', 'collectedAt', 'nonce', 'osVersion', 'agentVersion', 'policyRevision', 'diskEncryption', 'firewall', 'managedProfile', 'appControl', 'patchLevel', 'evidenceDigest', 'signature']),
+  policyAst: obj({ schemaVersion: s('string'), policyId: s('string'), rules: { type: 'array', items: obj({ permission: s('string'), scope: s('object'), fieldMask: { type: 'array', items: s('string') }, conditions: { type: 'array', items: s('object') }, effect: s('string', { enum: ['ALLOW', 'DENY'] }), validity: s('object') }, ['permission', 'scope', 'fieldMask', 'conditions', 'effect', 'validity']) } }, ['schemaVersion', 'policyId', 'rules']),
+  queryAst: obj({ datasetId: uuid, projection: { type: 'array', items: s('string') }, filters: { type: 'array', items: obj({ field: s('string'), operator: s('string'), value: {} }, ['field', 'operator', 'value']) }, sort: { type: 'array', items: s('object') }, pageSize: s('integer', { minimum: 1 }), cursor: s('string') }, ['datasetId', 'projection', 'filters', 'pageSize']),
+  metricAst: obj({ metricId: uuid, version: s('string'), sourceDataset: uuid, namedMeasure: s('string'), groupKeys: { type: 'array', items: s('string') }, timeWindow: obj({ from: dt, to: dt, timezone: s('string') }, ['from', 'to', 'timezone']), filters: { type: 'array', items: s('object') }, unit: s('string'), freshnessLimit: s('string') }, ['metricId', 'version', 'sourceDataset', 'namedMeasure', 'groupKeys', 'timeWindow', 'filters', 'unit', 'freshnessLimit']),
+  workflowAst: obj({ templateId: uuid, version: s('string'), triggerType: s('string'), nodes: { type: 'array', items: obj({ nodeId: s('string'), type: s('string'), typedConfig: s('object'), timeout: s('integer', { minimum: 1 }) }, ['nodeId', 'type', 'typedConfig', 'timeout']) }, edges: { type: 'array', items: obj({ from: s('string'), to: s('string'), conditionId: s('string') }, ['from', 'to', 'conditionId']) }, maxSteps: s('integer', { minimum: 1 }), approvalPolicy: s('object'), errorPath: s('string') }, ['templateId', 'version', 'triggerType', 'nodes', 'edges', 'maxSteps', 'approvalPolicy', 'errorPath']),
+  modeCaps: obj({ modeId: s('string'), evaluatedAt: dt, expiresAt: dt, policyVersion: s('string'), components: { type: 'array', items: obj({ id: s('string'), status: s('string'), freshness: dt, reason: s('string') }, ['id', 'status', 'freshness', 'reason']) }, allowedActions: { type: 'array', items: s('string') } }, ['modeId', 'evaluatedAt', 'expiresAt', 'policyVersion', 'components', 'allowedActions']),
+  quoteLineInput: obj({ productId: uuid, warehouseId: uuid, quantity: s('string', { pattern: '^-?[0-9]+(\\.[0-9]+)?$' }), unit: s('string'), priceVersion: s('string') }, ['productId', 'quantity', 'unit']),
+  qtyLine: obj({ productId: uuid, warehouseId: uuid, quantity: s('string', { pattern: '^-?[0-9]+(\\.[0-9]+)?$' }), unit: s('string'), priceVersion: s('string') }, ['productId', 'quantity', 'unit']),
+  contactPatch: obj({ expectedVersion: s('integer', { minimum: 0 }), changedFields: obj({ displayName: s('string'), workPhone: s('string'), workEmail: s('string', { format: 'email' }), companyRef: s('string'), consentStatus: s('string') }) }, ['expectedVersion', 'changedFields']),
+  employeePatch: obj({ expectedVersion: s('integer', { minimum: 0 }), displayName: s('string'), departmentId: uuid, workEmail: s('string', { format: 'email' }), employmentState: s('string') }, ['expectedVersion']),
+  publicContentPatch: obj({ productId: uuid, locale: s('string'), title: s('string'), safeDescription: s('string'), mediaRefs: { type: 'array', items: s('string') }, publishState: s('string'), expectedVersion: s('integer', { minimum: 0 }) }, ['productId', 'locale', 'mediaRefs', 'publishState', 'expectedVersion']),
+  channelDTO: obj({ channelId: uuid, verifiedExternalAccountRef: s('string'), bindingPrincipal: s('string'), allowedTemplateIds: { type: 'array', items: s('string') }, destinationClass: s('string'), consentSource: s('string'), active: s('boolean') }, ['channelId', 'verifiedExternalAccountRef', 'bindingPrincipal', 'allowedTemplateIds', 'destinationClass', 'consentSource', 'active']),
+  erpProjectionDTO: obj({ entityType: s('string'), externalId: s('string'), sourceVersion: s('string'), modifiedAt: dt, fields: s('object'), deleted: s('boolean') }, ['entityType', 'externalId', 'sourceVersion', 'modifiedAt', 'fields', 'deleted']),
+  eventEnvelope: obj({ eventId: uuid, eventType: s('string'), schemaVersion: s('string'), aggregateId: uuid, aggregateVersion: s('integer', { minimum: 1 }), occurredAt: dt, sourceModule: s('string'), causationId: uuid, correlationId: uuid, payload: s('object'), classification: s('string'), companyId: uuid }, ['eventId', 'eventType', 'schemaVersion', 'aggregateId', 'aggregateVersion', 'occurredAt', 'sourceModule', 'correlationId', 'payload', 'classification', 'companyId']),
+  widgetConfig: obj({ widgetType: s('string'), datasetId: uuid, metricId: uuid, layout: obj({ x: s('integer'), y: s('integer'), w: s('integer'), h: s('integer') }, ['x', 'y', 'w', 'h']), query: { $ref: '#/components/schemas/Logical_queryAst' }, refreshClass: s('string') }, ['widgetType', 'datasetId', 'layout', 'query', 'refreshClass']),
+  widgetRef: obj({ widgetId: uuid, widgetType: s('string') }, ['widgetId']),
+  metricResult: obj({ value: { oneOf: [{ type: 'number' }, { type: 'string' }, { type: 'null' }] }, unit: s('string'), currency: s('string'), timezone: s('string'), nullReason: s('string') }, ['value', 'unit', 'timezone']),
+  healthDTO: obj({ componentId: s('string'), status: s('string'), checkedAt: dt, reason: s('string'), lag: s('integer', { minimum: 0 }) }, ['componentId', 'status', 'checkedAt']),
+  countDTO: obj({ total: s('integer', { minimum: 0 }), valid: s('integer', { minimum: 0 }), rejected: s('integer', { minimum: 0 }) }, ['total', 'valid', 'rejected']),
+  backupMeta: obj({ backupId: uuid, createdAt: dt, status: s('string'), digest: hex64, restoreTestRef: s('string') }, ['backupId', 'createdAt', 'status', 'digest']),
+  calendarWindows: { type: 'array', items: obj({ startUtc: dt, endUtc: dt, tz: s('string'), recurrence: s('string'), resourceId: uuid }, ['startUtc', 'endUtc', 'tz', 'resourceId']) },
+  diagnostic: obj({ code: s('string'), severity: s('string', { enum: ['INFO', 'WARN', 'ERROR'] }), field: s('string'), message: s('string') }, ['code', 'severity', 'message']),
+  artifactMeta: obj({ artifactId: uuid, kind: s('string'), sizeBytes: s('integer', { minimum: 0 }), digest: hex64, mime: s('string'), expiresAt: dt }, ['artifactId', 'kind', 'digest']),
+  documentRefDTO: obj({ documentId: uuid, versionId: uuid, contentHash: hex64, classification: s('string') }, ['documentId', 'versionId', 'contentHash', 'classification']),
+  metricRefDTO: obj({ metricId: uuid, version: s('string') }, ['metricId', 'version'])
+};
+const genericRead = ['assignmentDTO','auditDTO','capabilityDTO','caseDTO','contactSummary','customerOrderDTO','deviceSummary','employeeDTO','importPreviewDTO','layoutDTO','leadDTO','orderDTO','pickDTO','policySummary','productPublic','report','sessionSummary','simulationDTO','stepSummary','supplierDTO','taskDTO','ticketDTO','timelineDTO','visibleMessage','workflowDTO'];
+for (const n of genericRead) if (!types[n]) types[n] = { $ref: '#/components/schemas/Logical_ReadDTO' };
+const extra = {
+  AttendanceEvent: obj({ employeeId: uuid, eventType: s('string'), occurredAt: dt, source: s('string'), evidenceHash: hex64 }, ['employeeId', 'eventType', 'occurredAt', 'source']),
+  RowItem: obj({ skuId: uuid, quantity: s('string', { pattern: '^-?[0-9]+(\\.[0-9]+)?$' }), uom: s('string'), locationId: uuid, evidenceId: uuid }, ['skuId', 'quantity', 'uom'])
+};
+for (const [k, v] of Object.entries(extra)) types[k] = v;
+const allExpected = require('C:/auterra/artifacts/normative-v4.4.0/release/AUTERRA_API_Contracts_v4.4.0.json').validation.unresolvedTypeNames;
+const missing = allExpected.filter(n => !types[n]);
+if (missing.length) console.log('MISSING DTO MAPPINGS:', missing.join(','));
+fs.mkdirSync(rel + '/contracts/schemas', { recursive: true });
+fs.writeFileSync(rel + '/contracts/schemas/logical_dtos_v4.4.0.json', JSON.stringify({ schemaVersion: '4.4.0', note: 'Logical DTO schemas normalized from TZ §45 table and generic read DTO contract; thin structural types for registered projections. Some custom types are minimal structural contracts pending implementation review.', types }, null, 2) + '\n');
+console.log('types', Object.keys(types).length, 'missing', missing.length);

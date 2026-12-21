@@ -24358,31 +24358,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "type": "object"
-                      }
-                    },
-                    "source_watermark": {
-                      "type": "string"
-                    },
-                    "version": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "next_cursor": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "items",
-                    "source_watermark",
-                    "version"
-                  ]
+                  "$ref": "#/components/schemas/Logical_ReadDTO"
                 }
               }
             }
@@ -24963,8 +24939,11 @@
             "format": "date-time"
           },
           "authorizedFields": {
-            "type": "object",
-            "description": "authorized fields from registered projection only"
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "field names from the registered projection, filtered by server AuthZ"
           },
           "relatedRefs": {
             "type": "array",
@@ -25871,6 +25850,29 @@
           "checkedAt"
         ]
       },
+      "Logical_countDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "valid": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rejected": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "total",
+          "valid",
+          "rejected"
+        ]
+      },
       "Logical_backupMeta": {
         "type": "object",
         "additionalProperties": false,
@@ -26052,9 +26054,6 @@
         "$ref": "#/components/schemas/Logical_ReadDTO"
       },
       "Logical_contactSummary": {
-        "$ref": "#/components/schemas/Logical_ReadDTO"
-      },
-      "Logical_countDTO": {
         "$ref": "#/components/schemas/Logical_ReadDTO"
       },
       "Logical_customerOrderDTO": {
