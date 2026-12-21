@@ -10,7 +10,7 @@
 - D0.4 data model: 30 tables + 16 FORCE RLS policies validated on PostgreSQL 18.4; typed column dictionary extracted (259 columns, `AUTERRA_Data_Dictionary_v4.4.0.json`); coverageComplete=false — aggregate-to-table mapping and tenant-global exception ownership pending.
 - D0.5 API contracts: DRAFT — 201 ops mapped to OpenAPI 3.1; after primitive/array normalization: 73 prose-unresolved, 62 operations with DTO placeholders, 53 unresolved domain type names; 56 component schemas; validation.valid=false.
 - D0.6 acceptance spec: **D0_ACCEPTANCE_READY** for implementation — 4370 cases: 26 reference-oracle PASS, 2455 state (given/when/then normalized), 1778 API, 62 fault, 37 freeze, 12 RAdAC declared. Product/RAdAC/inherited vectors remain NOT_EXECUTED until implementation; this is not runtime acceptance.
-- D0.7 traceability: blockingGaps=353 (40 tasks without spec refs, 240 events without payload schemas, 73 unresolved API operations; algorithm gaps 0).
+- D0.7 traceability: blockingGaps=**313** (0 tasks without spec refs — all 210 populated from existing scenario/use-case/algorithm references; 240 events still lacking complete domain payload schemas; 73 unresolved API operations; algorithm gaps 0). Backlog v4.4 created; implementation statuses remain todo.
 - Validator: `D0_NOT_READY` — **11/16 PASS, 5 blocking FAIL** (pending: complete domain event payload schemas, data completeness, API normalization, traceability, independent audit).
 - D0.8 independent audit/release: pending.
 
