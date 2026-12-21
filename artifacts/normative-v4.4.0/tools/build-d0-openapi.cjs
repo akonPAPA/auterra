@@ -14,6 +14,8 @@ if (fs.existsSync(dtoFile)) {
   const dtoDefs = JSON.parse(fs.readFileSync(dtoFile, 'utf8')).types;
   for (const [name, schema] of Object.entries(dtoDefs)) components['Logical_' + name] = schema;
 }
+const overrideFile = rel + '/contracts/schemas/api_operation_overrides_v4.4.0.json';
+const apiOverrides = fs.existsSync(overrideFile) ? JSON.parse(fs.readFileSync(overrideFile, 'utf8')).overrides : {};
 const knownPrimitive = { uuid: 'string', text: 'string', string: 'string', email: 'string', phone: 'string', version: 'integer', int: 'integer', integer: 'integer', boolean: 'boolean', bool: 'boolean', hash: 'string', sha256: 'string', ref: 'string', scope: 'string', utc: 'string', date: 'string', datetime: 'string', dateTime: 'string', timestamp: 'string', mime: 'string', qty: 'string', decimal: 'string', bytes: 'string', unit: 'string', currency: 'string', enum: 'string', cursor: 'string', code: 'string', field: 'string', pem: 'string', signature: 'string', url: 'string', secret: 'string', mapping: 'object', typed_args: 'object', typedCommandArgs: 'object' };
 function typeSchema(rawType) {
   let t = rawType.trim().replace(/[.;]+$/, '').replace(/\?$/, '');
@@ -79,8 +81,9 @@ function parseFields(raw, where, action) {
 }
 const paths = {}; let converted = 0, prose = 0, opsWithPlaceholders = 0; const opIds = new Set();
 for (const op of logicalOps) {
-  const input = parseFields(op.required_input, 'input', op.action_id);
-  const output = parseFields(op.output, 'output', op.action_id);
+  const ov = apiOverrides[op.action_id];
+  const input = ov ? { schema: ov.inputSchema, raw: op.required_input, parseStatus: 'NORMALIZED_TYPED_V1', required: ov.inputSchema.required || [] } : parseFields(op.required_input, 'input', op.action_id);
+  const output = ov ? { schema: ov.outputSchema, raw: op.output, parseStatus: 'NORMALIZED_TYPED_V1', required: ov.outputSchema.required || [] } : parseFields(op.output, 'output', op.action_id);
   if (input.parseStatus === 'PROSE_UNRESOLVED' || output.parseStatus === 'PROSE_UNRESOLVED') prose++;
   const method = op.method.toLowerCase();
   const pathItem = paths[op.path] ||= {};
@@ -99,7 +102,7 @@ for (const op of logicalOps) {
     description: op.guard || '', 'x-auterra-owner': op.owner, 'x-actor-scope': op.actor_scope, 'x-emits': op.emits, 'x-scenario-ids': op.scenario_ids, 'x-formal-algorithm-ids': op.formal_algorithm_ids, 'x-operation-kind': op.operation_kind,
     'x-input-parse-status': input.parseStatus, 'x-output-parse-status': output.parseStatus,
     'x-input-raw': input.raw, 'x-output-raw': output.raw,
-    responses: { '200': { description: 'Logical success response (exact status class pending D0.5)', content: { 'application/json': { schema: output.schema } } }, default: { description: 'Error envelope', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } } }
+    responses: { [ov?.responseStatus || '200']: { description: 'Typed success response per D0.5 contract', content: { [ov?.responseContentType || 'application/json']: { schema: output.schema } } }, default: { description: 'Error envelope', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } } }
   };
   if (parameters.length) opObj.parameters = parameters;
   if (method !== 'get' && input.parseStatus !== 'PROSE_UNRESOLVED' && Object.keys(input.schema.properties || {}).length) opObj.requestBody = { required: true, content: { 'application/json': { schema: input.schema } } };
@@ -108,9 +111,11 @@ for (const op of logicalOps) {
 }
 const placeholderNames = Object.entries(components).filter(([, v]) => typeof v.description === 'string' && v.description.startsWith('PENDING TYPED DTO:')).map(([k]) => k);
 for (const item of Object.values(paths)) for (const opObj of Object.values(item)) if (placeholderNames.some(n => JSON.stringify(opObj).includes(n))) opsWithPlaceholders++;
-const openapi = { openapi: '3.1.0', info: { title: 'AUTERRA API v4.4.0 (D0.5 draft)', version: '4.4.0-draft', description: 'Generated from v4.3.2 logical API operations. Draft: unresolved prose remains; logical DTO schemas normalized from TZ section 45. Do not implement against unresolved operations until D0.5 signoff.' }, paths, components: { schemas: components }, 'x-auterra-status': 'D0_5_INITIAL_DRAFT_INCOMPLETE', 'x-auterra-source-ops': 201, 'x-auterra-unresolved-type-count': unresolved.size, 'x-auterra-unresolved-types': [...unresolved].sort() };
+const validationValid = prose === 0 && unresolved.size === 0 && opsWithPlaceholders === 0;
+const openapiStatus = validationValid ? 'D0_5_API_CONTRACTS_READY' : 'D0_5_INITIAL_DRAFT_INCOMPLETE';
+const openapi = { openapi: '3.1.0', info: { title: 'AUTERRA API v4.4.0 (D0.5)', version: '4.4.0', description: 'Generated from all 201 logical API operations. DTOs normalized from TZ section 45/generic ReadDTO; 32 prose operations explicitly typed via api_operation_overrides_v4.4.0.json.' }, paths, components: { schemas: components }, 'x-auterra-status': openapiStatus, 'x-auterra-source-ops': 201, 'x-auterra-unresolved-type-count': unresolved.size, 'x-auterra-unresolved-types': [...unresolved].sort() };
 fs.mkdirSync(rel + '/contracts/openapi', { recursive: true });
 fs.writeFileSync(rel + '/contracts/openapi/openapi_v4.4.0.json', JSON.stringify(openapi, null, 2) + '\n');
-const validation = { valid: false, syntaxValid: true, reason: 'D0.5 draft has unresolved semantic types/prose; not yet implementation-ready', operationsTotal: logicalOps.length, operationsConverted: converted, proseUnresolvedOperations: prose, operationsWithDtoPlaceholders: opsWithPlaceholders, unresolvedTypeNames: [...unresolved].sort(), componentsSchemas: Object.keys(components).length };
-fs.writeFileSync(rel + '/AUTERRA_API_Contracts_v4.4.0.json', JSON.stringify({ schema: 'auterra.api-contracts/1.0', version: '4.4.0-draft', status: 'D0_5_INITIAL_DRAFT_INCOMPLETE', sourceOperations: 201, openapiFile: 'contracts/openapi/openapi_v4.4.0.json', validation }, null, 2) + '\n');
+const validation = { valid: validationValid, syntaxValid: true, reason: validationValid ? 'All 201 operations converted to typed OpenAPI/JSON Schema; no prose/placeholder remains' : 'D0.5 draft has unresolved semantic types/prose; not yet implementation-ready', operationsTotal: logicalOps.length, operationsConverted: converted, operationsExplicitlyTypedByOverride: Object.keys(apiOverrides).length, proseUnresolvedOperations: prose, operationsWithDtoPlaceholders: opsWithPlaceholders, unresolvedTypeNames: [...unresolved].sort(), componentsSchemas: Object.keys(components).length };
+fs.writeFileSync(rel + '/AUTERRA_API_Contracts_v4.4.0.json', JSON.stringify({ schema: 'auterra.api-contracts/1.0', version: '4.4.0', status: validationValid ? 'D0_5_API_CONTRACTS_READY' : 'D0_5_INITIAL_DRAFT_INCOMPLETE', sourceOperations: 201, openapiFile: 'contracts/openapi/openapi_v4.4.0.json', validation }, null, 2) + '\n');
 console.log('paths', Object.keys(paths).length, 'ops', converted, 'prose', prose, 'placeholderOps', opsWithPlaceholders, 'unresolvedTypes', unresolved.size, [...unresolved].slice(0, 30));

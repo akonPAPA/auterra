@@ -3,12 +3,15 @@
   "version": "4.4.0",
   "compiler": "AJV 2020-12",
   "componentSchemas": 57,
-  "compiled": 57,
+  "componentsCompiled": 57,
+  "operationSchemasCompiled": 350,
+  "operationSchemasTotal": 350,
   "errors": 0,
   "operationsTotal": 201,
-  "operationsWithProseUnresolved": 32,
+  "operationsExplicitlyTypedByOverride": 32,
+  "operationsWithProseUnresolved": 0,
   "operationsWithDtoPlaceholders": 0,
   "unresolvedTypeNames": 0,
-  "status": "DTO_SCHEMAS_COMPILED_BUT_32_API_OPERATIONS_PROSE_PENDING",
-  "note": "All 57 component schemas compile and all named logical DTOs are defined. Draft remains invalid until 32 prose operations receive typed input/output."
+  "status": "ALL_API_COMPONENTS_AND_OPERATION_SCHEMAS_COMPILED",
+  "note": "All 57 components and 350 request/response schemas compile with AJV validateFormats=false (formats uuid/date-time/email are OpenAPI annotations; no runtime format checker wired in this structural compile). Semantic review remains part of independent audit."
 }

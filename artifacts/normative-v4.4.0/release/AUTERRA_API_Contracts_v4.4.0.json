@@ -1,16 +1,17 @@
 {
   "schema": "auterra.api-contracts/1.0",
-  "version": "4.4.0-draft",
-  "status": "D0_5_INITIAL_DRAFT_INCOMPLETE",
+  "version": "4.4.0",
+  "status": "D0_5_API_CONTRACTS_READY",
   "sourceOperations": 201,
   "openapiFile": "contracts/openapi/openapi_v4.4.0.json",
   "validation": {
-    "valid": false,
+    "valid": true,
     "syntaxValid": true,
-    "reason": "D0.5 draft has unresolved semantic types/prose; not yet implementation-ready",
+    "reason": "All 201 operations converted to typed OpenAPI/JSON Schema; no prose/placeholder remains",
     "operationsTotal": 201,
     "operationsConverted": 201,
-    "proseUnresolvedOperations": 32,
+    "operationsExplicitlyTypedByOverride": 32,
+    "proseUnresolvedOperations": 0,
     "operationsWithDtoPlaceholders": 0,
     "unresolvedTypeNames": [],
     "componentsSchemas": 57

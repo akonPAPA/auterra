@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AUTERRA API v4.4.0 (D0.5 draft)",
-    "version": "4.4.0-draft",
-    "description": "Generated from v4.3.2 logical API operations. Draft: unresolved prose remains; logical DTO schemas normalized from TZ section 45. Do not implement against unresolved operations until D0.5 signoff."
+    "title": "AUTERRA API v4.4.0 (D0.5)",
+    "version": "4.4.0",
+    "description": "Generated from all 201 logical API operations. DTOs normalized from TZ section 45/generic ReadDTO; 32 prose operations explicitly typed via api_operation_overrides_v4.4.0.json."
   },
   "paths": {
     "/v1/access/me": {
@@ -39,7 +39,7 @@
         "x-output-raw": "principal_id:uuid,epoch:version,permissions:permission[],allowed_views:string[],device_state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -120,7 +120,7 @@
         "x-output-raw": "employee_id:uuid,version:version,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -226,7 +226,7 @@
         "x-output-raw": "grant_id:uuid,epoch:version,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -349,7 +349,7 @@
         "x-output-raw": "epoch:version,version:version,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -451,7 +451,7 @@
         "x-output-raw": "items:sessionSummary[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -534,7 +534,7 @@
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -635,7 +635,7 @@
         "x-output-raw": "items:policySummary[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -716,7 +716,7 @@
         "x-output-raw": "policy_id:uuid,version:version,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -817,7 +817,7 @@
         "x-output-raw": "state:enum,diagnostics:diagnostic[],hash:hash",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -922,7 +922,7 @@
         "x-output-raw": "version:version,state:enum,epoch:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -1030,7 +1030,7 @@
         "x-output-raw": "items:deviceSummary[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -1110,7 +1110,7 @@
         "x-output-raw": "enrollment_id:uuid,one_time_challenge:secret,expires_at:utc",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -1209,7 +1209,7 @@
         "x-output-raw": "enrollment_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -1316,7 +1316,7 @@
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -1421,7 +1421,7 @@
         "x-output-raw": "state:enum,epoch:version,valid_until:utc",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -1535,7 +1535,7 @@
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -1640,7 +1640,7 @@
         "x-output-raw": "operation_id:uuid,epoch:version,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -1746,7 +1746,7 @@
         "x-output-raw": "state:enum,required_revision:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -1862,7 +1862,7 @@
         "x-output-raw": "export_id:uuid,version:version,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -1981,7 +1981,7 @@
         "x-output-raw": "state:enum,operation_id:uuid",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -2082,7 +2082,7 @@
         "x-output-raw": "state:enum,artifact_metadata?:artifactMeta,expires_at?:utc,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -2161,7 +2161,7 @@
         "x-output-raw": "download_token:secret,expires_at:utc",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -2252,19 +2252,18 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "one_time_token",
         "x-output-raw": "scoped file stream",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
-              "application/json": {
+              "application/octet-stream": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: scoped file stream"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -2291,17 +2290,23 @@
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: one_time_token"
+                "additionalProperties": false,
+                "properties": {
+                  "one_time_token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "one_time_token"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -2333,7 +2338,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -2428,7 +2433,7 @@
         "x-output-raw": "items:contactSummary[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -2513,7 +2518,7 @@
         "x-output-raw": "contact_id:uuid,version:version,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -2611,7 +2616,7 @@
         "x-output-raw": "survivor_id:uuid,alias_ref:ref,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -2726,7 +2731,7 @@
         "x-output-raw": "lead_id:uuid,version:version,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -2825,7 +2830,7 @@
         "x-output-raw": "items:leadDTO[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -2913,7 +2918,7 @@
         "x-output-raw": "version:version,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -3018,7 +3023,7 @@
         "x-output-raw": "ticket_id:uuid,state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -3113,7 +3118,7 @@
         "x-output-raw": "items:ticketDTO[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -3193,7 +3198,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -3307,7 +3312,7 @@
         "x-output-raw": "items:productPublic[],next_cursor?:cursor,as_of:utc,source_version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -3433,7 +3438,7 @@
         "x-output-raw": "availability:enum,as_of:utc,source_version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -3542,7 +3547,7 @@
         "x-output-raw": "quote_id:uuid,version:version,totals:money[],valid_until:utc,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -3660,7 +3665,7 @@
         "x-output-raw": "quote_id:uuid,version:version,totals:money[],state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -3785,7 +3790,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -3889,19 +3894,37 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "quote_id,quote_revision,lines,customer_consent,idempotency_key",
         "x-output-raw": "202 intent_id,order_id,status_url",
         "responses": {
-          "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+          "202": {
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: 202 intent_id,order_id,status_url"
+                  "additionalProperties": false,
+                  "properties": {
+                    "intent_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "order_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status_url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "intent_id",
+                    "order_id",
+                    "status_url"
+                  ]
                 }
               }
             }
@@ -3918,17 +3941,43 @@
           }
         },
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: quote_id,quote_revision,lines,customer_consent,idempotency_key"
+                "additionalProperties": false,
+                "properties": {
+                  "quote_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "quote_revision": {
+                    "type": "string"
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Logical_quoteLineInput"
+                    }
+                  },
+                  "customer_consent": {
+                    "type": "string"
+                  },
+                  "idempotency_key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "quote_id",
+                  "quote_revision",
+                  "lines",
+                  "customer_consent",
+                  "idempotency_key"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -3968,7 +4017,7 @@
         "x-output-raw": "order_summary:orderDTO,available_actions:action[],source_version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -4052,7 +4101,7 @@
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -4165,7 +4214,7 @@
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -4262,7 +4311,7 @@
         "x-output-raw": "preorder_id:uuid,state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -4371,7 +4420,7 @@
         "x-output-raw": "decision:enum,as_of:utc,permitted_limit?:money",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -4463,7 +4512,7 @@
         "x-output-raw": "items:pickDTO[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -4544,7 +4593,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -4657,7 +4706,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -4758,7 +4807,7 @@
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -4862,7 +4911,7 @@
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -4971,7 +5020,7 @@
         "x-output-raw": "return_id:uuid,version:version,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -5084,7 +5133,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -5196,7 +5245,7 @@
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -5295,7 +5344,7 @@
         "x-output-raw": "transfer_id:uuid,state:enum,operation_id?:uuid",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -5404,7 +5453,7 @@
         "x-output-raw": "count_id:uuid,case_refs:uuid[]",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -5505,7 +5554,7 @@
         "x-output-raw": "request_id:uuid,state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -5606,7 +5655,7 @@
         "x-output-raw": "version:version,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -5702,7 +5751,7 @@
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -5801,7 +5850,7 @@
         "x-output-raw": "intent_id:uuid,operation_id:uuid,state:enum,hosted_url?:url",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -5904,19 +5953,35 @@
           "A24"
         ],
         "x-operation-kind": "callback",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "raw signed bytes + provider headers",
         "x-output-raw": "durable inbox receipt",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: durable inbox receipt"
+                  "additionalProperties": false,
+                  "properties": {
+                    "receipt_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "durable": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "receipt_id",
+                    "durable",
+                    "status"
+                  ]
                 }
               }
             }
@@ -5943,17 +6008,31 @@
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: raw signed bytes + provider headers"
+                "additionalProperties": false,
+                "properties": {
+                  "raw_body": {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  "provider_headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "raw_body",
+                  "provider_headers"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -5991,7 +6070,7 @@
         "x-output-raw": "state:enum,verified_amount:money,operation_ref?:uuid,posted_state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -6076,7 +6155,7 @@
         "x-output-raw": "allocation_id:uuid,state:enum,operation_id:uuid",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -6179,7 +6258,7 @@
         "x-output-raw": "refund_id:uuid,operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -6290,7 +6369,7 @@
         "x-output-raw": "reportDTO:report,as_of:utc,coverage:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -6395,7 +6474,7 @@
         "x-output-raw": "task_id:uuid,state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -6503,7 +6582,7 @@
         "x-output-raw": "items:taskDTO[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -6597,7 +6676,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -6704,7 +6783,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -6817,7 +6896,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -6922,7 +7001,7 @@
         "x-output-raw": "metric_id:uuid,state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -7028,7 +7107,7 @@
         "x-output-raw": "items:metricRefDTO[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -7100,7 +7179,7 @@
         "x-output-raw": "result:metricResult,as_of:utc,coverage:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -7214,7 +7293,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -7317,19 +7396,51 @@
           "A22"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "metric_revision, typed_parameters",
         "x-output-raw": "scoped value,unit,currency,timezone,null_reason",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: scoped value,unit,currency,timezone,null_reason"
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "oneOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "timezone": {
+                      "type": "string"
+                    },
+                    "null_reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "unit",
+                    "currency",
+                    "timezone"
+                  ]
                 }
               }
             }
@@ -7352,6 +7463,22 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "metric_revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "typed_parameters",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "object"
             }
           }
         ]
@@ -7382,7 +7509,7 @@
         "x-output-raw": "version:version,layout:layoutDTO",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -7477,7 +7604,7 @@
         "x-output-raw": "layout:layoutDTO,version:version,allowed_widgets:widgetRef[]",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -7563,7 +7690,7 @@
         "x-output-raw": "document_id:uuid,version_id:uuid,operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -7679,7 +7806,7 @@
         "x-output-raw": "items:documentRefDTO[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -7777,7 +7904,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -7878,7 +8005,7 @@
         "x-output-raw": "batch_id:uuid,state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -7987,7 +8114,7 @@
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -8098,7 +8225,7 @@
         "x-output-raw": "run_id:uuid,state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -8208,7 +8335,7 @@
         "x-output-raw": "state:enum,steps:stepSummary[],result_ref?:uuid,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -8296,19 +8423,35 @@
           "A25"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "ticket,typed_args,run_id,step_id",
         "x-output-raw": "durable intent or scoped result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: durable intent or scoped result"
+                  "additionalProperties": false,
+                  "properties": {
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "INTENT",
+                        "RESULT"
+                      ]
+                    },
+                    "intent_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "result": {}
+                  },
+                  "required": [
+                    "outcome"
+                  ]
                 }
               }
             }
@@ -8335,17 +8478,36 @@
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: ticket,typed_args,run_id,step_id"
+                "additionalProperties": false,
+                "properties": {
+                  "ticket": {
+                    "type": "string"
+                  },
+                  "typed_args": {
+                    "type": "object"
+                  },
+                  "run_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "step_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ticket",
+                  "typed_args",
+                  "run_id",
+                  "step_id"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -8375,7 +8537,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -8472,7 +8634,7 @@
         "x-output-raw": "version:version,epoch:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -8577,7 +8739,7 @@
         "x-output-raw": "ack_seq:int,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -8689,7 +8851,7 @@
         "x-output-raw": "items:visibleMessage[],next_cursor?:cursor,coverage:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -8790,7 +8952,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -8896,7 +9058,7 @@
         "x-output-raw": "workflow_id:uuid,version:version,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -8988,7 +9150,7 @@
         "x-output-raw": "state:enum,diagnostics:diagnostic[],hash:hash",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -9085,7 +9247,7 @@
         "x-output-raw": "state:enum,trace:simulationDTO",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -9181,7 +9343,7 @@
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -9282,7 +9444,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -9378,7 +9540,7 @@
         "x-output-raw": "state:enum,operation_id?:uuid",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -9481,7 +9643,7 @@
         "x-output-raw": "decision:enum,operation_id?:uuid,status:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -9594,7 +9756,7 @@
         "x-output-raw": "binding_challenge:secret,expires_at:utc",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -9680,7 +9842,7 @@
         "x-output-raw": "accepted:bool,receipt_ref:ref",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -9771,7 +9933,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -9882,7 +10044,7 @@
         "x-output-raw": "state:enum,operation_id:uuid,source_ref?:ref,last_error?:code,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -9974,19 +10136,43 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "op_id,kind,source_generation,evidence",
         "x-output-raw": "typed operation state",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: typed operation state"
+                  "additionalProperties": false,
+                  "properties": {
+                    "op_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "aggregate_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "correlation_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "op_id",
+                    "status"
+                  ]
                 }
               }
             }
@@ -10013,17 +10199,36 @@
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: op_id,kind,source_generation,evidence"
+                "additionalProperties": false,
+                "properties": {
+                  "op_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "source_generation": {
+                    "type": "integer"
+                  },
+                  "evidence": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "op_id",
+                  "kind",
+                  "source_generation",
+                  "evidence"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -10058,7 +10263,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -10171,7 +10376,7 @@
         "x-output-raw": "accepted:bool,inbox_ref:ref,operation_id?:uuid",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -10279,7 +10484,7 @@
         "x-output-raw": "items:capabilityDTO[],checked_at:utc",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -10354,19 +10559,40 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "capability_id,evidence_manifest,policy_revisions",
         "x-output-raw": "activation decision",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: activation decision"
+                  "additionalProperties": false,
+                  "properties": {
+                    "capability_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "decision": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "capability_id",
+                    "decision",
+                    "state",
+                    "version"
+                  ]
                 }
               }
             }
@@ -10393,17 +10619,35 @@
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: capability_id,evidence_manifest,policy_revisions"
+                "additionalProperties": false,
+                "properties": {
+                  "capability_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "evidence_manifest": {
+                    "type": "object"
+                  },
+                  "policy_revisions": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "required": [
+                  "capability_id",
+                  "evidence_manifest",
+                  "policy_revisions"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -10437,7 +10681,7 @@
         "x-output-raw": "mode:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -10539,7 +10783,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -10651,7 +10895,7 @@
         "x-output-raw": "items:auditDTO[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -10758,19 +11002,17 @@
           "A25"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "cursor?:cursor",
         "x-output-raw": "event stream safe DTO/heartbeat",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
-              "application/json": {
+              "text/event-stream": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: event stream safe DTO/heartbeat"
+                  "type": "string"
                 }
               }
             }
@@ -10823,7 +11065,7 @@
         "x-output-raw": "contact_id:uuid,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -10924,7 +11166,7 @@
         "x-output-raw": "items:timelineDTO[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -11017,7 +11259,7 @@
         "x-output-raw": "profile:employeeDTO,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -11089,7 +11331,7 @@
         "x-output-raw": "version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -11185,7 +11427,7 @@
         "x-output-raw": "version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -11283,7 +11525,7 @@
         "x-output-raw": "campaign_id:uuid,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -11382,7 +11624,7 @@
         "x-output-raw": "result:metricResult,coverage:enum,as_of:utc",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -11475,7 +11717,7 @@
         "x-output-raw": "draft_id:uuid,version:version,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -11577,7 +11819,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -11672,7 +11914,7 @@
         "x-output-raw": "items:supplierDTO[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -11749,7 +11991,7 @@
         "x-output-raw": "supplier_id:uuid,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -11836,7 +12078,7 @@
         "x-output-raw": "offer_id:uuid,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -11946,7 +12188,7 @@
         "x-output-raw": "proposal_id:uuid,candidates:assignmentDTO[]",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -12051,7 +12293,7 @@
         "x-output-raw": "items:approvalDTO[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -12137,7 +12379,7 @@
         "x-output-raw": "document_ref:documentRefDTO,state:enum,version:version,diagnostics?:diagnostic[]",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -12221,7 +12463,7 @@
         "x-output-raw": "rows:importPreviewDTO[],summary:countDTO,next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -12304,7 +12546,7 @@
         "x-output-raw": "items:workflowDTO[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -12384,7 +12626,7 @@
         "x-output-raw": "state:enum,steps:stepSummary[],version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -12469,7 +12711,7 @@
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -12574,7 +12816,7 @@
         "x-output-raw": "items:caseDTO[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -12656,7 +12898,7 @@
         "x-output-raw": "order_id:uuid,operation_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -12764,7 +13006,7 @@
         "x-output-raw": "tracking:customerOrderDTO,as_of:utc,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -12842,7 +13084,7 @@
         "x-output-raw": "items:productPublic[],as_of:utc,next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -12944,7 +13186,7 @@
         "x-output-raw": "run_id:uuid,state:enum",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -13040,7 +13282,7 @@
         "x-output-raw": "ack_cursor:ref,accepted_count:int,case_refs:uuid[]",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -13141,7 +13383,7 @@
         "x-output-raw": "items:backupMeta[],next_cursor?:cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -13223,7 +13465,7 @@
         "x-output-raw": "items:healthDTO[],mode:enum,checked_at:utc",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -13295,7 +13537,7 @@
         "x-output-raw": "state:enum,version:version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -13402,19 +13644,37 @@
           "A20"
         ],
         "x-operation-kind": "read",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "cursor,filters",
         "x-output-raw": "vehicle summary+last_fix+freshness",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: vehicle summary+last_fix+freshness"
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": "string"
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "as_of"
+                  ]
                 }
               }
             }
@@ -13429,7 +13689,25 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filters",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "object"
+            }
+          }
+        ]
       }
     },
     "/v1/fleet/vehicles/{id}/tracker": {
@@ -13453,19 +13731,31 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "tracker_id,expected_version",
         "x-output-raw": "assignment,version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: assignment,version"
+                  "additionalProperties": false,
+                  "properties": {
+                    "assignment": {
+                      "type": "object"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "assignment",
+                    "version"
+                  ]
                 }
               }
             }
@@ -13492,17 +13782,29 @@
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: tracker_id,expected_version"
+                "additionalProperties": false,
+                "properties": {
+                  "tracker_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expected_version": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "tracker_id",
+                  "expected_version"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -13529,19 +13831,34 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "tracker_id,binding_epoch,boot_id,seq,fix_at,lat,lon,accuracy",
         "x-output-raw": "accepted/history/quarantined",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: accepted/history/quarantined"
+                  "additionalProperties": false,
+                  "properties": {
+                    "accepted": {
+                      "type": "integer"
+                    },
+                    "history": {
+                      "type": "integer"
+                    },
+                    "quarantined": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "accepted",
+                    "history",
+                    "quarantined"
+                  ]
                 }
               }
             }
@@ -13558,17 +13875,53 @@
           }
         },
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: tracker_id,binding_epoch,boot_id,seq,fix_at,lat,lon,accuracy"
+                "additionalProperties": false,
+                "properties": {
+                  "tracker_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "binding_epoch": {
+                    "type": "integer"
+                  },
+                  "boot_id": {
+                    "type": "string"
+                  },
+                  "seq": {
+                    "type": "integer"
+                  },
+                  "fix_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "lat": {
+                    "type": "number"
+                  },
+                  "lon": {
+                    "type": "number"
+                  },
+                  "accuracy": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "tracker_id",
+                  "binding_epoch",
+                  "boot_id",
+                  "seq",
+                  "fix_at",
+                  "lat",
+                  "lon",
+                  "accuracy"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -13591,19 +13944,32 @@
           "A19"
         ],
         "x-operation-kind": "read",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "from,to,cursor",
         "x-output-raw": "bounded positions",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: bounded positions"
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
                 }
               }
             }
@@ -13624,6 +13990,32 @@
             "name": "id",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -13655,19 +14047,17 @@
           "A24"
         ],
         "x-operation-kind": "read",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "cursor",
         "x-output-raw": "scoped SSE updates",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
-              "application/json": {
+              "text/event-stream": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: scoped SSE updates"
+                  "type": "string"
                 }
               }
             }
@@ -13682,7 +14072,17 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/v1/logistics/trips": {
@@ -13703,19 +14103,32 @@
           "A19"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "vehicle_id,stop_refs,expected_versions,idem_key",
         "x-output-raw": "trip_id,version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: trip_id,version"
+                  "additionalProperties": false,
+                  "properties": {
+                    "trip_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "trip_id",
+                    "version"
+                  ]
                 }
               }
             }
@@ -13732,17 +14145,43 @@
           }
         },
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: vehicle_id,stop_refs,expected_versions,idem_key"
+                "additionalProperties": false,
+                "properties": {
+                  "vehicle_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "stop_refs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "expected_versions": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "idem_key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "vehicle_id",
+                  "stop_refs",
+                  "expected_versions",
+                  "idem_key"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -13764,19 +14203,34 @@
           "A19"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "address_version,verified_point?,idem_key",
         "x-output-raw": "status,address_ref,source",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: status,address_ref,source"
+                  "additionalProperties": false,
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "address_ref": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "address_ref",
+                    "source"
+                  ]
                 }
               }
             }
@@ -13803,17 +14257,30 @@
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: address_version,verified_point?,idem_key"
+                "additionalProperties": false,
+                "properties": {
+                  "address_version": {
+                    "type": "string"
+                  },
+                  "verified_point": {
+                    "type": "object"
+                  },
+                  "idem_key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "address_version",
+                  "idem_key"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -13838,19 +14305,31 @@
           "A19"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "action,expected_version,idem_key",
         "x-output-raw": "state,version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: state,version"
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "version"
+                  ]
                 }
               }
             }
@@ -13877,17 +14356,32 @@
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: action,expected_version,idem_key"
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "type": "string"
+                  },
+                  "expected_version": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "idem_key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action",
+                  "expected_version",
+                  "idem_key"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -13912,19 +14406,42 @@
           "A19"
         ],
         "x-operation-kind": "read",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "delivery_id",
         "x-output-raw": "status,address? ETA? source,freshness",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: status,address? ETA? source,freshness"
+                  "additionalProperties": false,
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "type": "object"
+                    },
+                    "eta": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "freshness": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "source",
+                    "freshness"
+                  ]
                 }
               }
             }
@@ -13947,6 +14464,15 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "delivery_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ]
@@ -13973,19 +14499,49 @@
           "A19"
         ],
         "x-operation-kind": "read",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "trip_id",
         "x-output-raw": "route version,stops,ETA?,freshness",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: route version,stops,ETA?,freshness"
+                  "additionalProperties": false,
+                  "properties": {
+                    "route": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "version": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    "stops": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "eta": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "freshness": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "route",
+                    "stops",
+                    "freshness"
+                  ]
                 }
               }
             }
@@ -14008,6 +14564,15 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "trip_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ]
@@ -14037,19 +14602,34 @@
           "A24"
         ],
         "x-operation-kind": "read",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "cursor",
         "x-output-raw": "session status,device,zone",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: session status,device,zone"
+                  "additionalProperties": false,
+                  "properties": {
+                    "session_status": {
+                      "type": "string"
+                    },
+                    "device": {
+                      "type": "string"
+                    },
+                    "zone": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "session_status",
+                    "device",
+                    "zone"
+                  ]
                 }
               }
             }
@@ -14064,7 +14644,17 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/v1/workplace/vpn/sessions/{id}/revoke": {
@@ -14092,19 +14682,30 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "expected_version,reason",
         "x-output-raw": "revocation state",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: revocation state"
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
                 }
               }
             }
@@ -14131,17 +14732,28 @@
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: expected_version,reason"
+                "additionalProperties": false,
+                "properties": {
+                  "expected_version": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "expected_version",
+                  "reason"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -14163,19 +14775,31 @@
           "A20"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "host,reason,expiry_requested,idem_key",
         "x-output-raw": "request_id,state",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: request_id,state"
+                  "additionalProperties": false,
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "state"
+                  ]
                 }
               }
             }
@@ -14192,17 +14816,36 @@
           }
         },
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: host,reason,expiry_requested,idem_key"
+                "additionalProperties": false,
+                "properties": {
+                  "host": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "expiry_requested": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "idem_key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "host",
+                  "reason",
+                  "expiry_requested",
+                  "idem_key"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -14225,19 +14868,31 @@
           "A20"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "decision,scope,expiry,expected_version",
         "x-output-raw": "state,version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: state,version"
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "version"
+                  ]
                 }
               }
             }
@@ -14264,17 +14919,37 @@
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: decision,scope,expiry,expected_version"
+                "additionalProperties": false,
+                "properties": {
+                  "decision": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "expiry": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "expected_version": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "decision",
+                  "scope",
+                  "expiry",
+                  "expected_version"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -14300,19 +14975,31 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "url_or_vendor_ref,purpose,classification,idem_key",
         "x-output-raw": "request_id,state",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: request_id,state"
+                  "additionalProperties": false,
+                  "properties": {
+                    "request_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "request_id",
+                    "state"
+                  ]
                 }
               }
             }
@@ -14329,17 +15016,35 @@
           }
         },
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: url_or_vendor_ref,purpose,classification,idem_key"
+                "additionalProperties": false,
+                "properties": {
+                  "url_or_vendor_ref": {
+                    "type": "string"
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "classification": {
+                    "type": "string"
+                  },
+                  "idem_key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "url_or_vendor_ref",
+                  "purpose",
+                  "classification",
+                  "idem_key"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -14366,19 +15071,31 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "action,evidence_ref,expected_version",
         "x-output-raw": "state,version",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: state,version"
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "version"
+                  ]
                 }
               }
             }
@@ -14405,17 +15122,32 @@
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: action,evidence_ref,expected_version"
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "type": "string"
+                  },
+                  "evidence_ref": {
+                    "type": "string"
+                  },
+                  "expected_version": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "action",
+                  "evidence_ref",
+                  "expected_version"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -14445,19 +15177,32 @@
           "A24"
         ],
         "x-operation-kind": "read",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "q,cursor,limit",
         "x-output-raw": "masked rows,next_cursor",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: masked rows,next_cursor"
+                  "additionalProperties": false,
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "rows"
+                  ]
                 }
               }
             }
@@ -14472,7 +15217,34 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
       }
     },
     "/v1/catalog/parts/export-requests": {
@@ -14497,19 +15269,31 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "scope,columns,max_rows,purpose,idem_key",
         "x-output-raw": "export_request_id,state",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: export_request_id,state"
+                  "additionalProperties": false,
+                  "properties": {
+                    "export_request_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "export_request_id",
+                    "state"
+                  ]
                 }
               }
             }
@@ -14526,17 +15310,43 @@
           }
         },
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: scope,columns,max_rows,purpose,idem_key"
+                "additionalProperties": false,
+                "properties": {
+                  "scope": {
+                    "type": "string"
+                  },
+                  "columns": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "max_rows": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "purpose": {
+                    "type": "string"
+                  },
+                  "idem_key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "scope",
+                  "columns",
+                  "max_rows",
+                  "purpose",
+                  "idem_key"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -14564,7 +15374,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -14635,7 +15445,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -14726,7 +15536,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -14818,7 +15628,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -14898,7 +15708,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -14978,7 +15788,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -15054,7 +15864,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -15154,7 +15964,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -15246,7 +16056,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -15334,7 +16144,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -15420,7 +16230,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -15510,7 +16320,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -15606,7 +16416,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -15695,7 +16505,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -15777,7 +16587,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -15867,7 +16677,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -15954,7 +16764,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -16033,7 +16843,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -16118,19 +16928,41 @@
           "A07"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "as_of:date",
         "x-output-raw": "Scoped immutable snapshot, source watermark and version; paginated if list",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: Scoped immutable snapshot, source watermark and version; paginated if list"
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "source_watermark": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "next_cursor": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "source_watermark",
+                    "version"
+                  ]
                 }
               }
             }
@@ -16158,7 +16990,7 @@
           {
             "name": "as_of",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "format": "date"
@@ -16191,7 +17023,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -16281,7 +17113,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -16362,7 +17194,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -16445,7 +17277,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -16536,7 +17368,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -16631,7 +17463,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -16713,7 +17545,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -16809,7 +17641,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -16885,7 +17717,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -16972,7 +17804,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -17061,19 +17893,41 @@
           "A09"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "as_of:date",
         "x-output-raw": "Scoped immutable snapshot, source watermark and version; paginated if list",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: Scoped immutable snapshot, source watermark and version; paginated if list"
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "source_watermark": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "next_cursor": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "source_watermark",
+                    "version"
+                  ]
                 }
               }
             }
@@ -17101,7 +17955,7 @@
           {
             "name": "as_of",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "format": "date"
@@ -17135,7 +17989,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -17215,7 +18069,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -17305,7 +18159,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -17382,7 +18236,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -17455,7 +18309,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -17545,7 +18399,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -17632,7 +18486,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -17721,7 +18575,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -17815,7 +18669,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -17902,7 +18756,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -17985,7 +18839,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -18068,7 +18922,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -18151,19 +19005,41 @@
           "A19"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "none",
         "x-output-raw": "Scoped immutable snapshot, source watermark and version; paginated if list",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: Scoped immutable snapshot, source watermark and version; paginated if list"
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "source_watermark": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "next_cursor": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "source_watermark",
+                    "version"
+                  ]
                 }
               }
             }
@@ -18216,7 +19092,7 @@
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
@@ -18299,19 +19175,27 @@
           "A05"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "quote_revision,decision,idempotency_key",
         "x-output-raw": "202 intent",
         "responses": {
-          "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+          "202": {
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: 202 intent"
+                  "additionalProperties": false,
+                  "properties": {
+                    "intent_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "intent_id"
+                  ]
                 }
               }
             }
@@ -18338,17 +19222,35 @@
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true,
-                "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: quote_revision,decision,idempotency_key"
+                "additionalProperties": false,
+                "properties": {
+                  "quote_revision": {
+                    "type": "string"
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "ACCEPT",
+                      "REJECT"
+                    ]
+                  },
+                  "idempotency_key": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "quote_revision",
+                  "decision",
+                  "idempotency_key"
+                ]
               }
             }
-          },
-          "description": "PROSE_INPUT_NEEDS_NORMALIZATION"
+          }
         }
       }
     },
@@ -18370,19 +19272,34 @@
           "A10"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "order id",
         "x-output-raw": "operational and derived financial status + masked debt",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: operational and derived financial status + masked debt"
+                  "additionalProperties": false,
+                  "properties": {
+                    "operational_status": {
+                      "type": "string"
+                    },
+                    "derived_financial_status": {
+                      "type": "string"
+                    },
+                    "masked_debt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "operational_status",
+                    "derived_financial_status",
+                    "masked_debt"
+                  ]
                 }
               }
             }
@@ -18428,19 +19345,30 @@
           "A06"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "PROSE_UNRESOLVED",
-        "x-output-parse-status": "PROSE_UNRESOLVED",
+        "x-input-parse-status": "NORMALIZED_TYPED_V1",
+        "x-output-parse-status": "NORMALIZED_TYPED_V1",
         "x-input-raw": "refund id",
         "x-output-raw": "refund independent state and evidence status",
         "responses": {
           "200": {
-            "description": "Logical success response (exact status class pending D0.5)",
+            "description": "Typed success response per D0.5 contract",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true,
-                  "description": "PROSE_INPUT_OR_OUTPUT_PENDING_D0_5: refund independent state and evidence status"
+                  "additionalProperties": false,
+                  "properties": {
+                    "state": {
+                      "type": "string"
+                    },
+                    "evidence_status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "evidence_status"
+                  ]
                 }
               }
             }
@@ -19778,7 +20706,7 @@
       }
     }
   },
-  "x-auterra-status": "D0_5_INITIAL_DRAFT_INCOMPLETE",
+  "x-auterra-status": "D0_5_API_CONTRACTS_READY",
   "x-auterra-source-ops": 201,
   "x-auterra-unresolved-type-count": 0,
   "x-auterra-unresolved-types": []

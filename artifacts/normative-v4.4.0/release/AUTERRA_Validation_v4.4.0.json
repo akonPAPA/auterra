@@ -1,10 +1,10 @@
 {
   "schema": "auterra.d0-validation/1.0",
   "version": "4.4.0-draft",
-  "evaluatedAt": "2026-12-21T08:43:11.649Z",
+  "evaluatedAt": "2026-12-21T08:44:32.869Z",
   "status": "D0_NOT_READY",
-  "blockingFailedChecks": 3,
-  "checksPassed": 13,
+  "blockingFailedChecks": 1,
+  "checksPassed": 15,
   "checksTotal": 16,
   "checks": [
     {
@@ -235,16 +235,17 @@
     {
       "id": "D0-API-01",
       "title": "OpenAPI/JSON Schema контракты v4.4.0 выпущены и валидированы",
-      "status": "FAIL",
+      "status": "PASS",
       "blockingOnFail": true,
       "detail": {
         "validation": {
-          "valid": false,
+          "valid": true,
           "syntaxValid": true,
-          "reason": "D0.5 draft has unresolved semantic types/prose; not yet implementation-ready",
+          "reason": "All 201 operations converted to typed OpenAPI/JSON Schema; no prose/placeholder remains",
           "operationsTotal": 201,
           "operationsConverted": 201,
-          "proseUnresolvedOperations": 32,
+          "operationsExplicitlyTypedByOverride": 32,
+          "proseUnresolvedOperations": 0,
           "operationsWithDtoPlaceholders": 0,
           "unresolvedTypeNames": [],
           "componentsSchemas": 57
@@ -264,10 +265,10 @@
     {
       "id": "D0-TRACE-01",
       "title": "Трассировка построена и не имеет blocking-разрывов",
-      "status": "FAIL",
+      "status": "PASS",
       "blockingOnFail": true,
       "detail": {
-        "blockingGaps": 32,
+        "blockingGaps": 0,
         "coverage": {
           "scenarios": 173,
           "tasks": 210,
