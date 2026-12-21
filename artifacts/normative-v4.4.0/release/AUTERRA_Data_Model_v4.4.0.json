@@ -234,6 +234,11 @@
     "rlsPolicies": 16,
     "rlsForceEnabledTables": 16,
     "rlsFailClosedWithoutTenant": true,
-    "createdBaseTables": 30
+    "createdBaseTables": 30,
+    "typedColumnDictionary": {
+      "file": "AUTERRA_Data_Dictionary_v4.4.0.json",
+      "columnCount": 259,
+      "tableCount": 30
+    }
   }
 }

@@ -1,7 +1,7 @@
 {
   "schema": "auterra.d0-validation/1.0",
   "version": "4.4.0-draft",
-  "evaluatedAt": "2026-12-21T08:36:29.947Z",
+  "evaluatedAt": "2026-12-21T08:37:18.680Z",
   "status": "D0_NOT_READY",
   "blockingFailedChecks": 5,
   "checksPassed": 11,
@@ -215,7 +215,12 @@
           "rlsPolicies": 16,
           "rlsForceEnabledTables": 16,
           "rlsFailClosedWithoutTenant": true,
-          "createdBaseTables": 30
+          "createdBaseTables": 30,
+          "typedColumnDictionary": {
+            "file": "AUTERRA_Data_Dictionary_v4.4.0.json",
+            "columnCount": 259,
+            "tableCount": 30
+          }
         }
       }
     },
