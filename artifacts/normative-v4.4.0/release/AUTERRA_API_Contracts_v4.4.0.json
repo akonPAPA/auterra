@@ -10,7 +10,7 @@
     "reason": "D0.5 draft has unresolved semantic types/prose; not yet implementation-ready",
     "operationsTotal": 201,
     "operationsConverted": 201,
-    "proseUnresolvedOperations": 73,
+    "proseUnresolvedOperations": 32,
     "operationsWithDtoPlaceholders": 62,
     "unresolvedTypeNames": [
       "AttendanceEvent",

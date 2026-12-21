@@ -55,6 +55,9 @@ function tIncludesAny(x, arr) { return arr.some(v => x.includes(v)); }
 function parseFields(raw, where, action) {
   const text = (raw || '').trim();
   if (/^none$/i.test(text)) return { schema: { type: 'object', additionalProperties: false, properties: {} }, raw, parseStatus: 'CLEAN', required: [] };
+  if (where === 'output' && /^OperationRef\s*\(/.test(text)) {
+    return { schema: { $ref: '#/components/schemas/OperationAck' }, raw, parseStatus: 'CLEAN_OPERATION_ACK', required: [] };
+  }
   const parts = text.split(',').map(x => x.trim()).filter(Boolean);
   const props = {}; const required = []; let good = true;
   for (const p of parts) {
