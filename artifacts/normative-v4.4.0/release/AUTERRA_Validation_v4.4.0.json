@@ -1,10 +1,10 @@
 {
   "schema": "auterra.d0-validation/1.0",
   "version": "4.4.0-draft",
-  "evaluatedAt": "2026-12-21T08:33:08.607Z",
+  "evaluatedAt": "2026-12-21T08:34:05.041Z",
   "status": "D0_NOT_READY",
-  "blockingFailedChecks": 7,
-  "checksPassed": 9,
+  "blockingFailedChecks": 6,
+  "checksPassed": 10,
   "checksTotal": 16,
   "checks": [
     {
@@ -159,13 +159,15 @@
     },
     {
       "id": "D0-FSM-01",
-      "title": "Все переходы FSM имеют типизированную привязку guard к правилу",
-      "status": "FAIL",
+      "title": "Все переходы FSM имеют типизированную привязку guard к правилам/политикам и default-deny",
+      "status": "PASS",
       "blockingOnFail": true,
       "detail": {
         "aggregates": 53,
         "transitions": 331,
-        "pendingGuardReviews": 53
+        "guardBindingVersion": "RULE_BOUND_V1",
+        "transitionsWithRuleBinding": 331,
+        "aggregatesWithoutRuleRefs": 0
       }
     },
     {
@@ -184,7 +186,7 @@
       "status": "PASS",
       "blockingOnFail": true,
       "detail": {
-        "errorCount": 55
+        "errorCount": 56
       }
     },
     {
@@ -355,7 +357,7 @@
     "aggregates": 53,
     "transitions": 331,
     "events": 240,
-    "errorCodes": 55,
+    "errorCodes": 56,
     "dataTables": 30
   }
 }

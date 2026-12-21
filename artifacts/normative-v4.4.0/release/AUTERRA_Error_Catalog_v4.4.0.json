@@ -1,6 +1,6 @@
 {
   "schema": "auterra.error-catalog/1.0",
-  "version": "4.4.0-draft",
+  "version": "4.4.0",
   "status": "D0.3 first catalog from business rules; HTTP mapping requires D0.5 confirmation",
   "unknownCodePolicy": "deny action; emit safe generic error; log correlation only; never leak stack/PII",
   "errors": [
@@ -214,6 +214,13 @@
       ],
       "retryable": false,
       "httpStatus": 422
+    },
+    {
+      "code": "GUARD_DENIED",
+      "raisedByRules": [],
+      "retryable": false,
+      "httpStatus": 403,
+      "description": "FSM guard precondition failed or missing context; default deny."
     },
     {
       "code": "IDEMPOTENCY_CONFLICT",
