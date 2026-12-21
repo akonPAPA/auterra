@@ -1,13 +1,13 @@
 {
   "schema": "auterra.business-rules/1.0",
-  "version": "4.4.0-draft",
-  "status": "D0.2 initial catalog; policy-dependent rules remain PROPOSED until signed; DISABLED rules are not active",
+  "version": "4.4.0",
+  "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_RULES_IN_SCOPE",
   "normativity": "NORMATIVE_V4_3_2_DERIVED rules summarize existing signed design; PROPOSED_PENDING_POLICY_SIGNATURE activates only after SIGNED values in Policy_Values; unlisted behavior is denied for new risky actions and stays governed by v4.3.2 algorithms.",
   "ruleCount": 37,
   "statusCounts": {
-    "PROPOSED_PENDING_POLICY_SIGNATURE": 13,
+    "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM": 13,
     "NORMATIVE_V4_3_2_DERIVED": 12,
-    "DISABLED_UNVERIFIED_PENDING_POLICY": 1,
+    "APPROVED_BASELINE_RESTRICTED_IN_SCOPE": 1,
     "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT": 11
   },
   "rules": [
@@ -15,7 +15,7 @@
       "id": "BR-PRICE-001",
       "title": "Детерминированный выбор цены",
       "domain": "price",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "policies": [
         "POL01"
       ],
@@ -47,13 +47,14 @@
       "forbidden": [
         "choose cheapest/any on tie without signed rule",
         "use purchase price as selling candidate"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-PRICE-002",
       "title": "Промо и скидки не суммируются неявно",
       "domain": "price",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "policies": [
         "POL01"
       ],
@@ -76,13 +77,14 @@
       "forbidden": [
         "stack all discounts",
         "silently pick first"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-PRICE-003",
       "title": "Деньги, налог и округление",
       "domain": "price",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "policies": [
         "POL01"
       ],
@@ -110,13 +112,14 @@
       "forbidden": [
         "binary float",
         "round grand total after summing unrounded lines"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-PRICE-004",
       "title": "Порог ручной скидки",
       "domain": "price",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "policies": [
         "POL01",
         "POL04"
@@ -141,7 +144,8 @@
       "forbidden": [
         "operator sets arbitrary price",
         "approve own >10% discount"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-PRICE-005",
@@ -171,13 +175,14 @@
       "forbidden": [
         "invent price",
         "merge SKU by title only"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-RES-001",
       "title": "Базовый TTL резерва",
       "domain": "reservation",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "policies": [
         "POL02"
       ],
@@ -200,13 +205,14 @@
       "forbidden": [
         "expire before native confirmation",
         "apply retail 30 min to B2B without signed rule"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-RES-002",
       "title": "Продление резерва",
       "domain": "reservation",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "policies": [
         "POL02"
       ],
@@ -231,7 +237,8 @@
       "forbidden": [
         "extend expired or paid-protected hold",
         "second extension"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-RES-003",
@@ -261,13 +268,14 @@
       "forbidden": [
         "release when payment UNKNOWN",
         "reuse reservation after verified release without new hold"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-RES-004",
       "title": "Частичный резерв",
       "domain": "reservation",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "policies": [
         "POL02"
       ],
@@ -292,13 +300,14 @@
       ],
       "forbidden": [
         "infer acceptance from silence"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-PAY-001",
       "title": "Кредитный лимит B2B",
       "domain": "payment-credit",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "policies": [
         "POL03"
       ],
@@ -324,7 +333,8 @@
       "forbidden": [
         "check-then-act without lock",
         "auto increase limit"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-PAY-002",
@@ -357,7 +367,8 @@
       "forbidden": [
         "refund to arbitrary destination",
         "recognize unallocated overpayment as revenue"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-PAY-003",
@@ -389,13 +400,14 @@
       "forbidden": [
         "treat timeout as paid or failed",
         "new key on retry"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-PAY-004",
       "title": "COD и постоплата",
       "domain": "payment-credit",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "policies": [
         "POL03"
       ],
@@ -418,7 +430,8 @@
       ],
       "forbidden": [
         "fulfill COD merely on courier note"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-AUTH-001",
@@ -450,13 +463,14 @@
       "forbidden": [
         "trust role from client",
         "allow if grant missing"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-AUTH-002",
       "title": "Высокорисковые действия и 4-eyes",
       "domain": "authorization",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "policies": [
         "POL04"
       ],
@@ -483,7 +497,8 @@
       "forbidden": [
         "self-approval",
         "reuse expired step-up"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-AUTH-003",
@@ -511,7 +526,8 @@
       ],
       "forbidden": [
         "accept older cached access snapshot"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-CORE-001",
@@ -542,7 +558,8 @@
       "forbidden": [
         "rerun action on replay",
         "reuse key for different payload"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-CORE-002",
@@ -573,7 +590,8 @@
       "forbidden": [
         "consume outside transaction",
         "reuse approval for changed payload"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-CORE-003",
@@ -604,7 +622,8 @@
       "forbidden": [
         "send event before commit",
         "claim business reads with skip locked"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-INV-001",
@@ -635,7 +654,8 @@
       ],
       "forbidden": [
         "oversell by read-then-write without row lock"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-ERP-001",
@@ -665,13 +685,14 @@
       "forbidden": [
         "retry with new key",
         "treat timeout as reservation confirmed"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-AI-001",
       "title": "AI default manual and high-risk approvals",
       "domain": "ai-control",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "policies": [
         "POL04",
         "POL13",
@@ -701,13 +722,14 @@
       "forbidden": [
         "LLM grants own tools",
         "autonomous privileged mutation"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-PRIV-001",
       "title": "Минимизация и запрет неразрешённой обработки",
       "domain": "privacy",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "policies": [
         "POL11",
         "POL12",
@@ -736,13 +758,14 @@
       "forbidden": [
         "silent secondary use",
         "export PII without audit"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-GPS-001",
       "title": "GPS fail-closed before devices",
       "domain": "gis",
-      "status": "DISABLED_UNVERIFIED_PENDING_POLICY",
+      "status": "APPROVED_BASELINE_RESTRICTED_IN_SCOPE",
       "policies": [
         "POL07"
       ],
@@ -756,7 +779,7 @@
         "timestamp",
         "accuracy"
       ],
-      "evaluation": "until signed POL07 only read-only simulator; future: check device↔vehicle registry, server time, skew/accuracy/stale thresholds, geofence rules",
+      "evaluation": "baseline fail-closed: only read-only synthetic simulator before expansion; live GPS/GIS is in scope and may be enabled only after POL07 baseline plus signed hard ceilings and RAdAC+rollback acceptance",
       "output": [
         "position accepted|rejected"
       ],
@@ -767,13 +790,14 @@
       ],
       "forbidden": [
         "enable live GPS by default"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-REL-001",
       "title": "Release и capability activation",
       "domain": "release",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "policies": [
         "POL17",
         "POL14"
@@ -800,7 +824,8 @@
       ],
       "forbidden": [
         "auto-enable external capability on deploy"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-OPS-001",
@@ -832,7 +857,8 @@
       "forbidden": [
         "claim restore success without test",
         "delete source during recovery"
-      ]
+      ],
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-ALG-A07",
@@ -862,7 +888,8 @@
         "Conflicting consent, duplicate ID, overdue/no assignee, out-of-scope data: review; no autonomous WhatsApp outreach."
       ],
       "stage": "algorithm_level_contract_summary",
-      "complete_typed_rule_pending": true
+      "complete_typed_rule_pending": true,
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-ALG-A09",
@@ -891,7 +918,8 @@
         "No verified FX/pack/availability→NONCOMPARABLE; stock stale/negative data block recommendation; insufficient eligible list flagged; AI cannot order without command authorization."
       ],
       "stage": "algorithm_level_contract_summary",
-      "complete_typed_rule_pending": true
+      "complete_typed_rule_pending": true,
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-ALG-A10",
@@ -921,7 +949,8 @@
         "Missing opening, incomplete history, mismatched totals→unreconciled not zero; unknown payments excluded from actual; overdue message blocked without verified scope."
       ],
       "stage": "algorithm_level_contract_summary",
-      "complete_typed_rule_pending": true
+      "complete_typed_rule_pending": true,
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-ALG-A11",
@@ -954,7 +983,8 @@
         "ERP unavailable: browsing timestamp, draft only; projection stale, price changed→new quote; invalid public fields denied; projection lag no duplicate native order."
       ],
       "stage": "algorithm_level_contract_summary",
-      "complete_typed_rule_pending": true
+      "complete_typed_rule_pending": true,
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-ALG-A12",
@@ -984,7 +1014,8 @@
         "Missing API or permission → manual approved import/redirect (not automated); unknown payout or unsupported cancellation review; no scraping/private credential collection."
       ],
       "stage": "algorithm_level_contract_summary",
-      "complete_typed_rule_pending": true
+      "complete_typed_rule_pending": true,
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-ALG-A14",
@@ -1014,7 +1045,8 @@
         "Missing policy or audit sink→restricted access denied; corrupt doc quarantine; prompt injection is data; cloud restricted deny absent approved lawful boundary."
       ],
       "stage": "algorithm_level_contract_summary",
-      "complete_typed_rule_pending": true
+      "complete_typed_rule_pending": true,
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-ALG-A15",
@@ -1045,7 +1077,8 @@
         "Missing effort/capacity/policy→manual queue; unavailable all→CEO escalation; self-review denied; repeated reminder dedup."
       ],
       "stage": "algorithm_level_contract_summary",
-      "complete_typed_rule_pending": true
+      "complete_typed_rule_pending": true,
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-ALG-A16",
@@ -1075,7 +1108,8 @@
         "Unknown field/function, join/exfiltration, stale rights, mixed currencies, overly broad map view→deny; stale result labeled."
       ],
       "stage": "algorithm_level_contract_summary",
-      "complete_typed_rule_pending": true
+      "complete_typed_rule_pending": true,
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-ALG-A17",
@@ -1107,7 +1141,8 @@
         "Malformed graph, forbidden node, stale approval, n8n down→pause/error; retry same key, unknown operation never rerun blindly."
       ],
       "stage": "algorithm_level_contract_summary",
-      "complete_typed_rule_pending": true
+      "complete_typed_rule_pending": true,
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-ALG-A18",
@@ -1137,7 +1172,8 @@
         "Unbound chat, group PII, forged webhook denied; bot unavailable durable backlog; transcript uncertain marked review; personal SIM call unavailable→no claim."
       ],
       "stage": "algorithm_level_contract_summary",
-      "complete_typed_rule_pending": true
+      "complete_typed_rule_pending": true,
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "BR-ALG-A22",
@@ -1168,7 +1204,10 @@
         "Unknown schedule/false clock/replay→review; cameras/audio unsupported pilot disabled; no personal monitoring."
       ],
       "stage": "algorithm_level_contract_summary",
-      "complete_typed_rule_pending": true
+      "complete_typed_rule_pending": true,
+      "scope_status": "IN_SCOPE"
     }
-  ]
+  ],
+  "decisionRef": "DIRECTIVE-RADAC-2026-12-21",
+  "scope_status": "IN_SCOPE_NO_POSTPONEMENT"
 }

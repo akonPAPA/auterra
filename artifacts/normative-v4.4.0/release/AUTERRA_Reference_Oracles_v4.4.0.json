@@ -1,8 +1,8 @@
 {
   "schema": "auterra.reference-oracles/1.0",
-  "version": "4.4.0-draft",
+  "version": "4.4.0",
   "status": "D0_REFERENCE_ORACLES_PASS",
-  "note": "Pure evaluators of PROPOSED decision tables; not product runtime tests; policy still requires owner signature.",
+  "note": "Pure evaluators of APPROVED_BASELINE_FAIL_CLOSED_MINIMUM decision tables; adaptive expansions are not enabled by these baseline checks. Not product runtime tests.",
   "total": 26,
   "passed": 26,
   "failed": 0,

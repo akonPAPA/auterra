@@ -1,34 +1,34 @@
 # AUTERRA Business Rules v4.4.0 (D0.2 initial catalog)
 
-Статус: D0.2 initial catalog; policy-dependent rules remain PROPOSED until signed; DISABLED rules are not active. Правил: 37. POLICY-DEPENDENT правила не активны до SIGNED-значений. DISABLED_UNVERIFIED выключены. Нормативные базовые алгоритмы v4.3.2 сохранены.
+Статус: APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_RULES_IN_SCOPE. Правил: 37. POLICY-DEPENDENT правила не активны до SIGNED-значений. DISABLED_UNVERIFIED выключены. Нормативные базовые алгоритмы v4.3.2 сохранены.
 
 | ID | Правило | Статус | Политики | Алгоритмы |
 |---|---|---|---|---|
-| BR-PRICE-001 | Детерминированный выбор цены | PROPOSED_PENDING_POLICY_SIGNATURE | POL01 | A04 |
-| BR-PRICE-002 | Промо и скидки не суммируются неявно | PROPOSED_PENDING_POLICY_SIGNATURE | POL01 | A04 |
-| BR-PRICE-003 | Деньги, налог и округление | PROPOSED_PENDING_POLICY_SIGNATURE | POL01 | A04 |
-| BR-PRICE-004 | Порог ручной скидки | PROPOSED_PENDING_POLICY_SIGNATURE | POL01, POL04 | A04 |
+| BR-PRICE-001 | Детерминированный выбор цены | APPROVED_BASELINE_FAIL_CLOSED_MINIMUM | POL01 | A04 |
+| BR-PRICE-002 | Промо и скидки не суммируются неявно | APPROVED_BASELINE_FAIL_CLOSED_MINIMUM | POL01 | A04 |
+| BR-PRICE-003 | Деньги, налог и округление | APPROVED_BASELINE_FAIL_CLOSED_MINIMUM | POL01 | A04 |
+| BR-PRICE-004 | Порог ручной скидки | APPROVED_BASELINE_FAIL_CLOSED_MINIMUM | POL01, POL04 | A04 |
 | BR-PRICE-005 | Неполная или неоднозначная цена | NORMATIVE_V4_3_2_DERIVED | POL01 | A04 |
-| BR-RES-001 | Базовый TTL резерва | PROPOSED_PENDING_POLICY_SIGNATURE | POL02 | A05 |
-| BR-RES-002 | Продление резерва | PROPOSED_PENDING_POLICY_SIGNATURE | POL02 | A05 |
+| BR-RES-001 | Базовый TTL резерва | APPROVED_BASELINE_FAIL_CLOSED_MINIMUM | POL02 | A05 |
+| BR-RES-002 | Продление резерва | APPROVED_BASELINE_FAIL_CLOSED_MINIMUM | POL02 | A05 |
 | BR-RES-003 | Истечение и гонка с платежом | NORMATIVE_V4_3_2_DERIVED | POL02 | A05 |
-| BR-RES-004 | Частичный резерв | PROPOSED_PENDING_POLICY_SIGNATURE | POL02 | A05 |
-| BR-PAY-001 | Кредитный лимит B2B | PROPOSED_PENDING_POLICY_SIGNATURE | POL03 | A06 |
+| BR-RES-004 | Частичный резерв | APPROVED_BASELINE_FAIL_CLOSED_MINIMUM | POL02 | A05 |
+| BR-PAY-001 | Кредитный лимит B2B | APPROVED_BASELINE_FAIL_CLOSED_MINIMUM | POL03 | A06 |
 | BR-PAY-002 | Аллокация платежа и возврат | NORMATIVE_V4_3_2_DERIVED | POL03 | A06 |
 | BR-PAY-003 | Неизвестный платёжный результат | NORMATIVE_V4_3_2_DERIVED | POL03 | A06, A02 |
-| BR-PAY-004 | COD и постоплата | PROPOSED_PENDING_POLICY_SIGNATURE | POL03 | A06 |
+| BR-PAY-004 | COD и постоплата | APPROVED_BASELINE_FAIL_CLOSED_MINIMUM | POL03 | A06 |
 | BR-AUTH-001 | Default deny и серверный AuthZ | NORMATIVE_V4_3_2_DERIVED | POL04 | A01 |
-| BR-AUTH-002 | Высокорисковые действия и 4-eyes | PROPOSED_PENDING_POLICY_SIGNATURE | POL04 | A01 |
+| BR-AUTH-002 | Высокорисковые действия и 4-eyes | APPROVED_BASELINE_FAIL_CLOSED_MINIMUM | POL04 | A01 |
 | BR-AUTH-003 | Отзыв и epoch fencing | NORMATIVE_V4_3_2_DERIVED | POL04 | A01 |
 | BR-CORE-001 | Идемпотентность команд | NORMATIVE_V4_3_2_DERIVED | POL14 | A02 |
 | BR-CORE-002 | Approval consume and rollback | NORMATIVE_V4_3_2_DERIVED | POL04 | A01, A02 |
 | BR-CORE-003 | Transactional outbox/inbox | NORMATIVE_V4_3_2_DERIVED | POL14 | A02 |
 | BR-INV-001 | Защита последней единицы и идемпотентный резерв | NORMATIVE_V4_3_2_DERIVED | POL02, POL08 | A05, A08 |
 | BR-ERP-001 | Неизвестный результат 1С и повтор операции | NORMATIVE_V4_3_2_DERIVED | POL14 | A03 |
-| BR-AI-001 | AI default manual and high-risk approvals | PROPOSED_PENDING_POLICY_SIGNATURE | POL04, POL13, POL11 | A13, A25 |
-| BR-PRIV-001 | Минимизация и запрет неразрешённой обработки | PROPOSED_PENDING_POLICY_SIGNATURE | POL11, POL12, POL16 | A20, A21 |
-| BR-GPS-001 | GPS fail-closed before devices | DISABLED_UNVERIFIED_PENDING_POLICY | POL07 | A19 |
-| BR-REL-001 | Release и capability activation | PROPOSED_PENDING_POLICY_SIGNATURE | POL17, POL14 | A24 |
+| BR-AI-001 | AI default manual and high-risk approvals | APPROVED_BASELINE_FAIL_CLOSED_MINIMUM | POL04, POL13, POL11 | A13, A25 |
+| BR-PRIV-001 | Минимизация и запрет неразрешённой обработки | APPROVED_BASELINE_FAIL_CLOSED_MINIMUM | POL11, POL12, POL16 | A20, A21 |
+| BR-GPS-001 | GPS fail-closed before devices | APPROVED_BASELINE_RESTRICTED_IN_SCOPE | POL07 | A19 |
+| BR-REL-001 | Release и capability activation | APPROVED_BASELINE_FAIL_CLOSED_MINIMUM | POL17, POL14 | A24 |
 | BR-OPS-001 | Backup, restore и деградация | NORMATIVE_V4_3_2_DERIVED | POL14, POL17 | A23 |
 | BR-ALG-A07 | Algorithm contract: CRM, lead, B2B handover, support and escalation | NORMATIVE_V4_3_2_ALGORITHM_CONTRACT | POL11, POL15 | A07 |
 | BR-ALG-A09 | Algorithm contract: Demand, supplier offers, purchase orders and illiquid campaign | NORMATIVE_V4_3_2_ALGORITHM_CONTRACT | POL09 | A09 |

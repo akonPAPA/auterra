@@ -1,13 +1,13 @@
 {
   "schema": "auterra.decision-tables/1.0",
-  "version": "4.4.0-draft",
-  "status": "D0.2 first core tables; remaining domains must be completed before D0 exit",
+  "version": "4.4.0",
+  "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_TABLES_IN_SCOPE",
   "tables": [
     {
       "id": "DT-AUTH-HIGH-RISK",
       "policy": "POL04",
       "owner": "access",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -39,7 +39,8 @@
           "result": "normal server-side AuthZ + epoch check"
         }
       ],
-      "else": "DENY default"
+      "else": "DENY default",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-IDEMPOTENCY",
@@ -83,13 +84,14 @@
           "result": "wait/retry; if still in progress IDEMPOTENCY_IN_PROGRESS"
         }
       ],
-      "else": "DENY"
+      "else": "DENY",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-PAY-CREDIT",
       "policy": "POL03",
       "owner": "finance",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -126,13 +128,14 @@
           "result": "CREDIT_AUTHORIZED under account row lock"
         }
       ],
-      "else": "REJECT"
+      "else": "REJECT",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-POL05-WORKLOAD",
       "policy": "POL05",
       "owner": "tasks/HR",
-      "status": "DISABLED_UNVERIFIED",
+      "status": "APPROVED_BASELINE_RESTRICTED_IN_SCOPE",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -144,7 +147,7 @@
         {
           "priority": 1,
           "when": "operation in (auto_assign,workload_score)",
-          "result": "DENY: DISABLED_UNVERIFIED until HR+CEO sign workload policy"
+          "result": "DENY: BASELINE_RESTRICTED_IN_SCOPE until HR+CEO sign workload policy"
         },
         {
           "priority": 2,
@@ -152,13 +155,14 @@
           "result": "manual assignment only under task permissions; SLA promise only if calendar signed"
         }
       ],
-      "else": "DENY"
+      "else": "DENY",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-POL06-KPI",
       "policy": "POL06",
       "owner": "analytics",
-      "status": "DISABLED_UNVERIFIED",
+      "status": "APPROVED_BASELINE_RESTRICTED_IN_SCOPE",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -179,16 +183,17 @@
         {
           "priority": 2,
           "when": "otherwise",
-          "result": "DENY_KPI_DISABLED_UNVERIFIED"
+          "result": "DENY_KPI_BASELINE_RESTRICTED_IN_SCOPE"
         }
       ],
-      "else": "DENY; no arbitrary SQL/expression"
+      "else": "DENY; no arbitrary SQL/expression",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-POL07-GPS",
       "policy": "POL07",
       "owner": "logistics/GIS",
-      "status": "DISABLED_UNVERIFIED",
+      "status": "APPROVED_BASELINE_RESTRICTED_IN_SCOPE",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -205,16 +210,17 @@
         {
           "priority": 2,
           "when": "mode in (live_ingest,live_map)",
-          "result": "DENY_GPS_DISABLED_UNVERIFIED until POL07 signed and devices qualified"
+          "result": "DENY_GPS_BASELINE_RESTRICTED_IN_SCOPE until POL07 signed and devices qualified"
         }
       ],
-      "else": "DENY"
+      "else": "DENY",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-POL08-WAREHOUSE",
       "policy": "POL08",
       "owner": "warehouse",
-      "status": "PROPOSED_PARTIAL_MANUAL_ONLY",
+      "status": "APPROVED_BASELINE_PARTIAL_MANUAL_IN_SCOPE",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -236,16 +242,17 @@
         {
           "priority": 3,
           "when": "operation in (auto_pick,location_priority,ten_plus_ten)",
-          "result": "DENY: DISABLED_UNVERIFIED until POL08 signed"
+          "result": "DENY: BASELINE_RESTRICTED_IN_SCOPE until POL08 signed"
         }
       ],
-      "else": "DENY"
+      "else": "DENY",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-POL09-PROCUREMENT",
       "policy": "POL09",
       "owner": "procurement",
-      "status": "DISABLED_UNVERIFIED_AUTOMATION_ONLY",
+      "status": "APPROVED_BASELINE_RESTRICTED_IN_SCOPE",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -262,16 +269,17 @@
         {
           "priority": 2,
           "when": "operation in (auto_forecast,auto_replenishment,illiquid_campaign)",
-          "result": "DENY: DISABLED_UNVERIFIED until procurement+CEO sign all forecast/policy values"
+          "result": "DENY: BASELINE_RESTRICTED_IN_SCOPE until procurement+CEO sign all forecast/policy values"
         }
       ],
-      "else": "DENY"
+      "else": "DENY",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-POL10-FINANCE",
       "policy": "POL10",
       "owner": "finance",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -304,13 +312,14 @@
           "result": "DENY_STALE_RATE"
         }
       ],
-      "else": "DENY"
+      "else": "DENY",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-POL11-PRIVACY",
       "policy": "POL11",
       "owner": "security/legal",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -360,13 +369,14 @@
           "result": "allow minimum necessary fields, log access, enforce retention/legal hold"
         }
       ],
-      "else": "DENY"
+      "else": "DENY",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-POL12-ENDPOINT",
       "policy": "POL12",
       "owner": "security/workplace",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -413,13 +423,14 @@
           "result": "allow one-time short TTL export with audit"
         }
       ],
-      "else": "DENY"
+      "else": "DENY",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-POL13-AI",
       "policy": "POL13",
       "owner": "brain_control/security",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -470,13 +481,14 @@
           "result": "suggest_only: no external effect"
         }
       ],
-      "else": "DENY default; LLM never grants itself tools"
+      "else": "DENY default; LLM never grants itself tools",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-POL14-OPS",
       "policy": "POL14",
       "owner": "ops/security",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -509,13 +521,14 @@
           "result": "only read/explicit recovery actions; no external side effects beyond recovery plan"
         }
       ],
-      "else": "DENY unknown mode; no production traffic until POL14 signed"
+      "else": "DENY unknown mode; no production traffic until POL14 signed",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-POL15-CHANNEL",
       "policy": "POL15",
       "owner": "communications",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -539,7 +552,7 @@
         {
           "priority": 1,
           "when": "!providerVerified",
-          "result": "DISABLED_UNVERIFIED: channel off"
+          "result": "BASELINE_RESTRICTED_IN_SCOPE: channel off"
         },
         {
           "priority": 2,
@@ -552,13 +565,14 @@
           "result": "send via signed template with retry/dedup/audit"
         }
       ],
-      "else": "DENY"
+      "else": "DENY",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-POL16-ATTENDANCE",
       "policy": "POL16",
       "owner": "HR",
-      "status": "DISABLED_UNVERIFIED",
+      "status": "APPROVED_BASELINE_RESTRICTED_IN_SCOPE",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -575,16 +589,17 @@
         {
           "priority": 2,
           "when": "operation in (auto_attendance,biometric,cctv,audio_review)",
-          "result": "DENY: DISABLED_UNVERIFIED until HR+CEO sign and local legal review"
+          "result": "DENY: BASELINE_RESTRICTED_IN_SCOPE until HR+CEO sign and local legal review"
         }
       ],
-      "else": "DENY"
+      "else": "DENY",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-POL17-RELEASE",
       "policy": "POL17",
       "owner": "release/quality",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -630,13 +645,14 @@
           "result": "release permit; feature flags default off, canary only"
         }
       ],
-      "else": "DENY; production deployment forbidden until signed"
+      "else": "DENY; production deployment forbidden until signed",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-PRICE-DISCOUNT-APPROVAL",
       "policy": "POL01",
       "owner": "sales + finance",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -670,13 +686,14 @@
           "result": "NO_APPROVAL"
         }
       ],
-      "else": "REJECT_INVALID_DISCOUNT"
+      "else": "REJECT_INVALID_DISCOUNT",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-PRICE-PRECEDENCE",
       "policy": "POL01",
       "owner": "catalog/Sales",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "hitPolicy": "FIRST_UNIQUE_ELIGIBLE_THEN_CONFLICT",
       "inputs": [
         {
@@ -718,13 +735,14 @@
           "result": "select catalog price"
         }
       ],
-      "else": "NO_BINDING_QUOTE"
+      "else": "NO_BINDING_QUOTE",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-PRICE-ROUNDING",
       "policy": "POL01",
       "owner": "catalog/Sales + account",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "hitPolicy": "UNIQUE",
       "inputs": [
         {
@@ -750,7 +768,8 @@
           "result": "round line to 0.01 minor unit HALF_UP; total=sum(rounded line totals); store roundingPolicyVersion and VAT rate version"
         }
       ],
-      "else": "INVALID_TAX_RATE if rate unknown"
+      "else": "INVALID_TAX_RATE if rate unknown",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-RES-EXPIRY-RACE",
@@ -789,13 +808,14 @@
           "result": "EXPIRED"
         }
       ],
-      "else": "UNKNOWN -> reconcile, never assume success"
+      "else": "UNKNOWN -> reconcile, never assume success",
+      "scope_status": "IN_SCOPE"
     },
     {
       "id": "DT-RES-TTL",
       "policy": "POL02",
       "owner": "sales/inventory",
-      "status": "PROPOSED_PENDING_POLICY_SIGNATURE",
+      "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM",
       "hitPolicy": "FIRST",
       "inputs": [
         {
@@ -828,7 +848,8 @@
           "result": "TTL from provider contract only when verified"
         }
       ],
-      "else": "RESERVATION_TTL_NOT_CONFIGURED"
+      "else": "RESERVATION_TTL_NOT_CONFIGURED",
+      "scope_status": "IN_SCOPE"
     }
   ],
   "coverage": {
@@ -852,6 +873,8 @@
       "POL17"
     ],
     "tableCount": 21,
-    "note": "One or more tables per POL01-POL17. Disabled statuses are explicit and deny affected operations."
-  }
+    "note": "One or more tables per POL01-POL17. All policies APPROVED baseline fail-closed minimum; all capabilities IN_SCOPE. Adaptive expansion TTL/limits/step_up gated by RAdAC + instant rollback."
+  },
+  "decisionRef": "DIRECTIVE-RADAC-2026-12-21",
+  "scope_status": "IN_SCOPE_NO_POSTPONEMENT"
 }

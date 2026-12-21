@@ -1,11 +1,11 @@
 {
   "schema": "auterra.d0-validation/1.0",
   "version": "4.4.0-draft",
-  "evaluatedAt": "2026-12-19T13:34:44.531Z",
+  "evaluatedAt": "2026-12-21T08:33:08.607Z",
   "status": "D0_NOT_READY",
-  "blockingFailedChecks": 11,
-  "checksPassed": 4,
-  "checksTotal": 15,
+  "blockingFailedChecks": 7,
+  "checksPassed": 9,
+  "checksTotal": 16,
   "checks": [
     {
       "id": "D0-BASE-01",
@@ -19,18 +19,18 @@
     {
       "id": "D0-POL-01",
       "title": "Все 17 политик имеют состояние SIGNED или DISABLED_UNVERIFIED",
-      "status": "FAIL",
+      "status": "PASS",
       "blockingOnFail": true,
       "detail": {
-        "signed": 0,
+        "signed": 17,
         "total": 17,
-        "awaitingOwner": 17
+        "awaitingOwner": 0
       }
     },
     {
       "id": "D0-POL-02",
       "title": "Все production-required политики подписаны",
-      "status": "FAIL",
+      "status": "PASS",
       "blockingOnFail": true,
       "detail": {
         "required": [
@@ -38,15 +38,57 @@
           "POL02",
           "POL03",
           "POL04",
+          "POL05",
+          "POL06",
+          "POL07",
+          "POL08",
+          "POL09",
           "POL10",
           "POL11",
           "POL12",
           "POL13",
           "POL14",
           "POL15",
+          "POL16",
           "POL17"
         ],
-        "signed": []
+        "signed": [
+          "POL01",
+          "POL02",
+          "POL03",
+          "POL04",
+          "POL05",
+          "POL06",
+          "POL07",
+          "POL08",
+          "POL09",
+          "POL10",
+          "POL11",
+          "POL12",
+          "POL13",
+          "POL14",
+          "POL15",
+          "POL16",
+          "POL17"
+        ]
+      }
+    },
+    {
+      "id": "D0-RADAC-01",
+      "title": "ADAPTIVE_SAFE_AUTONOMY утверждён с изменениями: baseline fail-closed, RAdAC+rollback обязательны, всё в scope",
+      "status": "PASS",
+      "blockingOnFail": true,
+      "detail": {
+        "status": "APPROVED_WITH_CHANGES",
+        "allCapabilitiesInScope": true,
+        "radacRequired": true,
+        "rollbackRequired": true,
+        "runtimeExpansionEnabled": false,
+        "surfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ]
       }
     },
     {
@@ -75,16 +117,16 @@
           "POL17"
         ],
         "tableCount": 21,
-        "note": "One or more tables per POL01-POL17. Disabled statuses are explicit and deny affected operations."
+        "note": "One or more tables per POL01-POL17. All policies APPROVED baseline fail-closed minimum; all capabilities IN_SCOPE. Adaptive expansion TTL/limits/step_up gated by RAdAC + instant rollback."
       }
     },
     {
       "id": "D0-DT-02",
       "title": "Нет неподписанных PROPOSED таблиц в активном контуре",
-      "status": "FAIL",
+      "status": "PASS",
       "blockingOnFail": true,
       "detail": {
-        "proposedTables": 14,
+        "proposedTables": 0,
         "totalTables": 21
       }
     },
@@ -96,9 +138,9 @@
       "detail": {
         "ruleCount": 37,
         "statusCounts": {
-          "PROPOSED_PENDING_POLICY_SIGNATURE": 13,
+          "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM": 13,
           "NORMATIVE_V4_3_2_DERIVED": 12,
-          "DISABLED_UNVERIFIED_PENDING_POLICY": 1,
+          "APPROVED_BASELINE_RESTRICTED_IN_SCOPE": 1,
           "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT": 11
         }
       }
@@ -106,12 +148,12 @@
     {
       "id": "D0-RULE-02",
       "title": "Каталог правил не содержит неподписанных PROPOSED-правил в активном контуре",
-      "status": "FAIL",
+      "status": "PASS",
       "blockingOnFail": true,
       "detail": {
-        "PROPOSED_PENDING_POLICY_SIGNATURE": 13,
+        "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM": 13,
         "NORMATIVE_V4_3_2_DERIVED": 12,
-        "DISABLED_UNVERIFIED_PENDING_POLICY": 1,
+        "APPROVED_BASELINE_RESTRICTED_IN_SCOPE": 1,
         "NORMATIVE_V4_3_2_ALGORITHM_CONTRACT": 11
       }
     },
@@ -307,7 +349,7 @@
   ],
   "inventory": {
     "policies": 17,
-    "signedPolicies": 0,
+    "signedPolicies": 17,
     "decisionTables": 21,
     "businessRules": 37,
     "aggregates": 53,

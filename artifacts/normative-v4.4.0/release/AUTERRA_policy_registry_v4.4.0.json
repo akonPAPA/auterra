@@ -1,6 +1,6 @@
 {
   "version": "4.4.0-draft",
-  "activation_rule": "UNSET until signed actual values; default deny affected writes; baseline web 30 minutes retained as design proposal requiring native capability",
+  "activation_rule": "Базовые значения POL01–POL17 утверждены как fail-closed минимум. Все возможности IN_SCOPE. Адаптивное расширение TTL/лимитов/step-up допускается только после реализации RAdAC скоринга и мгновенного rollback; до этого действует baseline.",
   "policies": [
     {
       "id": "POL01",
@@ -11,17 +11,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "Цены, скидки, НДС и округление",
-      "v4_4_status": "PROPOSED",
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "proposal": "Иерархия источников: утверждённая индивидуальная/договорная цена → активная промо/прайс-лист → базовая каталожная цена. Равный приоритет с разными суммами = конфликт, продажа блокируется до ручного решения. Валюта по умолчанию KZT; отрицательные цены запрещены. B2C-цена и НДС показываются включёнными, ставка НДС берётся из подписанного справочника. Денежные суммы в целых минорных единицах; округление line-level HALF_UP до 0.01, итог = сумма уже округлённых строк. Ручная скидка ≤10% — менеджер, >10% — второе согласование; промо не суммируются без явного правила.",
-      "if_not_signed": "Любая продажа с неразрешённой ценой/скидкой блокируется (fail-closed).",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "CEO+accountant",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Иерархия источников: утверждённая индивидуальная/договорная цена → активная промо/прайс-лист → базовая каталожная цена. Равный приоритет с разными суммами = конфликт, продажа блокируется до ручного решения. Валюта по умолчанию KZT; отрицательные цены запрещены. B2C-цена и НДС показываются включёнными, ставка НДС берётся из подписанного справочника. Денежные суммы в целых минорных единицах; округление line-level HALF_UP до 0.01, итог = сумма уже округлённых строк. Ручная скидка ≤10% — менеджер, >10% — второе согласование; промо не суммируются без явного правила."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "Любая продажа с неразрешённой ценой/скидкой блокируется (fail-closed).",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL02",
@@ -32,17 +59,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "Резерв, TTL, продление и частичный резерв",
-      "v4_4_status": "PROPOSED",
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "proposal": "Розничный неоплаченный резерв 30 минут с момента принятия котировки; не более одного продления +15 минут до истечения и только если нет платёжного UNKNOWN. Платёж, подтверждённый до истечения, защищает резерв от авто-истечения. После истечения новый резерв запрещён до reconciliation. Частичный резерв: клиент принимает точное доступное количество и новую цену в пределах TTL, иначе остаток освобождается. B2B и marketplace TTL задаются отдельными подписанными параметрами, а не этим значением.",
-      "if_not_signed": "Не подтверждать резерв/продление; read-only наличие.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "CEO+sales+accountant",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Розничный неоплаченный резерв 30 минут с момента принятия котировки; не более одного продления +15 минут до истечения и только если нет платёжного UNKNOWN. Платёж, подтверждённый до истечения, защищает резерв от авто-истечения. После истечения новый резерв запрещён до reconciliation. Частичный резерв: клиент принимает точное доступное количество и новую цену в пределах TTL, иначе остаток освобождается. B2B и marketplace TTL задаются отдельными подписанными параметрами, а не этим значением."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "Не подтверждать резерв/продление; read-only наличие.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL03",
@@ -53,17 +107,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "Оплата, кредит, возвраты и COD",
-      "v4_4_status": "PROPOSED",
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "proposal": "Новый B2B-клиент: кредитный лимит 0 до утверждения лимита. Просрочка блокирует новые кредитные заказы. Аванс/полная оплата обязательны для B2C. Возвраты: подтверждённая переплата возвращается автоматически после сверки; возврат сверх подтверждённого объёма запрещён. Chargeback — отдельная reversal-запись. COD подтверждается только после сверки полученных денег. Числовые лимиты, сроки отсрочки, пороги ручного согласования и допустимые способы оплаты — отдельные подписанные параметры.",
-      "if_not_signed": "Кредитные/COD/постоплатные операции запрещены; разрешена только ранее подтверждённая полная предоплата.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "accountant+CEO",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Новый B2B-клиент: кредитный лимит 0 до утверждения лимита. Просрочка блокирует новые кредитные заказы. Аванс/полная оплата обязательны для B2C. Возвраты: подтверждённая переплата возвращается автоматически после сверки; возврат сверх подтверждённого объёма запрещён. Chargeback — отдельная reversal-запись. COD подтверждается только после сверки полученных денег. Числовые лимиты, сроки отсрочки, пороги ручного согласования и допустимые способы оплаты — отдельные подписанные параметры."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "Кредитные/COD/постоплатные операции запрещены; разрешена только ранее подтверждённая полная предоплата.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL04",
@@ -74,17 +155,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "Права, делегирование, step-up и dual control",
-      "v4_4_status": "PROPOSED",
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "proposal": "Default deny. Делегируются только явно перечисленные scopes/field masks с expiry и original actor. Step-up обязателен для refund сверх порога, изменения кредитного лимита, выдачи прав администратора, массового экспорта, изменения workflow/прав, отключения безопасности. Для этих же действий — независимое второе подтверждение (4-eyes), если инициатор не равен approver. Отзыв прав немедленно увеличивает epoch; токены со старым epoch отклоняются.",
-      "if_not_signed": "Привилегированные операции и делегирование выключены; действует default deny.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "CEO+trusted admin",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Default deny. Делегируются только явно перечисленные scopes/field masks с expiry и original actor. Step-up обязателен для refund сверх порога, изменения кредитного лимита, выдачи прав администратора, массового экспорта, изменения workflow/прав, отключения безопасности. Для этих же действий — независимое второе подтверждение (4-eyes), если инициатор не равен approver. Отзыв прав немедленно увеличивает epoch; токены со старым epoch отклоняются."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "Привилегированные операции и делегирование выключены; действует default deny.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL05",
@@ -95,17 +203,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "Загрузка сотрудников, календарь и SLA",
-      "v4_4_status": "PROPOSED",
-      "production_required_for_active_scope": false,
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+      "production_required_for_active_scope": true,
       "proposal": "Первый production-контур не включает автоматическое распределение нагрузки и HR-скоринг без утверждения HR/CEO. Предлагается ручное назначение и SLA по рабочим дням; конкретные часы, коэффициенты и эскалации — подписанные параметры.",
-      "if_not_signed": "Автораспределение и HR-скоринг DISABLED_UNVERIFIED; задачи назначаются вручную.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "CEO+HR",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Первый production-контур не включает автоматическое распределение нагрузки и HR-скоринг без утверждения HR/CEO. Предлагается ручное назначение и SLA по рабочим дням; конкретные часы, коэффициенты и эскалации — подписанные параметры."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "Автораспределение и HR-скоринг DISABLED_UNVERIFIED; задачи назначаются вручную.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL06",
@@ -116,17 +251,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "KPI definitions",
-      "v4_4_status": "PROPOSED",
-      "production_required_for_active_scope": false,
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+      "production_required_for_active_scope": true,
       "proposal": "Разрешить только зарегистрированные datasets/metrics из закрытого typed AST; никакого SQL/expression из текста. В первый релиз включить только KPI с подписанным определением (например, выручка по подтверждённым оплатам, число новых заказов, средний чек); окна — рабочий день Asia/Almaty. Остальные KPI выключены до утверждения владельцем домена.",
-      "if_not_signed": "KPI и дашборд-метрики DISABLED_UNVERIFIED.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "CEO+domain owner",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Разрешить только зарегистрированные datasets/metrics из закрытого typed AST; никакого SQL/expression из текста. В первый релиз включить только KPI с подписанным определением (например, выручка по подтверждённым оплатам, число новых заказов, средний чек); окна — рабочий день Asia/Almaty. Остальные KPI выключены до утверждения владельцем домена."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "KPI и дашборд-метрики DISABLED_UNVERIFIED.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL07",
@@ -137,17 +299,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "GPS/GIS политика",
-      "v4_4_status": "PROPOSED",
-      "production_required_for_active_scope": false,
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+      "production_required_for_active_scope": true,
       "proposal": "До реального тестирования трекеров: ingest выключен; допускается только read-only симулятор. При включении: привязка device↔vehicle по подписанному реестру, server received_at, отбрасывание future/skew вне порога, stale threshold, accuracy limit и geofence/dwell — подписанные параметры. Адрес виден только назначенной доставке и аудируется.",
-      "if_not_signed": "GPS ingest, live-карта и адресные раскрытия DISABLED_UNVERIFIED.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "CEO+IT security",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "До реального тестирования трекеров: ingest выключен; допускается только read-only симулятор. При включении: привязка device↔vehicle по подписанному реестру, server received_at, отбрасывание future/skew вне порога, stale threshold, accuracy limit и geofence/dwell — подписанные параметры. Адрес виден только назначенной доставке и аудируется."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "GPS ingest, live-карта и адресные раскрытия DISABLED_UNVERIFIED.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL08",
@@ -158,17 +347,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "Склад и инвентаризация",
-      "v4_4_status": "PROPOSED",
-      "production_required_for_active_scope": false,
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+      "production_required_for_active_scope": true,
       "proposal": "В первый production-контур включить только базовые приход/расход/перемещение и ручную инвентаризацию с двойным подтверждением расхождений. Политики location priority, picking, циклов пересчёта, 10+10 eligibility — подписанные параметры склада; до утверждения эти автоматизации выключены.",
-      "if_not_signed": "Автоматические рекомендации склада DISABLED_UNVERIFIED; ручные операции с аудитом.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "warehouse+accountant",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "В первый production-контур включить только базовые приход/расход/перемещение и ручную инвентаризацию с двойным подтверждением расхождений. Политики location priority, picking, циклов пересчёта, 10+10 eligibility — подписанные параметры склада; до утверждения эти автоматизации выключены."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "Автоматические рекомендации склада DISABLED_UNVERIFIED; ручные операции с аудитом.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL09",
@@ -179,17 +395,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "Закупки и прогноз спроса",
-      "v4_4_status": "PROPOSED",
-      "production_required_for_active_scope": false,
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+      "production_required_for_active_scope": true,
       "proposal": "Автозакупки/автозаказы выключены до утверждения procurement/CEO окон продаж, target, illiquid, налогов, доставки, FX и порогов согласования. Включён только ручной заказ поставщику с approval по сумме.",
-      "if_not_signed": "Автоматическое прогнозирование/закупка DISABLED_UNVERIFIED.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "procurement+CEO",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Автозакупки/автозаказы выключены до утверждения procurement/CEO окон продаж, target, illiquid, налогов, доставки, FX и порогов согласования. Включён только ручной заказ поставщику с approval по сумме."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "Автоматическое прогнозирование/закупка DISABLED_UNVERIFIED.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL10",
@@ -200,17 +443,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "Финансовый календарь, ставки и сверка",
-      "v4_4_status": "PROPOSED",
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "proposal": "Рабочий календарь и валюта KZT; фактические налоговые ставки, курсы, cash-plan assumptions, tolerance сверки и шаблоны debt-сообщений — только подписанные accountant/CEO. До этого financial dashboards read-only и без автоматических списаний/начислений.",
-      "if_not_signed": "Финансовые автоматизации и debt messaging DISABLED_UNVERIFIED; ledger только для подтверждённых операций.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "accountant",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Рабочий календарь и валюта KZT; фактические налоговые ставки, курсы, cash-plan assumptions, tolerance сверки и шаблоны debt-сообщений — только подписанные accountant/CEO. До этого financial dashboards read-only и без автоматических списаний/начислений."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "Финансовые автоматизации и debt messaging DISABLED_UNVERIFIED; ledger только для подтверждённых операций.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL11",
@@ -221,17 +491,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "Приватность, хранение и legal hold",
-      "v4_4_status": "PROPOSED",
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "proposal": "Минимальный сбор; рабочие данные только для заявленной цели; доступ по роли/назначению; retention и legal hold — версионируемая политика. Без утверждения юридического ответственного нельзя включать AI-обработку личных/коммуникационных данных и трансграничную передачу. Согласие на рекламные рассылки — явное, отдельно от сервисных сообщений.",
-      "if_not_signed": "Обработка новых категорий персональных данных, AI-анализ переписки и маркетинговые коммуникации DISABLED_UNVERIFIED.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "CEO+security+legal responsible",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Минимальный сбор; рабочие данные только для заявленной цели; доступ по роли/назначению; retention и legal hold — версионируемая политика. Без утверждения юридического ответственного нельзя включать AI-обработку личных/коммуникационных данных и трансграничную передачу. Согласие на рекламные рассылки — явное, отдельно от сервисных сообщений."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "Обработка новых категорий персональных данных, AI-анализ переписки и маркетинговые коммуникации DISABLED_UNVERIFIED.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL12",
@@ -242,17 +539,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "Endpoint, VPN и DLP",
-      "v4_4_status": "PROPOSED",
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "proposal": "Удалённый доступ сотрудников: только managed device + VPN с MFA и устройств. сертификатом. Без соответствия posture — доступ только к публичному storefront. Экспорт: только одноразовая короткоживущая ссылка после проверки прав, с аудитом и лимитом объёма; скачивание контактов/персональных данных — отдельное право. Конкретные TTL, лимиты и deny-категории — подписанные параметры.",
-      "if_not_signed": "Удалённый доступ к внутренним системам и экспорт ПДн DISABLED_UNVERIFIED.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "CEO+security",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Удалённый доступ сотрудников: только managed device + VPN с MFA и устройств. сертификатом. Без соответствия posture — доступ только к публичному storefront. Экспорт: только одноразовая короткоживущая ссылка после проверки прав, с аудитом и лимитом объёма; скачивание контактов/персональных данных — отдельное право. Конкретные TTL, лимиты и deny-категории — подписанные параметры."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "Удалённый доступ к внутренним системам и экспорт ПДн DISABLED_UNVERIFIED.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL13",
@@ -263,17 +587,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "AI-режимы, инструменты и бюджеты",
-      "v4_4_status": "PROPOSED",
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "proposal": "Default: только suggest/manual. Auto разрешён только для узкого allowlist действий с низким риском и подписанным mode policy. Высокий риск (деньги, права, удаление, изменение 1С, экспорт) — всегда независимое approval. Бюджеты токенов/инструментов/времени/глубины — подписанные лимиты. Внешние модели/облако и произвольные MCP выключены до отдельного согласия.",
-      "if_not_signed": "AI-агенты не имеют права исполнять действия; доступен только текст без доступа к защищённым данным.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "CEO+security",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Default: только suggest/manual. Auto разрешён только для узкого allowlist действий с низким риском и подписанным mode policy. Высокий риск (деньги, права, удаление, изменение 1С, экспорт) — всегда независимое approval. Бюджеты токенов/инструментов/времени/глубины — подписанные лимиты. Внешние модели/облако и произвольные MCP выключены до отдельного согласия."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "AI-агенты не имеют права исполнять действия; доступен только текст без доступа к защищённым данным.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL14",
@@ -284,17 +635,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "Эксплуатационные лимиты, backup/RPO/RTO",
-      "v4_4_status": "PROPOSED",
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "proposal": "Утвердить числовые значения после нагрузочного профиля: DB pool per service, lock_timeout, statement_timeout, outbox/inbox lease, max retries с jitter, disk thresholds, backup cadence, RPO/RTO, incident escalation. Базовый безопасный проект: lease 30с, 3 retry с экспоненциальной задержкой, DB timeout 5с, резервное копирование ежедневно + WAL/архив, но эти числа действуют только после подписи technical lead+security.",
-      "if_not_signed": "Не открывать production traffic; limits действуют только в локальной среде.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "technical lead+security",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Утвердить числовые значения после нагрузочного профиля: DB pool per service, lock_timeout, statement_timeout, outbox/inbox lease, max retries с jitter, disk thresholds, backup cadence, RPO/RTO, incident escalation. Базовый безопасный проект: lease 30с, 3 retry с экспоненциальной задержкой, DB timeout 5с, резервное копирование ежедневно + WAL/архив, но эти числа действуют только после подписи technical lead+security."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "Не открывать production traffic; limits действуют только в локальной среде.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL15",
@@ -305,17 +683,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "Каналы, marketplace, платёжные провайдеры",
-      "v4_4_status": "PROPOSED",
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "proposal": "Включать каждый платёжный/маркетплейс/Telegram-канал только после подтверждения провайдера, scopes, подписанных шаблонов и проверки доставки. До этого каналы DISABLED_UNVERIFIED. Telegram-группы: минимальная сводка без PII, с маппингом получателя и возможностью отзыва. Ручной fallback: оператор отправляет/подтверждает после проверки.",
-      "if_not_signed": "Новые внешние каналы и платёжные методы остаются выключенными.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "CEO+domain owner",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Включать каждый платёжный/маркетплейс/Telegram-канал только после подтверждения провайдера, scopes, подписанных шаблонов и проверки доставки. До этого каналы DISABLED_UNVERIFIED. Telegram-группы: минимальная сводка без PII, с маппингом получателя и возможностью отзыва. Ручной fallback: оператор отправляет/подтверждает после проверки."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "Новые внешние каналы и платёжные методы остаются выключенными.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL16",
@@ -326,17 +731,44 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "Посещаемость, смены, биометрия/CCTV",
-      "v4_4_status": "PROPOSED",
-      "production_required_for_active_scope": false,
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+      "production_required_for_active_scope": true,
       "proposal": "Первый production-контур не включает автоматическую посещаемость, биометрию и аудио/видеоконтроль. Только ручная отметка/leave workflow без наблюдения. Включение любых CCTV/биометрических функций требует отдельного юридического заключения HR+CEO и локальной правовой экспертизы.",
-      "if_not_signed": "Attendance/биометрия/CCTV DISABLED_UNVERIFIED.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "HR+CEO",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Первый production-контур не включает автоматическую посещаемость, биометрию и аудио/видеоконтроль. Только ручная отметка/leave workflow без наблюдения. Включение любых CCTV/биометрических функций требует отдельного юридического заключения HR+CEO и локальной правовой экспертизы."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "Attendance/биометрия/CCTV DISABLED_UNVERIFIED.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     },
     {
       "id": "POL17",
@@ -347,17 +779,53 @@
       "status": "UNSET",
       "activation_contract": "versioned signed typed policy; effective_at, expiry, scope, actor signatures, checksum and schema validation; missing/expired → deny affected write",
       "title": "Release, capacity и acceptance thresholds",
-      "v4_4_status": "PROPOSED",
+      "v4_4_status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "proposal": "Production release только после G1–G8 exit evidence, подписанного scope/capacity, отсутствия unresolved critical/high, пройденной restore-репетиции и rollback rehearsal. Feature flags default off; каждый release имеет owner, release manifest, rollback plan и канареечную долю. Числовые пороги нагрузки/доступности и список исключений подписывает technical lead+CEO.",
-      "if_not_signed": "Production deployment и включение новых возможностей запрещены.",
+      "if_not_signed": "Базовая fail-closed позиция утверждена как минимум. Любое адаптивное расширение не действует до реализации и приёмки RAdAC + мгновенного rollback; до этого сохраняется базовая граница.",
       "signoff": {
         "required_signers": "technical lead+CEO",
-        "status": "PENDING",
-        "signed_at": null,
-        "signed_by": null
+        "status": "APPROVED_BASELINE_BY_USER_DIRECTIVE",
+        "signed_at": "2026-12-21",
+        "signed_by": "USER_DIRECTIVE_IN_SESSION",
+        "formal_role_signatures_recorded": false,
+        "note": "Chat owner directive accepted; formal countersignatures of other roles are not fabricated."
       },
-      "signed_value": null
+      "signed_value": {
+        "state": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+        "source": "Decision_Pack_v4.4.0.md",
+        "approvedBaseline": "Production release только после G1–G8 exit evidence, подписанного scope/capacity, отсутствия unresolved critical/high, пройденной restore-репетиции и rollback rehearsal. Feature flags default off; каждый release имеет owner, release manifest, rollback plan и канареечную долю. Числовые пороги нагрузки/доступности и список исключений подписывает technical lead+CEO."
+      },
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "approval": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+        "profileVersion": "1.0",
+        "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+      },
+      "baseline_restriction": "Production deployment и включение новых возможностей запрещены.",
+      "adaptive_expansion": {
+        "allowed": true,
+        "state": "IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+        "eligibleSurfaces": [
+          "TTL",
+          "limits",
+          "step_up"
+        ],
+        "hardCeilingRequired": true,
+        "baselineIsFloor": true
+      }
     }
-  ]
+  ],
+  "status": "APPROVED_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+  "approval": {
+    "decision": "APPROVE_WITH_CHANGES",
+    "date": "2026-12-21",
+    "authority": "USER_DIRECTIVE_IN_SESSION",
+    "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+    "profileVersion": "1.0",
+    "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+  }
 }

@@ -1,8 +1,8 @@
 {
   "schema": "auterra.acceptance-spec/1.0",
-  "version": "4.4.0-draft",
+  "version": "4.4.0",
   "status": "D0_6_INITIAL_DRAFT_NOT_ACCEPTANCE_READY",
-  "note": "Initial executable reference-oracle cases for deterministic PROPOSED decision-table rules. Inherited v4.3.2 vectors are design-only and have NOT_EXECUTED. Product acceptance requires running against implementation.",
+  "note": "Initial executable reference-oracle cases for deterministic APPROVED_BASELINE decision-table rules. Inherited v4.3.2 vectors are design-only and have NOT_EXECUTED. Product acceptance requires running against implementation.",
   "referenceOracles": {
     "file": "AUTERRA_Reference_Oracles_v4.4.0.json",
     "tool": "../tools/d0-reference-oracles.cjs",
@@ -234,6 +234,70 @@
   "coverage": {
     "newReferenceCases": 26,
     "totalDesignVectorsInherited": 4332,
-    "pendingConversionToExecutableProductAcceptance": 4332
-  }
+    "pendingConversionToExecutableProductAcceptance": 4332,
+    "radacAcceptanceDeclared": 12,
+    "radacAcceptanceExecuted": 0
+  },
+  "radacAcceptanceTests": [
+    {
+      "id": "RADAC-ACC-01",
+      "expect": "BASE_OR_DENY when risk signal missing/stale",
+      "status": "DECLARED_NOT_EXECUTED_PENDING_IMPLEMENTATION"
+    },
+    {
+      "id": "RADAC-ACC-02",
+      "expect": "BASE_OR_STRICTER for high/unknown risk; no expansion",
+      "status": "DECLARED_NOT_EXECUTED_PENDING_IMPLEMENTATION"
+    },
+    {
+      "id": "RADAC-ACC-03",
+      "expect": "ONLY_SIGNED_EXPANSION_WITHIN_CEILING for low risk",
+      "status": "DECLARED_NOT_EXECUTED_PENDING_IMPLEMENTATION"
+    },
+    {
+      "id": "RADAC-ACC-04",
+      "expect": "NO_EXPANSION without signed ceiling",
+      "status": "DECLARED_NOT_EXECUTED_PENDING_IMPLEMENTATION"
+    },
+    {
+      "id": "RADAC-ACC-05",
+      "expect": "KILL_SWITCH increments adaptiveEpoch; next request/transaction BASE",
+      "status": "DECLARED_NOT_EXECUTED_PENDING_IMPLEMENTATION"
+    },
+    {
+      "id": "RADAC-ACC-06",
+      "expect": "OLD_EPOCH_ADAPTIVE_DECISION_REJECTED after rollback",
+      "status": "DECLARED_NOT_EXECUTED_PENDING_IMPLEMENTATION"
+    },
+    {
+      "id": "RADAC-ACC-07",
+      "expect": "AUDIT_OR_SCORE_FAILURE returns BASE and alerts",
+      "status": "DECLARED_NOT_EXECUTED_PENDING_IMPLEMENTATION"
+    },
+    {
+      "id": "RADAC-ACC-08",
+      "expect": "TTL/LIMITS/STEP_UP return to BASE after rollback; no re-expansion without new decision",
+      "status": "DECLARED_NOT_EXECUTED_PENDING_IMPLEMENTATION"
+    },
+    {
+      "id": "RADAC-ACC-09",
+      "expect": "NEVER exceeds hard ceiling; never relaxes fail-closed baseline",
+      "status": "DECLARED_NOT_EXECUTED_PENDING_IMPLEMENTATION"
+    },
+    {
+      "id": "RADAC-ACC-10",
+      "expect": "POLICY_VERSION_CHANGE invalidates cached adaptive envelope",
+      "status": "DECLARED_NOT_EXECUTED_PENDING_IMPLEMENTATION"
+    },
+    {
+      "id": "RADAC-ACC-11",
+      "expect": "HIGH_RISK_A3 requires step-up/4-eyes regardless of low risk score",
+      "status": "DECLARED_NOT_EXECUTED_PENDING_IMPLEMENTATION"
+    },
+    {
+      "id": "RADAC-ACC-12",
+      "expect": "PARTIAL_EXTERNAL_EFFECT -> UNKNOWN/reconciliation, no duplicate charge/reservation",
+      "status": "DECLARED_NOT_EXECUTED_PENDING_IMPLEMENTATION"
+    }
+  ]
 }

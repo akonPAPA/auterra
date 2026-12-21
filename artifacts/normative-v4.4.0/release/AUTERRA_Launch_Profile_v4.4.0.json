@@ -1,0 +1,68 @@
+{
+  "schema": "auterra.launch-profile/1.0",
+  "version": "4.4.0",
+  "profileId": "ADAPTIVE_SAFE_AUTONOMY",
+  "profileVersion": "1.0",
+  "status": "APPROVED_WITH_CHANGES",
+  "approvedAt": "2026-12-21",
+  "approvalAuthority": "USER_DIRECTIVE_IN_SESSION",
+  "approvalReference": "ADAPTIVE_SAFE_AUTONOMY_APPROVE_WITH_CHANGES_2026-12-21",
+  "scope": {
+    "inScopePolicies": ["POL01","POL02","POL03","POL04","POL05","POL06","POL07","POL08","POL09","POL10","POL11","POL12","POL13","POL14","POL15","POL16","POL17"],
+    "allCapabilitiesInScope": true,
+    "postponedCapabilities": [],
+    "note": "Nothing is postponed. Baseline restrictions govern until implementation/accepted expansion; implementing RAdAC and rollback is itself in scope."
+  },
+  "layers": [
+    {"name":"minimal_risk","role":"immutable hard envelope; default deny; least privilege","canBeOverriddenByAdaptive":false},
+    {"name":"autonomous","role":"executes allowed actions inside current base or expanded envelope","canExpandOwnAuthority":false},
+    {"name":"adaptive","role":"RAdAC risk-context selection inside signed ceilings","surfaces":["TTL","limits","step_up"],"requiresRAdAC":true,"requiresInstantRollback":true}
+  ],
+  "precedence": ["deny","hard_ceiling","baseline_fail_closed","current_radac_envelope","approval"],
+  "baseline": {
+    "mode": "FAIL_CLOSED_MINIMUM",
+    "immutableFloor": true,
+    "approvedFrom": "Decision_Pack_v4.4.0.md",
+    "defaultWhenUncertainOrUnavailable": "BASE_OR_DENY"
+  },
+  "adaptiveExpansion": {
+    "status": "APPROVED_FOR_IMPLEMENTATION_GATED_BY_RADAC_AND_ROLLBACK",
+    "enabledAtRuntimeUntilPrerequisitesAccepted": false,
+    "allowedSurfaces": ["TTL","limits","step_up"],
+    "parameterRules": {
+      "TTL": "base is minimum/shortest; may expand only upward up to signed hard ceiling",
+      "limits": "base is fail-closed low limit; may increase only up to signed hard ceiling",
+      "step_up": "baseline is required minimum protection; adaptive may escalate/tighten; relaxing below baseline requires separate signed POL04 change and is not granted by this profile"
+    },
+    "hardCeilingPolicy": "No signed ceiling => no expansion. All expanded values are explicit, typed, versioned, scoped and auditable.",
+    "riskBandsPolicy": "Server-side, versioned, signed. Missing/stale/conflicting signal => BASE or deny."
+  },
+  "radac": {
+    "requiredBeforeAnyExpansion": true,
+    "serverSideScoreOnly": true,
+    "clientMayNotSetScoreOrExpansion": true,
+    "requiredContextInputs": ["principal_and_assurance","device_posture_trust","channel_and_network","session_and_credentials_freshness","behavior_and_velocity","transaction_value_and_risk_class","resource_and_data_sensitivity","threat_and_incident_signals","policy_and_time_constraints"],
+    "missingOrStaleSignal": "BASE_OR_DENY",
+    "explainabilityAndAudit": ["riskScore","riskBand","factorsHash","modelOrRulesVersion","policyVersion","adaptiveEpoch","correlationId"],
+    "decisionRecomputeOnContextOrPolicyChange": true,
+    "cacheValidOnlyWithinPolicyVersionAndAdaptiveEpoch": true
+  },
+  "instantRollback": {
+    "requiredBeforeAnyExpansion": true,
+    "mechanism": "kill switch increments adaptiveEpoch; all subsequent evaluations return BASE until new allowed decision",
+    "levels": ["GLOBAL","TENANT","POLICY"],
+    "maxDecisionsWithStaleEpoch": 0,
+    "waitForTtlAllowed": false,
+    "oldEpochAdaptiveDecisionsRejected": true,
+    "componentMismatchBehavior": "FAIL_CLOSED_BASE_OR_DENY",
+    "alreadyCommittedExternalEffects": "compensation_or_reconciliation; never pretend rollback undoes them",
+    "mandatoryTriggers": ["risk_source_unavailable_or_stale","score_or_audit_failure","security_incident","payment_UNKNOWN_or_reconciliation_discrepancy","negative_or_unconfirmed_stock","error_or_latency_limit_breach","manual_kill_switch"]
+  },
+  "activationGate": {
+    "status": "NOT_SATISFIED_PENDING_IMPLEMENTATION",
+    "requires": ["RADAC_CONTEXT_RISK_SCORING_IMPLEMENTED","SIGNED_HARD_CEILINGS_AND_RISK_BANDS","INSTANT_ROLLBACK_AND_EPOCH_ENFORCEMENT_IMPLEMENTED","ROLLBACK_DRILL_AND_ACCEPTANCE_PASSED","INDEPENDENT_AUDIT_NO_HIGH_MEDIUM"],
+    "featureFlagDefault": "OFF",
+    "beforeGate": "BASELINE_ALWAYS"
+  },
+  "acceptanceTests": ["RADAC-ACC-01","RADAC-ACC-02","RADAC-ACC-03","RADAC-ACC-04","RADAC-ACC-05","RADAC-ACC-06","RADAC-ACC-07","RADAC-ACC-08","RADAC-ACC-09","RADAC-ACC-10","RADAC-ACC-11","RADAC-ACC-12"]
+}

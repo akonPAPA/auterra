@@ -2,7 +2,7 @@
 
 ## DT-AUTH-HIGH-RISK
 
-- Policy: POL04; owner: access; status: PROPOSED_PENDING_POLICY_SIGNATURE; hitPolicy: FIRST
+- Policy: POL04; owner: access; status: APPROVED_BASELINE_FAIL_CLOSED_MINIMUM; hitPolicy: FIRST
 
 Входы: actionClass: enum(REFUND_OVER_THRESHOLD,CREDIT_LIMIT_CHANGE,ADMIN_GRANT,BULK_EXPORT,WORKFLOW_OR_SECURITY_CHANGE,NORMAL); initiator: principal; approver: principal; stepUpFresh: boolean
 
@@ -30,7 +30,7 @@ Else: DENY
 
 ## DT-PAY-CREDIT
 
-- Policy: POL03; owner: finance; status: PROPOSED_PENDING_POLICY_SIGNATURE; hitPolicy: FIRST
+- Policy: POL03; owner: finance; status: APPROVED_BASELINE_FAIL_CLOSED_MINIMUM; hitPolicy: FIRST
 
 Входы: accountStatus: enum(NEW,ACTIVE,OVERDUE,BLOCKED); creditLimitMinor: int64; usedMinor: int64; orderAmountMinor: int64
 
@@ -44,46 +44,46 @@ Else: REJECT
 
 ## DT-POL05-WORKLOAD
 
-- Policy: POL05; owner: tasks/HR; status: DISABLED_UNVERIFIED; hitPolicy: FIRST
+- Policy: POL05; owner: tasks/HR; status: APPROVED_BASELINE_RESTRICTED_IN_SCOPE; hitPolicy: FIRST
 
 Входы: operation: enum(auto_assign,workload_score,manual_assign)
 
 | Priority | When | Result |
 |---:|---|---|
-| 1 | operation in (auto_assign,workload_score) | DENY: DISABLED_UNVERIFIED until HR+CEO sign workload policy |
+| 1 | operation in (auto_assign,workload_score) | DENY: BASELINE_RESTRICTED_IN_SCOPE until HR+CEO sign workload policy |
 | 2 | operation=manual_assign | manual assignment only under task permissions; SLA promise only if calendar signed |
 
 Else: DENY
 
 ## DT-POL06-KPI
 
-- Policy: POL06; owner: analytics; status: DISABLED_UNVERIFIED; hitPolicy: FIRST
+- Policy: POL06; owner: analytics; status: APPROVED_BASELINE_RESTRICTED_IN_SCOPE; hitPolicy: FIRST
 
 Входы: metricRegistered: boolean; datasetSigned: boolean
 
 | Priority | When | Result |
 |---:|---|---|
 | 1 | metricRegistered && datasetSigned | allow typed AST metric with registered unit/window |
-| 2 | otherwise | DENY_KPI_DISABLED_UNVERIFIED |
+| 2 | otherwise | DENY_KPI_BASELINE_RESTRICTED_IN_SCOPE |
 
 Else: DENY; no arbitrary SQL/expression
 
 ## DT-POL07-GPS
 
-- Policy: POL07; owner: logistics/GIS; status: DISABLED_UNVERIFIED; hitPolicy: FIRST
+- Policy: POL07; owner: logistics/GIS; status: APPROVED_BASELINE_RESTRICTED_IN_SCOPE; hitPolicy: FIRST
 
 Входы: mode: enum(simulator_readonly,live_ingest,live_map)
 
 | Priority | When | Result |
 |---:|---|---|
 | 1 | mode=simulator_readonly | read-only synthetic simulator only, never shown as real delivery state |
-| 2 | mode in (live_ingest,live_map) | DENY_GPS_DISABLED_UNVERIFIED until POL07 signed and devices qualified |
+| 2 | mode in (live_ingest,live_map) | DENY_GPS_BASELINE_RESTRICTED_IN_SCOPE until POL07 signed and devices qualified |
 
 Else: DENY
 
 ## DT-POL08-WAREHOUSE
 
-- Policy: POL08; owner: warehouse; status: PROPOSED_PARTIAL_MANUAL_ONLY; hitPolicy: FIRST
+- Policy: POL08; owner: warehouse; status: APPROVED_BASELINE_PARTIAL_MANUAL_IN_SCOPE; hitPolicy: FIRST
 
 Входы: operation: enum(manual_receive,manual_issue,manual_move,manual_count,auto_pick,location_priority,ten_plus_ten,adjustment)
 
@@ -91,26 +91,26 @@ Else: DENY
 |---:|---|---|
 | 1 | operation in (manual_receive,manual_issue,manual_move,manual_count) | allow with role permission and audit; discrepancies require second confirmation |
 | 2 | operation=adjustment | requires warehouse manager + accountant approval |
-| 3 | operation in (auto_pick,location_priority,ten_plus_ten) | DENY: DISABLED_UNVERIFIED until POL08 signed |
+| 3 | operation in (auto_pick,location_priority,ten_plus_ten) | DENY: BASELINE_RESTRICTED_IN_SCOPE until POL08 signed |
 
 Else: DENY
 
 ## DT-POL09-PROCUREMENT
 
-- Policy: POL09; owner: procurement; status: DISABLED_UNVERIFIED_AUTOMATION_ONLY; hitPolicy: FIRST
+- Policy: POL09; owner: procurement; status: APPROVED_BASELINE_RESTRICTED_IN_SCOPE; hitPolicy: FIRST
 
 Входы: operation: enum(manual_purchase_order,auto_forecast,auto_replenishment,illiquid_campaign)
 
 | Priority | When | Result |
 |---:|---|---|
 | 1 | operation=manual_purchase_order | allowed with explicit approval limit from POL09/POL04; no automatic commitment |
-| 2 | operation in (auto_forecast,auto_replenishment,illiquid_campaign) | DENY: DISABLED_UNVERIFIED until procurement+CEO sign all forecast/policy values |
+| 2 | operation in (auto_forecast,auto_replenishment,illiquid_campaign) | DENY: BASELINE_RESTRICTED_IN_SCOPE until procurement+CEO sign all forecast/policy values |
 
 Else: DENY
 
 ## DT-POL10-FINANCE
 
-- Policy: POL10; owner: finance; status: PROPOSED_PENDING_POLICY_SIGNATURE; hitPolicy: FIRST
+- Policy: POL10; owner: finance; status: APPROVED_BASELINE_FAIL_CLOSED_MINIMUM; hitPolicy: FIRST
 
 Входы: operation: enum(post_confirmed_ledger,auto_accrual,auto_debt_message,fx_revalue,reconciliation_autoclose); sourceConfirmed: boolean; rateApproved: boolean
 
@@ -124,7 +124,7 @@ Else: DENY
 
 ## DT-POL11-PRIVACY
 
-- Policy: POL11; owner: security/legal; status: PROPOSED_PENDING_POLICY_SIGNATURE; hitPolicy: FIRST
+- Policy: POL11; owner: security/legal; status: APPROVED_BASELINE_FAIL_CLOSED_MINIMUM; hitPolicy: FIRST
 
 Входы: purposeApproved: boolean; dataClassAllowed: boolean; isAiCommunication: boolean; isBiometric: boolean; isCrossBorder: boolean; marketingConsent: boolean
 
@@ -139,7 +139,7 @@ Else: DENY
 
 ## DT-POL12-ENDPOINT
 
-- Policy: POL12; owner: security/workplace; status: PROPOSED_PENDING_POLICY_SIGNATURE; hitPolicy: FIRST
+- Policy: POL12; owner: security/workplace; status: APPROVED_BASELINE_FAIL_CLOSED_MINIMUM; hitPolicy: FIRST
 
 Входы: managedDevice: boolean; postureCompliant: boolean; vpnMfa: boolean; operation: enum(internal_access,export_pii,export_other,public_storefront)
 
@@ -155,7 +155,7 @@ Else: DENY
 
 ## DT-POL13-AI
 
-- Policy: POL13; owner: brain_control/security; status: PROPOSED_PENDING_POLICY_SIGNATURE; hitPolicy: FIRST
+- Policy: POL13; owner: brain_control/security; status: APPROVED_BASELINE_FAIL_CLOSED_MINIMUM; hitPolicy: FIRST
 
 Входы: actionRisk: enum(LOW,MEDIUM,HIGH,PRIVILEGED); autoAllowlisted: boolean; approvalPresent: boolean; externalModelRequested: boolean; budgetAvailable: boolean
 
@@ -171,7 +171,7 @@ Else: DENY default; LLM never grants itself tools
 
 ## DT-POL14-OPS
 
-- Policy: POL14; owner: ops/security; status: PROPOSED_PENDING_POLICY_SIGNATURE; hitPolicy: FIRST
+- Policy: POL14; owner: ops/security; status: APPROVED_BASELINE_FAIL_CLOSED_MINIMUM; hitPolicy: FIRST
 
 Входы: mode: enum(normal,degraded,read_only,recovery); backupVerified: boolean; retryCount: integer
 
@@ -185,13 +185,13 @@ Else: DENY unknown mode; no production traffic until POL14 signed
 
 ## DT-POL15-CHANNEL
 
-- Policy: POL15; owner: communications; status: PROPOSED_PENDING_POLICY_SIGNATURE; hitPolicy: FIRST
+- Policy: POL15; owner: communications; status: APPROVED_BASELINE_FAIL_CLOSED_MINIMUM; hitPolicy: FIRST
 
 Входы: channel: enum(telegram,payment_provider,marketplace); providerVerified: boolean; recipientApproved: boolean; containsPii: boolean
 
 | Priority | When | Result |
 |---:|---|---|
-| 1 | !providerVerified | DISABLED_UNVERIFIED: channel off |
+| 1 | !providerVerified | BASELINE_RESTRICTED_IN_SCOPE: channel off |
 | 2 | channel=telegram && (!recipientApproved || containsPii) | DENY_OR_REDACT: only approved recipient, no PII; manual fallback allowed |
 | 3 | providerVerified && recipientApproved | send via signed template with retry/dedup/audit |
 
@@ -199,20 +199,20 @@ Else: DENY
 
 ## DT-POL16-ATTENDANCE
 
-- Policy: POL16; owner: HR; status: DISABLED_UNVERIFIED; hitPolicy: FIRST
+- Policy: POL16; owner: HR; status: APPROVED_BASELINE_RESTRICTED_IN_SCOPE; hitPolicy: FIRST
 
 Входы: operation: enum(manual_leave,auto_attendance,biometric,cctv,audio_review)
 
 | Priority | When | Result |
 |---:|---|---|
 | 1 | operation=manual_leave | manual leave request only without surveillance |
-| 2 | operation in (auto_attendance,biometric,cctv,audio_review) | DENY: DISABLED_UNVERIFIED until HR+CEO sign and local legal review |
+| 2 | operation in (auto_attendance,biometric,cctv,audio_review) | DENY: BASELINE_RESTRICTED_IN_SCOPE until HR+CEO sign and local legal review |
 
 Else: DENY
 
 ## DT-POL17-RELEASE
 
-- Policy: POL17; owner: release/quality; status: PROPOSED_PENDING_POLICY_SIGNATURE; hitPolicy: FIRST
+- Policy: POL17; owner: release/quality; status: APPROVED_BASELINE_FAIL_CLOSED_MINIMUM; hitPolicy: FIRST
 
 Входы: allApplicableGatesAccepted: boolean; signedScopeCapacity: boolean; unresolvedHighCritical: integer; restoreDrillPassed: boolean; rollbackRehearsed: boolean
 
@@ -227,7 +227,7 @@ Else: DENY; production deployment forbidden until signed
 
 ## DT-PRICE-DISCOUNT-APPROVAL
 
-- Policy: POL01; owner: sales + finance; status: PROPOSED_PENDING_POLICY_SIGNATURE; hitPolicy: FIRST
+- Policy: POL01; owner: sales + finance; status: APPROVED_BASELINE_FAIL_CLOSED_MINIMUM; hitPolicy: FIRST
 
 Входы: discountPercent: decimal(0..100); belowCost: boolean
 
@@ -242,7 +242,7 @@ Else: REJECT_INVALID_DISCOUNT
 
 ## DT-PRICE-PRECEDENCE
 
-- Policy: POL01; owner: catalog/Sales; status: PROPOSED_PENDING_POLICY_SIGNATURE; hitPolicy: FIRST_UNIQUE_ELIGIBLE_THEN_CONFLICT
+- Policy: POL01; owner: catalog/Sales; status: APPROVED_BASELINE_FAIL_CLOSED_MINIMUM; hitPolicy: FIRST_UNIQUE_ELIGIBLE_THEN_CONFLICT
 
 Входы: candidateKind: enum(contract,promo,priceList,base); eligible: boolean; samePriorityAmountCount: integer; currency: char3
 
@@ -257,7 +257,7 @@ Else: NO_BINDING_QUOTE
 
 ## DT-PRICE-ROUNDING
 
-- Policy: POL01; owner: catalog/Sales + account; status: PROPOSED_PENDING_POLICY_SIGNATURE; hitPolicy: UNIQUE
+- Policy: POL01; owner: catalog/Sales + account; status: APPROVED_BASELINE_FAIL_CLOSED_MINIMUM; hitPolicy: UNIQUE
 
 Входы: lineAmountUnroundedMinor: decimal; vatRate: decimal; roundingMode: enum(HALF_UP); scale: integer
 
@@ -283,7 +283,7 @@ Else: UNKNOWN -> reconcile, never assume success
 
 ## DT-RES-TTL
 
-- Policy: POL02; owner: sales/inventory; status: PROPOSED_PENDING_POLICY_SIGNATURE; hitPolicy: FIRST
+- Policy: POL02; owner: sales/inventory; status: APPROVED_BASELINE_FAIL_CLOSED_MINIMUM; hitPolicy: FIRST
 
 Входы: channel: enum(web,b2b,marketplace); acceptedQuoteAt: utcInstant; now: utcInstant
 

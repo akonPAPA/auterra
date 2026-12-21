@@ -1,6 +1,6 @@
 {
   "schema": "auterra.open-decisions-register/1.0",
-  "version": "4.4.0-draft",
+  "version": "4.4.0",
   "date": "2026-12-19",
   "baseline": "4.3.2",
   "note": "PROPOSED values are recommendations only, not signed business policy. Production-ready exit requires SIGNED or explicit DISABLED_UNVERIFIED with owner signoff.",
@@ -11,12 +11,20 @@
       "title": "Цены, скидки, НДС и округление",
       "domain": "price",
       "owner_signers": "CEO+accountant",
-      "status": "OPEN_AWAITING_OWNER",
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "required_fields": "precedence table; eligible price kinds; tie and promo compatibility; currency/UOM/tax/rounding; discount limits",
       "proposal": "Иерархия источников: утверждённая индивидуальная/договорная цена → активная промо/прайс-лист → базовая каталожная цена. Равный приоритет с разными суммами = конфликт, продажа блокируется до ручного решения. Валюта по умолчанию KZT; отрицательные цены запрещены. B2C-цена и НДС показываются включёнными, ставка НДС берётся из подписанного справочника. Денежные суммы в целых минорных единицах; округление line-level HALF_UP до 0.01, итог = сумма уже округлённых строк. Ручная скидка ≤10% — менеджер, >10% — второе согласование; промо не суммируются без явного правила.",
       "if_not_signed": "Любая продажа с неразрешённой ценой/скидкой блокируется (fail-closed).",
-      "algorithm": "A04"
+      "algorithm": "A04",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL02",
@@ -24,12 +32,20 @@
       "title": "Резерв, TTL, продление и частичный резерв",
       "domain": "reservation",
       "owner_signers": "CEO+sales+accountant",
-      "status": "OPEN_AWAITING_OWNER",
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "required_fields": "web unpaid 30 min baseline; B2B operator bounds; marketplace TTL; partial hold; extension limits; payment-vs-expiry decision",
       "proposal": "Розничный неоплаченный резерв 30 минут с момента принятия котировки; не более одного продления +15 минут до истечения и только если нет платёжного UNKNOWN. Платёж, подтверждённый до истечения, защищает резерв от авто-истечения. После истечения новый резерв запрещён до reconciliation. Частичный резерв: клиент принимает точное доступное количество и новую цену в пределах TTL, иначе остаток освобождается. B2B и marketplace TTL задаются отдельными подписанными параметрами, а не этим значением.",
       "if_not_signed": "Не подтверждать резерв/продление; read-only наличие.",
-      "algorithm": "A05"
+      "algorithm": "A05",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL03",
@@ -37,12 +53,20 @@
       "title": "Оплата, кредит, возвраты и COD",
       "domain": "payment/credit",
       "owner_signers": "accountant+CEO",
-      "status": "OPEN_AWAITING_OWNER",
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "required_fields": "allowed payment terms; credit limits overdue; allocation rules; refund thresholds; COD evidence",
       "proposal": "Новый B2B-клиент: кредитный лимит 0 до утверждения лимита. Просрочка блокирует новые кредитные заказы. Аванс/полная оплата обязательны для B2C. Возвраты: подтверждённая переплата возвращается автоматически после сверки; возврат сверх подтверждённого объёма запрещён. Chargeback — отдельная reversal-запись. COD подтверждается только после сверки полученных денег. Числовые лимиты, сроки отсрочки, пороги ручного согласования и допустимые способы оплаты — отдельные подписанные параметры.",
       "if_not_signed": "Кредитные/COD/постоплатные операции запрещены; разрешена только ранее подтверждённая полная предоплата.",
-      "algorithm": "A06"
+      "algorithm": "A06",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL04",
@@ -50,12 +74,20 @@
       "title": "Права, делегирование, step-up и dual control",
       "domain": "grant",
       "owner_signers": "CEO+trusted admin",
-      "status": "OPEN_AWAITING_OWNER",
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "required_fields": "delegable scopes and field masks; step-up actions; high-risk dual control; purposes and expiry",
       "proposal": "Default deny. Делегируются только явно перечисленные scopes/field masks с expiry и original actor. Step-up обязателен для refund сверх порога, изменения кредитного лимита, выдачи прав администратора, массового экспорта, изменения workflow/прав, отключения безопасности. Для этих же действий — независимое второе подтверждение (4-eyes), если инициатор не равен approver. Отзыв прав немедленно увеличивает epoch; токены со старым epoch отклоняются.",
       "if_not_signed": "Привилегированные операции и делегирование выключены; действует default deny.",
-      "algorithm": "A01"
+      "algorithm": "A01",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL05",
@@ -63,12 +95,20 @@
       "title": "Загрузка сотрудников, календарь и SLA",
       "domain": "workload",
       "owner_signers": "CEO+HR",
-      "status": "OPEN_AWAITING_OWNER",
-      "production_required_for_active_scope": false,
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+      "production_required_for_active_scope": true,
       "required_fields": "time calendar, effort unit, scoring coefficients, normalized deadline/skill/handover risk, capacity threshold, SLA and escalation",
       "proposal": "Первый production-контур не включает автоматическое распределение нагрузки и HR-скоринг без утверждения HR/CEO. Предлагается ручное назначение и SLA по рабочим дням; конкретные часы, коэффициенты и эскалации — подписанные параметры.",
       "if_not_signed": "Автораспределение и HR-скоринг DISABLED_UNVERIFIED; задачи назначаются вручную.",
-      "algorithm": "A15"
+      "algorithm": "A15",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL06",
@@ -76,12 +116,20 @@
       "title": "KPI definitions",
       "domain": "KPI",
       "owner_signers": "CEO+domain owner",
-      "status": "OPEN_AWAITING_OWNER",
-      "production_required_for_active_scope": false,
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+      "production_required_for_active_scope": true,
       "required_fields": "registered datasets, field types, units, query limits, exact KPI definitions, window/calendar",
       "proposal": "Разрешить только зарегистрированные datasets/metrics из закрытого typed AST; никакого SQL/expression из текста. В первый релиз включить только KPI с подписанным определением (например, выручка по подтверждённым оплатам, число новых заказов, средний чек); окна — рабочий день Asia/Almaty. Остальные KPI выключены до утверждения владельцем домена.",
       "if_not_signed": "KPI и дашборд-метрики DISABLED_UNVERIFIED.",
-      "algorithm": "A16"
+      "algorithm": "A16",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL07",
@@ -89,12 +137,20 @@
       "title": "GPS/GIS политика",
       "domain": "GPS",
       "owner_signers": "CEO+IT security",
-      "status": "OPEN_AWAITING_OWNER",
-      "production_required_for_active_scope": false,
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+      "production_required_for_active_scope": true,
       "required_fields": "device/vehicle mapping, time skew, stale threshold, accuracy, geofence/dwell, provider tile rights, proof",
       "proposal": "До реального тестирования трекеров: ingest выключен; допускается только read-only симулятор. При включении: привязка device↔vehicle по подписанному реестру, server received_at, отбрасывание future/skew вне порога, stale threshold, accuracy limit и geofence/dwell — подписанные параметры. Адрес виден только назначенной доставке и аудируется.",
       "if_not_signed": "GPS ingest, live-карта и адресные раскрытия DISABLED_UNVERIFIED.",
-      "algorithm": "A19"
+      "algorithm": "A19",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL08",
@@ -102,12 +158,20 @@
       "title": "Склад и инвентаризация",
       "domain": "warehouse",
       "owner_signers": "warehouse+accountant",
-      "status": "OPEN_AWAITING_OWNER",
-      "production_required_for_active_scope": false,
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+      "production_required_for_active_scope": true,
       "required_fields": "row leads/reviewers, 10+10 eligibility, recount thresholds, location priority and picking policy, adjustment rights",
       "proposal": "В первый production-контур включить только базовые приход/расход/перемещение и ручную инвентаризацию с двойным подтверждением расхождений. Политики location priority, picking, циклов пересчёта, 10+10 eligibility — подписанные параметры склада; до утверждения эти автоматизации выключены.",
       "if_not_signed": "Автоматические рекомендации склада DISABLED_UNVERIFIED; ручные операции с аудитом.",
-      "algorithm": "A08"
+      "algorithm": "A08",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL09",
@@ -115,12 +179,20 @@
       "title": "Закупки и прогноз спроса",
       "domain": "procurement",
       "owner_signers": "procurement+CEO",
-      "status": "OPEN_AWAITING_OWNER",
-      "production_required_for_active_scope": false,
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+      "production_required_for_active_scope": true,
       "required_fields": "sales window, demand target, illiquid thresholds, supplier tax/freight/FX, procurement approval",
       "proposal": "Автозакупки/автозаказы выключены до утверждения procurement/CEO окон продаж, target, illiquid, налогов, доставки, FX и порогов согласования. Включён только ручной заказ поставщику с approval по сумме.",
       "if_not_signed": "Автоматическое прогнозирование/закупка DISABLED_UNVERIFIED.",
-      "algorithm": "A09"
+      "algorithm": "A09",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL10",
@@ -128,12 +200,20 @@
       "title": "Финансовый календарь, ставки и сверка",
       "domain": "finance",
       "owner_signers": "accountant",
-      "status": "OPEN_AWAITING_OWNER",
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "required_fields": "local business weeks/months, approved rates, cash plan assumptions, reconciliation tolerances, debt message approval",
       "proposal": "Рабочий календарь и валюта KZT; фактические налоговые ставки, курсы, cash-plan assumptions, tolerance сверки и шаблоны debt-сообщений — только подписанные accountant/CEO. До этого financial dashboards read-only и без автоматических списаний/начислений.",
       "if_not_signed": "Финансовые автоматизации и debt messaging DISABLED_UNVERIFIED; ledger только для подтверждённых операций.",
-      "algorithm": "A10"
+      "algorithm": "A10",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL11",
@@ -141,12 +221,20 @@
       "title": "Приватность, хранение и legal hold",
       "domain": "privacy",
       "owner_signers": "CEO+security+legal responsible",
-      "status": "OPEN_AWAITING_OWNER",
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "required_fields": "data classes, purpose, employee notice, access, retention, legal hold, cloud regions/processor transfer",
       "proposal": "Минимальный сбор; рабочие данные только для заявленной цели; доступ по роли/назначению; retention и legal hold — версионируемая политика. Без утверждения юридического ответственного нельзя включать AI-обработку личных/коммуникационных данных и трансграничную передачу. Согласие на рекламные рассылки — явное, отдельно от сервисных сообщений.",
       "if_not_signed": "Обработка новых категорий персональных данных, AI-анализ переписки и маркетинговые коммуникации DISABLED_UNVERIFIED.",
-      "algorithm": "A14"
+      "algorithm": "A14",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL12",
@@ -154,12 +242,20 @@
       "title": "Endpoint, VPN и DLP",
       "domain": "endpoint",
       "owner_signers": "CEO+security",
-      "status": "OPEN_AWAITING_OWNER",
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "required_fields": "VPN scopes/MFA, posture TTL, deny categories, download/export limits, shared catalog quota, exceptions",
       "proposal": "Удалённый доступ сотрудников: только managed device + VPN с MFA и устройств. сертификатом. Без соответствия posture — доступ только к публичному storefront. Экспорт: только одноразовая короткоживущая ссылка после проверки прав, с аудитом и лимитом объёма; скачивание контактов/персональных данных — отдельное право. Конкретные TTL, лимиты и deny-категории — подписанные параметры.",
       "if_not_signed": "Удалённый доступ к внутренним системам и экспорт ПДн DISABLED_UNVERIFIED.",
-      "algorithm": "A20"
+      "algorithm": "A20",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL13",
@@ -167,12 +263,20 @@
       "title": "AI-режимы, инструменты и бюджеты",
       "domain": "AI",
       "owner_signers": "CEO+security",
-      "status": "OPEN_AWAITING_OWNER",
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "required_fields": "mode per use case; allowed actions/data classes/cloud fallback/tool and context budgets, stop rules",
       "proposal": "Default: только suggest/manual. Auto разрешён только для узкого allowlist действий с низким риском и подписанным mode policy. Высокий риск (деньги, права, удаление, изменение 1С, экспорт) — всегда независимое approval. Бюджеты токенов/инструментов/времени/глубины — подписанные лимиты. Внешние модели/облако и произвольные MCP выключены до отдельного согласия.",
       "if_not_signed": "AI-агенты не имеют права исполнять действия; доступен только текст без доступа к защищённым данным.",
-      "algorithm": "A13"
+      "algorithm": "A13",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL14",
@@ -180,12 +284,20 @@
       "title": "Эксплуатационные лимиты, backup/RPO/RTO",
       "domain": "operations",
       "owner_signers": "technical lead+security",
-      "status": "OPEN_AWAITING_OWNER",
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "required_fields": "timeouts/pool sizes/leases/retry ceilings, resource limits, disk threshold, backup cadence/RPO/RTO, incident escalation",
       "proposal": "Утвердить числовые значения после нагрузочного профиля: DB pool per service, lock_timeout, statement_timeout, outbox/inbox lease, max retries с jitter, disk thresholds, backup cadence, RPO/RTO, incident escalation. Базовый безопасный проект: lease 30с, 3 retry с экспоненциальной задержкой, DB timeout 5с, резервное копирование ежедневно + WAL/архив, но эти числа действуют только после подписи technical lead+security.",
       "if_not_signed": "Не открывать production traffic; limits действуют только в локальной среде.",
-      "algorithm": "A23"
+      "algorithm": "A23",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL15",
@@ -193,12 +305,20 @@
       "title": "Каналы, marketplace, платёжные провайдеры",
       "domain": "channel",
       "owner_signers": "CEO+domain owner",
-      "status": "OPEN_AWAITING_OWNER",
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "required_fields": "marketplace/payment provider proof, scopes and manual fallback, group redaction, consent and templates",
       "proposal": "Включать каждый платёжный/маркетплейс/Telegram-канал только после подтверждения провайдера, scopes, подписанных шаблонов и проверки доставки. До этого каналы DISABLED_UNVERIFIED. Telegram-группы: минимальная сводка без PII, с маппингом получателя и возможностью отзыва. Ручной fallback: оператор отправляет/подтверждает после проверки.",
       "if_not_signed": "Новые внешние каналы и платёжные методы остаются выключенными.",
-      "algorithm": "A12"
+      "algorithm": "A12",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL16",
@@ -206,12 +326,20 @@
       "title": "Посещаемость, смены, биометрия/CCTV",
       "domain": "attendance",
       "owner_signers": "HR+CEO",
-      "status": "OPEN_AWAITING_OWNER",
-      "production_required_for_active_scope": false,
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
+      "production_required_for_active_scope": true,
       "required_fields": "shift, offline TTL, leave approval, evidence, regulation locale/version, CCTV/audio permission",
       "proposal": "Первый production-контур не включает автоматическую посещаемость, биометрию и аудио/видеоконтроль. Только ручная отметка/leave workflow без наблюдения. Включение любых CCTV/биометрических функций требует отдельного юридического заключения HR+CEO и локальной правовой экспертизы.",
       "if_not_signed": "Attendance/биометрия/CCTV DISABLED_UNVERIFIED.",
-      "algorithm": "A22"
+      "algorithm": "A22",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     },
     {
       "id": "DEC-POL17",
@@ -219,12 +347,29 @@
       "title": "Release, capacity и acceptance thresholds",
       "domain": "release",
       "owner_signers": "technical lead+CEO",
-      "status": "OPEN_AWAITING_OWNER",
+      "status": "APPROVED_WITH_CHANGES_BASELINE_FAIL_CLOSED_MINIMUM_IN_SCOPE",
       "production_required_for_active_scope": true,
       "required_fields": "signed scope and capacity, acceptance thresholds, deployment and rollback evidence, capability exclusions",
       "proposal": "Production release только после G1–G8 exit evidence, подписанного scope/capacity, отсутствия unresolved critical/high, пройденной restore-репетиции и rollback rehearsal. Feature flags default off; каждый release имеет owner, release manifest, rollback plan и канареечную долю. Числовые пороги нагрузки/доступности и список исключений подписывает technical lead+CEO.",
       "if_not_signed": "Production deployment и включение новых возможностей запрещены.",
-      "algorithm": "A24"
+      "algorithm": "A24",
+      "scope_status": "IN_SCOPE_NO_POSTPONEMENT",
+      "resolution": {
+        "decision": "APPROVE_WITH_CHANGES",
+        "date": "2026-12-21",
+        "authority": "USER_DIRECTIVE_IN_SESSION",
+        "baselineApproved": true,
+        "adaptiveExpansionGate": "RADAC_AND_INSTANT_ROLLBACK_REQUIRED_FIRST"
+      }
     }
-  ]
+  ],
+  "status": "RESOLVED_BASELINE_APPROVED_WITH_CHANGES",
+  "resolution": {
+    "decision": "APPROVE_WITH_CHANGES",
+    "date": "2026-12-21",
+    "authority": "USER_DIRECTIVE_IN_SESSION",
+    "launchProfile": "ADAPTIVE_SAFE_AUTONOMY",
+    "profileVersion": "1.0",
+    "directive": "Базовые значения принимаются как fail-closed минимум. Адаптивное расширение TTL/лимитов/step-up разрешено только после реализации контекстного скоринга рисков RAdAC и мгновенного отката к базовым значениям. Ничего не откладывается: все возможности остаются в scope."
+  }
 }
