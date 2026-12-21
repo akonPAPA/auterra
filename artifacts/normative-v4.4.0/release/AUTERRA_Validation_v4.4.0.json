@@ -1,10 +1,10 @@
 {
   "schema": "auterra.d0-validation/1.0",
   "version": "4.4.0-draft",
-  "evaluatedAt": "2026-12-21T08:34:58.697Z",
+  "evaluatedAt": "2026-12-21T08:35:40.797Z",
   "status": "D0_NOT_READY",
-  "blockingFailedChecks": 6,
-  "checksPassed": 10,
+  "blockingFailedChecks": 5,
+  "checksPassed": 11,
   "checksTotal": 16,
   "checks": [
     {
@@ -308,11 +308,11 @@
     {
       "id": "D0-ACC-01",
       "title": "Acceptance spec и reference-оракулы выпущены",
-      "status": "FAIL",
+      "status": "PASS",
       "blockingOnFail": true,
       "detail": {
-        "cases": null,
-        "status": "D0_6_INITIAL_DRAFT_NOT_ACCEPTANCE_READY"
+        "cases": 4370,
+        "status": "D0_ACCEPTANCE_READY"
       }
     },
     {

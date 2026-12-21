@@ -9,9 +9,9 @@
 - D0.3 FSM/events/errors: 53 FSM, 331/331 transitions bound `RULE_BOUND_V1` to rule refs, policy refs, server-side authorization/version/default-deny metadata; 240/240 event transition payload schemas (`action/fromState/toState/reason`) generated and AJV-compiled (0 errors) — domain-specific payload fields still pending; 56 error codes.
 - D0.4 data model: 30 tables + 16 FORCE RLS policies validated on PostgreSQL 18.4; coverageComplete=false — tenant-global exceptions, full typed dictionary/aggregate-table links pending.
 - D0.5 API contracts: INITIAL DRAFT — 201 ops mapped to OpenAPI 3.1; 73 prose-unresolved, 92 DTO placeholders, 66 unresolved type names; validation.valid=false.
-- D0.6 acceptance spec: 26 reference-oracle cases PASS; 4332 inherited design vectors NOT_EXECUTED; RADAC acceptance tests declared, not yet executed.
+- D0.6 acceptance spec: **D0_ACCEPTANCE_READY** for implementation — 4370 cases: 26 reference-oracle PASS, 2455 state (given/when/then normalized), 1778 API, 62 fault, 37 freeze, 12 RAdAC declared. Product/RAdAC/inherited vectors remain NOT_EXECUTED until implementation; this is not runtime acceptance.
 - D0.7 traceability: blockingGaps=353 (40 tasks without spec refs, 240 events without payload schemas, 73 unresolved API operations; algorithm gaps 0).
-- Validator: `D0_NOT_READY` — **10/16 PASS, 6 blocking FAIL** (pending: event payload schemas, data completeness, API normalization, acceptance spec, traceability, independent audit).
+- Validator: `D0_NOT_READY` — **11/16 PASS, 5 blocking FAIL** (pending: complete domain event payload schemas, data completeness, API normalization, traceability, independent audit).
 - D0.8 independent audit/release: pending.
 
 Продуктовый код не изменялся. Runtime adaptive expansion is NOT enabled; only baseline rules are approved for implementation.
