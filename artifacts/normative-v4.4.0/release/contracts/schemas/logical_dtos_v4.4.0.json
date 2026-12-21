@@ -1,0 +1,1240 @@
+{
+  "schemaVersion": "4.4.0",
+  "note": "Logical DTO schemas normalized from TZ §45 table and generic read DTO contract; thin structural types for registered projections. Some custom types are minimal structural contracts pending implementation review.",
+  "types": {
+    "ReadDTO": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "state": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "authorizedFields": {
+          "type": "object",
+          "description": "authorized fields from registered projection only"
+        },
+        "relatedRefs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "state",
+        "version",
+        "updatedAt",
+        "authorizedFields"
+      ]
+    },
+    "approvalDTO": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "approvalId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "subjectType": {
+          "type": "string"
+        },
+        "subjectId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "subjectHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "subjectVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "approverId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "decision": {
+          "type": "string"
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "validity": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "policyEpoch": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "approvalId",
+        "subjectType",
+        "subjectId",
+        "subjectHash",
+        "subjectVersion",
+        "approverId",
+        "decision",
+        "decidedAt",
+        "policyEpoch"
+      ]
+    },
+    "postureDTO": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deviceId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "collectedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "nonce": {
+          "type": "string"
+        },
+        "osVersion": {
+          "type": "string"
+        },
+        "agentVersion": {
+          "type": "string"
+        },
+        "policyRevision": {
+          "type": "string"
+        },
+        "diskEncryption": {
+          "type": "string"
+        },
+        "firewall": {
+          "type": "string"
+        },
+        "managedProfile": {
+          "type": "string"
+        },
+        "appControl": {
+          "type": "string"
+        },
+        "patchLevel": {
+          "type": "string"
+        },
+        "evidenceDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "signature": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "deviceId",
+        "seq",
+        "collectedAt",
+        "nonce",
+        "osVersion",
+        "agentVersion",
+        "policyRevision",
+        "diskEncryption",
+        "firewall",
+        "managedProfile",
+        "appControl",
+        "patchLevel",
+        "evidenceDigest",
+        "signature"
+      ]
+    },
+    "policyAst": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "type": "string"
+        },
+        "policyId": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "permission": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "object"
+              },
+              "fieldMask": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "effect": {
+                "type": "string",
+                "enum": [
+                  "ALLOW",
+                  "DENY"
+                ]
+              },
+              "validity": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "permission",
+              "scope",
+              "fieldMask",
+              "conditions",
+              "effect",
+              "validity"
+            ]
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "policyId",
+        "rules"
+      ]
+    },
+    "queryAst": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "datasetId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "projection": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "operator": {
+                "type": "string"
+              },
+              "value": {}
+            },
+            "required": [
+              "field",
+              "operator",
+              "value"
+            ]
+          }
+        },
+        "sort": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "pageSize": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cursor": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "datasetId",
+        "projection",
+        "filters",
+        "pageSize"
+      ]
+    },
+    "metricAst": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metricId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "string"
+        },
+        "sourceDataset": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "namedMeasure": {
+          "type": "string"
+        },
+        "groupKeys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "timeWindow": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "to": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "timezone": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "from",
+            "to",
+            "timezone"
+          ]
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "unit": {
+          "type": "string"
+        },
+        "freshnessLimit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "metricId",
+        "version",
+        "sourceDataset",
+        "namedMeasure",
+        "groupKeys",
+        "timeWindow",
+        "filters",
+        "unit",
+        "freshnessLimit"
+      ]
+    },
+    "workflowAst": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "templateId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "string"
+        },
+        "triggerType": {
+          "type": "string"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "nodeId": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "typedConfig": {
+                "type": "object"
+              },
+              "timeout": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "nodeId",
+              "type",
+              "typedConfig",
+              "timeout"
+            ]
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "conditionId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "conditionId"
+            ]
+          }
+        },
+        "maxSteps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "approvalPolicy": {
+          "type": "object"
+        },
+        "errorPath": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "templateId",
+        "version",
+        "triggerType",
+        "nodes",
+        "edges",
+        "maxSteps",
+        "approvalPolicy",
+        "errorPath"
+      ]
+    },
+    "modeCaps": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "modeId": {
+          "type": "string"
+        },
+        "evaluatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "policyVersion": {
+          "type": "string"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "freshness": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "status",
+              "freshness",
+              "reason"
+            ]
+          }
+        },
+        "allowedActions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "modeId",
+        "evaluatedAt",
+        "expiresAt",
+        "policyVersion",
+        "components",
+        "allowedActions"
+      ]
+    },
+    "quoteLineInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "productId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "warehouseId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "quantity": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "priceVersion": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "productId",
+        "quantity",
+        "unit"
+      ]
+    },
+    "qtyLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "productId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "warehouseId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "quantity": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "priceVersion": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "productId",
+        "quantity",
+        "unit"
+      ]
+    },
+    "contactPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "changedFields": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "displayName": {
+              "type": "string"
+            },
+            "workPhone": {
+              "type": "string"
+            },
+            "workEmail": {
+              "type": "string",
+              "format": "email"
+            },
+            "companyRef": {
+              "type": "string"
+            },
+            "consentStatus": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "expectedVersion",
+        "changedFields"
+      ]
+    },
+    "employeePatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "departmentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "workEmail": {
+          "type": "string",
+          "format": "email"
+        },
+        "employmentState": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "expectedVersion"
+      ]
+    },
+    "publicContentPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "productId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "safeDescription": {
+          "type": "string"
+        },
+        "mediaRefs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "publishState": {
+          "type": "string"
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "productId",
+        "locale",
+        "mediaRefs",
+        "publishState",
+        "expectedVersion"
+      ]
+    },
+    "channelDTO": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "channelId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "verifiedExternalAccountRef": {
+          "type": "string"
+        },
+        "bindingPrincipal": {
+          "type": "string"
+        },
+        "allowedTemplateIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "destinationClass": {
+          "type": "string"
+        },
+        "consentSource": {
+          "type": "string"
+        },
+        "active": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "channelId",
+        "verifiedExternalAccountRef",
+        "bindingPrincipal",
+        "allowedTemplateIds",
+        "destinationClass",
+        "consentSource",
+        "active"
+      ]
+    },
+    "erpProjectionDTO": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entityType": {
+          "type": "string"
+        },
+        "externalId": {
+          "type": "string"
+        },
+        "sourceVersion": {
+          "type": "string"
+        },
+        "modifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "fields": {
+          "type": "object"
+        },
+        "deleted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "entityType",
+        "externalId",
+        "sourceVersion",
+        "modifiedAt",
+        "fields",
+        "deleted"
+      ]
+    },
+    "eventEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "eventType": {
+          "type": "string"
+        },
+        "schemaVersion": {
+          "type": "string"
+        },
+        "aggregateId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "aggregateVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sourceModule": {
+          "type": "string"
+        },
+        "causationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "payload": {
+          "type": "object"
+        },
+        "classification": {
+          "type": "string"
+        },
+        "companyId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "eventId",
+        "eventType",
+        "schemaVersion",
+        "aggregateId",
+        "aggregateVersion",
+        "occurredAt",
+        "sourceModule",
+        "correlationId",
+        "payload",
+        "classification",
+        "companyId"
+      ]
+    },
+    "widgetConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "widgetType": {
+          "type": "string"
+        },
+        "datasetId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "metricId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "layout": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "x": {
+              "type": "integer"
+            },
+            "y": {
+              "type": "integer"
+            },
+            "w": {
+              "type": "integer"
+            },
+            "h": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "w",
+            "h"
+          ]
+        },
+        "query": {
+          "$ref": "#/components/schemas/Logical_queryAst"
+        },
+        "refreshClass": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "widgetType",
+        "datasetId",
+        "layout",
+        "query",
+        "refreshClass"
+      ]
+    },
+    "widgetRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "widgetId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "widgetType": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "widgetId"
+      ]
+    },
+    "metricResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "nullReason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "unit",
+        "timezone"
+      ]
+    },
+    "healthDTO": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "componentId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "checkedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "lag": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "componentId",
+        "status",
+        "checkedAt"
+      ]
+    },
+    "backupMeta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "backupId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "restoreTestRef": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "backupId",
+        "createdAt",
+        "status",
+        "digest"
+      ]
+    },
+    "calendarWindows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "startUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tz": {
+            "type": "string"
+          },
+          "recurrence": {
+            "type": "string"
+          },
+          "resourceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "startUtc",
+          "endUtc",
+          "tz",
+          "resourceId"
+        ]
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "INFO",
+            "WARN",
+            "ERROR"
+          ]
+        },
+        "field": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ]
+    },
+    "artifactMeta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifactId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mime": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "artifactId",
+        "kind",
+        "digest"
+      ]
+    },
+    "documentRefDTO": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "documentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "versionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "contentHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "classification": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "documentId",
+        "versionId",
+        "contentHash",
+        "classification"
+      ]
+    },
+    "metricRefDTO": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metricId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "metricId",
+        "version"
+      ]
+    },
+    "assignmentDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "auditDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "capabilityDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "caseDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "contactSummary": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "countDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "customerOrderDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "deviceSummary": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "employeeDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "importPreviewDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "layoutDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "leadDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "orderDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "pickDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "policySummary": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "productPublic": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "report": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "sessionSummary": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "simulationDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "stepSummary": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "supplierDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "taskDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "ticketDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "timelineDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "visibleMessage": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "workflowDTO": {
+      "$ref": "#/components/schemas/Logical_ReadDTO"
+    },
+    "AttendanceEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "employeeId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "eventType": {
+          "type": "string"
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "string"
+        },
+        "evidenceHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "employeeId",
+        "eventType",
+        "occurredAt",
+        "source"
+      ]
+    },
+    "RowItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "skuId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "quantity": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+        },
+        "uom": {
+          "type": "string"
+        },
+        "locationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "evidenceId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "skuId",
+        "quantity",
+        "uom"
+      ]
+    }
+  }
+}

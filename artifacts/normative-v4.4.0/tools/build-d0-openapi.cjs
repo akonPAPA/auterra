@@ -9,6 +9,11 @@ const components = {
   Money: { type: 'object', additionalProperties: false, required: ['amountMinor', 'currency'], properties: { amountMinor: { type: 'integer', format: 'int64' }, currency: { type: 'string', pattern: '^[A-Z]{3}$' } } },
   OperationAck: { type: 'object', additionalProperties: false, required: ['opId', 'status'], properties: { opId: { type: 'string', format: 'uuid' }, status: { type: 'string' }, aggregateId: { type: 'string', format: 'uuid' }, version: { type: 'integer', minimum: 0 }, correlationId: { type: 'string', format: 'uuid' } } }
 };
+const dtoFile = rel + '/contracts/schemas/logical_dtos_v4.4.0.json';
+if (fs.existsSync(dtoFile)) {
+  const dtoDefs = JSON.parse(fs.readFileSync(dtoFile, 'utf8')).types;
+  for (const [name, schema] of Object.entries(dtoDefs)) components['Logical_' + name] = schema;
+}
 const knownPrimitive = { uuid: 'string', text: 'string', string: 'string', email: 'string', phone: 'string', version: 'integer', int: 'integer', integer: 'integer', boolean: 'boolean', bool: 'boolean', hash: 'string', sha256: 'string', ref: 'string', scope: 'string', utc: 'string', date: 'string', datetime: 'string', dateTime: 'string', timestamp: 'string', mime: 'string', qty: 'string', decimal: 'string', bytes: 'string', unit: 'string', currency: 'string', enum: 'string', cursor: 'string', code: 'string', field: 'string', pem: 'string', signature: 'string', url: 'string', secret: 'string', mapping: 'object', typed_args: 'object', typedCommandArgs: 'object' };
 function typeSchema(rawType) {
   let t = rawType.trim().replace(/[.;]+$/, '').replace(/\?$/, '');
@@ -43,10 +48,12 @@ function typeSchema(rawType) {
   } else if (t === 'money[]') {
     s = { type: 'array', items: { $ref: '#/components/schemas/Money' } };
   } else {
-    // Preserve named logical DTOs as explicit placeholders to be normalized manually in D0.5.
+    // Normalized DTOs are preloaded above; only truly unknown names become explicit placeholders.
     const safe = t.replace(/[^A-Za-z0-9_]/g, '_').replace(/^(\d)/, 'T$1');
-    unresolved.add(t);
-    if (!components['Logical_' + safe]) components['Logical_' + safe] = { type: 'object', description: 'PENDING TYPED DTO: ' + t, additionalProperties: true };
+    if (!components['Logical_' + safe]) {
+      unresolved.add(t);
+      components['Logical_' + safe] = { type: 'object', description: 'PENDING TYPED DTO: ' + t, additionalProperties: true };
+    }
     s = { $ref: '#/components/schemas/Logical_' + safe };
   }
   return arr ? { type: 'array', items: s, ...(maxItems ? { maxItems } : {}) } : s;
@@ -75,7 +82,6 @@ for (const op of logicalOps) {
   const input = parseFields(op.required_input, 'input', op.action_id);
   const output = parseFields(op.output, 'output', op.action_id);
   if (input.parseStatus === 'PROSE_UNRESOLVED' || output.parseStatus === 'PROSE_UNRESOLVED') prose++;
-  if (JSON.stringify(input.schema).includes('Logical_') || JSON.stringify(output.schema).includes('Logical_')) opsWithPlaceholders++;
   const method = op.method.toLowerCase();
   const pathItem = paths[op.path] ||= {};
   if (pathItem[method]) throw new Error('duplicate route ' + op.method + ' ' + op.path);
@@ -100,7 +106,9 @@ for (const op of logicalOps) {
   else if (method !== 'get' && input.parseStatus === 'PROSE_UNRESOLVED') opObj.requestBody = { required: false, content: { 'application/json': { schema: input.schema } }, description: 'PROSE_INPUT_NEEDS_NORMALIZATION' };
   pathItem[method] = opObj; converted++;
 }
-const openapi = { openapi: '3.1.0', info: { title: 'AUTERRA API v4.4.0 (D0.5 draft)', version: '4.4.0-draft', description: 'Generated from v4.3.2 logical API operations. Draft: unresolved prose and logical DTO placeholders remain; do not implement against unresolved fields until D0.5 signoff.' }, paths, components: { schemas: components }, 'x-auterra-status': 'D0_5_INITIAL_DRAFT_INCOMPLETE', 'x-auterra-source-ops': 201, 'x-auterra-unresolved-type-count': unresolved.size, 'x-auterra-unresolved-types': [...unresolved].sort() };
+const placeholderNames = Object.entries(components).filter(([, v]) => typeof v.description === 'string' && v.description.startsWith('PENDING TYPED DTO:')).map(([k]) => k);
+for (const item of Object.values(paths)) for (const opObj of Object.values(item)) if (placeholderNames.some(n => JSON.stringify(opObj).includes(n))) opsWithPlaceholders++;
+const openapi = { openapi: '3.1.0', info: { title: 'AUTERRA API v4.4.0 (D0.5 draft)', version: '4.4.0-draft', description: 'Generated from v4.3.2 logical API operations. Draft: unresolved prose remains; logical DTO schemas normalized from TZ section 45. Do not implement against unresolved operations until D0.5 signoff.' }, paths, components: { schemas: components }, 'x-auterra-status': 'D0_5_INITIAL_DRAFT_INCOMPLETE', 'x-auterra-source-ops': 201, 'x-auterra-unresolved-type-count': unresolved.size, 'x-auterra-unresolved-types': [...unresolved].sort() };
 fs.mkdirSync(rel + '/contracts/openapi', { recursive: true });
 fs.writeFileSync(rel + '/contracts/openapi/openapi_v4.4.0.json', JSON.stringify(openapi, null, 2) + '\n');
 const validation = { valid: false, syntaxValid: true, reason: 'D0.5 draft has unresolved semantic types/prose; not yet implementation-ready', operationsTotal: logicalOps.length, operationsConverted: converted, proseUnresolvedOperations: prose, operationsWithDtoPlaceholders: opsWithPlaceholders, unresolvedTypeNames: [...unresolved].sort(), componentsSchemas: Object.keys(components).length };

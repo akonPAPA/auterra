@@ -3,7 +3,7 @@
   "info": {
     "title": "AUTERRA API v4.4.0 (D0.5 draft)",
     "version": "4.4.0-draft",
-    "description": "Generated from v4.3.2 logical API operations. Draft: unresolved prose and logical DTO placeholders remain; do not implement against unresolved fields until D0.5 signoff."
+    "description": "Generated from v4.3.2 logical API operations. Draft: unresolved prose remains; logical DTO schemas normalized from TZ section 45. Do not implement against unresolved operations until D0.5 signoff."
   },
   "paths": {
     "/v1/access/me": {
@@ -446,7 +446,7 @@
         ],
         "x-operation-kind": "read_or_validation",
         "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "cursor?:cursor,limit?:int",
         "x-output-raw": "items:sessionSummary[],next_cursor?:cursor",
         "responses": {
@@ -528,8 +528,8 @@
           "A23"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "reason:text,expected_version:version,approval_ref:uuid",
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
@@ -629,8 +629,8 @@
           "A23"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "scope?:scope,cursor?:cursor",
         "x-output-raw": "items:policySummary[],next_cursor?:cursor",
         "responses": {
@@ -710,8 +710,8 @@
           "A23"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "rule_set:policyAst,scope:scope,effective_at:utc,reason:text",
         "x-output-raw": "policy_id:uuid,version:version,state:enum",
         "responses": {
@@ -811,8 +811,8 @@
           "A23"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,fixture_ref:ref",
         "x-output-raw": "state:enum,diagnostics:diagnostic[],hash:hash",
         "responses": {
@@ -916,8 +916,8 @@
           "A23"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,approval_ref:uuid,hash:hash",
         "x-output-raw": "version:version,state:enum,epoch:version",
         "responses": {
@@ -1024,8 +1024,8 @@
           "A23"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "cursor?:cursor,limit?:int",
         "x-output-raw": "items:deviceSummary[],next_cursor?:cursor",
         "responses": {
@@ -1104,8 +1104,8 @@
           "A20"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "asset_tag:text,employee_id:uuid,os_family:enum,expires_at:utc",
         "x-output-raw": "enrollment_id:uuid,one_time_challenge:secret,expires_at:utc",
         "responses": {
@@ -1203,8 +1203,8 @@
           "A20"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "challenge:secret,public_key_fp:hash,csr:pem,proof_signature:signature,os_version:text",
         "x-output-raw": "enrollment_id:uuid,state:enum",
         "responses": {
@@ -1310,8 +1310,8 @@
           "A20"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,proof_hash:hash,reason:text",
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
@@ -1415,8 +1415,8 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "policy_revision:version,observed_at:utc,nonce:ref,posture:postureDTO,signature:signature",
         "x-output-raw": "state:enum,epoch:version,valid_until:utc",
         "responses": {
@@ -1529,8 +1529,8 @@
           "A23"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "csr:pem,proof_signature:signature,nonce:ref,expected_version:version",
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
@@ -1634,8 +1634,8 @@
           "A23"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "reason:text,expected_version:version,incident_ref?:uuid",
         "x-output-raw": "operation_id:uuid,epoch:version,state:enum",
         "responses": {
@@ -1740,8 +1740,8 @@
           "A23"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "revision:version,manifest_hash:hash,result:enum,evidence_ref?:ref,observed_at:utc,signature:signature",
         "x-output-raw": "state:enum,required_revision:version",
         "responses": {
@@ -1856,8 +1856,8 @@
           "A23"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "dataset_id:ref,object_refs?:uuid[],query:queryAst,fields:field[],format:enum,max_rows:int,reason:text,expected_source_version?:version",
         "x-output-raw": "export_id:uuid,version:version,state:enum",
         "responses": {
@@ -1975,8 +1975,8 @@
           "A23"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,request_hash:hash,approval_ref:uuid",
         "x-output-raw": "state:enum,operation_id:uuid",
         "responses": {
@@ -2077,7 +2077,7 @@
         ],
         "x-operation-kind": "read_or_validation",
         "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "none",
         "x-output-raw": "state:enum,artifact_metadata?:artifactMeta,expires_at?:utc,version:version",
         "responses": {
@@ -2155,8 +2155,8 @@
           "A23"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version",
         "x-output-raw": "download_token:secret,expires_at:utc",
         "responses": {
@@ -2327,8 +2327,8 @@
           "A23"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "reason:text,expected_version:version",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -2422,8 +2422,8 @@
           "A07"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "q?:text,cursor?:cursor,limit?:int",
         "x-output-raw": "items:contactSummary[],next_cursor?:cursor",
         "responses": {
@@ -2507,8 +2507,8 @@
           "A07"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "name:text,phone?:phone,email?:email,source_ref:ref,consent?:ref",
         "x-output-raw": "contact_id:uuid,version:version,state:enum",
         "responses": {
@@ -2605,8 +2605,8 @@
           "A07"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "other_id:uuid,expected_version:version,other_version:version,reason:text,approval_ref:uuid",
         "x-output-raw": "survivor_id:uuid,alias_ref:ref,version:version",
         "responses": {
@@ -2720,8 +2720,8 @@
           "A07"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "contact_id:uuid,source_ref:ref,need:text,channel:enum,due_at?:utc",
         "x-output-raw": "lead_id:uuid,version:version,state:enum",
         "responses": {
@@ -2819,8 +2819,8 @@
           "A07"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "stage?:enum,assignee_id?:uuid,cursor?:cursor",
         "x-output-raw": "items:leadDTO[],next_cursor?:cursor",
         "responses": {
@@ -2907,8 +2907,8 @@
           "A07"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "action:enum,expected_version:version,evidence_refs?:uuid[],reason?:text",
         "x-output-raw": "version:version,state:enum",
         "responses": {
@@ -3012,8 +3012,8 @@
           "A18"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "contact_id?:uuid,message_ref:ref,category:enum,priority:enum",
         "x-output-raw": "ticket_id:uuid,state:enum,version:version",
         "responses": {
@@ -3107,8 +3107,8 @@
           "A18"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "state?:enum,cursor?:cursor",
         "x-output-raw": "items:ticketDTO[],next_cursor?:cursor",
         "responses": {
@@ -3187,8 +3187,8 @@
           "A18"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "action:enum,expected_version:version,reason?:text,assignee_id?:uuid,evidence_refs?:uuid[]",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -3301,8 +3301,8 @@
           "A21"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "q?:text,brand?:text,category?:ref,warehouse?:ref,cursor?:cursor,limit?:int",
         "x-output-raw": "items:productPublic[],next_cursor?:cursor,as_of:utc,source_version:version",
         "responses": {
@@ -3427,8 +3427,8 @@
           "A11"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "sku_id:uuid,warehouse_id?:uuid,qty?:decimal,unit?:unit",
         "x-output-raw": "availability:enum,as_of:utc,source_version:version",
         "responses": {
@@ -3536,8 +3536,8 @@
           "A11"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "customer_ref?:ref,lines:quoteLineInput[],channel:enum,payment_term:enum,warehouse_id?:uuid,price_scope?:enum",
         "x-output-raw": "quote_id:uuid,version:version,totals:money[],valid_until:utc,state:enum",
         "responses": {
@@ -3654,8 +3654,8 @@
           "A04"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,lines:quoteLineInput[],discount?:decimal,reason:text,approval_ref?:uuid",
         "x-output-raw": "quote_id:uuid,version:version,totals:money[],state:enum",
         "responses": {
@@ -3779,8 +3779,8 @@
           "A11"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,consent_ref:ref",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -3963,7 +3963,7 @@
         ],
         "x-operation-kind": "read_or_validation",
         "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "none",
         "x-output-raw": "order_summary:orderDTO,available_actions:action[],source_version:version",
         "responses": {
@@ -4046,8 +4046,8 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "reservation_id:uuid,new_expiry:utc,expected_version:version,reason:text",
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
@@ -4159,8 +4159,8 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,reason:text",
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
@@ -4256,8 +4256,8 @@
           "A11"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "customer_ref:ref,sku_id:uuid,qty:decimal,unit:unit,consent_ref:ref,quote_ref?:uuid",
         "x-output-raw": "preorder_id:uuid,state:enum,version:version",
         "responses": {
@@ -4365,8 +4365,8 @@
           "A10"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "customer_id:uuid,currency:currency,order_id?:uuid",
         "x-output-raw": "decision:enum,as_of:utc,permitted_limit?:money",
         "responses": {
@@ -4457,8 +4457,8 @@
           "A08"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "warehouse_id:uuid,cursor?:cursor",
         "x-output-raw": "items:pickDTO[],next_cursor?:cursor",
         "responses": {
@@ -4538,8 +4538,8 @@
           "A08"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "line_id:uuid,sku_id:uuid,qty:decimal,unit:unit,expected_version:version,scan_ref?:ref",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -4651,8 +4651,8 @@
           "A08"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,evidence_refs:uuid[]",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -4752,8 +4752,8 @@
           "A19"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,lines:qtyLine[],shipment_ref:ref",
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
@@ -4856,8 +4856,8 @@
           "A19"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "shipment_id:uuid,lines:qtyLine[],proof_ref:ref,expected_version:version",
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
@@ -4965,8 +4965,8 @@
           "A11"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "order_id:uuid,line_id:uuid,qty:decimal,unit:unit,reason:text,evidence_refs?:uuid[]",
         "x-output-raw": "return_id:uuid,version:version,state:enum",
         "responses": {
@@ -5078,8 +5078,8 @@
           "A11"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,actual_qty:decimal,condition:enum,evidence_refs:uuid[]",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -5190,8 +5190,8 @@
           "A11"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,approval_ref?:uuid",
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
@@ -5289,8 +5289,8 @@
           "A21"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "from_warehouse:uuid,to_warehouse:uuid,lines:qtyLine[],reason:text,approval_ref?:uuid",
         "x-output-raw": "transfer_id:uuid,state:enum,operation_id?:uuid",
         "responses": {
@@ -5398,8 +5398,8 @@
           "A21"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "warehouse_id:uuid,lines:qtyLine[],source_version:version,evidence_ref:ref",
         "x-output-raw": "count_id:uuid,case_refs:uuid[]",
         "responses": {
@@ -5499,8 +5499,8 @@
           "A09"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "supplier_id:uuid,offer_ref:ref,lines:quoteLineInput[],reason:text",
         "x-output-raw": "request_id:uuid,state:enum,version:version",
         "responses": {
@@ -5600,8 +5600,8 @@
           "A09"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,approval_ref:uuid",
         "x-output-raw": "version:version,state:enum",
         "responses": {
@@ -5696,8 +5696,8 @@
           "A09"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "po_ref:ref,lines:qtyLine[],supplier_doc_ref:ref,evidence_ref:ref",
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
@@ -5795,8 +5795,8 @@
           "A12"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "order_id:uuid,expected_version:version,method:enum",
         "x-output-raw": "intent_id:uuid,operation_id:uuid,state:enum,hosted_url?:url",
         "responses": {
@@ -5986,7 +5986,7 @@
         ],
         "x-operation-kind": "read_or_validation",
         "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "none",
         "x-output-raw": "state:enum,verified_amount:money,operation_ref?:uuid,posted_state:enum",
         "responses": {
@@ -6070,8 +6070,8 @@
           "A21"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "verified_txn_ref:ref,obligation_id:uuid,amount:money,expected_version:version",
         "x-output-raw": "allocation_id:uuid,state:enum,operation_id:uuid",
         "responses": {
@@ -6173,8 +6173,8 @@
           "A11"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "intent_id:uuid,amount:money,reason:text,approval_ref:uuid,expected_version:version",
         "x-output-raw": "refund_id:uuid,operation_id:uuid,state:enum",
         "responses": {
@@ -6284,8 +6284,8 @@
           "A16"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "period_start:utc,period_end:utc,currency:currency,definition_ref?:uuid",
         "x-output-raw": "reportDTO:report,as_of:utc,coverage:enum",
         "responses": {
@@ -6389,8 +6389,8 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "title:text,scope:scope,assignee_id:uuid,due_at:utc,origin_ref:ref,evidence_requirements?:ref[]",
         "x-output-raw": "task_id:uuid,state:enum,version:version",
         "responses": {
@@ -6497,8 +6497,8 @@
           "A15"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "status?:enum,assignee_id?:uuid,cursor?:cursor",
         "x-output-raw": "items:taskDTO[],next_cursor?:cursor",
         "responses": {
@@ -6591,8 +6591,8 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "action:enum,expected_version:version,evidence_refs?:uuid[],reason?:text",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -6698,8 +6698,8 @@
           "A15"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "assignee_id:uuid,expected_version:version,reason:text,approval_ref?:uuid",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -6811,8 +6811,8 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "decision:enum,hash:hash,expected_version:version,reason:text",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -6916,8 +6916,8 @@
           "A16"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "name:text,dataset_id:ref,ast:metricAst,dimensions:field[],unit:unit,scope:scope",
         "x-output-raw": "metric_id:uuid,state:enum,version:version",
         "responses": {
@@ -7022,8 +7022,8 @@
           "A16"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "cursor?:cursor",
         "x-output-raw": "items:metricRefDTO[],next_cursor?:cursor",
         "responses": {
@@ -7094,8 +7094,8 @@
           "A16"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "definition_version:version,filters:queryAst,period_start:utc,period_end:utc",
         "x-output-raw": "result:metricResult,as_of:utc,coverage:enum",
         "responses": {
@@ -7208,8 +7208,8 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,approval_ref:uuid,hash:hash",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -7376,8 +7376,8 @@
           "A16"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,widgets:widgetConfig[]",
         "x-output-raw": "version:version,layout:layoutDTO",
         "responses": {
@@ -7472,7 +7472,7 @@
         ],
         "x-operation-kind": "read_or_validation",
         "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "none",
         "x-output-raw": "layout:layoutDTO,version:version,allowed_widgets:widgetRef[]",
         "responses": {
@@ -7557,8 +7557,8 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "classification:enum,source_ref:ref,mime:mime,content_hash:hash,file:bytes,acl_scope:scope",
         "x-output-raw": "document_id:uuid,version_id:uuid,operation_id:uuid,state:enum",
         "responses": {
@@ -7673,8 +7673,8 @@
           "A25"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "q:text,cursor?:cursor,limit?:int",
         "x-output-raw": "items:documentRefDTO[],next_cursor?:cursor",
         "responses": {
@@ -7771,8 +7771,8 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,reason:text",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -7872,8 +7872,8 @@
           "A21"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "source_ref:ref,schema_ref:ref,column_mapping:mapping,file_ref:ref,hash:hash",
         "x-output-raw": "batch_id:uuid,state:enum,version:version",
         "responses": {
@@ -7981,8 +7981,8 @@
           "A21"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,approved_row_refs:ref[],approval_ref:uuid",
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
@@ -8092,8 +8092,8 @@
           "A25"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "session_id:uuid,client_message_key:ref,profile_id:ref,prompt:text,attachment_refs?:uuid[]",
         "x-output-raw": "run_id:uuid,state:enum,version:version",
         "responses": {
@@ -8203,7 +8203,7 @@
         ],
         "x-operation-kind": "read_or_validation",
         "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "none",
         "x-output-raw": "state:enum,steps:stepSummary[],result_ref?:uuid,version:version",
         "responses": {
@@ -8369,8 +8369,8 @@
           "A25"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,reason:text",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -8466,8 +8466,8 @@
           "A25"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "scope:scope,mode:enum,caps:modeCaps,approval_ref:uuid,expected_version:version",
         "x-output-raw": "version:version,epoch:version",
         "responses": {
@@ -8571,8 +8571,8 @@
           "A25"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "workspace_id:ref,session_id:ref,message_ref:ref,revision:version,seq:int,visible_content:text,source_hash:hash",
         "x-output-raw": "ack_seq:int,state:enum",
         "responses": {
@@ -8683,8 +8683,8 @@
           "A25"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "cursor?:cursor,limit?:int,purpose?:text",
         "x-output-raw": "items:visibleMessage[],next_cursor?:cursor,coverage:enum",
         "responses": {
@@ -8784,8 +8784,8 @@
           "A25"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,decision:enum,evidence_refs:uuid[],reason:text",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -8890,8 +8890,8 @@
           "A17"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "dsl:workflowAst,source_ref:ref,scope:scope",
         "x-output-raw": "workflow_id:uuid,version:version,state:enum",
         "responses": {
@@ -8982,8 +8982,8 @@
           "A17"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version",
         "x-output-raw": "state:enum,diagnostics:diagnostic[],hash:hash",
         "responses": {
@@ -9079,8 +9079,8 @@
           "A17"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,fixture_ref:ref",
         "x-output-raw": "state:enum,trace:simulationDTO",
         "responses": {
@@ -9175,8 +9175,8 @@
           "A17"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,approval_ref:uuid,hash:hash",
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
@@ -9276,8 +9276,8 @@
           "A17"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,reason:text",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -9372,8 +9372,8 @@
           "A17"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,reason:text,evidence_ref:ref",
         "x-output-raw": "state:enum,operation_id?:uuid",
         "responses": {
@@ -9475,8 +9475,8 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "ticket:secret,command_id:ref,args:typedCommandArgs",
         "x-output-raw": "decision:enum,operation_id?:uuid,status:enum",
         "responses": {
@@ -9588,8 +9588,8 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "channel:enum",
         "x-output-raw": "binding_challenge:secret,expires_at:utc",
         "responses": {
@@ -9674,8 +9674,8 @@
           "A18"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "update_id:ref,channel_chat_id:ref,actor_ref:ref,normalized_payload:channelDTO",
         "x-output-raw": "accepted:bool,receipt_ref:ref",
         "responses": {
@@ -9765,8 +9765,8 @@
           "A18"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "reason:text,expected_version:version",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -9877,7 +9877,7 @@
         ],
         "x-operation-kind": "read_or_validation",
         "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "none",
         "x-output-raw": "state:enum,operation_id:uuid,source_ref?:ref,last_error?:code,version:version",
         "responses": {
@@ -10052,8 +10052,8 @@
           "A23"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "reason:text,evidence_refs:ref[],expected_version:version",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -10165,8 +10165,8 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "event:eventEnvelope,delivery_id:ref,fence:version",
         "x-output-raw": "accepted:bool,inbox_ref:ref,operation_id?:uuid",
         "responses": {
@@ -10273,8 +10273,8 @@
           "A25"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "scope?:scope",
         "x-output-raw": "items:capabilityDTO[],checked_at:utc",
         "responses": {
@@ -10431,8 +10431,8 @@
           "A25"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,reason:text",
         "x-output-raw": "mode:enum,version:version",
         "responses": {
@@ -10533,8 +10533,8 @@
           "A25"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "action:enum,expected_version:version,reason:text,evidence_refs?:ref[]",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -10645,8 +10645,8 @@
           "A24"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "period_start:utc,period_end:utc,object_ref?:ref,cursor?:cursor,purpose:text",
         "x-output-raw": "items:auditDTO[],next_cursor?:cursor",
         "responses": {
@@ -10758,7 +10758,7 @@
           "A25"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "PROSE_UNRESOLVED",
         "x-input-raw": "cursor?:cursor",
         "x-output-raw": "event stream safe DTO/heartbeat",
@@ -10817,8 +10817,8 @@
           "A07"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,patch:contactPatch",
         "x-output-raw": "contact_id:uuid,version:version",
         "responses": {
@@ -10918,8 +10918,8 @@
           "A22"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "cursor?:cursor,limit?:int",
         "x-output-raw": "items:timelineDTO[],next_cursor?:cursor",
         "responses": {
@@ -11012,7 +11012,7 @@
         ],
         "x-operation-kind": "read_or_validation",
         "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "none",
         "x-output-raw": "profile:employeeDTO,version:version",
         "responses": {
@@ -11083,8 +11083,8 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,patch:employeePatch",
         "x-output-raw": "version:version",
         "responses": {
@@ -11179,8 +11179,8 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,working_windows:calendarWindows,absence_refs?:ref[]",
         "x-output-raw": "version:version",
         "responses": {
@@ -11277,8 +11277,8 @@
           "A11"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "name:text,channel:enum,period_start:utc,period_end:utc,budget_ref?:ref",
         "x-output-raw": "campaign_id:uuid,version:version",
         "responses": {
@@ -11376,8 +11376,8 @@
           "A11"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "period_start:utc,period_end:utc",
         "x-output-raw": "result:metricResult,coverage:enum,as_of:utc",
         "responses": {
@@ -11469,8 +11469,8 @@
           "A11"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "sku_id:uuid,fields:publicContentPatch,source_refs:ref[],expected_version:version",
         "x-output-raw": "draft_id:uuid,version:version,state:enum",
         "responses": {
@@ -11571,8 +11571,8 @@
           "A11"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,approval_ref:uuid",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -11666,8 +11666,8 @@
           "A09"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "cursor?:cursor,q?:text",
         "x-output-raw": "items:supplierDTO[],next_cursor?:cursor",
         "responses": {
@@ -11743,8 +11743,8 @@
           "A09"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "name:text,source_ref:ref,terms_ref?:ref",
         "x-output-raw": "supplier_id:uuid,version:version",
         "responses": {
@@ -11830,8 +11830,8 @@
           "A09"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "supplier_id:uuid,sku_id:uuid,qty:decimal,unit:unit,price:money,valid_until:utc,source_ref:ref",
         "x-output-raw": "offer_id:uuid,version:version",
         "responses": {
@@ -11940,8 +11940,8 @@
           "A15"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "expected_version:version,scope:scope,horizon_end:utc",
         "x-output-raw": "proposal_id:uuid,candidates:assignmentDTO[]",
         "responses": {
@@ -12045,8 +12045,8 @@
           "A17"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "state?:enum,cursor?:cursor",
         "x-output-raw": "items:approvalDTO[],next_cursor?:cursor",
         "responses": {
@@ -12132,7 +12132,7 @@
         ],
         "x-operation-kind": "read_or_validation",
         "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "none",
         "x-output-raw": "document_ref:documentRefDTO,state:enum,version:version,diagnostics?:diagnostic[]",
         "responses": {
@@ -12215,8 +12215,8 @@
           "A21"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "cursor?:cursor",
         "x-output-raw": "rows:importPreviewDTO[],summary:countDTO,next_cursor?:cursor",
         "responses": {
@@ -12298,8 +12298,8 @@
           "A17"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "cursor?:cursor,state?:enum",
         "x-output-raw": "items:workflowDTO[],next_cursor?:cursor",
         "responses": {
@@ -12379,7 +12379,7 @@
         ],
         "x-operation-kind": "read_or_validation",
         "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "none",
         "x-output-raw": "state:enum,steps:stepSummary[],version:version",
         "responses": {
@@ -12463,8 +12463,8 @@
           "A19"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "mode:enum,source_cursor?:ref,expected_version:version",
         "x-output-raw": "operation_id:uuid,state:enum",
         "responses": {
@@ -12568,8 +12568,8 @@
           "A19"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "cursor?:cursor",
         "x-output-raw": "items:caseDTO[],next_cursor?:cursor",
         "responses": {
@@ -12650,8 +12650,8 @@
           "A11"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "cart_id:ref,cart_version:version,quote_id:uuid,quote_version:version,fulfillment_method:enum,delivery_ref?:ref",
         "x-output-raw": "order_id:uuid,operation_id:uuid,state:enum",
         "responses": {
@@ -12759,7 +12759,7 @@
         ],
         "x-operation-kind": "read_or_validation",
         "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "none",
         "x-output-raw": "tracking:customerOrderDTO,as_of:utc,state:enum",
         "responses": {
@@ -12836,8 +12836,8 @@
           "A11"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "q?:text,brand?:text,category?:ref,cursor?:cursor",
         "x-output-raw": "items:productPublic[],as_of:utc,next_cursor?:cursor",
         "responses": {
@@ -12938,8 +12938,8 @@
           "A13"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "client_message_key:ref,prompt:text,session_ref?:ref",
         "x-output-raw": "run_id:uuid,state:enum",
         "responses": {
@@ -13034,8 +13034,8 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "source_cursor:ref,source_version:version,changes:erpProjectionDTO[]",
         "x-output-raw": "ack_cursor:ref,accepted_count:int,case_refs:uuid[]",
         "responses": {
@@ -13135,8 +13135,8 @@
           "A24"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "cursor?:cursor",
         "x-output-raw": "items:backupMeta[],next_cursor?:cursor",
         "responses": {
@@ -13218,7 +13218,7 @@
         ],
         "x-operation-kind": "read_or_validation",
         "x-input-parse-status": "CLEAN",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "none",
         "x-output-raw": "items:healthDTO[],mode:enum,checked_at:utc",
         "responses": {
@@ -13289,8 +13289,8 @@
           "A24"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
-        "x-output-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
+        "x-output-parse-status": "CLEAN",
         "x-input-raw": "action:enum,artifact_digest:hash,expected_version:version,evidence_refs:ref[],approval_ref?:uuid",
         "x-output-raw": "state:enum,version:version",
         "responses": {
@@ -14558,7 +14558,7 @@
           "A08"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "cycle_id:uuid,row_id:uuid",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -14629,7 +14629,7 @@
           "A08"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,items:RowItem[20],evidence_ids:uuid[]",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -14720,7 +14720,7 @@
           "A08"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,decision:ACCEPT/REJECT,reason:string,evidence_hash:sha256",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -14812,7 +14812,7 @@
           "A08"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,reason:string",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -14892,7 +14892,7 @@
           "A21"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "warehouse_id:uuid,parent_id:uuid?,kind:enum,code:string",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -14972,7 +14972,7 @@
           "A21"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "bin_id:uuid,watermark:string,shift_id:uuid",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -15048,7 +15048,7 @@
           "A21"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,sku_id:uuid,qty:decimal,uom:string,scan_id:uuid,evidence_id:uuid?",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -15148,7 +15148,7 @@
           "A08"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,decision:RECOUNT/ADJUST/CLOSE,reason:string,watermark:string",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -15240,7 +15240,7 @@
           "A08"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,next_shift:uuid,open_discrepancy_ids:uuid[]",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -15328,7 +15328,7 @@
           "A11"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "blob_id:uuid,sha256:sha256,rights_ref:uuid",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -15414,7 +15414,7 @@
           "A11"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,decision:APPROVE/REJECT/REVOKE,reason:string",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -15504,7 +15504,7 @@
           "A21"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,raw_article:string,kind:OEM/ARTICLE,source_ref:uuid",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -15600,7 +15600,7 @@
           "A21"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,native_revision:string,reason:string,policy_version:int",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -15689,7 +15689,7 @@
           "A18"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "document_revision:string,template_id:uuid",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -15771,7 +15771,7 @@
           "A18"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,decision:APPROVE/REJECT,render_hash:sha256",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -15861,7 +15861,7 @@
           "A18"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,approval_id:uuid,channel_id:uuid",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -15948,7 +15948,7 @@
           "A10"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "source_batch_ids:uuid[],fx_policy_version:int,tax_policy_version:int",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -16027,7 +16027,7 @@
           "A10"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,decision:APPROVE/REJECT,resolution_refs:uuid[]",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -16118,7 +16118,7 @@
           "A07"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "PROSE_UNRESOLVED",
         "x-input-raw": "as_of:date",
         "x-output-raw": "Scoped immutable snapshot, source watermark and version; paginated if list",
@@ -16185,7 +16185,7 @@
           "A07"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,to_employee:uuid,approval_id:uuid,commitments_hash:sha256",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -16275,7 +16275,7 @@
           "A07"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "business_name:string,provenance_url:string,contact_ref:uuid?,review_id:uuid",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -16356,7 +16356,7 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "order_or_task_id:uuid,target_department:uuid,summary:string,due_at:timestamp",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -16439,7 +16439,7 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "category:string,source_ref:uuid,owner_id:uuid,due_at:timestamp,evidence_ids:uuid[]",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -16530,7 +16530,7 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,action:enum,evidence_ids:uuid[],reason:string",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -16625,7 +16625,7 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "metric_snapshot_id:uuid,reason:string,evidence_ids:uuid[]",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -16707,7 +16707,7 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,decision:UPHOLD/CORRECT,reason:string,source_refs:uuid[]",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -16803,7 +16803,7 @@
           "A09"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "week:date,scope_id:uuid,policy_version:int",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -16879,7 +16879,7 @@
           "A09"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,decision:APPROVE/REJECT,reason:string",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -16966,7 +16966,7 @@
           "A09"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,sku_id:uuid,team_id:uuid,effective_at:timestamp,approval_id:uuid",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -17061,7 +17061,7 @@
           "A09"
         ],
         "x-operation-kind": "read_or_validation",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "PROSE_UNRESOLVED",
         "x-input-raw": "as_of:date",
         "x-output-raw": "Scoped immutable snapshot, source watermark and version; paginated if list",
@@ -17129,7 +17129,7 @@
           "A10"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "as_of:date,scenario:string,assumptions_ref:uuid,currency:string",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -17209,7 +17209,7 @@
           "A10"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,decision:APPROVE/REJECT,source_hash:sha256",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -17299,7 +17299,7 @@
           "A12"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "seller_id:uuid,batch_id:uuid,source_hash:sha256",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -17376,7 +17376,7 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "signed_lease:string,events:AttendanceEvent[]",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -17449,7 +17449,7 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,decision:ACCEPT/REJECT,reason:string",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -17539,7 +17539,7 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "order_id:uuid,zone_id:uuid,from:timestamp,to:timestamp,reason:string",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -17626,7 +17626,7 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,decision:APPROVE/REJECT,reason:string",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -17715,7 +17715,7 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "regulation_id:uuid,locale:RU/KZ,content_ref:uuid,content_hash:sha256,audience_ids:uuid[]",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -17809,7 +17809,7 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,approval_id:uuid,effective_at:timestamp",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -17896,7 +17896,7 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,content_hash:sha256",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -17979,7 +17979,7 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "source_ref:uuid,legal_basis_ref:uuid,contact_id:uuid,blob_id:uuid",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -18062,7 +18062,7 @@
           "A22"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,decision:APPROVE/REJECT,note_hash:sha256",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -18210,7 +18210,7 @@
           "A19"
         ],
         "x-operation-kind": "command",
-        "x-input-parse-status": "CLEAN_WITH_DTO_PLACEHOLDERS",
+        "x-input-parse-status": "CLEAN",
         "x-output-parse-status": "CLEAN_OPERATION_ACK",
         "x-input-raw": "version:int,stop_id:uuid,proof_blob_id:uuid,exception_code:string?",
         "x-output-raw": "OperationRef(op_id:uuid,status:enum,aggregate_id:uuid?,version:int?,correlation_id:uuid); 202 only if durable pending; 200/201 only committed result",
@@ -18542,329 +18542,1244 @@
           }
         }
       },
-      "Logical_sessionSummary": {
+      "Logical_ReadDTO": {
         "type": "object",
-        "description": "PENDING TYPED DTO: sessionSummary",
-        "additionalProperties": true
-      },
-      "Logical_policySummary": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: policySummary",
-        "additionalProperties": true
-      },
-      "Logical_policyAst": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: policyAst",
-        "additionalProperties": true
-      },
-      "Logical_diagnostic": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: diagnostic",
-        "additionalProperties": true
-      },
-      "Logical_deviceSummary": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: deviceSummary",
-        "additionalProperties": true
-      },
-      "Logical_postureDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: postureDTO",
-        "additionalProperties": true
-      },
-      "Logical_queryAst": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: queryAst",
-        "additionalProperties": true
-      },
-      "Logical_artifactMeta": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: artifactMeta",
-        "additionalProperties": true
-      },
-      "Logical_contactSummary": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: contactSummary",
-        "additionalProperties": true
-      },
-      "Logical_productPublic": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: productPublic",
-        "additionalProperties": true
-      },
-      "Logical_quoteLineInput": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: quoteLineInput",
-        "additionalProperties": true
-      },
-      "Logical_orderDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: orderDTO",
-        "additionalProperties": true
-      },
-      "Logical_pickDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: pickDTO",
-        "additionalProperties": true
-      },
-      "Logical_qtyLine": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: qtyLine",
-        "additionalProperties": true
-      },
-      "Logical_report": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: report",
-        "additionalProperties": true
-      },
-      "Logical_metricAst": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: metricAst",
-        "additionalProperties": true
-      },
-      "Logical_metricResult": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: metricResult",
-        "additionalProperties": true
-      },
-      "Logical_widgetConfig": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: widgetConfig",
-        "additionalProperties": true
-      },
-      "Logical_layoutDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: layoutDTO",
-        "additionalProperties": true
-      },
-      "Logical_documentRefDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: documentRefDTO",
-        "additionalProperties": true
-      },
-      "Logical_stepSummary": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: stepSummary",
-        "additionalProperties": true
-      },
-      "Logical_modeCaps": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: modeCaps",
-        "additionalProperties": true
-      },
-      "Logical_visibleMessage": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: visibleMessage",
-        "additionalProperties": true
-      },
-      "Logical_workflowAst": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: workflowAst",
-        "additionalProperties": true
-      },
-      "Logical_simulationDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: simulationDTO",
-        "additionalProperties": true
-      },
-      "Logical_channelDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: channelDTO",
-        "additionalProperties": true
-      },
-      "Logical_eventEnvelope": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: eventEnvelope",
-        "additionalProperties": true
-      },
-      "Logical_capabilityDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: capabilityDTO",
-        "additionalProperties": true
-      },
-      "Logical_auditDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: auditDTO",
-        "additionalProperties": true
-      },
-      "Logical_contactPatch": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: contactPatch",
-        "additionalProperties": true
-      },
-      "Logical_timelineDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: timelineDTO",
-        "additionalProperties": true
-      },
-      "Logical_leadDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: leadDTO",
-        "additionalProperties": true
-      },
-      "Logical_ticketDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: ticketDTO",
-        "additionalProperties": true
-      },
-      "Logical_employeeDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: employeeDTO",
-        "additionalProperties": true
-      },
-      "Logical_employeePatch": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: employeePatch",
-        "additionalProperties": true
-      },
-      "Logical_calendarWindows": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: calendarWindows",
-        "additionalProperties": true
-      },
-      "Logical_publicContentPatch": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: publicContentPatch",
-        "additionalProperties": true
-      },
-      "Logical_supplierDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: supplierDTO",
-        "additionalProperties": true
-      },
-      "Logical_taskDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: taskDTO",
-        "additionalProperties": true
-      },
-      "Logical_assignmentDTO": {
-        "type": "object",
-        "description": "PENDING TYPED DTO: assignmentDTO",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "authorizedFields": {
+            "type": "object",
+            "description": "authorized fields from registered projection only"
+          },
+          "relatedRefs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "version",
+          "updatedAt",
+          "authorizedFields"
+        ]
       },
       "Logical_approvalDTO": {
         "type": "object",
-        "description": "PENDING TYPED DTO: approvalDTO",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "approvalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subjectType": {
+            "type": "string"
+          },
+          "subjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subjectHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "subjectVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "approverId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "decision": {
+            "type": "string"
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validity": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "policyEpoch": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "approvalId",
+          "subjectType",
+          "subjectId",
+          "subjectHash",
+          "subjectVersion",
+          "approverId",
+          "decision",
+          "decidedAt",
+          "policyEpoch"
+        ]
       },
-      "Logical_widgetRef": {
+      "Logical_postureDTO": {
         "type": "object",
-        "description": "PENDING TYPED DTO: widgetRef",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "collectedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nonce": {
+            "type": "string"
+          },
+          "osVersion": {
+            "type": "string"
+          },
+          "agentVersion": {
+            "type": "string"
+          },
+          "policyRevision": {
+            "type": "string"
+          },
+          "diskEncryption": {
+            "type": "string"
+          },
+          "firewall": {
+            "type": "string"
+          },
+          "managedProfile": {
+            "type": "string"
+          },
+          "appControl": {
+            "type": "string"
+          },
+          "patchLevel": {
+            "type": "string"
+          },
+          "evidenceDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deviceId",
+          "seq",
+          "collectedAt",
+          "nonce",
+          "osVersion",
+          "agentVersion",
+          "policyRevision",
+          "diskEncryption",
+          "firewall",
+          "managedProfile",
+          "appControl",
+          "patchLevel",
+          "evidenceDigest",
+          "signature"
+        ]
       },
-      "Logical_metricRefDTO": {
+      "Logical_policyAst": {
         "type": "object",
-        "description": "PENDING TYPED DTO: metricRefDTO",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "schemaVersion": {
+            "type": "string"
+          },
+          "policyId": {
+            "type": "string"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "permission": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "object"
+                },
+                "fieldMask": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "conditions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "effect": {
+                  "type": "string",
+                  "enum": [
+                    "ALLOW",
+                    "DENY"
+                  ]
+                },
+                "validity": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "permission",
+                "scope",
+                "fieldMask",
+                "conditions",
+                "effect",
+                "validity"
+              ]
+            }
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "policyId",
+          "rules"
+        ]
       },
-      "Logical_importPreviewDTO": {
+      "Logical_queryAst": {
         "type": "object",
-        "description": "PENDING TYPED DTO: importPreviewDTO",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "datasetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projection": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "operator": {
+                  "type": "string"
+                },
+                "value": {}
+              },
+              "required": [
+                "field",
+                "operator",
+                "value"
+              ]
+            }
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "datasetId",
+          "projection",
+          "filters",
+          "pageSize"
+        ]
       },
-      "Logical_countDTO": {
+      "Logical_metricAst": {
         "type": "object",
-        "description": "PENDING TYPED DTO: countDTO",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "metricId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string"
+          },
+          "sourceDataset": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "namedMeasure": {
+            "type": "string"
+          },
+          "groupKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timeWindow": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "to": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "timezone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "timezone"
+            ]
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "unit": {
+            "type": "string"
+          },
+          "freshnessLimit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "metricId",
+          "version",
+          "sourceDataset",
+          "namedMeasure",
+          "groupKeys",
+          "timeWindow",
+          "filters",
+          "unit",
+          "freshnessLimit"
+        ]
       },
-      "Logical_workflowDTO": {
+      "Logical_workflowAst": {
         "type": "object",
-        "description": "PENDING TYPED DTO: workflowDTO",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string"
+          },
+          "triggerType": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "nodeId": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "typedConfig": {
+                  "type": "object"
+                },
+                "timeout": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "nodeId",
+                "type",
+                "typedConfig",
+                "timeout"
+              ]
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "conditionId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "from",
+                "to",
+                "conditionId"
+              ]
+            }
+          },
+          "maxSteps": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "approvalPolicy": {
+            "type": "object"
+          },
+          "errorPath": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateId",
+          "version",
+          "triggerType",
+          "nodes",
+          "edges",
+          "maxSteps",
+          "approvalPolicy",
+          "errorPath"
+        ]
       },
-      "Logical_caseDTO": {
+      "Logical_modeCaps": {
         "type": "object",
-        "description": "PENDING TYPED DTO: caseDTO",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "modeId": {
+            "type": "string"
+          },
+          "evaluatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "policyVersion": {
+            "type": "string"
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "freshness": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "status",
+                "freshness",
+                "reason"
+              ]
+            }
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "modeId",
+          "evaluatedAt",
+          "expiresAt",
+          "policyVersion",
+          "components",
+          "allowedActions"
+        ]
       },
-      "Logical_customerOrderDTO": {
+      "Logical_quoteLineInput": {
         "type": "object",
-        "description": "PENDING TYPED DTO: customerOrderDTO",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "priceVersion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "quantity",
+          "unit"
+        ]
+      },
+      "Logical_qtyLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "priceVersion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "quantity",
+          "unit"
+        ]
+      },
+      "Logical_contactPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "changedFields": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "displayName": {
+                "type": "string"
+              },
+              "workPhone": {
+                "type": "string"
+              },
+              "workEmail": {
+                "type": "string",
+                "format": "email"
+              },
+              "companyRef": {
+                "type": "string"
+              },
+              "consentStatus": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "changedFields"
+        ]
+      },
+      "Logical_employeePatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "departmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workEmail": {
+            "type": "string",
+            "format": "email"
+          },
+          "employmentState": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedVersion"
+        ]
+      },
+      "Logical_publicContentPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "safeDescription": {
+            "type": "string"
+          },
+          "mediaRefs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "publishState": {
+            "type": "string"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "productId",
+          "locale",
+          "mediaRefs",
+          "publishState",
+          "expectedVersion"
+        ]
+      },
+      "Logical_channelDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "verifiedExternalAccountRef": {
+            "type": "string"
+          },
+          "bindingPrincipal": {
+            "type": "string"
+          },
+          "allowedTemplateIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "destinationClass": {
+            "type": "string"
+          },
+          "consentSource": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "channelId",
+          "verifiedExternalAccountRef",
+          "bindingPrincipal",
+          "allowedTemplateIds",
+          "destinationClass",
+          "consentSource",
+          "active"
+        ]
       },
       "Logical_erpProjectionDTO": {
         "type": "object",
-        "description": "PENDING TYPED DTO: erpProjectionDTO",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "entityType": {
+            "type": "string"
+          },
+          "externalId": {
+            "type": "string"
+          },
+          "sourceVersion": {
+            "type": "string"
+          },
+          "modifiedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fields": {
+            "type": "object"
+          },
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "entityType",
+          "externalId",
+          "sourceVersion",
+          "modifiedAt",
+          "fields",
+          "deleted"
+        ]
       },
-      "Logical_backupMeta": {
+      "Logical_eventEnvelope": {
         "type": "object",
-        "description": "PENDING TYPED DTO: backupMeta",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "type": "string"
+          },
+          "aggregateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "aggregateVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sourceModule": {
+            "type": "string"
+          },
+          "causationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payload": {
+            "type": "object"
+          },
+          "classification": {
+            "type": "string"
+          },
+          "companyId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "eventId",
+          "eventType",
+          "schemaVersion",
+          "aggregateId",
+          "aggregateVersion",
+          "occurredAt",
+          "sourceModule",
+          "correlationId",
+          "payload",
+          "classification",
+          "companyId"
+        ]
+      },
+      "Logical_widgetConfig": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "widgetType": {
+            "type": "string"
+          },
+          "datasetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "metricId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "layout": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "type": "integer"
+              },
+              "y": {
+                "type": "integer"
+              },
+              "w": {
+                "type": "integer"
+              },
+              "h": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "w",
+              "h"
+            ]
+          },
+          "query": {
+            "$ref": "#/components/schemas/Logical_queryAst"
+          },
+          "refreshClass": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "widgetType",
+          "datasetId",
+          "layout",
+          "query",
+          "refreshClass"
+        ]
+      },
+      "Logical_widgetRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "widgetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "widgetType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "widgetId"
+        ]
+      },
+      "Logical_metricResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "nullReason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "unit",
+          "timezone"
+        ]
       },
       "Logical_healthDTO": {
         "type": "object",
-        "description": "PENDING TYPED DTO: healthDTO",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "componentId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "lag": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "componentId",
+          "status",
+          "checkedAt"
+        ]
       },
-      "Logical_RowItem": {
+      "Logical_backupMeta": {
         "type": "object",
-        "description": "PENDING TYPED DTO: RowItem",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "backupId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "restoreTestRef": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "backupId",
+          "createdAt",
+          "status",
+          "digest"
+        ]
+      },
+      "Logical_calendarWindows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "startUtc": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "endUtc": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "tz": {
+              "type": "string"
+            },
+            "recurrence": {
+              "type": "string"
+            },
+            "resourceId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "required": [
+            "startUtc",
+            "endUtc",
+            "tz",
+            "resourceId"
+          ]
+        }
+      },
+      "Logical_diagnostic": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "INFO",
+              "WARN",
+              "ERROR"
+            ]
+          },
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ]
+      },
+      "Logical_artifactMeta": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "artifactId",
+          "kind",
+          "digest"
+        ]
+      },
+      "Logical_documentRefDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contentHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "classification": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "documentId",
+          "versionId",
+          "contentHash",
+          "classification"
+        ]
+      },
+      "Logical_metricRefDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "metricId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "metricId",
+          "version"
+        ]
+      },
+      "Logical_assignmentDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_auditDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_capabilityDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_caseDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_contactSummary": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_countDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_customerOrderDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_deviceSummary": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_employeeDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_importPreviewDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_layoutDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_leadDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_orderDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_pickDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_policySummary": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_productPublic": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_report": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_sessionSummary": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_simulationDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_stepSummary": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_supplierDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_taskDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_ticketDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_timelineDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_visibleMessage": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
+      },
+      "Logical_workflowDTO": {
+        "$ref": "#/components/schemas/Logical_ReadDTO"
       },
       "Logical_AttendanceEvent": {
         "type": "object",
-        "description": "PENDING TYPED DTO: AttendanceEvent",
-        "additionalProperties": true
+        "additionalProperties": false,
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string"
+          },
+          "evidenceHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "employeeId",
+          "eventType",
+          "occurredAt",
+          "source"
+        ]
+      },
+      "Logical_RowItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "skuId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+          },
+          "uom": {
+            "type": "string"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "evidenceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "skuId",
+          "quantity",
+          "uom"
+        ]
       }
     }
   },
   "x-auterra-status": "D0_5_INITIAL_DRAFT_INCOMPLETE",
   "x-auterra-source-ops": 201,
-  "x-auterra-unresolved-type-count": 53,
-  "x-auterra-unresolved-types": [
-    "AttendanceEvent",
-    "RowItem",
-    "approvalDTO",
-    "artifactMeta",
-    "assignmentDTO",
-    "auditDTO",
-    "backupMeta",
-    "calendarWindows",
-    "capabilityDTO",
-    "caseDTO",
-    "channelDTO",
-    "contactPatch",
-    "contactSummary",
-    "countDTO",
-    "customerOrderDTO",
-    "deviceSummary",
-    "diagnostic",
-    "documentRefDTO",
-    "employeeDTO",
-    "employeePatch",
-    "erpProjectionDTO",
-    "eventEnvelope",
-    "healthDTO",
-    "importPreviewDTO",
-    "layoutDTO",
-    "leadDTO",
-    "metricAst",
-    "metricRefDTO",
-    "metricResult",
-    "modeCaps",
-    "orderDTO",
-    "pickDTO",
-    "policyAst",
-    "policySummary",
-    "postureDTO",
-    "productPublic",
-    "publicContentPatch",
-    "qtyLine",
-    "queryAst",
-    "quoteLineInput",
-    "report",
-    "sessionSummary",
-    "simulationDTO",
-    "stepSummary",
-    "supplierDTO",
-    "taskDTO",
-    "ticketDTO",
-    "timelineDTO",
-    "visibleMessage",
-    "widgetConfig",
-    "widgetRef",
-    "workflowAst",
-    "workflowDTO"
-  ]
+  "x-auterra-unresolved-type-count": 0,
+  "x-auterra-unresolved-types": []
 }

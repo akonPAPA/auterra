@@ -26,10 +26,11 @@ const eventSchemaGaps = events.filter(e => e.schemaStatus !== 'TYPED_V1_COMPLETE
 const runtimeVectorsPending = { state: 2455, api: 1778, fault: 62, freeze: 37 };
 const oasPath = rel + '/contracts/openapi/openapi_v4.4.0.json';
 const oas = fs.existsSync(oasPath) ? JSON.parse(fs.readFileSync(oasPath, 'utf8')) : null;
+const placeholderNames = oas ? Object.entries(oas.components?.schemas || {}).filter(([, v]) => typeof v.description === 'string' && v.description.startsWith('PENDING TYPED DTO:')).map(([k]) => k) : [];
 const incompleteApiOps = [];
 if (oas) for (const item of Object.values(oas.paths)) for (const op of Object.values(item)) {
   const prose = op['x-input-parse-status'] === 'PROSE_UNRESOLVED' || op['x-output-parse-status'] === 'PROSE_UNRESOLVED';
-  const dto = JSON.stringify(op).includes('Logical_');
+  const dto = placeholderNames.some(n => JSON.stringify(op).includes(n));
   if (prose || dto) incompleteApiOps.push({ actionId: op.operationId, prose, dtoPlaceholder: dto });
 }
 const apiDraftGaps = apiDoc?.validation ? { valid: apiDoc.validation.valid, proseUnresolvedOperations: apiDoc.validation.proseUnresolvedOperations, operationsWithDtoPlaceholders: apiDoc.validation.operationsWithDtoPlaceholders, operationsNeedingNormalization: incompleteApiOps.length, unresolvedTypeNames: apiDoc.validation.unresolvedTypeNames.length } : { missing: true };
