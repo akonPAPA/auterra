@@ -1,0 +1,37 @@
+{
+  "generated_at": "2026-12-22T13:00:00+04:00",
+  "overall": "NOT_COMPLETE",
+  "inference": "DISABLED (Ollama not listening; AUTERRA_BRAIN_INFERENCE_ENABLED=false)",
+  "interface": "http://127.0.0.1:3100",
+  "items": [
+    {"id": "inference_disabled_default", "status": "PASS", "evidence": "Brain /v1/inference/status enabled=false; Portal /settings shows OFF; Ollama :11434 not listening"},
+    {"id": "corporate_oidc_rbac", "status": "PASS", "evidence": "real Keycloak PKCE login, qa.ceo CEO live E2E PASS; Brain JWT RS256 tests"},
+    {"id": "brain_postgresql_audit", "status": "PASS", "evidence": "116 Brain tests with PostgreSQL; hash-chained append-only audit; document reads audited"},
+    {"id": "chats_tasks_apis", "status": "PASS", "evidence": "Portal and Brain tests; inference-disabled chat controlled model_unavailable"},
+    {"id": "documents_ocr_search_versions", "status": "PARTIAL", "evidence": "vault, PG FTS, Docling real DOCX+PNG verified earlier, versions/history download/audit; no real Frigate/FFmpeg queue; PDF path not live-tested"},
+    {"id": "worker_engine", "status": "PARTIAL", "evidence": "Java bounded WorkerEngine 6 tests; in-process only, no durable inbox/outbox integration, batching or UNKNOWN reconciliation"},
+    {"id": "n8n_queue_mode", "status": "PASS_EXPERIMENTAL_LAB", "evidence": "native n8n 2.50.16 main+worker concurrency=5 on Valkey, webhook success, worker-down recovery; Docker compose runtime untested"},
+    {"id": "medusa_bridge", "status": "PARTIAL", "evidence": "root npm test 83 pass, typecheck exit 0; full integration with new Core and current Valkey/Bridge not rerun"},
+    {"id": "g1_b37_dependency_gate", "status": "PARTIAL", "evidence": "n8n audit 0 after parse5/jsdom/cron-parser overrides in artifact; root audit 3 moderate upstream cron-parser/node-schedule remains; full G1 external blockers open"},
+    {"id": "erp_marketplace_adapters", "status": "BLOCKED", "evidence": "no authorized 1C test copy or seller credentials; no real calls made"},
+    {"id": "chatwoot_whatsapp_email_telegram_network", "status": "BLOCKED", "evidence": "Brain Telegram adapter tests exist; no live bot token/Chatwoot/WhatsApp/email integration"},
+    {"id": "traccar_postgis_maplibre_valhalla_2gis", "status": "NOT_IMPLEMENTED", "evidence": "no GPS/PostGIS/MapLibre adapter or map UI in this preflight"},
+    {"id": "frigate_vision_gateway", "status": "PARTIAL", "evidence": "Vision event allowlist/cooldown/dedupe/store + live synthetic ingest + Portal /cameras AI UNAVAILABLE; no real Frigate/go2rtc/Mosquitto/RTSP/FFmpeg/frames queue"},
+    {"id": "pgvector_embeddings_retrieval", "status": "BLOCKED", "evidence": "EmbeddingService disabled contract; pgvector not available; vector retrieval not implemented"},
+    {"id": "crm_orders_approvals_catalog_ui", "status": "NOT_IMPLEMENTED", "evidence": "Portal has dashboard/agents/chats/tasks/documents/BI/cameras/integrations/n8n/roles/automation/settings; no full CRM/order/approval/catalog UI"},
+    {"id": "docker_compose_runtime", "status": "BLOCKED", "evidence": "Docker absent; n8n queue compose YAML static-tested only; n8n runtime verified native lab"},
+    {"id": "backup_restore", "status": "PASS_BRAIN", "evidence": "real PostgreSQL + document blob backup/tamper/restore drill; full multi-service backup not done"},
+    {"id": "load_6000_sku", "status": "BLOCKED", "evidence": "not run; only idle WorkingSet snapshot (~1268 MB total listed services), not load CPU/RAM/disk"},
+    {"id": "browser_e2e_desktop_mobile", "status": "BLOCKED", "evidence": "real HTTP live E2E passed; no visual browser/desktop/mobile/JS error capture"}
+  ],
+  "tests": {
+    "brain": "116 passed, 4 skipped (PostgreSQL, default inference disabled)",
+    "portal": "9 passed",
+    "core": "29 passed (20 invariants + 3 ArchUnit + 6 WorkerEngine)",
+    "root_npm": "83 passed, 0 failed",
+    "root_typecheck": "exit 0",
+    "zero_trust": "ZERO_TRUST_LOCAL_CHECK_OK",
+    "live_e2e": "LIVE_CORPORATE_E2E_OK user=qa.ceo"
+  },
+  "not_claimed": "Full acceptance or production readiness is not claimed; see docs/AUTERRA_FULL_INTEGRATION_PREFLIGHT_STATUS.md and docs/AUTERRA_PREFLIGHT_FINAL_REPORT.md."
+}

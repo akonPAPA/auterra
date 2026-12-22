@@ -4,6 +4,7 @@ Date: 2026-12-22 (Asia/Dubai). Scope: direct "Full Integration, Automation & Loc
 Preflight" request. **Inference is disabled and Ollama is not running.** This report
 is not a claim that all requested components are delivered; the detailed PASS /
 FAIL / BLOCKED matrix is in `AUTERRA_FULL_INTEGRATION_PREFLIGHT_STATUS.md`.
+Machine-readable per-item status: `artifacts/preflight-20261222/ACCEPTANCE.json`.
 
 ## Working interface / services (all loopback)
 
