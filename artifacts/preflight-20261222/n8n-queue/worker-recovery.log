@@ -1,0 +1,30 @@
+Last session crashed
+Acquiring database migration lock...
+n8n Task Broker ready on 127.0.0.1, port 5681
+Failed to start Python task runner in internal mode. because its virtual environment is missing from this system. Launching a Python runner in internal mode is intended only for debugging and is not recommended for production. Users are encouraged to deploy in external mode. See: https://docs.n8n.io/hosting/configuration/task-runners/#setting-up-external-mode
+
+There are deprecations related to your n8n setup. Please take the recommended actions to update your configuration:
+ - N8N_UNVERIFIED_PACKAGES_ENABLED -> The default for this variable will change to `false` in a future version. Set it to `true` explicitly to keep installing unverified community packages.
+ - N8N_RUNNERS_MODE -> Internal task runner mode is deprecated and will be removed in a future version. For isolation and scaling, run the task runner launcher as a separate process, set this variable to `external` and share `N8N_RUNNERS_AUTH_TOKEN` with the launcher. See https://docs.n8n.io/deploy/host-n8n/configure-n8n/set-up-task-runners
+ - N8N_RUNNERS_TASK_TIMEOUT -> The default for this variable will be reduced from 300 (5 minutes) to 60 (1 minute) in a future version. Set it explicitly to keep your current task timeout.
+ - N8N_COMPRESSION_NODE_MAX_DECOMPRESSED_SIZE_BYTES -> The default for this variable will be reduced from 2 GiB to 256 MiB in a future version. Set it explicitly to keep your current limit.
+ - N8N_COMPRESSION_NODE_MAX_ZIP_ENTRIES -> The default for this variable will be reduced from 5000 to 1000 in a future version. Set it explicitly to keep your current limit.
+ - The n8n npm package is deprecated since v3. This 2.x line only receives security fixes. Run n8n with our one-line Docker install instead. See https://docs.n8n.io/deploy/host-n8n
+
+[license SDK] Skipping renewal on init: renewOnInit is disabled in config
+[license SDK] Skipping renewal on init: license cert is not initialized
+Currently active workflows:
+   - AUTERRA queue-worker probe (ID: bHde8XYV8E9Qktje)
+Instance registered
+Cluster aligned on version 2.50.16
+Discovered 4 cluster checks
+
+n8n worker is now ready
+ * Version: 2.50.16
+ * Concurrency: 5
+ * Pool: (default)
+ * Queue: jobs
+
+Registered runner "JS Task Runner" (Baz5et30s5FQrdARXrAp5) 
+Worker started execution 3 (job 2)
+Worker finished execution 3 (job 2)
