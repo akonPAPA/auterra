@@ -73,7 +73,7 @@ Services intentionally running on loopback:
 
 Stopped / not running: Ollama (`11434` stopped), AI inference not configured.
 `GET /v1/inference/status` reports `{enabled:false, mode:"disabled"}`;
-Portal `/settings` shows AI Gateway **ОТКЛЮЧЁН** and future Qwen4/Mac Mini contract.
+Portal `/settings` shows AI Gateway **ОТКЛЮЧЁН**, an Embeddings / pgvector card with `enabled=false`, `provider=disabled`, `pgvector available=False`, and the future Qwen4/Mac Mini contract.
 `infra/brain/inference.env.example` contains future URL/model/budget placeholders
 with `AUTERRA_BRAIN_INFERENCE_ENABLED=false`, `AUTERRA_EMBEDDINGS_ENABLED=false`,
 `AUTERRA_PGVECTOR_ENABLED=false`; no model is called by default.

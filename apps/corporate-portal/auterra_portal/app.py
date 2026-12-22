@@ -438,6 +438,11 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
             badge = "ВКЛЮЧЁН" if enabled else "ОТКЛЮЧЁН"
             color = "#b91c1c" if not enabled else "#047857"
             body += f"<section><h2>Статус: <span style='color:{color}'>{badge}</span></h2><p>{esc(data.get('notice'))}</p><p class='muted'>mode: {esc(data.get('mode'))} · text: {esc(data.get('capabilities', {}).get('text'))} · vision: {esc(data.get('capabilities', {}).get('vision'))} · embeddings: {esc(data.get('capabilities', {}).get('embeddings'))}</p></section>"
+            emb_status, emb = brain.request("GET", "/v1/embeddings/status", s["access_token"])
+            if emb_status == 200 and isinstance(emb, dict):
+                body += f"<section><h2>Embeddings / pgvector</h2><p class='muted'>enabled: {esc(emb.get('enabled'))} · provider: {esc(emb.get('provider'))} · dimensions: {esc(emb.get('dimensions'))} · pgvector available: {esc(emb.get('pgvector_available'))}</p><p class='muted'>{esc(emb.get('notice'))}</p></section>"
+            elif emb_status not in (200, 401):
+                body += _error_box(emb_status, emb)
             body += "<section><h2>Будущее подключение Qwen4-35B-A3B / Mac Mini</h2><p class='muted'>Контракт: OpenAI-compatible local endpoint, включается только явным INFERENCE_ENABLED=true. Адреса основного компьютера и Mac Mini задаются через переменные окружения и не хранятся в портале. Пока inference отключён, AI-зависимые процессы остаются в ручном режиме, а недоступный анализ отображается как unavailable, не подменяясь выдуманным результатом.</p><p class='muted'>Переменные: AUTERRA_BRAIN_INFERENCE_ENABLED, AUTERRA_BRAIN_LOCAL_INFERENCE_URL, AUTERRA_BRAIN_LOCAL_INFERENCE_MODEL, AUTERRA_INFERENCE_MAC_MINI_URL, AUTERRA_INFERENCE_MAC_MINI_MODEL (см. infra/brain/inference.env.example).</p></section>"
         return render("Настройки", s["principal"], body, active="settings")
 
