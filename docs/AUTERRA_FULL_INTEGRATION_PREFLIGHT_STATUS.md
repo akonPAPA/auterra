@@ -102,7 +102,7 @@ python scripts\check-zero-trust.py
 | Requested item | Status | Evidence / missing condition |
 |---|---|---|
 | G1/B37 recheck | PARTIAL / lab rem. PASS | fresh audit/SBOM/workflow evidence above; root 3 moderate open; full G1 external |
-| Worker Engine (async, priorities, single-flight, cache invalidation, batching, DLQ, UNKNOWN, metrics) | BLOCKED / not implemented | Core has outbox/inbox/idempotency primitives only; no bounded worker pools/metrics/UNKNOWN reconciliation/retry DLQ |
+| Worker Engine (async, priorities, single-flight, cache invalidation, batching, DLQ, UNKNOWN, metrics) | PARTIAL foundation | `com.auterra.core.worker.WorkerEngine`: bounded CPU/IO pools + bounded HIGH/NORMAL/LOW lanes, explicit backpressure, single-flight/cache keyed by scope+handlerVersion+inputHash+idempotencyKey, invalidation by input/scope/all, bounded retries, dead-letter queue/accounting, timeout interrupt, metrics snapshot (queues/threads/counters/memory/load). **Not integrated** with durable inbox/outbox/crash recovery, batching, UNKNOWN external reconciliation, external metrics sink. Core tests: 20 invariants + 3 ArchUnit + 6 WorkerEngine all PASS |
 | n8n queue mode (main+worker concurrency=5) | **PASS in experimental native lab; Docker compose untested** | Real n8n 2.50.16 main + worker with concurrency=5, Valkey 8.0.14 lab build on loopback 56379, separate PostgreSQL DB `auterra_n8n_queue_test`, `EXECUTIONS_MODE=queue`. Active webhook workflow returned HTTP 200 `queue-worker-ok`; execution 2 `success/webhook`. Stopped worker, queued webhook created execution 3 `new`; after worker restart it became `success/webhook` and returned `queue-worker-ok`. Evidence: `artifacts/preflight-20261222/n8n-queue/`. `infra/brain/n8n-queue.compose.yml` (pinned n8n 2.50.16, Valkey 8.1.0, PG 18.4, second-worker profile) parsed + static tests only because Docker is absent. Portal `/n8n` read-only monitor reads real DB snapshot (workflows/executions/status); retry/stop from UI not implemented |
 | n8n/Chatwoot/Redis RAM budget | PARTIAL / measured snapshot only | one-point idle WorkingSet snapshot: n8n main 370.5 MB + worker 267.7 MB + Valkey 14.0 MB = **652.2 MB** without n8n PostgreSQL/Chatwoot; earlier before worker restart 726.7 MB. Not a load measurement; Chatwoot absent. Compose mem caps: default n8n+Redis+n8n-DB = 4544 MiB, optional second worker +1792 MiB. 6 GB budget not declared proven |
 | Real 1C OData/marketplaces adapters | BLOCKED | no credentials/test copy; not implemented; no fake calls |
@@ -145,6 +145,8 @@ python scripts\check-zero-trust.py
 - root `npm test`: **83 pass, 0 fail**;
 - root `npm run typecheck`: **exit 0** (commerce + storefront), log
   `artifacts/preflight-20261222/typecheck.log`;
+- Core `mvn -q test` against `auterra_core_test`: **29 tests PASS**
+  (20 invariants + 3 ArchUnit + 6 WorkerEngine);
 - root `npm audit`: **3 moderate** (not zero; see above);
 - n8n lab baseline audit: 20 advisories; after remediation: audit 0, `npm ls` 0, SBOM built, workflow execution success;
 - Brain default test suite with PostgreSQL, no live-model env: **112 passed, 4 skipped**

@@ -34,6 +34,14 @@ Implemented and tested against a real PostgreSQL 18.4 database:
 - `ArchitectureGuardTest` (ArchUnit 1.4.1) — baseline rules: Core classes must not depend on JPA/Hibernate/jOOQ
   or on Spring Web/Servlet classes, nor on Node commerce/storefront packages. These are the first boundary
   guards, not full module isolation proof yet.
+- **WorkerEngine (G2-A extension slice)** — bounded IO and CPU worker pools, per-pool bounded
+  priority lanes (HIGH/NORMAL/LOW), single-flight + result cache keyed by access scope,
+  handler version, input hash and idempotency key, invalidation by input/scope/all, bounded
+  retries with scheduler, dead-letter accounting, per-task timeout/interrupt and metrics
+  (submitted/coalesced/completed/failed/retried/dead-letter, queue sizes, threads, used/max
+  memory, load average). Explicit `BackpressureException` when a lane is full. **In-process
+  only:** durable outbox/inbox/idempotency remain separate Core services and must wrap work
+  that needs crash recovery; no cross-process metrics sink yet. 6 unit tests.
 
 ## Run integration tests
 
