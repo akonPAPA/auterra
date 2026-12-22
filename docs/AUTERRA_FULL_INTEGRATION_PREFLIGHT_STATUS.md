@@ -147,6 +147,9 @@ python scripts\check-zero-trust.py
   `artifacts/preflight-20261222/typecheck.log`;
 - Core `mvn -q test` against `auterra_core_test`: **29 tests PASS**
   (20 invariants + 3 ArchUnit + 6 WorkerEngine);
+- consolidated final regression logs: `artifacts/preflight-20261222/final-tests/`
+  (Brain 116 pass/4 skip, Portal 9 pass, Core 29 pass, root 83 pass, typecheck exit 0,
+  zero-trust PASS, live E2E PASS under `qa.ceo`, inference disabled).
 - root `npm audit`: **3 moderate** (not zero; see above);
 - n8n lab baseline audit: 20 advisories; after remediation: audit 0, `npm ls` 0, SBOM built, workflow execution success;
 - Brain default test suite with PostgreSQL, no live-model env: **112 passed, 4 skipped**

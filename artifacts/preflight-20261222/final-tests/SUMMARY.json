@@ -1,0 +1,44 @@
+{
+  "generated_at": "2026-12-22T12:58:00+04:00",
+  "inference": "disabled",
+  "brain": {
+    "passed": 116,
+    "skipped": 4,
+    "failed": 0
+  },
+  "portal": {
+    "passed": 9,
+    "failed": 0
+  },
+  "core": {
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "breakdown": {
+      "architecture_guard": 3,
+      "core_invariants": 20,
+      "worker_engine": 6
+    }
+  },
+  "root_npm_test": {
+    "pass": 83,
+    "fail": 0
+  },
+  "root_typecheck": "exit 0",
+  "zero_trust": "ZERO_TRUST_LOCAL_CHECK_OK",
+  "live_corporate_e2e": "LIVE_CORPORATE_E2E_OK user=qa.ceo (inference-disabled)",
+  "not_run": [
+    "load 6000 SKU / 10-20 users",
+    "full browser desktop/mobile E2E with JS error capture",
+    "real external adapters/Chatwoot/WhatsApp/1C/marketplaces",
+    "real Traccar/PostGIS/MapLibre/Valhalla/2GIS",
+    "real Frigate/go2rtc/Mosquitto/RTSP/FFmpeg frames",
+    "Docker Compose runtime (Docker absent)",
+    "Chatwoot/WhatsApp/Redis under load memory measurement"
+  ],
+  "open_blockers": [
+    "root npm audit 3 moderate upstream cron-parser/node-schedule",
+    "full G1 external conditions",
+    "many requested integrations and full CRM UI absent"
+  ]
+}
