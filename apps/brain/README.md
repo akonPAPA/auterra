@@ -80,6 +80,16 @@ commerce/storefront is intentionally untouched.
   timeout, small retry/backoff, circuit breaker with cooldown, and no external
   fallback. Tests use injected HTTP transport; no real model is configured
   here and `/readyz` remains persistence-only.
+- **Telegram adapter:** `TelegramService` + `/v1/integrations/telegram/webhook`.
+  Verifies `X-Telegram-Bot-Api-Secret-Token` in constant time, allowlists both
+  chat id and sender id, dedupes `update_id` in durable DB, reuses one durable
+  Brain conversation per Telegram chat, persists the employee message before
+  inference, never fabricates a reply when model is unavailable, and sends
+  assistant replies via Telegram Bot API transport. Failed reply delivery is
+  recorded and a Telegram retry of same update reuses the stored reply without
+  duplicating the chat message. Non-text/unknown chats are ignored safely.
+  Service is wired programmatically with explicit chat/user/principal map;
+  real bot token/webhook and admin UI are deployment configuration.
 
 ## Run tests
 

@@ -34,7 +34,7 @@ class Clock:
 
 
 def tokens():
-    owner = Principal("u1", "t1", ("sales",), frozenset({"brain.run", "brain.execute", "brain.tools.invoke", "memory.read", "memory.write", "memory.publish", "memory.review", "erp.reserve"}), "confidential")
+    owner = Principal("u1", "t1", ("sales",), frozenset({"brain.run", "brain.execute", "brain.tools.invoke", "memory.read", "memory.write", "memory.publish", "memory.review", "erp.reserve", "brain.chat.read", "brain.chat.write"}), "confidential")
     approver = Principal("u2", "t1", (), frozenset({"brain.approve", "brain.approve.high", "memory.read"}), "internal")
     return {"owner": AuthContext(owner), "approver": AuthContext(approver)}
 
@@ -107,3 +107,26 @@ def test_postgres_retention_and_context_inference(pg_runtime):
     clock.advance(days=2)
     assert rt.memory.search(ctx, "ephemeral data") == []
     assert rt.memory.compile_context(ctx, "ephemeral data")["insufficient_evidence"] is True
+
+
+def test_postgres_telegram_webhook_dedupe_and_reply(pg_runtime):
+    from auterra_brain.inference import InferenceRequest, InferenceResponse
+    from auterra_brain.telegram import TelegramService
+
+    class Fixed:
+        def complete(self, request: InferenceRequest):
+            return InferenceResponse(text="ok from local", model="test")
+
+    class Transport:
+        def __init__(self): self.sent = []
+        def send_message(self, chat_id, text): self.sent.append((chat_id, text))
+
+    rt, clock = pg_runtime
+    ctx = tokens()["owner"]
+    transport = Transport()
+    service = TelegramService(rt.db, rt.chat, transport, "secret", {"-100": "executive"}, {"42": ctx}, Fixed(), clock=clock)
+    update = {"update_id": 9001, "message": {"message_id": 1, "chat": {"id": -100}, "from": {"id": 42}, "text": "Revenue?"}}
+    assert service.handle_update(update, "secret")["status"] == "SENT"
+    assert transport.sent == [("-100", "ok from local")]
+    assert service.handle_update(update, "secret")["duplicate"] is True and len(transport.sent) == 1
+    assert len(rt.chat.list_messages(ctx, rt.chat.list_conversations(ctx)[0]["id"])) == 2

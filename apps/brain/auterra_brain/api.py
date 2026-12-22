@@ -42,12 +42,13 @@ class BrainRuntime:
     chat: ChatService
     tasks: TaskService
     automation: AutomationService
+    telegram: Any | None = None
 
 
 def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None = None,
                   clock: Callable[[], datetime] = now_utc, inference: InferenceProvider | None = None,
                   agents: AgentRegistry | None = None, tools: ToolRegistry | None = None,
-                  authenticator: Any | None = None) -> BrainRuntime:
+                  authenticator: Any | None = None, telegram: Any | None = None) -> BrainRuntime:
     db = Database(db_path)
     db.migrate()
     agents = agents or AgentRegistry()
@@ -62,7 +63,7 @@ def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None 
     automation = AutomationService(db, clock=clock)
     inference = inference or UnavailableInference()
     return BrainRuntime(db=db, agents=agents, authenticator=auth, runs=runs, memory=memory, tools=tools,
-                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation)
+                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, telegram=telegram)
 
 
 class RunCreateRequest(BaseModel):
@@ -322,5 +323,15 @@ def create_app(runtime: BrainRuntime) -> FastAPI:
     @app.post("/v1/tasks/{task_id}/assign")
     def assign_task(task_id: str, body: TaskAssignRequest, ctx: AuthContext = Depends(auth)) -> dict:
         return runtime.tasks.assign(ctx, task_id, body.assignee_id, body.expected_version)
+
+    @app.post("/v1/integrations/telegram/webhook")
+    async def telegram_webhook(request: Request, x_telegram_bot_api_secret_token: str | None = Header(default=None, alias="X-Telegram-Bot-Api-Secret-Token")) -> dict:
+        if runtime.telegram is None:
+            raise NotFound("Telegram integration is not configured")
+        try:
+            update = await request.json()
+        except Exception:
+            raise ValidationFailure("invalid Telegram JSON")
+        return runtime.telegram.handle_update(update, x_telegram_bot_api_secret_token)
 
     return app
