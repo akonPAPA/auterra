@@ -1,4 +1,4 @@
-param([switch]$NoAutomation)
+param([switch]$NoAutomation, [switch]$EnableInference)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -49,8 +49,13 @@ function Register-Running([string]$name, [int]$port) {
 function Start-PythonService([string]$name, [string]$module, [string]$workdir, [int]$port, [string]$envFile) {
     if (Get-Owner $port) { Register-Running $name $port; return }
     if ($envFile) { Load-Env $envFile }
-    $env:AUTERRA_BRAIN_INFERENCE_ENABLED = 'false'
-    Remove-Item Env:AUTERRA_BRAIN_LOCAL_INFERENCE_URL, Env:AUTERRA_BRAIN_LOCAL_INFERENCE_MODEL, Env:AUTERRA_BRAIN_LOCAL_INFERENCE_API_KEY -ErrorAction SilentlyContinue
+    if ($EnableInference) {
+        if (Test-Path (Join-Path $root 'data\inference.env')) { Load-Env (Join-Path $root 'data\inference.env') }
+        $env:AUTERRA_BRAIN_INFERENCE_ENABLED = 'true'
+    } else {
+        $env:AUTERRA_BRAIN_INFERENCE_ENABLED = 'false'
+        Remove-Item Env:AUTERRA_BRAIN_LOCAL_INFERENCE_URL, Env:AUTERRA_BRAIN_LOCAL_INFERENCE_MODEL, Env:AUTERRA_BRAIN_LOCAL_INFERENCE_API_KEY -ErrorAction SilentlyContinue
+    }
     $proc = Start-Process -FilePath 'python' -ArgumentList '-m', $module -WorkingDirectory $workdir -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $pidDir "$name.log") -RedirectStandardError (Join-Path $pidDir "$name.err.log")
     if (-not (Wait-Port $port 40)) {
         if ($proc.HasExited) { throw "Service $name exited early (code $($proc.ExitCode)). See data\preflight\$name.err.log" }
@@ -112,14 +117,19 @@ Start-PythonService 'vision' 'auterra_vision' (Join-Path $root 'apps\vision-gate
 if (-not (Get-Owner 3100)) {
     Load-Env (Join-Path $root 'data\portal.env')
     Load-Env (Join-Path $root 'data\vision.env')
+    if ($EnableInference) {
+        if (Test-Path (Join-Path $root 'data\inference.env')) { Load-Env (Join-Path $root 'data\inference.env') }
+        $env:AUTERRA_BRAIN_INFERENCE_ENABLED = 'true'
+    } else {
+        $env:AUTERRA_BRAIN_INFERENCE_ENABLED = 'false'
+        Remove-Item Env:AUTERRA_BRAIN_LOCAL_INFERENCE_URL, Env:AUTERRA_BRAIN_LOCAL_INFERENCE_MODEL, Env:AUTERRA_BRAIN_LOCAL_INFERENCE_API_KEY -ErrorAction SilentlyContinue
+    }
     if (-not $env:AUTERRA_VISION_URL) { $env:AUTERRA_VISION_URL = 'http://127.0.0.1:8110' }
     if (-not $env:AUTERRA_N8N_DATABASE_URL) {
         $cfg = Get-Content (Join-Path $root 'data\local-config.json') -Raw | ConvertFrom-Json
         $enc = [uri]::EscapeDataString($cfg.password)
         $env:AUTERRA_N8N_DATABASE_URL = "postgresql://auterra:$enc@127.0.0.1:55432/auterra_n8n_queue_test"
     }
-    $env:AUTERRA_BRAIN_INFERENCE_ENABLED = 'false'
-    Remove-Item Env:AUTERRA_BRAIN_LOCAL_INFERENCE_URL, Env:AUTERRA_BRAIN_LOCAL_INFERENCE_MODEL, Env:AUTERRA_BRAIN_LOCAL_INFERENCE_API_KEY -ErrorAction SilentlyContinue
     $portalProc = Start-Process -FilePath 'python' -ArgumentList '-m', 'auterra_portal' -WorkingDirectory (Join-Path $root 'apps\corporate-portal') -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $pidDir 'portal.log') -RedirectStandardError (Join-Path $pidDir 'portal.err.log')
     if (-not (Wait-Port 3100 40)) { throw 'Portal did not start; see data\preflight\portal.err.log' }
     $state['portal'] = Get-Owner 3100; Save-State

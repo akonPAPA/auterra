@@ -93,6 +93,10 @@ Enable only after separate approval and a real model/server test.
 powershell -ExecutionPolicy Bypass -File scripts\start-preflight.ps1
 powershell -ExecutionPolicy Bypass -File scripts\stop-preflight.ps1
 # Stop also local PostgreSQL: add -IncludePostgres
+# Default start forces inference OFF. After the server-local model endpoint is
+# separately approved/ready: copy infra\brain\inference.env.example to
+# data\inference.env, set URL/model, then start with -EnableInference
+# (script loads data\inference.env and sets AUTERRA_BRAIN_INFERENCE_ENABLED=true).
 
 # core local environment (never print secret files)
 node scripts\postgres.mjs start
