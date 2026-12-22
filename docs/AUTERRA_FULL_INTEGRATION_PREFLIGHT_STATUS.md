@@ -7,6 +7,10 @@ This file is an honest snapshot, not a claim of full acceptance. Current build h
 experiments from earlier rounds remain documented in code history but are not
 used by this preflight runtime.
 
+Interim final report with address, verified features, tests, idle footprint,
+future Qwen4/Mac Mini contract and blockers:
+`docs/AUTERRA_PREFLIGHT_FINAL_REPORT.md`.
+
 ## 1. Existing-system inventory
 
 | Area | Evidence now | Status |
