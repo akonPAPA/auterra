@@ -79,7 +79,12 @@ commerce/storefront is intentionally untouched.
   restricted to memory ids supplied in context. The client has bounded
   timeout, small retry/backoff, circuit breaker with cooldown, and no external
   fallback. Tests use injected HTTP transport; no real model is configured
-  here and `/readyz` remains persistence-only.
+  by default and `/readyz` remains persistence-only. Opt-in live integration:
+  set `AUTERRA_TEST_OLLAMA_URL=http://127.0.0.1:11434/v1` and
+  `AUTERRA_TEST_OLLAMA_MODEL=<installed model>` then run
+  `pytest tests/test_local_inference_live.py`; it was verified with a real
+  local Ollama model through RunService context, JSON output and verified
+  citations (SUCCEEDED).
 - **Telegram adapter:** `TelegramService` + `/v1/integrations/telegram/webhook`.
   Verifies `X-Telegram-Bot-Api-Secret-Token` in constant time, allowlists both
   chat id and sender id, dedupes `update_id` in durable DB, reuses one durable
