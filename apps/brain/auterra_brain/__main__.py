@@ -12,6 +12,7 @@ import os
 import uvicorn
 
 from .api import build_runtime, create_app
+from .inference import LocalInferenceClient
 from .keycloak import OidcJwtAuthenticator
 from .roles import scopes_for_roles
 from .security import AuthContext, Principal
@@ -44,13 +45,22 @@ def runtime_from_env():
             )
             tokens[token] = AuthContext(principal, frozenset(str(x) for x in cfg.get("step_up_scopes", [])))
     db_target = os.environ.get("AUTERRA_BRAIN_DATABASE_URL") or os.environ.get("AUTERRA_BRAIN_DB", "data/brain/brain.sqlite3")
+    local_url = os.environ.get("AUTERRA_BRAIN_LOCAL_INFERENCE_URL")
+    local_model = os.environ.get("AUTERRA_BRAIN_LOCAL_INFERENCE_MODEL")
+    local_inference = None
+    if local_url and local_model:
+        local_inference = LocalInferenceClient(
+            local_url, local_model, api_key=os.environ.get("AUTERRA_BRAIN_LOCAL_INFERENCE_API_KEY") or None,
+            timeout_seconds=float(os.environ.get("AUTERRA_BRAIN_LOCAL_INFERENCE_TIMEOUT", "30")),
+            max_tokens=int(os.environ.get("AUTERRA_BRAIN_LOCAL_INFERENCE_MAX_TOKENS", "512")),
+        )
     issuer = os.environ.get("AUTERRA_BRAIN_OIDC_ISSUER")
     audience = os.environ.get("AUTERRA_BRAIN_OIDC_AUDIENCE")
     if issuer and audience:
         # Production/local corporate mode: bearer tokens are Keycloak access tokens.
         authenticator = OidcJwtAuthenticator(issuer=issuer, audience=audience)
-        return build_runtime(db_target, authenticator=authenticator)
-    return build_runtime(db_target, tokens=tokens)
+        return build_runtime(db_target, authenticator=authenticator, inference=local_inference)
+    return build_runtime(db_target, tokens=tokens, inference=local_inference)
 
 
 def main() -> None:

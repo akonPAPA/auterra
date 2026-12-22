@@ -53,3 +53,8 @@ class InferenceUnavailable(BrainError):
 class CitationError(BrainError):
     code = "UNVERIFIED_CITATION"
     http_status = 422
+
+
+class InferenceProtocolError(BrainError):
+    code = "INFERENCE_INVALID_RESPONSE"
+    http_status = 502

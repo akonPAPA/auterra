@@ -71,6 +71,15 @@ commerce/storefront is intentionally untouched.
   ignored in OIDC mode. Corporate realm template:
   `infra/keycloak/corporate-realm.json` (separate from customer realm; local
   runner import wiring is a follow-up portal-slice item).
+- **Local inference adapter:** `LocalInferenceClient` speaks an
+  OpenAI-compatible `/chat/completions` endpoint on the internal runtime.
+  Configure `AUTERRA_BRAIN_LOCAL_INFERENCE_URL` and
+  `AUTERRA_BRAIN_LOCAL_INFERENCE_MODEL` (optional API key/timeout/max tokens).
+  Responses must be a strict JSON object `{answer, citations}`; citations are
+  restricted to memory ids supplied in context. The client has bounded
+  timeout, small retry/backoff, circuit breaker with cooldown, and no external
+  fallback. Tests use injected HTTP transport; no real model is configured
+  here and `/readyz` remains persistence-only.
 
 ## Run tests
 
