@@ -26,6 +26,14 @@ function Wait-Port([int]$port, [int]$timeoutSec = 60, [int]$a = 1, [int]$b = 1) 
     }
     return $false
 }
+function Wait-Http([string]$url, [int]$timeoutSec = 60) {
+    $deadline = (Get-Date).AddSeconds($timeoutSec)
+    while ((Get-Date) -lt $deadline) {
+        try { $r = Invoke-WebRequest -Uri $url -TimeoutSec 3 -UseBasicParsing -ErrorAction Stop; if ($r.StatusCode -eq 200) { return $true } } catch { }
+        Start-Sleep -Milliseconds 700
+    }
+    return $false
+}
 function Load-Env([string]$file) {
     if (-not (Test-Path $file)) { return }
     Get-Content $file -Encoding utf8 | ForEach-Object {
@@ -146,8 +154,12 @@ if (-not $NoAutomation) {
         $env:DB_TYPE = 'postgresdb'; $env:DB_POSTGRESDB_HOST = '127.0.0.1'; $env:DB_POSTGRESDB_PORT = '55432'; $env:DB_POSTGRESDB_DATABASE = 'auterra_n8n_queue_test'; $env:DB_POSTGRESDB_USER = 'auterra'; $env:DB_POSTGRESDB_PASSWORD = $cfg.password
         $env:N8N_ENCRYPTION_KEY = $encKey; $env:N8N_DIAGNOSTICS_ENABLED = 'false'; $env:N8N_VERSION_NOTIFICATIONS_ENABLED = 'false'; $env:N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS = 'false'; $env:EXECUTIONS_MODE = 'queue'; $env:QUEUE_BULL_REDIS_HOST = '127.0.0.1'; $env:QUEUE_BULL_REDIS_PORT = '56379'; $env:N8N_HOST = '127.0.0.1'; $env:N8N_PORT = '5678'; $env:N8N_LISTEN_ADDRESS = '127.0.0.1'; $env:N8N_PUBLIC_API_DISABLED = 'true'; $env:N8N_DIAGNOSTICS_ENABLED = 'false'
         New-Item -ItemType Directory -Path $mainHome -Force | Out-Null
-        $env:N8N_USER_FOLDER = $mainHome; $env:N8N_RUNNERS_BROKER_PORT = '5679'; $env:N8N_RUNNERS_BROKER_LISTEN_ADDRESS = '127.0.0.1'
+        $env:N8N_USER_FOLDER = $mainHome; $env:N8N_RUNNERS_BROKER_PORT = '5679'; $env:N8N_RUNNERS_BROKER_LISTEN_ADDRESS = '127.0.0.1'; $env:N8N_PREVIEW_MODE = 'true'
         Start-NodeService 'n8n-main' $n8nEntry @('start') $n8nDir 5678 120
+        if (-not (Get-Owner 5678)) { throw 'n8n main is not ready; owner setup skipped' }
+        if (-not (Wait-Http 'http://127.0.0.1:5678/rest/settings' 90)) { throw 'n8n main REST API did not become ready; see data\preflight\n8n-main.log' }
+        & python (Join-Path $root 'scripts\setup-n8n-owner.py')
+        if ($LASTEXITCODE -ne 0) { throw 'n8n owner setup for Portal single-auth failed' }
         New-Item -ItemType Directory -Path $workerHome -Force | Out-Null
         $env:N8N_USER_FOLDER = $workerHome; $env:N8N_RUNNERS_BROKER_PORT = '5681'; $env:N8N_RUNNERS_BROKER_LISTEN_ADDRESS = '127.0.0.1'; $env:N8N_CONCURRENCY_PRODUCTION_LIMIT = '5'
         if (-not (Get-Owner 5681)) {

@@ -117,12 +117,12 @@ class FakeBrain:
         return 404, {}, b""
 
 
-def build(tmp_path, vision=None, n8n_monitor=None):
+def build(tmp_path, vision=None, n8n_monitor=None, n8n_launcher=None):
     clock = Clock()
     cfg = PortalConfig(issuer="https://idp.test/realms/auterra-corporate", client_id="auterra-corporate-portal", client_secret="test-only", redirect_uri="http://127.0.0.1:3100/auth/callback", cookie_secure=False)
     store = PortalStore(tmp_path / "portal.sqlite3", clock=clock)
     brain = FakeBrain()
-    app = create_portal(cfg, oidc=FakeOidc(), brain=brain, store=store, vision=vision, n8n_monitor=n8n_monitor)
+    app = create_portal(cfg, oidc=FakeOidc(), brain=brain, store=store, vision=vision, n8n_monitor=n8n_monitor, n8n_launcher=n8n_launcher)
     return TestClient(app), brain, store, clock, cfg
 
 
@@ -280,6 +280,19 @@ def test_portal_n8n_monitor_blocked_and_read_only_snapshot(tmp_path):
     login(client2, cfg2)
     page = client2.get("/n8n")
     assert page.status_code == 200 and "queue probe" in page.text and "success" in page.text and "webhook" in page.text and "active" in page.text
+
+
+def test_portal_n8n_native_ui_launcher_sets_single_auth_cookie(tmp_path):
+    launcher = type("FakeLauncher", (), {"base_url": "http://127.0.0.1:5678", "login_cookies": lambda self: {"n8n-auth": "signed-n8n-cookie"}})()
+    client, brain, store, clock, cfg = build(tmp_path, n8n_launcher=launcher)
+    login(client, cfg)
+    page = client.get("/n8n")
+    assert page.status_code == 200
+    assert "Нативный n8n UI" in page.text and "<iframe" in page.text and "http://127.0.0.1:5678/" in page.text
+    assert client.cookies.get("n8n-auth") == "signed-n8n-cookie"
+    launch = client.get("/n8n/launch", follow_redirects=False)
+    assert launch.status_code == 303 and launch.headers["location"] == "http://127.0.0.1:5678/"
+    assert client.cookies.get("n8n-auth") == "signed-n8n-cookie"
 
 
 def test_pkce_pair_and_brain_client_transport():

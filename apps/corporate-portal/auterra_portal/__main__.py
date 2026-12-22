@@ -8,7 +8,7 @@ import uvicorn
 
 from .app import PortalConfig, create_portal
 from .brain import BrainClient
-from .n8n import N8nMonitor
+from .n8n import N8nLauncher, N8nMonitor
 from .store import PortalStore
 from .vision import VisionClient
 
@@ -29,12 +29,15 @@ def main() -> None:
     if os.environ.get("AUTERRA_VISION_URL") and os.environ.get("AUTERRA_VISION_TOKEN"):
         vision = VisionClient(os.environ["AUTERRA_VISION_URL"], os.environ["AUTERRA_VISION_TOKEN"])
     n8n_monitor = N8nMonitor(os.environ["AUTERRA_N8N_DATABASE_URL"]) if os.environ.get("AUTERRA_N8N_DATABASE_URL") else None
+    owner_file = Path(os.environ.get("AUTERRA_N8N_OWNER_FILE", str(Path(__file__).resolve().parents[3] / "data" / "n8n-owner.json")))
+    n8n_launcher = N8nLauncher(base_url=os.environ.get("AUTERRA_N8N_URL", "http://127.0.0.1:5678"), credentials_file=owner_file) if owner_file.is_file() else None
     app = create_portal(
         config,
         store=PortalStore(data_dir / "portal.sqlite3"),
         brain=BrainClient(os.environ.get("AUTERRA_BRAIN_URL", "http://127.0.0.1:8090"), timeout=float(os.environ.get("AUTERRA_BRAIN_HTTP_TIMEOUT", "60"))),
         vision=vision,
         n8n_monitor=n8n_monitor,
+        n8n_launcher=n8n_launcher,
     )
     uvicorn.run(app, host=os.environ.get("AUTERRA_PORTAL_HOST", "127.0.0.1"), port=int(os.environ.get("AUTERRA_PORTAL_PORT", "3100")))
 

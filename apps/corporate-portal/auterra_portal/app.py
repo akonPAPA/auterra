@@ -65,18 +65,18 @@ async def _form(request: Request) -> dict[str, str]:
     return {k: v[0] for k, v in parse_qs(raw, keep_blank_values=True).items()}
 
 
-def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, brain: BrainClient | None = None, store: PortalStore | None = None, vision: object | None = None, n8n_monitor: object | None = None) -> FastAPI:
+def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, brain: BrainClient | None = None, store: PortalStore | None = None, vision: object | None = None, n8n_monitor: object | None = None, n8n_launcher: object | None = None) -> FastAPI:
     app = FastAPI(title="AUTERRA Corporate Portal", docs_url=None, redoc_url=None)
     oidc = oidc or KeycloakOidcProvider(issuer=config.issuer, client_id=config.client_id, client_secret=config.client_secret, redirect_uri=config.redirect_uri)
     brain = brain or BrainClient("http://127.0.0.1:8090")
     store = store or PortalStore("data/portal/portal.sqlite3")
-    app.state.config, app.state.oidc, app.state.brain, app.state.store, app.state.vision, app.state.n8n_monitor = config, oidc, brain, store, vision, n8n_monitor
+    app.state.config, app.state.oidc, app.state.brain, app.state.store, app.state.vision, app.state.n8n_monitor, app.state.n8n_launcher = config, oidc, brain, store, vision, n8n_monitor, n8n_launcher
 
     @app.middleware("http")
     async def portal_security_headers(request: Request, call_next):
         response = await call_next(request)
         https = request.url.scheme == "https" or (request.headers.get("x-forwarded-proto") or "").lower() == "https"
-        response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src http://127.0.0.1:5678 http://localhost:5678; frame-ancestors 'none'"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
@@ -488,7 +488,19 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
         principal = s["principal"]
         if not any(role in {"TRUSTED_ADMIN", "CEO", "AI_OPERATOR"} for role in (principal.get("roles") or [])):
             return render("n8n", principal, "<h1>n8n monitor</h1>" + _error_box(403, {"error": {"code": "FORBIDDEN", "message": "n8n monitor is restricted to CEO/AI_OPERATOR/TRUSTED_ADMIN"}}), active="n8n", status_code=403)
-        body = "<h1>n8n automation monitor</h1><p class='muted'>Read-only снимок из PostgreSQL n8n: workflows, executions, statuses. Повтор/остановка задач из UI пока не реализованы.</p>"
+        launcher = app.state.n8n_launcher
+        native_cookies = {}
+        if launcher is not None:
+            try:
+                native_cookies = launcher.login_cookies()
+            except Exception:
+                native_cookies = {}
+        if native_cookies:
+            native_url = esc(getattr(launcher, "base_url", "http://127.0.0.1:5678").rstrip("/") + "/")
+            native_html = f"<section><h2>Нативный n8n UI</h2><p class='muted'>Открывается без отдельного входа: Portal уже проверил вашу сессию и выдал n8n session-cookie. Автоматизации, workflow, executions и credentials редактируются в штатном интерфейсе n8n.</p><p><a class='link' href='/n8n/launch' target='_blank' rel='noopener'>Открыть нативный n8n в новой вкладке</a></p><iframe title='AUTERRA n8n native UI' src='{native_url}' style='width:100%;height:78vh;border:1px solid #cbd5e1;border-radius:10px;background:#fff'></iframe></section>"
+        else:
+            native_html = "<section class='error'><b>Нативный n8n UI недоступен</b><div class='muted'>Блокировано: не удалось выполнить локальный single-auth вход в n8n. Проверьте, что n8n запущен на 127.0.0.1:5678 и выполнена настройка data\\n8n-owner.json.</div></section>"
+        body = "<h1>n8n automation</h1><p class='muted'>Нативный интерфейс n8n — рабочее место автоматизаций. Ниже дополнительно показан read-only снимок из PostgreSQL n8n.</p>" + native_html
         monitor = app.state.n8n_monitor
         if monitor is None:
             body += "<section class='error'><b>n8n monitor не настроен</b><div class='muted'>Блокировано: задайте AUTERRA_N8N_DATABASE_URL (read-only мониторинг).</div></section>"
@@ -502,7 +514,30 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
                 wf_rows = "".join(f"<tr><td>{esc(w.get('id'))}</td><td>{esc(w.get('name'))}</td><td>{'active' if w.get('active') else 'inactive'}</td></tr>" for w in data.get("workflows", []))
                 body += f"<section><h2>Executions</h2><table><tr><th>ID</th><th>Status</th><th>Mode</th><th>Workflow</th><th>Started</th><th>Stopped</th></tr>{exec_rows or '<tr><td colspan=6>Запусков пока нет</td></tr>'}</table></section>"
                 body += f"<section><h2>Workflows</h2><table><tr><th>ID</th><th>Name</th><th>State</th></tr>{wf_rows or '<tr><td colspan=3>Workflow пока нет</td></tr>'}</table></section>"
-        return render("n8n", principal, body, active="n8n")
+        response = render("n8n", principal, body, active="n8n")
+        for name, value in native_cookies.items():
+            response.set_cookie(name, value, path="/", httponly=True, samesite="lax", secure=config.cookie_secure)
+        return response
+
+    @app.get("/n8n/launch")
+    def n8n_native_launch(request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        principal = s["principal"]
+        if not any(role in {"TRUSTED_ADMIN", "CEO", "AI_OPERATOR"} for role in (principal.get("roles") or [])):
+            return render("n8n", principal, "<h1>n8n</h1>" + _error_box(403, {"error": {"code": "FORBIDDEN", "message": "n8n UI is restricted to CEO/AI_OPERATOR/TRUSTED_ADMIN"}}), active="n8n", status_code=403)
+        launcher = app.state.n8n_launcher
+        if launcher is None:
+            return render("n8n", principal, "<h1>n8n</h1>" + _error_box(503, {"error": {"code": "N8N_LAUNCH_UNAVAILABLE", "message": "n8n single-auth launcher is not configured"}}), active="n8n", status_code=503)
+        try:
+            cookies = launcher.login_cookies()
+        except Exception:
+            return render("n8n", principal, "<h1>n8n</h1>" + _error_box(503, {"error": {"code": "N8N_UNAVAILABLE", "message": "n8n native UI login unavailable"}}), active="n8n", status_code=503)
+        target = getattr(launcher, "base_url", "http://127.0.0.1:5678").rstrip("/") + "/"
+        response = RedirectResponse(target, status_code=303)
+        for name, value in cookies.items():
+            response.set_cookie(name, value, path="/", httponly=True, samesite="lax", secure=config.cookie_secure)
+        return response
 
     @app.post("/automation")
     async def change_automation(request: Request) -> Response:
