@@ -46,6 +46,11 @@ revocation, and deletes the temporary user. For local HTTP, the script clears th
 only on its own loopback cookie jar because Keycloak 26 marks SSO cookies Secure
 even on loopback HTTP; production must use HTTPS. Verified live on 2026-12-22:
 all live checks PASS (including real document upload -> extract READY -> publish -> searchable).
+The live smoke was also run with Brain wired to a real local Ollama model: Portal
+chat created a conversation, POSTed a message through Brain RunService, got a
+durable assistant reply, and the conversation page displayed both USER and
+AGENT messages. Portal Brain HTTP timeout defaults to 60s and is configurable
+via `AUTERRA_BRAIN_HTTP_TIMEOUT` for slower local inference.
 
 Portal responses also set a strict CSP (`script-src 'none'`, no framing),
 `nosniff`, no-referrer, no-store and HSTS only over HTTPS. Brain API likewise

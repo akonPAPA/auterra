@@ -54,7 +54,7 @@ def main() -> int:
         mapped = admin.post(f"{BASE}/admin/realms/{REALM}/users/{user_id}/role-mappings/realm", headers=auth, json=[{"id": role_rep["id"], "name": role_rep["name"]}])
         must(mapped.status_code == 204, "CEO realm role assigned")
 
-        portal = httpx.Client(timeout=30, follow_redirects=False)
+        portal = httpx.Client(timeout=180, follow_redirects=False)
         start = portal.get(f"{PORTAL}/login")
         must(start.status_code == 302 and start.headers["location"].startswith(f"{BASE}/realms/{REALM}/"), "portal /login redirects to corporate Keycloak realm")
         auth_url = start.headers["location"]
@@ -111,6 +111,13 @@ def main() -> int:
         must(published.status_code in (302, 303), "portal publishes the document with employee token")
         searched = portal.get(f"{PORTAL}/documents?q=SKU-LIVE-777")
         must(searched.status_code == 200 and "live-e2e.txt" in searched.text and "SKU-LIVE-777" in searched.text, "document becomes searchable after publish")
+        chat = portal.post(f"{PORTAL}/chats", data={"agent_id": "executive", "title": f"Live inference chat {username}"})
+        must(chat.status_code in (302, 303) and chat.headers.get("location", "").startswith("/chats/"), "portal creates a conversation with executive agent")
+        conversation_id = chat.headers["location"].rsplit("/", 1)[-1]
+        sent_chat = portal.post(f"{PORTAL}/chats/{conversation_id}/messages", data={"content": "Please reply with one short sentence confirming that the local model is available."})
+        must(sent_chat.status_code in (302, 303) and "model_unavailable" not in sent_chat.headers.get("location", ""), "real local Ollama inference produced a successful assistant reply through Brain chat")
+        chat_after = portal.get(f"{PORTAL}/chats/{conversation_id}")
+        must(chat_after.status_code == 200 and "AGENT" in chat_after.text and "USER" in chat_after.text, "durable conversation shows both user and assistant messages")
         title = f"Live E2E task {username}"
         created_task = portal.post(f"{PORTAL}/tasks", data={"title": title, "description": "created through real OIDC session", "priority": "HIGH"})
         must(created_task.status_code in (302, 303), "portal creates a durable Brain task with user token")

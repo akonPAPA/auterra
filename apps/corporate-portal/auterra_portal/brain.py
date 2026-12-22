@@ -5,7 +5,7 @@ import httpx
 
 
 class BrainClient:
-    def __init__(self, base_url: str, *, transport: httpx.BaseTransport | None = None, timeout: float = 10.0):
+    def __init__(self, base_url: str, *, transport: httpx.BaseTransport | None = None, timeout: float = 60.0):
         self._client = httpx.Client(base_url=base_url.rstrip("/"), transport=transport, timeout=timeout)
 
     def request(self, method: str, path: str, access_token: str | None = None, json: dict | None = None) -> tuple[int, dict | str]:

@@ -23,7 +23,11 @@ def main() -> None:
         session_ttl_seconds=int(os.environ.get("AUTERRA_PORTAL_SESSION_TTL", "3600")),
     )
     data_dir = Path(os.environ.get("AUTERRA_PORTAL_DATA_DIR", "data/portal"))
-    app = create_portal(config, store=PortalStore(data_dir / "portal.sqlite3"), brain=BrainClient(os.environ.get("AUTERRA_BRAIN_URL", "http://127.0.0.1:8090")))
+    app = create_portal(
+        config,
+        store=PortalStore(data_dir / "portal.sqlite3"),
+        brain=BrainClient(os.environ.get("AUTERRA_BRAIN_URL", "http://127.0.0.1:8090"), timeout=float(os.environ.get("AUTERRA_BRAIN_HTTP_TIMEOUT", "60"))),
+    )
     uvicorn.run(app, host=os.environ.get("AUTERRA_PORTAL_HOST", "127.0.0.1"), port=int(os.environ.get("AUTERRA_PORTAL_PORT", "3100")))
 
 
