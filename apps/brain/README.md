@@ -90,6 +90,13 @@ commerce/storefront is intentionally untouched.
   duplicating the chat message. Non-text/unknown chats are ignored safely.
   Service is wired programmatically with explicit chat/user/principal map;
   real bot token/webhook and admin UI are deployment configuration.
+  When a `DocumentService` is injected, allowlisted `document` and `photo`
+  messages are downloaded via Bot API `getFile` + `/file/bot...`, bounded by
+  `max_upload_bytes` (default 20 MB), and saved per-user as untrusted
+  `QUARANTINED` documents with Telegram source ref; extraction runs with the
+  configured extractor (plain text or Docling), reply reports extraction
+  status honestly, and `update_id` dedupe prevents duplicate documents.
+  Too-large/download-failed/unsupported MIME cases are recorded safely.
 - **Documents/OCR-ready vault:** `DocumentService` stores content-addressed
   blobs with SHA-256 integrity check, atomic fsync/replace writes, metadata in
   PostgreSQL/SQLite, versions and append-only events. Supported MIME allowlist;

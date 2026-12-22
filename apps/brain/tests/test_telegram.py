@@ -20,6 +20,8 @@ class FakeTransport:
     def __init__(self):
         self.sent = []
         self.fail_next = False
+        self.files = {}
+        self.fail_download = False
 
     def send_message(self, chat_id, text):
         self.sent.append((chat_id, text))
@@ -27,9 +29,22 @@ class FakeTransport:
             self.fail_next = False
             raise Unavailable("simulated send failure")
 
+    def get_file(self, file_id):
+        if file_id not in self.files:
+            raise Unavailable("unknown file")
+        return file_id
 
-def service(runtime, transport, *, provider=None, chat="-100", user="42"):
-    return TelegramService(runtime.db, runtime.chat, transport, SECRET, {chat: "executive"}, {user: runtime.authenticator.resolve("tok-owner")}, provider or FixedInference())
+    def download_file(self, file_path, max_bytes):
+        if self.fail_download:
+            raise Unavailable("download failed")
+        content = self.files[file_path]
+        if len(content) > max_bytes:
+            raise __import__("auterra_brain.telegram", fromlist=["TelegramFileTooLarge"]).TelegramFileTooLarge("too large")
+        return content
+
+
+def service(runtime, transport, *, provider=None, chat="-100", user="42", docs=False):
+    return TelegramService(runtime.db, runtime.chat, transport, SECRET, {chat: "executive"}, {user: runtime.authenticator.resolve("tok-owner")}, provider or FixedInference(), documents=runtime.documents if docs else None)
 
 
 def update(update_id, *, chat=-100, user=42, text="What is the revenue plan?", message_id=10):
@@ -110,6 +125,65 @@ def test_telegram_transport_http_contract():
     import httpx
     tr = TelegramTransport("secret-bot-token", transport=httpx.MockTransport(handler)).send_message("-100", "hello")
     assert seen["url"].endswith("/botsecret-bot-token/sendMessage") and '"-100"' in seen["payload"] and "hello" in seen["payload"]
+
+
+def test_telegram_transport_getfile_and_download_contract():
+    import httpx
+    seen = []
+
+    def handler(request):
+        seen.append(str(request.url))
+        if request.url.path.endswith("/getFile"):
+            return httpx.Response(200, json={"ok": True, "result": {"file_id": "f1", "file_path": "documents/file_1.txt"}})
+        return httpx.Response(200, content=b"file bytes")
+
+    tr = TelegramTransport("secret-bot-token", transport=httpx.MockTransport(handler))
+    path = tr.get_file("f1")
+    assert path == "documents/file_1.txt"
+    assert tr.download_file(path, max_bytes=100) == b"file bytes"
+    assert seen[0].endswith("/botsecret-bot-token/getFile") and seen[1].endswith("/file/botsecret-bot-token/documents/file_1.txt")
+    with pytest.raises(Exception) as exc:
+        tr.download_file(path, max_bytes=2)
+    assert exc.value.__class__.__name__ == "TelegramFileTooLarge"
+
+
+def test_telegram_document_ingestion_quarantine_and_dedupe(runtime, ctx):
+    transport = FakeTransport()
+    transport.files["doc-1"] = b"Telegram invoice SKU-9 total 5000"
+    svc = service(runtime, transport, docs=True)
+    update_doc = {"update_id": 6001, "message": {"message_id": 77, "chat": {"id": -100}, "from": {"id": 42}, "document": {"file_id": "doc-1", "file_name": "invoice.txt", "mime_type": "text/plain", "file_size": 39}}}
+    result = svc.handle_update(update_doc, SECRET)
+    assert result["status"] == "SENT" and result["extraction_status"] == "READY" and result.get("document_id")
+    assert "карантин" in transport.sent[-1][1]
+    docs = runtime.documents.list_documents(ctx)
+    assert len(docs) == 1 and docs[0]["status"] == "QUARANTINED" and docs[0]["extraction_status"] == "READY"
+    assert docs[0]["trust_state"] == "untrusted" and docs[0]["filename"] == "invoice.txt"
+    assert runtime.documents.get_content(ctx, docs[0]["id"]) == transport.files["doc-1"]
+    # repeated Telegram update must not create second document
+    dup = svc.handle_update(update_doc, SECRET)
+    assert dup["duplicate"] is True and len(runtime.documents.list_documents(ctx)) == 1
+    # photo with no OCR configured -> saved quarantined, extraction unavailable, honest reply
+    transport.files["photo-1"] = b"\xff\xd8fakejpeg"
+    photo_update = {"update_id": 6002, "message": {"message_id": 78, "chat": {"id": -100}, "from": {"id": 42}, "photo": [{"file_id": "photo-1", "width": 100, "height": 100, "file_size": 10}]}}
+    photo_result = svc.handle_update(photo_update, SECRET)
+    assert photo_result["status"] == "SENT" and photo_result["extraction_status"] == "UNAVAILABLE"
+    assert "UNAVAILABLE" in transport.sent[-1][1]
+    assert len(runtime.documents.list_documents(ctx)) == 2
+
+
+def test_telegram_document_rejects_too_large_and_download_errors(runtime, ctx):
+    transport = FakeTransport()
+    svc = service(runtime, transport, docs=True)
+    too_big = {"update_id": 6101, "message": {"message_id": 79, "chat": {"id": -100}, "from": {"id": 42}, "document": {"file_id": "x", "file_name": "big.pdf", "mime_type": "application/pdf", "file_size": 99_000_000}}}
+    assert svc.handle_update(too_big, SECRET)["status"] == "IGNORED_TOO_LARGE"
+    transport.fail_download = True
+    transport.files["f1"] = b"data"
+    failed = {"update_id": 6102, "message": {"message_id": 80, "chat": {"id": -100}, "from": {"id": 42}, "document": {"file_id": "f1", "file_name": "a.txt", "mime_type": "text/plain", "file_size": 4}}}
+    assert svc.handle_update(failed, SECRET)["error_code"] == "TELEGRAM_FILE_DOWNLOAD_FAILED"
+    transport.fail_download = False
+    bad_mime = {"update_id": 6103, "message": {"message_id": 81, "chat": {"id": -100}, "from": {"id": 42}, "document": {"file_id": "f1", "file_name": "a.exe", "mime_type": "application/x-msdownload", "file_size": 4}}}
+    assert svc.handle_update(bad_mime, SECRET)["error_code"] == "VALIDATION_FAILED"
+    assert runtime.documents.list_documents(ctx) == []
 
 
 def test_telegram_webhook_api_secret_and_flow(runtime):

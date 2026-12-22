@@ -10,6 +10,7 @@ import httpx
 
 from .chat import ChatService
 from .db import Database
+from .documents import DocumentService
 from .errors import BrainError, NotFound, Unauthenticated, Unavailable, ValidationFailure
 from .inference import InferenceProvider
 from .security import AuthContext
@@ -37,6 +38,39 @@ class TelegramTransport:
         except Exception:
             raise Unavailable("Telegram delivery failed")
 
+    def get_file(self, file_id: str) -> str:
+        try:
+            response = self._client.post(f"{self._base_url}/bot{self._token}/getFile", json={"file_id": file_id})
+            if response.status_code >= 400:
+                raise Unavailable("Telegram getFile failed")
+            data = response.json()
+            path = data.get("result", {}).get("file_path") if isinstance(data, dict) and data.get("ok") is True else None
+            if not isinstance(path, str) or not path or path.startswith("/") or ".." in path.replace("\\", "/").split("/"):
+                raise Unavailable("Telegram getFile returned invalid path")
+            return path
+        except Unavailable:
+            raise
+        except Exception:
+            raise Unavailable("Telegram getFile failed")
+
+    def download_file(self, file_path: str, max_bytes: int) -> bytes:
+        try:
+            response = self._client.get(f"{self._base_url}/file/bot{self._token}/{file_path}")
+            if response.status_code >= 400:
+                raise Unavailable("Telegram file download failed")
+            content = response.content
+            if len(content) > max_bytes:
+                raise TelegramFileTooLarge("Telegram file is too large")
+            return content
+        except (Unavailable, TelegramFileTooLarge):
+            raise
+        except Exception:
+            raise Unavailable("Telegram file download failed")
+
+
+class TelegramFileTooLarge(Exception):
+    pass
+
 
 @dataclass
 class TelegramService:
@@ -48,6 +82,8 @@ class TelegramService:
     principals_by_user: dict[str, AuthContext]
     provider: InferenceProvider
     clock: Callable[[], datetime] = now_utc
+    documents: DocumentService | None = None
+    max_upload_bytes: int = 20 * 1024 * 1024
 
     def verify_secret(self, header_value: str | None) -> None:
         if not self.webhook_secret or not header_value or not hmac.compare_digest(self.webhook_secret, header_value):
@@ -98,8 +134,48 @@ class TelegramService:
             return {"ok": True, "duplicate": False, "status": "IGNORED_NOT_ALLOWED", "update_id": update_id}
         text = message.get("text")
         if not isinstance(text, str) or not text.strip() or len(text) > 4000:
-            self._status(update_id, "IGNORED_UNSUPPORTED")
-            return {"ok": True, "duplicate": False, "status": "IGNORED_UNSUPPORTED", "update_id": update_id}
+            media = message.get("document") if isinstance(message.get("document"), dict) else None
+            photo = message.get("photo")
+            if media is None and isinstance(photo, list) and photo:
+                media = max((p for p in photo if isinstance(p, dict)), key=lambda p: (p.get("file_size") or (p.get("width", 0) * p.get("height", 0))), default=None)
+            if media is None or self.documents is None:
+                self._status(update_id, "IGNORED_UNSUPPORTED")
+                return {"ok": True, "duplicate": False, "status": "IGNORED_UNSUPPORTED", "update_id": update_id}
+            if isinstance(message.get("document"), dict):
+                file_id = media.get("file_id")
+                filename = str(media.get("file_name") or f"telegram-document-{message_id}")
+                mime = str(media.get("mime_type") or "application/octet-stream")
+            else:
+                file_id = media.get("file_id")
+                filename = f"telegram-photo-{message_id}.jpg"
+                mime = "image/jpeg"
+            if not isinstance(file_id, str) or not file_id or (isinstance(media.get("file_size"), int) and media["file_size"] > self.max_upload_bytes):
+                self._status(update_id, "IGNORED_TOO_LARGE" if isinstance(media.get("file_size"), int) and media["file_size"] > self.max_upload_bytes else "IGNORED_UNSUPPORTED")
+                return {"ok": True, "duplicate": False, "status": "IGNORED_TOO_LARGE" if isinstance(media.get("file_size"), int) and media["file_size"] > self.max_upload_bytes else "IGNORED_UNSUPPORTED", "update_id": update_id}
+            try:
+                file_path = self.transport.get_file(file_id)
+                content = self.transport.download_file(file_path, self.max_upload_bytes)
+            except TelegramFileTooLarge:
+                self._status(update_id, "IGNORED_TOO_LARGE")
+                return {"ok": True, "duplicate": False, "status": "IGNORED_TOO_LARGE", "update_id": update_id}
+            except Exception:
+                self._status(update_id, "FAILED", error_code="TELEGRAM_FILE_DOWNLOAD_FAILED")
+                return {"ok": True, "duplicate": False, "status": "FAILED", "error_code": "TELEGRAM_FILE_DOWNLOAD_FAILED", "update_id": update_id}
+            principal_ctx = self.principals_by_user[user_id]
+            try:
+                created = self.documents.create_document(principal_ctx, filename=filename, mime=mime, content=content, scope="personal", classification="internal", trust_state="untrusted", source_ref=f"telegram:{chat_id}:{message_id}")
+                extracted = self.documents.extract(principal_ctx, created["id"])
+            except BrainError as exc:
+                self._status(update_id, "FAILED", error_code=exc.code)
+                return {"ok": True, "duplicate": False, "status": "FAILED", "error_code": exc.code, "update_id": update_id}
+            reply = f"Документ сохранён в карантин: {created['filename']} (id {created['id']}). Извлечение текста: {extracted['extraction_status']}. Требуется проверка сотрудником."
+            try:
+                self.transport.send_message(chat_id, reply[:4096])
+            except Exception:
+                self._status(update_id, "REPLY_FAILED", reply_text=reply[:4096], error_code="TELEGRAM_SEND_FAILED")
+                raise Unavailable("Telegram reply delivery failed")
+            self._status(update_id, "SENT", reply_text=reply[:4096])
+            return {"ok": True, "duplicate": False, "status": "SENT", "update_id": update_id, "document_id": created["id"], "extraction_status": extracted["extraction_status"]}
         principal_ctx = self.principals_by_user[user_id]
         agent_id = self.chat_agents[chat_id]
         with self.db.read() as conn:
