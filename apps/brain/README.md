@@ -101,6 +101,16 @@ commerce/storefront is intentionally untouched.
   Publish requires trusted extraction READY. Search returns authorized snippets
   only. Endpoints: `/v1/documents`, `/v1/documents/search`, `/content`,
   `/extract`, `/review`, `/publish`, `/retire`.
+- **Docling CLI adapter:** `DoclingCliExtractor` runs an explicitly configured
+  local CLI with `shell=False` in an isolated temp dir, bounded timeout/output,
+  reads stdout or first JSON file, collects `texts/tables/data`, and fails
+  closed to `UNAVAILABLE` on missing binary, non-zero exit, timeout, invalid or
+  empty output. Configure `AUTERRA_BRAIN_DOCLING_COMMAND` as a JSON argv array
+  containing `{input}` and `{output_dir}`, e.g.
+  `["docling","--to","json","--output","{output_dir}","{input}"]`.
+  `RoutedExtractor` uses builtin plain-text for text-like MIME and Docling only
+  for binary/document formats. The real Docling binary is not installed/run
+  here yet; tests use fake CLI scripts.
 - **Analytics/KPI foundation:** `AnalyticsService` ingests immutable verified
   business facts (`metric_events`, idempotent `event_id`, payload conflict on
   reuse) and derives revenue/refunds/net by currency plus operational counts

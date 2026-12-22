@@ -12,6 +12,7 @@ import os
 import uvicorn
 
 from .api import build_runtime, create_app
+from .extractors import build_extractor_from_env
 from .inference import LocalInferenceClient
 from .keycloak import OidcJwtAuthenticator
 from .roles import scopes_for_roles
@@ -56,11 +57,12 @@ def runtime_from_env():
         )
     issuer = os.environ.get("AUTERRA_BRAIN_OIDC_ISSUER")
     audience = os.environ.get("AUTERRA_BRAIN_OIDC_AUDIENCE")
+    document_extractor = build_extractor_from_env()
     if issuer and audience:
         # Production/local corporate mode: bearer tokens are Keycloak access tokens.
         authenticator = OidcJwtAuthenticator(issuer=issuer, audience=audience)
-        return build_runtime(db_target, authenticator=authenticator, inference=local_inference)
-    return build_runtime(db_target, tokens=tokens, inference=local_inference)
+        return build_runtime(db_target, authenticator=authenticator, inference=local_inference, document_extractor=document_extractor)
+    return build_runtime(db_target, tokens=tokens, inference=local_inference, document_extractor=document_extractor)
 
 
 def main() -> None:
