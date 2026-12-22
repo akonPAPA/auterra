@@ -3,12 +3,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import base64
 import html
 import json
 import secrets
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, quote
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.responses import Response
 
@@ -189,17 +190,84 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
         return render("BI/KPI", s["principal"], body, active="analytics")
 
     @app.get("/documents", response_class=HTMLResponse)
-    def documents_page(request: Request) -> Response:
+    def documents_page(request: Request, q: str = "") -> Response:
         s = session(request)
         if not s: return login_redirect()
-        status, data = brain.request("GET", "/v1/documents", s["access_token"])
+        query = q.strip()
+        status, data = (brain.request("GET", f"/v1/documents/search?q={quote(query)}", s["access_token"]) if query else brain.request("GET", "/v1/documents", s["access_token"]))
         if status == 401: return login_redirect()
-        body = "<h1>Документы</h1><p class='muted'>Загрузка, OCR и архив требуют отдельного защищённого upload/OCR-контура; здесь показаны доступные вам документы.</p>"
+        body = "<h1>Документы</h1><p class='muted'>Загрузка в карантинный/рабочий контур, извлечение текста, проверка и поиск. Brain остаётся источником RBAC/ACL; все действия проверяются сервером.</p>"
+        body += '<section><h2>Загрузить документ</h2><form method="post" action="/documents/upload" enctype="multipart/form-data"><label>Файл (pdf/png/jpeg/webp/txt/md/json/docx/xlsx, до 25 МБ)</label><input type="file" name="file" required><label>Классификация</label><select name="classification"><option>internal</option><option>public</option><option>confidential</option><option>restricted</option></select><label>Scope</label><select name="scope"><option>personal</option><option>corporate</option><option>department</option></select><label>Department (только для scope=department)</label><input name="department_id" maxlength="100"><button>Загрузить и извлечь</button></form></section>'
+        body += f'<section><h2>Поиск по опубликованным</h2><form method="get" action="/documents"><input name="q" value="{esc(q)}" placeholder="SKU, номер счёта, текст"><button>Найти</button></form></section>'
         if status != 200: body += _error_box(status, data)
+        elif query:
+            rows = "".join(f"<tr><td><b>{esc(h.get('filename'))}</b><div class='muted'>{esc(h.get('snippet'))}</div></td><td>{esc(h.get('classification'))}</td><td>{esc(h.get('score'))}</td></tr>" for h in data.get("items", []))
+            body += f"<section><table><tr><th>Найденный документ</th><th>Классификация</th><th>Score</th></tr>{rows or '<tr><td colspan=3>Ничего не найдено</td></tr>'}</table></section>"
         else:
-            rows = "".join(f"<tr><td>{esc(d.get('filename'))}</td><td>{esc(d.get('mime'))}</td><td><span class='badge'>{esc(d.get('status'))}</span></td><td>{esc(d.get('classification'))}</td><td>{esc(d.get('extraction_status'))}</td><td>{esc(d.get('created_at'))}</td></tr>" for d in data.get("items", []))
-            body += f"<section><table><tr><th>Файл</th><th>MIME</th><th>Статус</th><th>Классификация</th><th>Extraction</th><th>Создан</th></tr>{rows or '<tr><td colspan=6>Документов пока нет</td></tr>'}</table></section>"
+            rows = ""
+            for d in data.get("items", []):
+                did = esc(d.get("id"))
+                actions = ""
+                if d.get("extraction_status") in {"PENDING", "FAILED", "UNAVAILABLE"} and d.get("status") in {"DRAFT", "QUARANTINED"}:
+                    actions += f'<form method="post" action="/documents/{did}/extract" style="display:inline"><button>Извлечь</button></form> '
+                if d.get("status") == "DRAFT":
+                    actions += f'<form method="post" action="/documents/{did}/publish" style="display:inline"><button>Опубликовать</button></form> '
+                if d.get("status") in {"DRAFT", "PUBLISHED"}:
+                    actions += f'<form method="post" action="/documents/{did}/retire" style="display:inline"><button>В архив</button></form>'
+                if d.get("status") == "QUARANTINED":
+                    actions += f'<form method="post" action="/documents/{did}/review"><input name="reason" required placeholder="Причина проверки" maxlength="500" style="max-width:220px"><select name="decision"><option value="approve">Принять</option><option value="reject">Отклонить</option></select><button>Проверить</button></form>'
+                rows += f"<tr><td>{esc(d.get('filename'))}</td><td>{esc(d.get('mime'))}</td><td><span class='badge'>{esc(d.get('status'))}</span></td><td>{esc(d.get('classification'))}</td><td>{esc(d.get('extraction_status'))}</td><td>{esc(d.get('created_at'))}</td><td>{actions or '—'}</td></tr>"
+            body += f"<section><table><tr><th>Файл</th><th>MIME</th><th>Статус</th><th>Классификация</th><th>Extraction</th><th>Создан</th><th>Действия</th></tr>{rows or '<tr><td colspan=7>Документов пока нет</td></tr>'}</table></section>"
         return render("Документы", s["principal"], body, active="documents")
+
+    @app.post("/documents/upload")
+    async def upload_document(request: Request, file: UploadFile = File(...), classification: str = Form("internal"), scope: str = Form("personal"), department_id: str = Form("")) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        limit = 25 * 1024 * 1024
+        content = await file.read(limit + 1)
+        if len(content) > limit or not content:
+            return render("Ошибка загрузки", s["principal"], "<h1>Документы</h1>" + _error_box(422, {"error": {"code": "VALIDATION_FAILED", "message": "Файл пустой или больше 25 МБ"}}) + "<p><a class='link' href='/documents'>Назад</a></p>", active="documents", status_code=422)
+        payload = {"filename": file.filename or "upload.bin", "mime": file.content_type or "application/octet-stream", "content_base64": base64.b64encode(content).decode("ascii"), "scope": scope, "classification": classification, "department_id": department_id.strip() or None, "trust_state": "trusted", "source_ref": "portal-upload"}
+        status, data = brain.request("POST", "/v1/documents", s["access_token"], json=payload)
+        if status in (200, 201) and isinstance(data, dict) and data.get("id"):
+            brain.request("POST", f"/v1/documents/{data['id']}/extract", s["access_token"])
+            return RedirectResponse("/documents", status_code=303)
+        return render("Ошибка загрузки", s["principal"], "<h1>Документы</h1>" + _error_box(status, data) + "<p><a class='link' href='/documents'>Назад</a></p>", active="documents", status_code=status if status >= 400 else 502)
+
+    def _document_action_result(s: dict, status: int, data: dict | str, title: str) -> Response:
+        if status == 200: return RedirectResponse("/documents", status_code=303)
+        if status == 401: return login_redirect()
+        return render(title, s["principal"], "<h1>Документы</h1>" + _error_box(status, data) + "<p><a class='link' href='/documents'>Назад</a></p>", active="documents", status_code=status if status >= 400 else 502)
+
+    @app.post("/documents/{doc_id}/extract")
+    def extract_document_ui(doc_id: str, request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        status, data = brain.request("POST", f"/v1/documents/{doc_id}/extract", s["access_token"])
+        return _document_action_result(s, status, data, "Ошибка извлечения")
+
+    @app.post("/documents/{doc_id}/publish")
+    def publish_document_ui(doc_id: str, request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        status, data = brain.request("POST", f"/v1/documents/{doc_id}/publish", s["access_token"])
+        return _document_action_result(s, status, data, "Ошибка публикации")
+
+    @app.post("/documents/{doc_id}/retire")
+    def retire_document_ui(doc_id: str, request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        status, data = brain.request("POST", f"/v1/documents/{doc_id}/retire", s["access_token"])
+        return _document_action_result(s, status, data, "Ошибка архивации")
+
+    @app.post("/documents/{doc_id}/review")
+    async def review_document_ui(doc_id: str, request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        form = await _form(request)
+        status, data = brain.request("POST", f"/v1/documents/{doc_id}/review", s["access_token"], json={"approve": form.get("decision") == "approve", "reason": form.get("reason", "")})
+        return _document_action_result(s, status, data, "Ошибка проверки")
 
     @app.get("/tasks", response_class=HTMLResponse)
     def tasks_page(request: Request) -> Response:

@@ -15,6 +15,7 @@ def auth(token):
 def test_role_catalog_least_privilege_and_union():
     assert "brain.admin" in ROLE_CATALOG["TRUSTED_ADMIN"].scopes
     assert "brain.admin" not in ROLE_CATALOG["CEO"].scopes
+    assert {"documents.read", "documents.write", "documents.review", "documents.publish"} <= ROLE_CATALOG["CEO"].scopes
     for role_id in ("EMPLOYEE", "SALES", "WAREHOUSE", "SUPPORT", "MARKETING"):
         scopes = ROLE_CATALOG[role_id].scopes
         assert "brain.admin" not in scopes and "brain.approve.high" not in scopes and "brain.automation.manage" not in scopes

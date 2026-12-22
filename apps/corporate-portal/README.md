@@ -7,7 +7,8 @@ signed-in employee's access token (never a shared browser-visible service
 token).
 
 Implemented pages: overview/dashboard, agents, chats with durable messages,
-tasks create/list, document list, BI/KPI overview (NO_DATA shown honestly when
+tasks create/list, document upload/extract/publish/review/retire/search UI,
+BI/KPI overview (NO_DATA shown honestly when
 no verified business events), role catalog, automation modes with warning
 checkboxes and reason. Brain is the authority for RBAC/scopes and resource ACLs; the portal
 only renders what Brain returns and escapes all dynamic text.
@@ -39,12 +40,12 @@ python scripts\verify-corporate-login.py
 ```
 
 It creates a temporary CEO user via Admin API, submits the real Keycloak login
-form with PKCE, checks the portal dashboard/roles/BI/documents/task creation
-through Brain with the user's Keycloak JWT, checks logout revocation, and
-deletes the temporary user. For local HTTP, the script clears the Secure flag
+form with PKCE, checks the portal dashboard/roles/BI/documents upload+publish+
+search/task creation through Brain with the user's Keycloak JWT, checks logout
+revocation, and deletes the temporary user. For local HTTP, the script clears the Secure flag
 only on its own loopback cookie jar because Keycloak 26 marks SSO cookies Secure
 even on loopback HTTP; production must use HTTPS. Verified live on 2026-12-22:
-all 22 checks PASS.
+all live checks PASS (including real document upload -> extract READY -> publish -> searchable).
 
 Portal responses also set a strict CSP (`script-src 'none'`, no framing),
 `nosniff`, no-referrer, no-store and HSTS only over HTTPS. Brain API likewise

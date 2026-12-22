@@ -24,7 +24,7 @@ _ADMIN = frozenset({
     "brain.tasks.read_all", "brain.tasks.write_all", "brain.approve", "brain.approve.high",
     "memory.read", "memory.write", "memory.publish", "memory.review", "memory.admin",
     "brain.automation.read", "brain.automation.manage", "erp.reserve",
-    "documents.review", "documents.publish",
+    "documents.read", "documents.write", "documents.review", "documents.publish",
     "analytics.read", "analytics.write",
     "audit.read",
 })

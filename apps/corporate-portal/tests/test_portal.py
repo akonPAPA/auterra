@@ -46,6 +46,7 @@ class FakeBrain:
         self.messages = {}
         self.mode = "REVIEW"
         self.mode_version = 0
+        self.documents = [{"id": "doc_report", "filename": "report.txt", "mime": "text/plain", "status": "PUBLISHED", "classification": "internal", "extraction_status": "READY", "created_at": "2026-12-22T11:00:00Z", "snippet": "report body"}]
 
     def request(self, method, path, access_token=None, json=None):
         self.calls.append((method, path, access_token, json))
@@ -69,7 +70,26 @@ class FakeBrain:
         if method == "GET" and path == "/v1/agents": return 200, {"items": [{"id": "executive", "title": "Executive Advisor", "department": "management", "allowed_tools": ["memory.search"]}]}
         if method == "GET" and path == "/v1/roles": return 200, {"items": [{"id": "CEO", "title": "Chief executive", "description": "Executive"}]}
         if method == "GET" and path == "/v1/analytics/overview": return 200, {"operational": {"tasks_open": 2, "runs_failed": 1}, "business": {"revenue_by_currency_minor": {"status": "NO_DATA", "value": None, "definition": "verified sales"}, "net_by_currency_minor": {"status": "NO_DATA", "value": None, "definition": "revenue minus refunds"}}, "notice": "no business events"}
-        if method == "GET" and path == "/v1/documents": return 200, {"items": [{"filename": "report.txt", "mime": "text/plain", "status": "PUBLISHED", "classification": "internal", "extraction_status": "READY", "created_at": "2026-12-22T11:00:00Z"}]}
+        if method == "GET" and path == "/v1/documents": return 200, {"items": self.documents}
+        if method == "GET" and path.startswith("/v1/documents/search?q="):
+            q = path.split("q=", 1)[1].lower()
+            hits = [{"id": d["id"], "filename": d["filename"], "classification": d["classification"], "score": 1.0, "snippet": f"found {q} in report"} for d in self.documents if d["status"] == "PUBLISHED" and (q in d["filename"].lower() or q in d.get("snippet", "").lower())]
+            return 200, {"items": hits}
+        if method == "POST" and path == "/v1/documents":
+            import base64
+            raw = base64.b64decode(json["content_base64"])
+            if json["filename"].endswith(".exe") or not raw:
+                return 422, {"error": {"code": "VALIDATION_FAILED", "message": "unsupported file"}}
+            doc = {"id": f"doc_{len(self.documents)+1}", "filename": json["filename"], "mime": json["mime"], "status": "DRAFT", "classification": json.get("classification", "internal"), "extraction_status": "PENDING", "created_at": "2026-12-22T11:05:00Z", "snippet": raw.decode("utf-8", errors="replace")}
+            self.documents.append(doc); return 201, doc
+        if method == "POST" and path.startswith("/v1/documents/") and path.endswith("/extract"):
+            doc = next(d for d in self.documents if d["id"] == path.split("/")[3]); doc["extraction_status"] = "READY"; return 200, doc
+        if method == "POST" and path.startswith("/v1/documents/") and path.endswith("/publish"):
+            doc = next(d for d in self.documents if d["id"] == path.split("/")[3]); doc["status"] = "PUBLISHED"; return 200, doc
+        if method == "POST" and path.startswith("/v1/documents/") and path.endswith("/review"):
+            doc = next(d for d in self.documents if d["id"] == path.split("/")[3]); doc["status"] = "DRAFT" if json["approve"] else "REJECTED"; return 200, doc
+        if method == "POST" and path.startswith("/v1/documents/") and path.endswith("/retire"):
+            doc = next(d for d in self.documents if d["id"] == path.split("/")[3]); doc["status"] = "RETIRED"; return 200, doc
         if method == "GET" and path == "/v1/automation/settings/default": return 200, {"mode": self.mode, "version": self.mode_version}
         if method == "GET" and path == "/v1/automation/modes": return 200, {"items": [{"id": "REVIEW", "title": "Human review", "consequences": ["No autonomous A2/A3"]}, {"id": "AI_REVIEW", "title": "AI review", "consequences": ["AI may approve routine"]}]}
         if method == "POST" and path == "/v1/automation/settings/default":
@@ -177,6 +197,30 @@ def test_xss_escaping_and_unauthorized_brain_redirect(tmp_path):
     store.delete_session(raw)
     r = client.get("/", follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/login"
+
+
+def test_portal_document_upload_extract_publish_search_review_and_retire(tmp_path):
+    client, brain, store, clock, cfg = build(tmp_path)
+    login(client, cfg)
+    assert "report.txt" in client.get("/documents").text
+    upload = client.post("/documents/upload", files={"file": ("invoice.txt", b"Invoice SKU-55 total 100", "text/plain")}, data={"classification": "internal", "scope": "personal"}, follow_redirects=False)
+    assert upload.status_code == 303 and upload.headers["location"] == "/documents"
+    doc = next(d for d in brain.documents if d["filename"] == "invoice.txt")
+    assert doc["status"] == "DRAFT" and doc["extraction_status"] == "READY"
+    page = client.get("/documents")
+    assert "invoice.txt" in page.text and "Опубликовать" in page.text
+    published = client.post(f"/documents/{doc['id']}/publish", follow_redirects=False)
+    assert published.status_code == 303 and doc["status"] == "PUBLISHED"
+    search = client.get("/documents?q=SKU-55")
+    assert search.status_code == 200 and "invoice.txt" in search.text and "found sku-55" in search.text
+    retired = client.post(f"/documents/{doc['id']}/retire", follow_redirects=False)
+    assert retired.status_code == 303 and doc["status"] == "RETIRED"
+    brain.documents.append({"id": "doc_q", "filename": "scan.txt", "mime": "text/plain", "status": "QUARANTINED", "classification": "internal", "extraction_status": "READY", "created_at": "2026-12-22T11:06:00Z"})
+    assert "Принять" in client.get("/documents").text
+    reviewed = client.post("/documents/doc_q/review", data={"decision": "approve", "reason": "verified"}, follow_redirects=False)
+    assert reviewed.status_code == 303 and brain.documents[-1]["status"] == "DRAFT"
+    bad = client.post("/documents/upload", files={"file": ("bad.exe", b"MZ", "application/octet-stream")}, data={"classification": "internal", "scope": "personal"})
+    assert bad.status_code == 422 and "VALIDATION_FAILED" in bad.text
 
 
 def test_pkce_pair_and_brain_client_transport():
