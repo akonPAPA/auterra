@@ -1,0 +1,127 @@
+"""Live smoke: corporate Keycloak realm -> Portal PKCE login -> Brain OIDC-authorized pages.
+
+Prerequisites: local Keycloak (corporate realm imported), Brain and Corporate Portal
+running locally. Creates a temporary CEO user via Admin API, completes the real
+login form flow, checks key pages, then deletes the temporary user. Secrets and
+tokens are never printed. Exit code 0 means the full live chain passed.
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+import secrets
+import sys
+import time
+from pathlib import Path
+from urllib.parse import urlparse
+
+import httpx
+
+ROOT = Path(__file__).resolve().parents[1]
+cfg = json.loads((ROOT / "data/local-config.json").read_text(encoding="utf-8"))
+BASE = "http://127.0.0.1:8080"
+REALM = "auterra-corporate"
+PORTAL = "http://127.0.0.1:3100"
+
+
+def must(condition, message):
+    if not condition:
+        raise AssertionError(message)
+    print("PASS:", message)
+
+
+def main() -> int:
+    admin = httpx.Client(timeout=20, follow_redirects=False)
+    token_resp = admin.post(f"{BASE}/realms/master/protocol/openid-connect/token", data={"grant_type": "password", "client_id": "admin-cli", "username": cfg["keycloakAdmin"], "password": cfg["keycloakAdminPassword"]})
+    must(token_resp.status_code == 200, "master admin token obtained")
+    token = token_resp.json()["access_token"]
+    auth = {"Authorization": f"Bearer {token}"}
+    username = f"e2e.corporate.{int(time.time())}"
+    password = secrets.token_urlsafe(24)
+    user_id = None
+    try:
+        created = admin.post(f"{BASE}/admin/realms/{REALM}/users", headers=auth, json={"username": username, "email": f"{username}@auterra.invalid", "firstName": "E2E", "lastName": "Corporate", "enabled": True, "emailVerified": True})
+        must(created.status_code in (201, 409), "temporary corporate user created (or exists)")
+        found = admin.get(f"{BASE}/admin/realms/{REALM}/users", headers=auth, params={"username": username, "exact": "true"})
+        must(found.status_code == 200 and len(found.json()) == 1, "temporary user found via admin API")
+        user_id = found.json()[0]["id"]
+        reset = admin.put(f"{BASE}/admin/realms/{REALM}/users/{user_id}/reset-password", headers=auth, json={"type": "password", "value": password, "temporary": False})
+        must(reset.status_code == 204, "temporary password set (value not logged)")
+        role = admin.get(f"{BASE}/admin/realms/{REALM}/roles/CEO", headers=auth)
+        must(role.status_code == 200, "canonical CEO realm role exists")
+        role_rep = role.json()
+        mapped = admin.post(f"{BASE}/admin/realms/{REALM}/users/{user_id}/role-mappings/realm", headers=auth, json=[{"id": role_rep["id"], "name": role_rep["name"]}])
+        must(mapped.status_code == 204, "CEO realm role assigned")
+
+        portal = httpx.Client(timeout=30, follow_redirects=False)
+        start = portal.get(f"{PORTAL}/login")
+        must(start.status_code == 302 and start.headers["location"].startswith(f"{BASE}/realms/{REALM}/"), "portal /login redirects to corporate Keycloak realm")
+        auth_url = start.headers["location"]
+        must("code_challenge_method=S256" in auth_url and "auterra-corporate-portal" in auth_url, "authorization request uses PKCE S256 and corporate client")
+        login_page = portal.get(auth_url)
+        must(login_page.status_code == 200 and "kc-form-login" in login_page.text, "Keycloak corporate login page rendered")
+        form_match = re.search(r'<form[^>]*id="kc-form-login"[^>]*action="([^"]+)"', login_page.text)
+        if not form_match:
+            form_match = re.search(r'<form[^>]*action="([^"]+)"[^>]*id="kc-form-login"', login_page.text)
+        must(form_match is not None, "login form action found")
+        action = html.unescape(form_match.group(1))
+        # Keycloak 26 marks its SSO cookies Secure even for loopback HTTP. A real
+        # browser treats 127.0.0.1 as a secure context; httpx does not, so clear
+        # only that transport flag for this local HTTP test (never in production).
+        for cookie in portal.cookies.jar:
+            if cookie.domain == "127.0.0.1":
+                cookie.secure = False
+        form_end = login_page.text.find("</form>", form_match.start())
+        form_html = login_page.text[form_match.start(): form_end if form_end >= 0 else len(login_page.text)]
+        form_data = {}
+        for input_match in re.finditer(r"<input([^>]+)>", form_html):
+            attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', input_match.group(1)))
+            if attrs.get("type") == "hidden" and attrs.get("name"):
+                form_data[attrs["name"]] = html.unescape(attrs.get("value", ""))
+        form_data.update({"username": username, "password": password, "credentialId": ""})
+        submitted = portal.post(action, data=form_data)
+        if submitted.status_code not in (302, 303):
+            safe_text = re.sub(r"<[^>]+>", " ", submitted.text)
+            safe_text = re.sub(r"\s+", " ", html.unescape(safe_text))[:240]
+            print("LOGIN_POST_SAFE_DIAGNOSTIC:", submitted.status_code, safe_text)
+        must(submitted.status_code in (302, 303), f"Keycloak accepted real login form (status {submitted.status_code})")
+        callback = submitted.headers.get("location", "")
+        must(callback.startswith(f"{PORTAL}/auth/callback") and "code=" in callback and "state=" in callback, "authorization code returned to portal callback")
+        completed = portal.get(callback)
+        must(completed.status_code in (302, 303) and completed.headers.get("location") == "/", "portal exchanged code and established server-side session")
+        must("auterra_portal_session" in portal.cookies, "opaque portal session cookie present")
+        me = portal.get(f"{PORTAL}/api/me")
+        must(me.status_code == 200 and me.json()["principal"]["id"] == user_id and "CEO" in me.json()["principal"]["roles"], "portal session principal is the Keycloak user with CEO role")
+        home = portal.get(f"{PORTAL}/")
+        must(home.status_code == 200 and "Обзор" in home.text and "Avery" not in home.text, "portal dashboard renders from Brain using user OIDC access token")
+        roles = portal.get(f"{PORTAL}/roles")
+        must(roles.status_code == 200 and "TRUSTED_ADMIN" in roles.text and "EMPLOYEE" in roles.text, "Brain /v1/roles accepted the Keycloak JWT and returned canonical roles")
+        analytics = portal.get(f"{PORTAL}/analytics")
+        must(analytics.status_code == 200 and "BI / KPI" in analytics.text and "NO_DATA" in analytics.text, "BI/KPI page loads via Brain and honestly shows NO_DATA")
+        docs = portal.get(f"{PORTAL}/documents")
+        must(docs.status_code == 200 and "Документы" in docs.text, "documents page loads via Brain")
+        title = f"Live E2E task {username}"
+        created_task = portal.post(f"{PORTAL}/tasks", data={"title": title, "description": "created through real OIDC session", "priority": "HIGH"})
+        must(created_task.status_code in (302, 303), "portal creates a durable Brain task with user token")
+        tasks = portal.get(f"{PORTAL}/tasks")
+        must(tasks.status_code == 200 and title in tasks.text, "created task is listed (OIDC RBAC write/read worked)")
+        logout = portal.get(f"{PORTAL}/logout")
+        must(logout.status_code in (302, 303) and portal.get(f"{PORTAL}/api/me").status_code == 401, "logout revokes portal server-side session")
+        print("LIVE_CORPORATE_E2E_OK user=", username)
+        return 0
+    finally:
+        if user_id:
+            try:
+                admin.delete(f"{BASE}/admin/realms/{REALM}/users/{user_id}", headers=auth)
+                print("cleanup: temporary Keycloak user deleted")
+            except Exception:
+                print("cleanup: could not delete temporary user", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print("LIVE_CORPORATE_E2E_FAILED:", type(exc).__name__, str(exc)[:400], file=sys.stderr)
+        raise SystemExit(1)

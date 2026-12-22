@@ -21,3 +21,7 @@ def main() -> None:
     )
     app = create_portal(config)
     uvicorn.run(app, host=os.environ.get("AUTERRA_PORTAL_HOST", "127.0.0.1"), port=int(os.environ.get("AUTERRA_PORTAL_PORT", "3100")))
+
+
+if __name__ == "__main__":
+    main()

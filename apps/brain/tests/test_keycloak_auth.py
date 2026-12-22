@@ -99,3 +99,9 @@ def test_corporate_realm_template_is_separate_and_matches_role_catalog():
     assert portal["publicClient"] is False and portal["standardFlowEnabled"] is True
     assert portal["directAccessGrantsEnabled"] is False and portal["secret"] == "__CORPORATE_CLIENT_SECRET__"
     assert all("3100" in u for u in portal["redirectUris"])
+    assert realm["sslRequired"] == "external"  # template is production-safe; local importer relaxes only loopback HTTP
+    mappers = {m["name"]: m for m in portal["protocolMappers"]}
+    assert {"auterra-realm-roles", "auterra-audience", "auterra-tenant-id", "auterra-department-ids", "auterra-clearance"} <= set(mappers)
+    assert mappers["auterra-realm-roles"]["config"]["claim.name"] == "realm_access.roles"
+    assert mappers["auterra-realm-roles"]["config"]["access.token.claim"] == "true"
+    assert mappers["auterra-audience"]["config"]["included.client.audience"] == "auterra-corporate-portal"

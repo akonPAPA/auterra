@@ -20,8 +20,14 @@ const template = await readFile(templatePath, 'utf8');
 if (template.includes('__CORPORATE_CLIENT_SECRET__')) {
   // Only the placeholder is substituted; no real secret is placed in the tracked template.
 }
-const realm = template.replaceAll('__CORPORATE_CLIENT_SECRET__', config.corporatePortalSecret);
-if (/__[A-Z_]+__/.test(realm)) throw new Error('unresolved realm placeholder');
+let realmObject = JSON.parse(template.replaceAll('__CORPORATE_CLIENT_SECRET__', config.corporatePortalSecret));
+if (/__[A-Z_]+__/.test(JSON.stringify(realmObject))) throw new Error('unresolved realm placeholder');
+// The tracked template stays sslRequired=external for production TLS. Local
+// native Keycloak is HTTP on loopback; without this, Secure cookies are not
+// sent back over http and login fails with "Restart login cookie not found".
+const localHttp = base.startsWith('http://127.0.0.1') || base.startsWith('http://localhost');
+if (localHttp) realmObject.sslRequired = 'none';
+const realm = JSON.stringify(realmObject);
 
 const tokenResponse = await fetch(`${base}/realms/master/protocol/openid-connect/token`, {
   method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -37,7 +43,35 @@ if (existing.status === 404) {
   if (!created.ok) throw new Error(`corporate realm creation failed (${created.status})`);
   console.log(`created realm ${realmName}`);
 } else if (existing.ok) {
-  console.log(`realm ${realmName} already exists; no destructive overwrite`);
+  const current = await existing.json();
+  let realmChanged = false;
+  if (current.sslRequired !== realmObject.sslRequired) {
+    current.sslRequired = realmObject.sslRequired;
+    const updatedRealm = await fetch(`${base}/admin/realms/${realmName}`, { method: 'PUT', headers: auth, body: JSON.stringify(current) });
+    if (!updatedRealm.ok) throw new Error(`corporate realm settings update failed (${updatedRealm.status})`);
+    realmChanged = true;
+  }
+  // Idempotently ensure the portal client has the role/audience/context claim mappers.
+  const clientsResponse = await fetch(`${base}/admin/realms/${realmName}/clients?clientId=auterra-corporate-portal`, { headers: auth });
+  const clients = clientsResponse.ok ? await clientsResponse.json() : [];
+  if (clients.length) {
+    const clientRep = await (await fetch(`${base}/admin/realms/${realmName}/clients/${clients[0].id}`, { headers: auth })).json();
+    const desiredClient = realmObject.clients.find(c => c.clientId === 'auterra-corporate-portal');
+    const currentMappers = Array.isArray(clientRep.protocolMappers) ? clientRep.protocolMappers : [];
+    let clientChanged = false;
+    for (const wanted of desiredClient.protocolMappers || []) {
+      const idx = currentMappers.findIndex(m => m.name === wanted.name);
+      if (idx < 0) { currentMappers.push(wanted); clientChanged = true; }
+      else if (JSON.stringify(currentMappers[idx].config) !== JSON.stringify(wanted.config)) { currentMappers[idx] = wanted; clientChanged = true; }
+    }
+    if (clientChanged) {
+      clientRep.protocolMappers = currentMappers;
+      const updatedClient = await fetch(`${base}/admin/realms/${realmName}/clients/${clientRep.id}`, { method: 'PUT', headers: auth, body: JSON.stringify(clientRep) });
+      if (!updatedClient.ok) throw new Error(`corporate portal client update failed (${updatedClient.status})`);
+      console.log('updated corporate portal claim mappers');
+    }
+  }
+  console.log(`realm ${realmName} already exists; ${realmChanged ? 'local settings updated' : 'no destructive overwrite'}`);
 } else {
   throw new Error(`could not inspect corporate realm (${existing.status})`);
 }

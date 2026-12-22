@@ -25,7 +25,26 @@ When local Keycloak (`scripts/keycloak.mjs start`) is running, run
 `auterra-corporate` realm idempotently via the Keycloak Admin API, generates the
 confidential client secret only under git-ignored `data/`, verifies the issuer
 discovery document, and writes git-ignored `data/portal.env` for Portal/Brain
-OIDC. It never prints secrets.
+OIDC. It never prints secrets. For loopback HTTP only it sets that local realm's
+`sslRequired=none`, while the tracked template remains `external`. It also
+ensures the portal client has access-token mappers for `realm_access.roles`,
+audience `auterra-corporate-portal`, `tenant_id`, `department_ids`, and
+`clearance`.
+
+With Brain (`python -m auterra_brain`) and Portal (`python -m auterra_portal`)
+running using `data/portal.env`, run the full live smoke:
+
+```powershell
+python scripts\verify-corporate-login.py
+```
+
+It creates a temporary CEO user via Admin API, submits the real Keycloak login
+form with PKCE, checks the portal dashboard/roles/BI/documents/task creation
+through Brain with the user's Keycloak JWT, checks logout revocation, and
+deletes the temporary user. For local HTTP, the script clears the Secure flag
+only on its own loopback cookie jar because Keycloak 26 marks SSO cookies Secure
+even on loopback HTTP; production must use HTTPS. Verified live on 2026-12-22:
+all 22 checks PASS.
 
 ```powershell
 cd apps\corporate-portal
