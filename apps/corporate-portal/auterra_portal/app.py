@@ -214,6 +214,8 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
                     actions += f'<form method="post" action="/documents/{did}/publish" style="display:inline"><button>Опубликовать</button></form> '
                 if d.get("status") in {"DRAFT", "PUBLISHED"}:
                     actions += f'<form method="post" action="/documents/{did}/retire" style="display:inline"><button>В архив</button></form>'
+                if d.get("status") in {"DRAFT", "PUBLISHED"}:
+                    actions += f'<form method="post" action="/documents/{did}/new-version" enctype="multipart/form-data" style="display:inline"><input type="file" name="file" required style="max-width:180px"><button>Новая версия</button></form>'
                 if d.get("status") == "QUARANTINED":
                     actions += f'<form method="post" action="/documents/{did}/review"><input name="reason" required placeholder="Причина проверки" maxlength="500" style="max-width:220px"><select name="decision"><option value="approve">Принять</option><option value="reject">Отклонить</option></select><button>Проверить</button></form>'
                 rows += f"<tr><td>{esc(d.get('filename'))}</td><td>{esc(d.get('mime'))}</td><td><span class='badge'>{esc(d.get('status'))}</span></td><td>{esc(d.get('classification'))}</td><td>{esc(d.get('extraction_status'))}</td><td>{esc(d.get('created_at'))}</td><td>{actions or '—'}</td></tr>"
@@ -234,6 +236,22 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
             brain.request("POST", f"/v1/documents/{data['id']}/extract", s["access_token"])
             return RedirectResponse("/documents", status_code=303)
         return render("Ошибка загрузки", s["principal"], "<h1>Документы</h1>" + _error_box(status, data) + "<p><a class='link' href='/documents'>Назад</a></p>", active="documents", status_code=status if status >= 400 else 502)
+
+    @app.post("/documents/{doc_id}/new-version")
+    async def upload_document_version(doc_id: str, request: Request, file: UploadFile = File(...)) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        limit = 25 * 1024 * 1024
+        content = await file.read(limit + 1)
+        if len(content) > limit or not content:
+            return render("Ошибка версии", s["principal"], "<h1>Документы</h1>" + _error_box(422, {"error": {"code": "VALIDATION_FAILED", "message": "Файл пустой или больше 25 МБ"}}) + "<p><a class='link' href='/documents'>Назад</a></p>", active="documents", status_code=422)
+        payload = {"content_base64": base64.b64encode(content).decode("ascii"), "filename": file.filename or "version.bin", "mime": file.content_type or "application/octet-stream"}
+        status, data = brain.request("PUT", f"/v1/documents/{doc_id}/content", s["access_token"], json=payload)
+        if status == 200:
+            brain.request("POST", f"/v1/documents/{doc_id}/extract", s["access_token"])
+            return RedirectResponse("/documents", status_code=303)
+        if status == 401: return login_redirect()
+        return render("Ошибка версии", s["principal"], "<h1>Документы</h1>" + _error_box(status, data) + "<p><a class='link' href='/documents'>Назад</a></p>", active="documents", status_code=status if status >= 400 else 502)
 
     def _document_action_result(s: dict, status: int, data: dict | str, title: str) -> Response:
         if status == 200: return RedirectResponse("/documents", status_code=303)

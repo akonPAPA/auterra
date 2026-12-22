@@ -84,6 +84,10 @@ class FakeBrain:
                 return 422, {"error": {"code": "VALIDATION_FAILED", "message": "unsupported file"}}
             doc = {"id": f"doc_{len(self.documents)+1}", "filename": json["filename"], "mime": json["mime"], "status": "DRAFT", "classification": json.get("classification", "internal"), "extraction_status": "PENDING", "created_at": "2026-12-22T11:05:00Z", "snippet": raw.decode("utf-8", errors="replace")}
             self.documents.append(doc); return 201, doc
+        if method == "PUT" and path.startswith("/v1/documents/") and path.endswith("/content"):
+            doc = next(d for d in self.documents if d["id"] == path.split("/")[3])
+            doc["filename"] = json["filename"]; doc["mime"] = json["mime"]; doc["current_version"] = doc.get("current_version", 1) + 1; doc["status"] = "DRAFT"; doc["extraction_status"] = "PENDING"
+            return 200, doc
         if method == "POST" and path.startswith("/v1/documents/") and path.endswith("/extract"):
             doc = next(d for d in self.documents if d["id"] == path.split("/")[3]); doc["extraction_status"] = "READY"; return 200, doc
         if method == "POST" and path.startswith("/v1/documents/") and path.endswith("/publish"):
@@ -238,6 +242,17 @@ def test_portal_cameras_page_blocked_and_with_vision_events(tmp_path):
     login(client2, cfg2)
     page = client2.get("/cameras")
     assert page.status_code == 200 and "evt-live-1" in page.text and "gate" in page.text and "UNAVAILABLE" in page.text and "no VLM calls" in page.text
+
+
+def test_portal_document_new_version_upload_ui(tmp_path):
+    client, brain, store, clock, cfg = build(tmp_path)
+    login(client, cfg)
+    page = client.get("/documents")
+    assert "Новая версия" in page.text
+    r = client.post("/documents/doc_report/new-version", files={"file": ("report-v2.txt", b"version two body", "text/plain")}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/documents"
+    doc = next(d for d in brain.documents if d["id"] == "doc_report")
+    assert doc["filename"] == "report-v2.txt" and doc["current_version"] == 2 and doc["status"] == "DRAFT" and doc["extraction_status"] == "READY"
 
 
 def test_portal_n8n_monitor_blocked_and_read_only_snapshot(tmp_path):
