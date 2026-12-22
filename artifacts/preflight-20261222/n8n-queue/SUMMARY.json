@@ -1,0 +1,59 @@
+{
+  "runtime": "experimental local queue-mode lab without Docker",
+  "n8n": "2.50.16",
+  "valkey": "8.0.14 win32-x64 lab build (hostdb 0.52.0, PolyForm Noncommercial; checksum verified)",
+  "postgres": "18.4",
+  "redis_port": 56379,
+  "main_port": 5678,
+  "mode": "EXECUTIONS_MODE=queue",
+  "worker_concurrency": 5,
+  "worker_pool": "default",
+  "broker_ports": {
+    "main": 5679,
+    "worker": 5681
+  },
+  "executions": [
+    {
+      "id": 1,
+      "status": "success",
+      "mode": "cli"
+    },
+    {
+      "id": 2,
+      "status": "success",
+      "mode": "webhook"
+    },
+    {
+      "id": 3,
+      "status": "success",
+      "mode": "webhook"
+    }
+  ],
+  "webhook_normal": {
+    "http": 200,
+    "body": "queue-worker-ok",
+    "execution": 2,
+    "log": "Worker started execution 2 (job 1)"
+  },
+  "worker_down_recovery": {
+    "queued_status": "new",
+    "queued_execution": 3,
+    "after_worker_restart": "success",
+    "http_body": "queue-worker-ok",
+    "log": "Worker started execution 3 (job 2)"
+  },
+  "idle_working_set_mb_snapshot_before_restart": {
+    "n8n_main": 370.3,
+    "n8n_worker": 342.5,
+    "valkey": 13.9,
+    "sum_without_postgres": 726.7
+  },
+  "not_claimed": [
+    "Docker compose runtime not tested (Docker absent)",
+    "load/6000 SKU not tested",
+    "Chatwoot absent",
+    "no durable restart of main tested",
+    "no auth/multi-user UI n8n monitor"
+  ],
+  "note": "Process memory is a one-point WorkingSet snapshot, not load measurement; no GPU/inference was used."
+}

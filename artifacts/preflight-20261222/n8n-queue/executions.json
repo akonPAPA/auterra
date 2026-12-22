@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "status": "success",
+    "mode": "cli"
+  },
+  {
+    "id": 2,
+    "status": "success",
+    "mode": "webhook"
+  }
+]
