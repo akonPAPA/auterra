@@ -46,6 +46,12 @@ only on its own loopback cookie jar because Keycloak 26 marks SSO cookies Secure
 even on loopback HTTP; production must use HTTPS. Verified live on 2026-12-22:
 all 22 checks PASS.
 
+Portal responses also set a strict CSP (`script-src 'none'`, no framing),
+`nosniff`, no-referrer, no-store and HSTS only over HTTPS. Brain API likewise
+enforces per-credential/IP rate limits, declared body-size limit, disabled
+Swagger/OpenAPI and safe headers; shared multi-worker deploys should add an
+edge/WAF limiter.
+
 ```powershell
 cd apps\corporate-portal
 python -m auterra_portal

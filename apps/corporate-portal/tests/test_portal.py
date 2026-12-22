@@ -114,6 +114,10 @@ def test_login_pkce_session_and_logout(tmp_path):
     # Dashboard calls Brain with the user's access token, never a service token.
     home = client.get("/")
     assert home.status_code == 200 and "Avery CEO" in home.text and "Brain отвечает" in home.text
+    assert home.headers["x-content-type-options"] == "nosniff"
+    assert home.headers["x-frame-options"] == "DENY"
+    assert "script-src 'none'" in home.headers["content-security-policy"] and "frame-ancestors 'none'" in home.headers["content-security-policy"]
+    assert home.headers["cache-control"] == "no-store" and home.headers["referrer-policy"] == "no-referrer"
     assert any(call[2] == "brain-access" for call in brain.calls)
     out = client.get("/logout", follow_redirects=False)
     assert out.status_code == 303 and out.headers["location"] == "/login"

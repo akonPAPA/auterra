@@ -150,6 +150,14 @@ commerce/storefront is intentionally untouched.
   re-verifies digests. DSN passwords are passed via `PGPASSWORD`, never in
   argv/manifests. Store backups on encrypted access-controlled storage.
   Tested by a real PostgreSQL backup -> tamper detection -> restore drill.
+- **Abuse hardening:** in-process per-credential/IP sliding-window rate limit
+  (default 600/min, `/healthz`/`/readyz` exempt; env
+  `AUTERRA_BRAIN_RATE_LIMIT_PER_MINUTE`), declared request body cap (default
+  40 MB; `AUTERRA_BRAIN_MAX_BODY_BYTES`; 413 before handler), disabled
+  docs/openapi, and safe response headers (`nosniff`, `DENY` framing,
+  no-referrer, no-store, restrictive CSP, HSTS only for HTTPS behind trusted
+  proxy). The limiter is per-worker; use a shared edge/WAF limiter for
+  multi-worker deployments.
 
 ## Run tests
 

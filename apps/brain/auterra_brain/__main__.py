@@ -66,7 +66,11 @@ def runtime_from_env():
 
 
 def main() -> None:
-    app = create_app(runtime_from_env())
+    app = create_app(
+        runtime_from_env(),
+        rate_limit_per_minute=int(os.environ.get("AUTERRA_BRAIN_RATE_LIMIT_PER_MINUTE", "600")),
+        max_body_bytes=int(os.environ.get("AUTERRA_BRAIN_MAX_BODY_BYTES", str(40 * 1024 * 1024))),
+    )
     uvicorn.run(app, host=os.environ.get("AUTERRA_BRAIN_HOST", "127.0.0.1"), port=int(os.environ.get("AUTERRA_BRAIN_PORT", "8090")), log_level="info")
 
 

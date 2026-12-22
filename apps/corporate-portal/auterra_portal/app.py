@@ -71,6 +71,20 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
     store = store or PortalStore("data/portal/portal.sqlite3")
     app.state.config, app.state.oidc, app.state.brain, app.state.store = config, oidc, brain, store
 
+    @app.middleware("http")
+    async def portal_security_headers(request: Request, call_next):
+        response = await call_next(request)
+        https = request.url.scheme == "https" or (request.headers.get("x-forwarded-proto") or "").lower() == "https"
+        response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=(), payment=()"
+        if https:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        return response
+
     def session(request: Request) -> dict | None:
         return store.get_session(request.cookies.get(config.cookie_name))
 

@@ -20,6 +20,7 @@ from .chat import ChatService
 from .db import Database
 from .documents import DocumentExtractor, DocumentService
 from .errors import BrainError, NotFound, ValidationFailure
+from .hardening import RateLimiter, client_key, security_headers
 from .inference import InferenceProvider, UnavailableInference
 from .memory import MemoryService
 from .n8n_gateway import N8nGateway
@@ -204,9 +205,33 @@ def _materialize_tokens(tokens: dict[str, AuthContext] | None) -> dict[str, Auth
     return dict(tokens or {})
 
 
-def create_app(runtime: BrainRuntime) -> FastAPI:
-    app = FastAPI(title="AUTERRA Corporate Brain", version=__version__, docs_url="/docs", redoc_url=None)
+def create_app(runtime: BrainRuntime, *, rate_limit_per_minute: int = 600, max_body_bytes: int = 40 * 1024 * 1024) -> FastAPI:
+    app = FastAPI(title="AUTERRA Corporate Brain", version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.runtime = runtime
+    limiter = RateLimiter(rate_limit_per_minute, 60.0)
+
+    @app.middleware("http")
+    async def abuse_and_headers(request: Request, call_next):
+        https = request.url.scheme == "https" or (request.headers.get("x-forwarded-proto") or "").lower() == "https"
+        if request.url.path in {"/healthz", "/readyz"}:
+            response = await call_next(request)
+        else:
+            key = client_key(request.headers.get("authorization"), request.client.host if request.client else "unknown")
+            allowed, retry_after = limiter.allow(key)
+            if not allowed:
+                response = JSONResponse(status_code=429, content={"error": {"code": "RATE_LIMITED", "message": "Too many requests", "details": {"retry_after_seconds": retry_after}}}, headers={"Retry-After": str(retry_after)})
+            else:
+                try:
+                    declared = int(request.headers.get("content-length") or "0")
+                except ValueError:
+                    declared = -1
+                if declared > max_body_bytes:
+                    response = JSONResponse(status_code=413, content={"error": {"code": "PAYLOAD_TOO_LARGE", "message": "Request body is too large", "details": {"max_body_bytes": max_body_bytes}}})
+                else:
+                    response = await call_next(request)
+        for header, value in security_headers(https=https).items():
+            response.headers[header] = value
+        return response
 
     @app.exception_handler(BrainError)
     async def brain_error_handler(request: Request, exc: BrainError):
