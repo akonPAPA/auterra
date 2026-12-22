@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from . import __version__
 from .analytics import AnalyticsService
+from .archive import ArchiveService
 from .audit import AuditService
 from .automation import AutomationService
 from .chat import ChatService
@@ -51,6 +52,7 @@ class BrainRuntime:
     documents: DocumentService
     analytics: AnalyticsService
     audit: AuditService
+    archive: ArchiveService
     telegram: Any | None = None
     n8n_gateway: Any | None = None
 
@@ -60,7 +62,7 @@ def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None 
                   agents: AgentRegistry | None = None, tools: ToolRegistry | None = None,
                   authenticator: Any | None = None, telegram: Any | None = None,
                   document_storage_dir: str | Path | None = None, document_extractor: DocumentExtractor | None = None,
-                  n8n_gateway: Any | None = None) -> BrainRuntime:
+                  n8n_gateway: Any | None = None, document_archive: Any | None = None) -> BrainRuntime:
     db = Database(db_path)
     db.migrate()
     agents = agents or AgentRegistry()
@@ -78,9 +80,10 @@ def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None 
     documents = DocumentService(db, document_storage_dir, extractor=document_extractor, clock=clock)
     analytics = AnalyticsService(db, clock=clock)
     audit = AuditService(db, clock=clock)
+    archive = ArchiveService(db, documents, document_archive, clock=clock)
     inference = inference or UnavailableInference()
     return BrainRuntime(db=db, agents=agents, authenticator=auth, runs=runs, memory=memory, tools=tools,
-                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, documents=documents, analytics=analytics, audit=audit, telegram=telegram, n8n_gateway=n8n_gateway)
+                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, documents=documents, analytics=analytics, audit=audit, archive=archive, telegram=telegram, n8n_gateway=n8n_gateway)
 
 
 class RunCreateRequest(BaseModel):
@@ -468,6 +471,14 @@ def create_app(runtime: BrainRuntime, *, rate_limit_per_minute: int = 600, max_b
     @app.post("/v1/documents/{doc_id}/retire")
     def retire_document(doc_id: str, ctx: AuthContext = Depends(auth)) -> dict:
         return _doc_out(runtime.documents.retire(ctx, doc_id))
+
+    @app.post("/v1/documents/{doc_id}/archive")
+    def archive_document(doc_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.archive.export(ctx, doc_id)
+
+    @app.get("/v1/documents/{doc_id}/archive")
+    def document_archive_status(doc_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return {"items": runtime.archive.list(ctx, doc_id)}
 
     @app.post("/v1/analytics/events", status_code=201)
     def ingest_metric_event(body: MetricEventRequest, ctx: AuthContext = Depends(auth)) -> dict:

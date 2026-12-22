@@ -177,8 +177,21 @@ commerce/storefront is intentionally untouched.
   transcribed, and the transcript is stored as an untrusted QUARANTINED text
   document `telegram-voice-<message_id>.txt` with source ref; reply includes a
   bounded excerpt. Unavailable/timeout/empty output → `TRANSCRIPTION_UNAVAILABLE`,
-  no fake transcript document. Real whisper binary/model is not installed here;
-  tests use fake CLI and fake transcriber.
+  no fake transcript document. No whisper CLI binary is installed here; CLI
+  tests use fake CLI and fake transcriber. An in-process
+  `FasterWhisperTranscriber` is also available (`pip install '.[asr]'`) and was
+  verified with real faster-whisper 1.2.1 + tiny model on generated English
+  speech: transcript matched "Hello World. The local transcription is working."
+  Configure `AUTERRA_BRAIN_FASTER_WHISPER_MODEL` (+ device/compute/language/
+  download root). Opt-in live test: set `AUTERRA_TEST_FASTER_WHISPER_MODEL`,
+  `AUTERRA_TEST_WHISPER_WAV`, optional `AUTERRA_TEST_FASTER_WHISPER_DOWNLOAD_ROOT`.
+- **Paperless archive adapter:** `PaperlessArchiveClient` posts a multipart
+  `document` to Paperless-ngx `/api/documents/post_document/` with `Token`
+  auth; `ArchiveService` exports only PUBLISHED trusted-visible docs, records
+  external task ref and is idempotent per document+archive (replay does not
+  submit twice). Endpoints `/v1/documents/{id}/archive` POST/GET. Real
+  Paperless instance is not provisioned here; tests use injected HTTP
+  transport for the API contract and failure paths.
 
 ## Run tests
 

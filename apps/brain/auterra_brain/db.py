@@ -316,6 +316,18 @@ CREATE TABLE IF NOT EXISTS audit_log (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS audit_log_tenant_idx ON audit_log (tenant_id, id);
+
+CREATE TABLE IF NOT EXISTS document_archive_exports (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  document_id TEXT NOT NULL REFERENCES documents(id),
+  archive_name TEXT NOT NULL,
+  external_ref TEXT,
+  status TEXT NOT NULL CHECK (status IN ('SUBMITTED','FAILED')),
+  requested_by TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE (document_id, archive_name)
+);
 """
 
 SCHEMA_PG = SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")

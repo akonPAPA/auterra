@@ -118,10 +118,52 @@ class WhisperCliExtractor:
             return TranscriptResult(text=text[:MAX_TRANSCRIPT_CHARS], meta={"provider": "whisper-cli", "mime": mime})
 
 
+class FasterWhisperTranscriber:
+    """In-process faster-whisper CTranslate2 model adapter (model cached on instance)."""
+
+    def __init__(self, model_size: str = "tiny", *, device: str = "cpu", compute_type: str = "int8", language: str | None = None, download_root: str | None = None):
+        self.model_size = model_size
+        self.device = device
+        self.compute_type = compute_type
+        self.language = language or None
+        self.download_root = download_root or None
+        self._model = None
+
+    def _load(self):
+        if self._model is not None:
+            return self._model
+        try:
+            from faster_whisper import WhisperModel
+            self._model = WhisperModel(self.model_size, device=self.device, compute_type=self.compute_type, download_root=self.download_root)
+            return self._model
+        except Exception:
+            raise TranscriptionUnavailable("faster-whisper model is not available")
+
+    def transcribe(self, content: bytes, mime: str, filename: str) -> TranscriptResult:
+        ext = EXTENSIONS.get(mime, Path(filename).suffix or ".bin")
+        with tempfile.TemporaryDirectory(prefix="auterra-faster-whisper-") as temp:
+            in_path = Path(temp) / ("input" + ext)
+            in_path.write_bytes(content)
+            try:
+                segments, info = self._load().transcribe(str(in_path), language=self.language, beam_size=1, vad_filter=False)
+                parts = [seg.text.strip() for seg in segments if getattr(seg, "text", "").strip()]
+            except TranscriptionUnavailable:
+                raise
+            except Exception:
+                raise TranscriptionUnavailable("faster-whisper transcription failed")
+            text = " ".join(parts).strip()
+            if not text:
+                raise TranscriptionUnavailable("faster-whisper returned no text")
+            return TranscriptResult(text=text[:MAX_TRANSCRIPT_CHARS], meta={"provider": "faster-whisper", "model": self.model_size, "language": getattr(info, "language", None)})
+
+
 def build_transcriber_from_env(env: dict[str, str] | None = None) -> Transcriber | None:
     env = env or os.environ
     raw = env.get("AUTERRA_BRAIN_WHISPER_COMMAND", "").strip()
     if not raw:
+        model = env.get("AUTERRA_BRAIN_FASTER_WHISPER_MODEL", "").strip()
+        if model:
+            return FasterWhisperTranscriber(model, device=env.get("AUTERRA_BRAIN_FASTER_WHISPER_DEVICE", "cpu"), compute_type=env.get("AUTERRA_BRAIN_FASTER_WHISPER_COMPUTE_TYPE", "int8"), language=env.get("AUTERRA_BRAIN_FASTER_WHISPER_LANGUAGE") or None, download_root=env.get("AUTERRA_BRAIN_FASTER_WHISPER_DOWNLOAD_ROOT") or None)
         return None
     try:
         command = json.loads(raw)

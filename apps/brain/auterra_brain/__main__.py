@@ -12,6 +12,7 @@ import os
 import uvicorn
 
 from .api import build_runtime, create_app
+from .archive import PaperlessArchiveClient
 from .extractors import build_extractor_from_env
 from .inference import LocalInferenceClient
 from .keycloak import OidcJwtAuthenticator
@@ -59,11 +60,14 @@ def runtime_from_env():
     audience = os.environ.get("AUTERRA_BRAIN_OIDC_AUDIENCE")
     document_extractor = build_extractor_from_env()
     document_storage_dir = os.environ.get("AUTERRA_BRAIN_DOCUMENTS_DIR") or None
+    document_archive = None
+    if os.environ.get("AUTERRA_BRAIN_PAPERLESS_URL") and os.environ.get("AUTERRA_BRAIN_PAPERLESS_TOKEN"):
+        document_archive = PaperlessArchiveClient(os.environ["AUTERRA_BRAIN_PAPERLESS_URL"], os.environ["AUTERRA_BRAIN_PAPERLESS_TOKEN"])
     if issuer and audience:
         # Production/local corporate mode: bearer tokens are Keycloak access tokens.
         authenticator = OidcJwtAuthenticator(issuer=issuer, audience=audience)
-        return build_runtime(db_target, authenticator=authenticator, inference=local_inference, document_extractor=document_extractor, document_storage_dir=document_storage_dir)
-    return build_runtime(db_target, tokens=tokens, inference=local_inference, document_extractor=document_extractor, document_storage_dir=document_storage_dir)
+        return build_runtime(db_target, authenticator=authenticator, inference=local_inference, document_extractor=document_extractor, document_storage_dir=document_storage_dir, document_archive=document_archive)
+    return build_runtime(db_target, tokens=tokens, inference=local_inference, document_extractor=document_extractor, document_storage_dir=document_storage_dir, document_archive=document_archive)
 
 
 def main() -> None:
