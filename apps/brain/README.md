@@ -51,6 +51,15 @@ commerce/storefront is intentionally untouched.
 - **Tasks:** versioned tasks with priorities, assignees, department visibility,
   optimistic `expected_version`, explicit transition table and append-only
   task events. Assignment is restricted to creator/authorized managers.
+- **Corporate roles:** canonical `ROLE_CATALOG` (CEO, TRUSTED_ADMIN,
+  DEPARTMENT_HEAD, SALES, ACCOUNTANT, WAREHOUSE, SUPPORT, HR, MARKETING,
+  SECURITY, AI_OPERATOR, EMPLOYEE) mapping to server-side scopes. Local token
+  config may specify `roles`; later Keycloak realm roles map to these names.
+- **Automation modes:** `REVIEW` (default), `AI_REVIEW`, `FULL_SECURITY`.
+  Modes are versioned tenant/scope settings; `AI_REVIEW` requires fresh step-up
+  and exact acknowledgement of warning IDs; `FULL_SECURITY` also requires its
+  own warning acknowledgements; all changes produce audit events. Switching
+  back to `REVIEW` is always allowed.
 - **API:** FastAPI app with bearer tokens resolved server-side to scoped
   principals, uniform safe error payloads, no stack traces. Missing/unknown
   token → 401. No default dev token is built in.

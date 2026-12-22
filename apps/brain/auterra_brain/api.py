@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from . import __version__
+from .automation import AutomationService
 from .chat import ChatService
 from .db import Database
 from .errors import BrainError, ValidationFailure
@@ -19,6 +20,7 @@ from .inference import InferenceProvider, UnavailableInference
 from .memory import MemoryService
 from .registry import AgentRegistry
 from .runs import RunService
+from .roles import roles_catalog
 from .scheduler import Scheduler
 from .security import Authenticator, AuthContext
 from .tasks import TaskService
@@ -39,6 +41,7 @@ class BrainRuntime:
     inference: InferenceProvider
     chat: ChatService
     tasks: TaskService
+    automation: AutomationService
 
 
 def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None = None,
@@ -55,9 +58,10 @@ def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None 
     scheduler = Scheduler(db, clock=clock)
     chat = ChatService(db, runs, agents, clock=clock)
     tasks = TaskService(db, clock=clock)
+    automation = AutomationService(db, clock=clock)
     inference = inference or UnavailableInference()
     return BrainRuntime(db=db, agents=agents, authenticator=auth, runs=runs, memory=memory, tools=tools,
-                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks)
+                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation)
 
 
 class RunCreateRequest(BaseModel):
@@ -130,6 +134,13 @@ class TaskAssignRequest(BaseModel):
     expected_version: int = Field(ge=1)
 
 
+class AutomationModeRequest(BaseModel):
+    target: str = Field(pattern="^(REVIEW|AI_REVIEW|FULL_SECURITY)$")
+    expected_version: int = Field(ge=0)
+    acknowledgements: list[str] = Field(default_factory=list)
+    reason: str = Field(min_length=1, max_length=2000)
+
+
 def _run_json(run) -> dict:
     return asdict(run)
 
@@ -177,6 +188,28 @@ def create_app(runtime: BrainRuntime) -> FastAPI:
     def list_agents(ctx: AuthContext = Depends(auth)) -> dict:
         ctx.require("brain.run")
         return {"items": [{"id": a.id, "title": a.title, "department": a.department, "allowed_tools": list(a.allowed_tools)} for a in runtime.agents.list() if all(ctx.principal.has(s) for s in a.required_scopes)]}
+
+    @app.get("/v1/roles")
+    def list_roles(ctx: AuthContext = Depends(auth)) -> dict:
+        ctx.require("brain.run")
+        return {"items": roles_catalog()}
+
+    @app.get("/v1/automation/modes")
+    def automation_modes(ctx: AuthContext = Depends(auth)) -> dict:
+        ctx.require("brain.automation.read")
+        return {"items": runtime.automation.modes()}
+
+    @app.get("/v1/automation/settings/{scope_key}")
+    def get_automation(scope_key: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.automation.get(ctx, scope_key)
+
+    @app.post("/v1/automation/settings/{scope_key}")
+    def set_automation(scope_key: str, body: AutomationModeRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.automation.set_mode(ctx, body.target, body.expected_version, body.acknowledgements, body.reason, scope_key=scope_key)
+
+    @app.get("/v1/automation/settings/{scope_key}/events")
+    def automation_events(scope_key: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return {"items": runtime.automation.events(ctx, scope_key)}
 
     @app.post("/v1/runs", status_code=201)
     def create_run(body: RunCreateRequest, ctx: AuthContext = Depends(auth)) -> dict:

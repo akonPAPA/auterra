@@ -12,6 +12,7 @@ import os
 import uvicorn
 
 from .api import build_runtime, create_app
+from .roles import scopes_for_roles
 from .security import AuthContext, Principal
 
 
@@ -25,11 +26,18 @@ def runtime_from_env():
         for token, cfg in parsed.items():
             if not isinstance(token, str) or not token or not isinstance(cfg, dict):
                 raise RuntimeError("invalid token configuration")
+            granted_scopes = set(str(x) for x in cfg.get("scopes", []))
+            if cfg.get("roles"):
+                from .roles import ROLE_CATALOG
+                unknown = [r for r in cfg["roles"] if r not in ROLE_CATALOG]
+                if unknown:
+                    raise RuntimeError("unknown corporate roles in token configuration")
+                granted_scopes.update(scopes_for_roles(tuple(str(r) for r in cfg["roles"])))
             principal = Principal(
                 id=str(cfg["id"]),
                 tenant_id=str(cfg.get("tenant_id", "default")),
                 department_ids=tuple(str(x) for x in cfg.get("department_ids", [])),
-                scopes=frozenset(str(x) for x in cfg.get("scopes", [])),
+                scopes=frozenset(granted_scopes),
                 clearance=str(cfg.get("clearance", "internal")),
                 active=bool(cfg.get("active", True)),
             )

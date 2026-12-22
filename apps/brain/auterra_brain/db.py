@@ -181,6 +181,30 @@ CREATE TABLE IF NOT EXISTS task_events (
   detail_json TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS automation_settings (
+  tenant_id TEXT NOT NULL,
+  scope_key TEXT NOT NULL,
+  mode TEXT NOT NULL CHECK (mode IN ('REVIEW','AI_REVIEW','FULL_SECURITY')),
+  version INTEGER NOT NULL CHECK (version > 0),
+  updated_by TEXT NOT NULL,
+  reason TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, scope_key)
+);
+
+CREATE TABLE IF NOT EXISTS automation_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tenant_id TEXT NOT NULL,
+  scope_key TEXT NOT NULL,
+  actor_id TEXT NOT NULL,
+  from_mode TEXT,
+  to_mode TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  acknowledged_json TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
 """
 
 SCHEMA_PG = SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")
