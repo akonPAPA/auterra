@@ -131,7 +131,7 @@ python scripts\check-zero-trust.py
 |7|partial catalog update|BLOCKED (not implemented for new pipeline)|
 |8|GPS→position→map|BLOCKED (Traccar/MapLibre absent)|
 |9|video event→frames→dashboard, AI disabled|PARTIAL: synthetic Frigate MQTT-shaped event → stored event → Dashboard `/cameras` → AI `UNAVAILABLE` (verified live); real frames/video/Frigate absent|
-|10|document→index→search→ACL→version|PASS vault flow: upload→extract→publish→PostgreSQL FTS search→ACL→new version resets extraction→re-extract→re-publish verified in tests; Portal `/documents` offers "Новая версия" upload action (9 Portal tests PASS); historical content is downloadable via `GET /v1/documents/{id}/versions/{version}/content` with ACL/hash check (tested); pgvector/vector retrieval and old-version download link in Portal UI not implemented|
+|10|document→index→search→ACL→version|PASS vault flow: upload→extract→publish→PostgreSQL FTS search→ACL→new version resets extraction→re-extract→re-publish verified in tests; Portal `/documents` offers "Новая версия" upload and "Версии" history page with old-version download proxy (9 Portal tests PASS); historical content API has ACL/hash check; pgvector/vector retrieval not implemented|
 |11|n8n worker stopped→queue recover|PASS in native queue-mode lab: worker stopped → webhook created execution 3 `new` → worker restarted → execution 3 `success/webhook`, response `queue-worker-ok`|
 |12|Redis/PostgreSQL/adapter down→recover|PARTIAL (Brain DB persistence tests; Redis absent; full adapter recovery not run)|
 |13|inference down→sales/CRM/cameras continue|PARTIAL (inference disabled/missing→controlled failure; other components not integrated)|

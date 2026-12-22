@@ -216,6 +216,7 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
                     actions += f'<form method="post" action="/documents/{did}/retire" style="display:inline"><button>В архив</button></form>'
                 if d.get("status") in {"DRAFT", "PUBLISHED"}:
                     actions += f'<form method="post" action="/documents/{did}/new-version" enctype="multipart/form-data" style="display:inline"><input type="file" name="file" required style="max-width:180px"><button>Новая версия</button></form>'
+                actions += f' <a class="link" href="/documents/{did}/versions">Версии</a>'
                 if d.get("status") == "QUARANTINED":
                     actions += f'<form method="post" action="/documents/{did}/review"><input name="reason" required placeholder="Причина проверки" maxlength="500" style="max-width:220px"><select name="decision"><option value="approve">Принять</option><option value="reject">Отклонить</option></select><button>Проверить</button></form>'
                 rows += f"<tr><td>{esc(d.get('filename'))}</td><td>{esc(d.get('mime'))}</td><td><span class='badge'>{esc(d.get('status'))}</span></td><td>{esc(d.get('classification'))}</td><td>{esc(d.get('extraction_status'))}</td><td>{esc(d.get('created_at'))}</td><td>{actions or '—'}</td></tr>"
@@ -286,6 +287,30 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
         form = await _form(request)
         status, data = brain.request("POST", f"/v1/documents/{doc_id}/review", s["access_token"], json={"approve": form.get("decision") == "approve", "reason": form.get("reason", "")})
         return _document_action_result(s, status, data, "Ошибка проверки")
+
+    @app.get("/documents/{doc_id}/versions", response_class=HTMLResponse)
+    def document_versions_page(doc_id: str, request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        status, data = brain.request("GET", f"/v1/documents/{doc_id}/versions", s["access_token"])
+        if status == 401: return login_redirect()
+        body = f"<p><a class='link' href='/documents'>← Документы</a></p><h1>Версии документа</h1>"
+        if status != 200:
+            body += _error_box(status, data)
+        else:
+            rows = "".join(f"<tr><td>v{esc(v.get('version'))}</td><td>{esc(v.get('mime'))}</td><td>{esc(v.get('size_bytes'))}</td><td><span class='muted'>{esc(v.get('content_hash'))}</span></td><td>{esc(v.get('created_at'))}</td><td><a class='link' href='/documents/{esc(doc_id)}/versions/{esc(v.get('version'))}/content'>Скачать</a></td></tr>" for v in data.get("items", []))
+            body += f"<section><table><tr><th>Версия</th><th>MIME</th><th>Размер</th><th>SHA-256</th><th>Создана</th><th>Файл</th></tr>{rows or '<tr><td colspan=6>Версий нет</td></tr>'}</table></section>"
+        return render("Версии документа", s["principal"], body, active="documents")
+
+    @app.get("/documents/{doc_id}/versions/{version}/content")
+    def document_version_content(doc_id: str, version: int, request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        status, headers, content = brain.request_bytes("GET", f"/v1/documents/{doc_id}/versions/{version}/content", s["access_token"])
+        if status == 401: return login_redirect()
+        if status != 200:
+            return render("Ошибка версии", s["principal"], "<h1>Документы</h1>" + _error_box(status, {"error": {"code": "NOT_FOUND" if status == 404 else "ERROR", "message": "Не удалось получить версию"}}) + "<p><a class='link' href='/documents'>Назад</a></p>", active="documents", status_code=status if status >= 400 else 502)
+        return Response(content=content, media_type=headers.get("content-type", "application/octet-stream"), headers={"Content-Disposition": f'attachment; filename="document-{doc_id}-v{version}.bin"', "X-Autera-Document-Version": str(version), "Cache-Control": "no-store"})
 
     @app.get("/tasks", response_class=HTMLResponse)
     def tasks_page(request: Request) -> Response:

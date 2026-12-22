@@ -21,5 +21,15 @@ class BrainClient:
         except ValueError:
             return response.status_code, response.text
 
+    def request_bytes(self, method: str, path: str, access_token: str | None = None) -> tuple[int, dict, bytes]:
+        headers = {}
+        if access_token:
+            headers["Authorization"] = f"Bearer {access_token}"
+        try:
+            response = self._client.request(method, path, headers=headers)
+        except httpx.HTTPError:
+            return 503, {}, b""
+        return response.status_code, {k.lower(): v for k, v in response.headers.items()}, response.content
+
     def close(self) -> None:
         self._client.close()

@@ -96,6 +96,10 @@ class FakeBrain:
             doc = next(d for d in self.documents if d["id"] == path.split("/")[3]); doc["status"] = "DRAFT" if json["approve"] else "REJECTED"; return 200, doc
         if method == "POST" and path.startswith("/v1/documents/") and path.endswith("/retire"):
             doc = next(d for d in self.documents if d["id"] == path.split("/")[3]); doc["status"] = "RETIRED"; return 200, doc
+        if method == "GET" and path.startswith("/v1/documents/") and path.endswith("/versions"):
+            doc = next(d for d in self.documents if d["id"] == path.split("/")[3])
+            v = doc.get("current_version", 1)
+            return 200, {"items": [{"version": v, "mime": doc["mime"], "size_bytes": 12, "content_hash": "a" * 64, "created_at": "2026-12-22T11:00:00Z"}]}
         if method == "GET" and path == "/v1/automation/settings/default": return 200, {"mode": self.mode, "version": self.mode_version}
         if method == "GET" and path == "/v1/automation/modes": return 200, {"items": [{"id": "REVIEW", "title": "Human review", "consequences": ["No autonomous A2/A3"]}, {"id": "AI_REVIEW", "title": "AI review", "consequences": ["AI may approve routine"]}]}
         if method == "POST" and path == "/v1/automation/settings/default":
@@ -104,6 +108,12 @@ class FakeBrain:
             self.mode = json["target"]; self.mode_version += 1; return 200, {"mode": self.mode, "version": self.mode_version}
         if method == "GET" and path == "/v1/runs": return 200, {"items": []}
         return 404, {"error": {"code": "NOT_FOUND", "message": "not found"}}
+
+    def request_bytes(self, method, path, access_token=None):
+        if method == "GET" and path.startswith("/v1/documents/") and "/versions/" in path and path.endswith("/content"):
+            version = path.split("/versions/")[1].split("/")[0]
+            return 200, {"content-type": "text/plain; charset=utf-8"}, f"version {version} content".encode()
+        return 404, {}, b""
 
 
 def build(tmp_path, vision=None, n8n_monitor=None):
@@ -253,6 +263,10 @@ def test_portal_document_new_version_upload_ui(tmp_path):
     assert r.status_code == 303 and r.headers["location"] == "/documents"
     doc = next(d for d in brain.documents if d["id"] == "doc_report")
     assert doc["filename"] == "report-v2.txt" and doc["current_version"] == 2 and doc["status"] == "DRAFT" and doc["extraction_status"] == "READY"
+    versions = client.get("/documents/doc_report/versions")
+    assert versions.status_code == 200 and "Версии документа" in versions.text and "Скачать" in versions.text
+    blob = client.get("/documents/doc_report/versions/2/content")
+    assert blob.status_code == 200 and blob.content == b"version 2 content" and blob.headers["x-autera-document-version"] == "2"
 
 
 def test_portal_n8n_monitor_blocked_and_read_only_snapshot(tmp_path):
