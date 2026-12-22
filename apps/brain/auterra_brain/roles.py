@@ -25,6 +25,7 @@ _ADMIN = frozenset({
     "memory.read", "memory.write", "memory.publish", "memory.review", "memory.admin",
     "brain.automation.read", "brain.automation.manage", "erp.reserve",
     "documents.review", "documents.publish",
+    "analytics.read", "analytics.write",
 })
 
 
@@ -35,9 +36,9 @@ def _role(role_id: str, title: str, scopes: set[str] | frozenset[str], descripti
 ROLE_CATALOG: dict[str, RoleDefinition] = {
     "TRUSTED_ADMIN": _role("TRUSTED_ADMIN", "Trusted administrator", _ADMIN, "Platform administration; MFA/step-up and audit apply; cannot self-approve high-risk action."),
     "CEO": _role("CEO", "Chief executive", _ADMIN - {"brain.admin"}, "Executive read/approve/automation; no unrestricted platform administration."),
-    "DEPARTMENT_HEAD": _role("DEPARTMENT_HEAD", "Department head", _COMMON | {"brain.execute", "brain.tools.invoke", "brain.tasks.read_all", "brain.tasks.write_all", "brain.tasks.assign", "brain.approve", "brain.chat.read", "brain.automation.read", "memory.publish", "memory.review", "brain.chat.write", "documents.review", "documents.publish"}, "Department-level management and approvals."),
+    "DEPARTMENT_HEAD": _role("DEPARTMENT_HEAD", "Department head", _COMMON | {"brain.execute", "brain.tools.invoke", "brain.tasks.read_all", "brain.tasks.write_all", "brain.tasks.assign", "brain.approve", "brain.chat.read", "brain.automation.read", "memory.publish", "memory.review", "brain.chat.write", "documents.review", "documents.publish", "analytics.read"}, "Department-level management and approvals."),
     "SALES": _role("SALES", "Sales manager", _COMMON | {"brain.chat.read", "brain.chat.write"}, "Own chats, own/assigned tasks, scoped memory."),
-    "ACCOUNTANT": _role("ACCOUNTANT", "Accountant", _COMMON | {"brain.approve", "memory.publish", "brain.automation.read", "documents.review", "documents.publish"}, "Finance review and publish authority within approval bounds."),
+    "ACCOUNTANT": _role("ACCOUNTANT", "Accountant", _COMMON | {"brain.approve", "memory.publish", "brain.automation.read", "documents.review", "documents.publish", "analytics.read"}, "Finance review and publish authority within approval bounds."),
     "WAREHOUSE": _role("WAREHOUSE", "Warehouse operator", _COMMON, "Scoped tasks/memory/chats; no approval/admin scopes."),
     "SUPPORT": _role("SUPPORT", "Support agent", _COMMON, "Scoped tasks/memory/chats."),
     "HR": _role("HR", "HR manager", _COMMON | {"brain.tasks.read_all", "brain.tasks.write_all", "brain.approve", "memory.review", "documents.review"}, "HR tasks and review; sensitive data still requires classification clearance."),

@@ -270,6 +270,23 @@ CREATE TABLE IF NOT EXISTS document_events (
   detail_json TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS metric_events (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  event_id TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  occurred_at TEXT NOT NULL,
+  amount_minor INTEGER,
+  currency TEXT,
+  dimensions_json TEXT NOT NULL DEFAULT '{}',
+  payload_hash TEXT NOT NULL,
+  source TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE (tenant_id, event_id),
+  CHECK ((amount_minor IS NULL AND currency IS NULL) OR (amount_minor IS NOT NULL AND currency IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS metric_events_type_idx ON metric_events (tenant_id, event_type, occurred_at);
 """
 
 SCHEMA_PG = SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")

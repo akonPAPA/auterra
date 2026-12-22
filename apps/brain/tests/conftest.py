@@ -31,6 +31,7 @@ OWNER_SCOPES = frozenset({
     "brain.tasks.assign", "brain.tasks.read_all", "brain.tasks.write_all",
     "brain.automation.read", "brain.automation.manage",
     "documents.read", "documents.write", "documents.review", "documents.publish",
+    "analytics.read", "analytics.write",
 })
 BASE_SCOPES = frozenset({"brain.run", "brain.execute", "brain.tools.invoke", "memory.read"})
 APPROVER_SCOPES = frozenset({"brain.approve", "brain.approve.high", "memory.read", "brain.run", "brain.tools.invoke"})

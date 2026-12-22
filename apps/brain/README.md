@@ -101,6 +101,13 @@ commerce/storefront is intentionally untouched.
   Publish requires trusted extraction READY. Search returns authorized snippets
   only. Endpoints: `/v1/documents`, `/v1/documents/search`, `/content`,
   `/extract`, `/review`, `/publish`, `/retire`.
+- **Analytics/KPI foundation:** `AnalyticsService` ingests immutable verified
+  business facts (`metric_events`, idempotent `event_id`, payload conflict on
+  reuse) and derives revenue/refunds/net by currency plus operational counts
+  from authoritative Brain tables. Missing business data is `NO_DATA`/null,
+  never invented zero revenue. Endpoints `/v1/analytics/events` (scope
+  `analytics.write`) and `/v1/analytics/overview` (`analytics.read`); no API
+  exists to set a KPI directly.
 
 ## Run tests
 

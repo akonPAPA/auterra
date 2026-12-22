@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from . import __version__
+from .analytics import AnalyticsService
 from .automation import AutomationService
 from .chat import ChatService
 from .db import Database
@@ -45,6 +46,7 @@ class BrainRuntime:
     tasks: TaskService
     automation: AutomationService
     documents: DocumentService
+    analytics: AnalyticsService
     telegram: Any | None = None
 
 
@@ -68,9 +70,10 @@ def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None 
     if document_storage_dir is None:
         document_storage_dir = (Path("data/brain/documents") if db.dsn else Path(db.path).parent / "documents")
     documents = DocumentService(db, document_storage_dir, extractor=document_extractor, clock=clock)
+    analytics = AnalyticsService(db, clock=clock)
     inference = inference or UnavailableInference()
     return BrainRuntime(db=db, agents=agents, authenticator=auth, runs=runs, memory=memory, tools=tools,
-                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, documents=documents, telegram=telegram)
+                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, documents=documents, analytics=analytics, telegram=telegram)
 
 
 class RunCreateRequest(BaseModel):
@@ -165,6 +168,16 @@ class DocumentCreateRequest(BaseModel):
 class DocumentReviewRequest(BaseModel):
     approve: bool
     reason: str = Field(min_length=1, max_length=2000)
+
+
+class MetricEventRequest(BaseModel):
+    event_id: str = Field(min_length=1, max_length=128)
+    event_type: str = Field(min_length=2, max_length=64)
+    occurred_at: str
+    amount_minor: int | None = None
+    currency: str | None = None
+    dimensions: dict[str, Any] = Field(default_factory=dict)
+    source: str = Field(default="core", max_length=128)
 
 
 def _doc_out(d: dict) -> dict:
@@ -401,5 +414,13 @@ def create_app(runtime: BrainRuntime) -> FastAPI:
     @app.post("/v1/documents/{doc_id}/retire")
     def retire_document(doc_id: str, ctx: AuthContext = Depends(auth)) -> dict:
         return _doc_out(runtime.documents.retire(ctx, doc_id))
+
+    @app.post("/v1/analytics/events", status_code=201)
+    def ingest_metric_event(body: MetricEventRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.analytics.ingest_event(ctx, **body.model_dump())
+
+    @app.get("/v1/analytics/overview")
+    def analytics_overview(ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.analytics.overview(ctx)
 
     return app
