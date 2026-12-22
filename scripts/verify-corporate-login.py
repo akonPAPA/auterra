@@ -119,6 +119,8 @@ def main() -> int:
         must(cameras.status_code == 200 and "synthetic-live-1" in cameras.text and "UNAVAILABLE" in cameras.text and "no VLM calls" in cameras.text, "Vision Events UI shows stored camera event and honest AI UNAVAILABLE status")
         integrations = portal.get(f"{PORTAL}/integrations")
         must(integrations.status_code == 200 and "Интеграции" in integrations.text and "DISABLED" in integrations.text and "NOT_CONFIGURED" in integrations.text, "Integrations UI reports inference disabled and missing external adapters honestly")
+        n8n = portal.get(f"{PORTAL}/n8n")
+        must(n8n.status_code == 200 and "AUTERRA queue-worker probe" in n8n.text and "success" in n8n.text and "webhook" in n8n.text, "n8n monitor reads real queue-mode workflow and successful webhook executions read-only")
         docs = portal.get(f"{PORTAL}/documents")
         must(docs.status_code == 200 and "Документы" in docs.text and "Загрузить документ" in docs.text and "Ошибка Brain" not in docs.text, "documents page loads via Brain with upload UI (no 403)")
         uploaded = portal.post(f"{PORTAL}/documents/upload", files={"file": ("live-e2e.txt", b"Live E2E invoice SKU-LIVE-777", "text/plain")}, data={"classification": "internal", "scope": "personal"})

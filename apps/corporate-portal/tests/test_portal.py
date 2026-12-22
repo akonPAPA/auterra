@@ -102,12 +102,12 @@ class FakeBrain:
         return 404, {"error": {"code": "NOT_FOUND", "message": "not found"}}
 
 
-def build(tmp_path, vision=None):
+def build(tmp_path, vision=None, n8n_monitor=None):
     clock = Clock()
     cfg = PortalConfig(issuer="https://idp.test/realms/auterra-corporate", client_id="auterra-corporate-portal", client_secret="test-only", redirect_uri="http://127.0.0.1:3100/auth/callback", cookie_secure=False)
     store = PortalStore(tmp_path / "portal.sqlite3", clock=clock)
     brain = FakeBrain()
-    app = create_portal(cfg, oidc=FakeOidc(), brain=brain, store=store, vision=vision)
+    app = create_portal(cfg, oidc=FakeOidc(), brain=brain, store=store, vision=vision, n8n_monitor=n8n_monitor)
     return TestClient(app), brain, store, clock, cfg
 
 
@@ -238,6 +238,18 @@ def test_portal_cameras_page_blocked_and_with_vision_events(tmp_path):
     login(client2, cfg2)
     page = client2.get("/cameras")
     assert page.status_code == 200 and "evt-live-1" in page.text and "gate" in page.text and "UNAVAILABLE" in page.text and "no VLM calls" in page.text
+
+
+def test_portal_n8n_monitor_blocked_and_read_only_snapshot(tmp_path):
+    client, brain, store, clock, cfg = build(tmp_path)
+    login(client, cfg)
+    blocked = client.get("/n8n")
+    assert blocked.status_code == 200 and "n8n monitor не настроен" in blocked.text
+    monitor = type("FakeMonitor", (), {"snapshot": lambda self, limit=25: {"executions": [{"id": 3, "status": "success", "mode": "webhook", "workflow_id": "wf1", "started_at": "2026-12-22T12:40:00Z", "stopped_at": "2026-12-22T12:40:01Z"}], "workflows": [{"id": "wf1", "name": "queue probe", "active": True}]}})()
+    client2, brain2, store2, clock2, cfg2 = build(tmp_path / "n8n", n8n_monitor=monitor)
+    login(client2, cfg2)
+    page = client2.get("/n8n")
+    assert page.status_code == 200 and "queue probe" in page.text and "success" in page.text and "webhook" in page.text and "active" in page.text
 
 
 def test_pkce_pair_and_brain_client_transport():

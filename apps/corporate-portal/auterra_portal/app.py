@@ -35,7 +35,7 @@ def esc(value) -> str:
 
 
 def _page(title: str, principal: dict, body: str, *, active: str = "") -> str:
-    nav = [("", "Обзор"), ("agents", "Агенты"), ("chats", "Чаты"), ("tasks", "Задачи"), ("documents", "Документы"), ("analytics", "BI/KPI"), ("cameras", "Камеры"), ("integrations", "Интеграции"), ("roles", "Роли"), ("automation", "Автоматизация"), ("settings", "Настройки")]
+    nav = [("", "Обзор"), ("agents", "Агенты"), ("chats", "Чаты"), ("tasks", "Задачи"), ("documents", "Документы"), ("analytics", "BI/KPI"), ("cameras", "Камеры"), ("integrations", "Интеграции"), ("n8n", "n8n"), ("roles", "Роли"), ("automation", "Автоматизация"), ("settings", "Настройки")]
     links = " ".join(f'<a class="{"active" if key == active else ""}" href="/{key}">{label}</a>' for key, label in nav)
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} · AUTERRA Corporate</title><style>
@@ -65,12 +65,12 @@ async def _form(request: Request) -> dict[str, str]:
     return {k: v[0] for k, v in parse_qs(raw, keep_blank_values=True).items()}
 
 
-def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, brain: BrainClient | None = None, store: PortalStore | None = None, vision: object | None = None) -> FastAPI:
+def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, brain: BrainClient | None = None, store: PortalStore | None = None, vision: object | None = None, n8n_monitor: object | None = None) -> FastAPI:
     app = FastAPI(title="AUTERRA Corporate Portal", docs_url=None, redoc_url=None)
     oidc = oidc or KeycloakOidcProvider(issuer=config.issuer, client_id=config.client_id, client_secret=config.client_secret, redirect_uri=config.redirect_uri)
     brain = brain or BrainClient("http://127.0.0.1:8090")
     store = store or PortalStore("data/portal/portal.sqlite3")
-    app.state.config, app.state.oidc, app.state.brain, app.state.store, app.state.vision = config, oidc, brain, store, vision
+    app.state.config, app.state.oidc, app.state.brain, app.state.store, app.state.vision, app.state.n8n_monitor = config, oidc, brain, store, vision, n8n_monitor
 
     @app.middleware("http")
     async def portal_security_headers(request: Request, call_next):
@@ -432,6 +432,29 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
             if data.get("vision_gateway"):
                 body += f"<p class='muted'>Vision Gateway: {esc(data.get('vision_gateway'))} (см. /cameras).</p>"
         return render("Интеграции", s["principal"], body, active="integrations")
+
+    @app.get("/n8n", response_class=HTMLResponse)
+    def n8n_page(request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        principal = s["principal"]
+        if not any(role in {"TRUSTED_ADMIN", "CEO", "AI_OPERATOR"} for role in (principal.get("roles") or [])):
+            return render("n8n", principal, "<h1>n8n monitor</h1>" + _error_box(403, {"error": {"code": "FORBIDDEN", "message": "n8n monitor is restricted to CEO/AI_OPERATOR/TRUSTED_ADMIN"}}), active="n8n", status_code=403)
+        body = "<h1>n8n automation monitor</h1><p class='muted'>Read-only снимок из PostgreSQL n8n: workflows, executions, statuses. Повтор/остановка задач из UI пока не реализованы.</p>"
+        monitor = app.state.n8n_monitor
+        if monitor is None:
+            body += "<section class='error'><b>n8n monitor не настроен</b><div class='muted'>Блокировано: задайте AUTERRA_N8N_DATABASE_URL (read-only мониторинг).</div></section>"
+        else:
+            try:
+                data = monitor.snapshot(limit=25)
+            except Exception:
+                body += _error_box(503, {"error": {"code": "N8N_UNAVAILABLE", "message": "n8n database unavailable"}})
+            else:
+                exec_rows = "".join(f"<tr><td>{esc(e.get('id'))}</td><td><span class='badge'>{esc(e.get('status'))}</span></td><td>{esc(e.get('mode'))}</td><td>{esc(e.get('workflow_id'))}</td><td>{esc(e.get('started_at'))}</td><td>{esc(e.get('stopped_at'))}</td></tr>" for e in data.get("executions", []))
+                wf_rows = "".join(f"<tr><td>{esc(w.get('id'))}</td><td>{esc(w.get('name'))}</td><td>{'active' if w.get('active') else 'inactive'}</td></tr>" for w in data.get("workflows", []))
+                body += f"<section><h2>Executions</h2><table><tr><th>ID</th><th>Status</th><th>Mode</th><th>Workflow</th><th>Started</th><th>Stopped</th></tr>{exec_rows or '<tr><td colspan=6>Запусков пока нет</td></tr>'}</table></section>"
+                body += f"<section><h2>Workflows</h2><table><tr><th>ID</th><th>Name</th><th>State</th></tr>{wf_rows or '<tr><td colspan=3>Workflow пока нет</td></tr>'}</table></section>"
+        return render("n8n", principal, body, active="n8n")
 
     @app.post("/automation")
     async def change_automation(request: Request) -> Response:
