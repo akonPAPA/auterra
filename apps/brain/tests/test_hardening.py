@@ -58,3 +58,7 @@ def test_inference_status_reports_disabled_for_unavailable_runtime(runtime):
         by_id = {i["id"]: i for i in integrations.json()["items"]}
         assert by_id["inference"]["status"] == "DISABLED" and by_id["1c"]["status"] == "NOT_CONFIGURED"
         assert by_id["telegram"]["status"] == "NOT_CONFIGURED"
+        emb = c.get("/v1/embeddings/status", headers=auth("tok-owner"))
+        assert emb.status_code == 200
+        assert emb.json()["enabled"] is False and emb.json()["provider"] == "disabled" and emb.json()["dimensions"] == 0
+        assert "pgvector_available" in emb.json()

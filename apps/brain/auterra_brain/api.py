@@ -20,6 +20,7 @@ from .automation import AutomationService
 from .chat import ChatService
 from .db import Database
 from .documents import DocumentExtractor, DocumentService
+from .embeddings import EmbeddingService
 from .errors import BrainError, NotFound, ValidationFailure
 from .hardening import RateLimiter, client_key, security_headers
 from .inference import InferenceProvider, UnavailableInference
@@ -53,6 +54,7 @@ class BrainRuntime:
     analytics: AnalyticsService
     audit: AuditService
     archive: ArchiveService
+    embeddings: EmbeddingService
     telegram: Any | None = None
     n8n_gateway: Any | None = None
 
@@ -81,9 +83,10 @@ def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None 
     analytics = AnalyticsService(db, clock=clock)
     audit = AuditService(db, clock=clock)
     archive = ArchiveService(db, documents, document_archive, clock=clock)
+    embeddings = EmbeddingService(db)
     inference = inference or UnavailableInference()
     return BrainRuntime(db=db, agents=agents, authenticator=auth, runs=runs, memory=memory, tools=tools,
-                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, documents=documents, analytics=analytics, audit=audit, archive=archive, telegram=telegram, n8n_gateway=n8n_gateway)
+                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, documents=documents, analytics=analytics, audit=audit, archive=archive, embeddings=embeddings, telegram=telegram, n8n_gateway=n8n_gateway)
 
 
 class RunCreateRequest(BaseModel):
@@ -536,6 +539,11 @@ def create_app(runtime: BrainRuntime, *, rate_limit_per_minute: int = 600, max_b
             "capabilities": {"text": enabled, "vision": False, "embeddings": False},
             "notice": "Inference is enabled for text only" if enabled else "Inference is disabled (INFERENCE_ENABLED=false); manual mode only, no model calls are made",
         }
+
+    @app.get("/v1/embeddings/status")
+    def embeddings_status(ctx: AuthContext = Depends(auth)) -> dict:
+        ctx.require("brain.run")
+        return runtime.embeddings.status()
 
     @app.get("/v1/integrations/status")
     def integrations_status(ctx: AuthContext = Depends(auth)) -> dict:
