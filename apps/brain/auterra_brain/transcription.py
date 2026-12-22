@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 from typing import Protocol, runtime_checkable
@@ -74,8 +75,10 @@ class WhisperCliExtractor:
             out_dir.mkdir()
             in_path.write_bytes(content)
             command = [a.replace("{input}", str(in_path)).replace("{output_dir}", str(out_dir)) for a in self.command_template]
+            env = {k: v for k, v in os.environ.items() if not k.startswith("AUTERRA_") and not re.search(r"(TOKEN|SECRET|PASSWORD|API_KEY|CREDENTIAL)", k, re.I)}
+            env.update({"HOME": str(root), "USERPROFILE": str(root), "LANG": "C.UTF-8", "TEMP": str(root), "TMP": str(root)})
             try:
-                completed = subprocess.run(command, capture_output=True, timeout=self.timeout_seconds, check=False, shell=False, cwd=str(root), env={"PATH": os.environ.get("PATH", ""), "HOME": str(root), "LANG": "C.UTF-8"})
+                completed = subprocess.run(command, capture_output=True, timeout=self.timeout_seconds, check=False, shell=False, cwd=str(root), env=env)
             except FileNotFoundError:
                 raise TranscriptionUnavailable("Transcription CLI is not installed")
             except subprocess.TimeoutExpired:

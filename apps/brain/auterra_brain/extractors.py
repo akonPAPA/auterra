@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 from typing import Any
@@ -24,12 +25,13 @@ class DoclingCliExtractor:
     Output JSON is read from stdout or the first *.json file in output dir.
     """
 
-    def __init__(self, command_template: list[str], *, timeout_seconds: float = 120.0, max_output_bytes: int = 16 * 1024 * 1024):
+    def __init__(self, command_template: list[str], *, timeout_seconds: float = 120.0, max_output_bytes: int = 16 * 1024 * 1024, cache_dir: str | None = None):
         if not command_template or not any("{input}" in a for a in command_template) or not any("{output_dir}" in a for a in command_template):
             raise ValueError("command_template must include {input} and {output_dir}")
         self.command_template = [str(a) for a in command_template]
         self.timeout_seconds = timeout_seconds
         self.max_output_bytes = max_output_bytes
+        self.cache_dir = cache_dir
 
     @staticmethod
     def _collect_text(value: Any, out: list[str]) -> None:
@@ -58,8 +60,28 @@ class DoclingCliExtractor:
             out_dir.mkdir()
             in_path.write_bytes(content)
             command = [a.replace("{input}", str(in_path)).replace("{output_dir}", str(out_dir)) for a in self.command_template]
+            home = root
+            # Preserve system variables needed by native ML libraries on Windows
+            # (LOCALAPPDATA etc.), but never forward AUTERRA secrets/tokens.
+            env = {k: v for k, v in os.environ.items() if not k.startswith("AUTERRA_") and not re.search(r"(TOKEN|SECRET|PASSWORD|API_KEY|CREDENTIAL)", k, re.I)}
+            if self.cache_dir:
+                cache = Path(self.cache_dir)
+                cache.mkdir(parents=True, exist_ok=True)
+                home = cache
+                env["HF_HOME"] = str(cache)
+                env["XDG_CACHE_HOME"] = str(cache)
+                env["HF_HUB_CACHE"] = str(cache / "hub")
+                env["HUGGINGFACE_HUB_CACHE"] = str(cache / "hub")
+                env["TRANSFORMERS_CACHE"] = str(cache / "transformers")
+                env["TORCH_HOME"] = str(cache / "torch")
+            env["HOME"] = str(home)
+            env["USERPROFILE"] = str(home)
+            if self.cache_dir:
+                env["APPDATA"] = str(home)
+            env["TEMP"] = str(root)
+            env["TMP"] = str(root)
             try:
-                completed = subprocess.run(command, capture_output=True, timeout=self.timeout_seconds, check=False, shell=False, cwd=str(root), env={"PATH": os.environ.get("PATH", ""), "HOME": str(root), "LANG": "C.UTF-8"})
+                completed = subprocess.run(command, capture_output=True, timeout=self.timeout_seconds, check=False, shell=False, cwd=str(root), env=env)
             except FileNotFoundError:
                 raise ExtractionUnavailable("Docling CLI is not installed")
             except subprocess.TimeoutExpired:
@@ -118,5 +140,5 @@ def build_extractor_from_env(env: dict[str, str] | None = None) -> DocumentExtra
             raise BrainError("AUTERRA_BRAIN_DOCLING_COMMAND must be a JSON array")
         if not isinstance(command, list) or not all(isinstance(x, str) for x in command):
             raise BrainError("AUTERRA_BRAIN_DOCLING_COMMAND must be a JSON array of strings")
-        binary = DoclingCliExtractor(command)
+        binary = DoclingCliExtractor(command, timeout_seconds=float(env.get("AUTERRA_BRAIN_DOCLING_TIMEOUT", "120")), cache_dir=env.get("AUTERRA_BRAIN_DOCLING_CACHE_DIR") or None)
     return RoutedExtractor(binary)

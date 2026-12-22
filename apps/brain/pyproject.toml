@@ -19,6 +19,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8,<9", "httpx>=0.27,<1"]
 asr = ["faster-whisper>=1.2,<2"]
+ocr = ["docling>=2.159,<3"]
 
 [tool.setuptools.packages.find]
 where = ["."]

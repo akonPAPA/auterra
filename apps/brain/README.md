@@ -121,8 +121,13 @@ commerce/storefront is intentionally untouched.
   containing `{input}` and `{output_dir}`, e.g.
   `["docling","--to","json","--output","{output_dir}","{input}"]`.
   `RoutedExtractor` uses builtin plain-text for text-like MIME and Docling only
-  for binary/document formats. The real Docling binary is not installed/run
-  here yet; tests use fake CLI scripts.
+  for binary/document formats. Docling 2.159.1 was installed and verified with
+  a real DOCX invoice and a real scanned PNG: extracted invoice/SKU/table text
+  and OCR text "INVOICE 2026-888 ... SKU B7 QUANTITY 4 TOTAL 9000 KZT". Optional
+  extra: `pip install '.[ocr]'`; set `AUTERRA_BRAIN_DOCLING_CACHE_DIR` so
+  downloaded OCR models persist (the subprocess gets a sanitized env and never
+  sees AUTERRA secrets/tokens). Unit tests use fake CLI scripts; opt-in live
+  tests require `AUTERRA_TEST_DOCLING_DOCX` / `AUTERRA_TEST_DOCLING_PNG`.
 - **Analytics/KPI foundation:** `AnalyticsService` ingests immutable verified
   business facts (`metric_events`, idempotent `event_id`, payload conflict on
   reuse) and derives revenue/refunds/net by currency plus operational counts
