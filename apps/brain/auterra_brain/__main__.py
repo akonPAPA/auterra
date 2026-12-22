@@ -12,6 +12,7 @@ import os
 import uvicorn
 
 from .api import build_runtime, create_app
+from .keycloak import OidcJwtAuthenticator
 from .roles import scopes_for_roles
 from .security import AuthContext, Principal
 
@@ -43,6 +44,12 @@ def runtime_from_env():
             )
             tokens[token] = AuthContext(principal, frozenset(str(x) for x in cfg.get("step_up_scopes", [])))
     db_target = os.environ.get("AUTERRA_BRAIN_DATABASE_URL") or os.environ.get("AUTERRA_BRAIN_DB", "data/brain/brain.sqlite3")
+    issuer = os.environ.get("AUTERRA_BRAIN_OIDC_ISSUER")
+    audience = os.environ.get("AUTERRA_BRAIN_OIDC_AUDIENCE")
+    if issuer and audience:
+        # Production/local corporate mode: bearer tokens are Keycloak access tokens.
+        authenticator = OidcJwtAuthenticator(issuer=issuer, audience=audience)
+        return build_runtime(db_target, authenticator=authenticator)
     return build_runtime(db_target, tokens=tokens)
 
 

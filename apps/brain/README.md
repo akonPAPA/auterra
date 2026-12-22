@@ -63,6 +63,14 @@ commerce/storefront is intentionally untouched.
 - **API:** FastAPI app with bearer tokens resolved server-side to scoped
   principals, uniform safe error payloads, no stack traces. Missing/unknown
   token → 401. No default dev token is built in.
+- **Corporate OIDC/Keycloak:** `OidcJwtAuthenticator` verifies RS256 access
+  tokens against issuer/JWKS/audience/expiry and maps recognized Keycloak realm
+  roles through `ROLE_CATALOG`; unknown roles get no scopes. Set
+  `AUTERRA_BRAIN_OIDC_ISSUER=https://<keycloak>/realms/auterra-corporate`,
+  `AUTERRA_BRAIN_OIDC_AUDIENCE=auterra-corporate-portal`; static dev tokens are
+  ignored in OIDC mode. Corporate realm template:
+  `infra/keycloak/corporate-realm.json` (separate from customer realm; local
+  runner import wiring is a follow-up portal-slice item).
 
 ## Run tests
 

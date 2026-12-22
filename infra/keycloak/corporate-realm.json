@@ -1,0 +1,60 @@
+{
+  "realm": "auterra-corporate",
+  "enabled": true,
+  "displayName": "AUTERRA Corporate",
+  "loginTheme": "auterra",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "rememberMe": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 28800,
+  "roles": {
+    "realm": [
+      {"name": "TRUSTED_ADMIN", "description": "Trusted platform administrator; MFA/step-up/audit; no self-approval.", "composite": false, "clientRole": false},
+      {"name": "CEO", "description": "Executive read/approve/automation; no unrestricted platform administration.", "composite": false, "clientRole": false},
+      {"name": "DEPARTMENT_HEAD", "description": "Department management and approvals.", "composite": false, "clientRole": false},
+      {"name": "SALES", "description": "Sales manager.", "composite": false, "clientRole": false},
+      {"name": "ACCOUNTANT", "description": "Accounting/finance reviewer.", "composite": false, "clientRole": false},
+      {"name": "WAREHOUSE", "description": "Warehouse operator.", "composite": false, "clientRole": false},
+      {"name": "SUPPORT", "description": "Support agent.", "composite": false, "clientRole": false},
+      {"name": "HR", "description": "HR manager.", "composite": false, "clientRole": false},
+      {"name": "MARKETING", "description": "Marketing specialist.", "composite": false, "clientRole": false},
+      {"name": "SECURITY", "description": "Security officer.", "composite": false, "clientRole": false},
+      {"name": "AI_OPERATOR", "description": "Operates approved agents/runs.", "composite": false, "clientRole": false},
+      {"name": "EMPLOYEE", "description": "Baseline employee role.", "composite": false, "clientRole": false}
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "auterra-corporate-portal",
+      "name": "AUTERRA Corporate Portal",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "__CORPORATE_CLIENT_SECRET__",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://127.0.0.1:3100/auth/callback", "http://localhost:3100/auth/callback"],
+      "webOrigins": ["http://127.0.0.1:3100", "http://localhost:3100"],
+      "frontchannelLogout": true,
+      "attributes": {"pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "http://127.0.0.1:3100/*##http://localhost:3100/*"},
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "basic", "email"],
+      "optionalClientScopes": []
+    }
+  ],
+  "defaultDefaultClientScopes": ["web-origins", "acr", "profile", "roles", "basic", "email"],
+  "users": []
+}

@@ -46,11 +46,12 @@ class BrainRuntime:
 
 def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None = None,
                   clock: Callable[[], datetime] = now_utc, inference: InferenceProvider | None = None,
-                  agents: AgentRegistry | None = None, tools: ToolRegistry | None = None) -> BrainRuntime:
+                  agents: AgentRegistry | None = None, tools: ToolRegistry | None = None,
+                  authenticator: Any | None = None) -> BrainRuntime:
     db = Database(db_path)
     db.migrate()
     agents = agents or AgentRegistry()
-    auth = Authenticator(tokens)
+    auth = authenticator or Authenticator(tokens)
     memory = MemoryService(db, clock=clock)
     runs = RunService(db, agents, clock=clock, context_compiler=lambda c, q: memory.compile_context(c, q, budget_chars=4000, max_items=6))
     tools = tools or build_default_tools(memory)
