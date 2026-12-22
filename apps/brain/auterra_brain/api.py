@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from . import __version__
+from .chat import ChatService
 from .db import Database
 from .errors import BrainError, ValidationFailure
 from .inference import InferenceProvider, UnavailableInference
@@ -20,6 +21,7 @@ from .registry import AgentRegistry
 from .runs import RunService
 from .scheduler import Scheduler
 from .security import Authenticator, AuthContext
+from .tasks import TaskService
 from .tools import ToolRegistry, ToolService, build_default_tools
 from .util import now_utc
 
@@ -35,6 +37,8 @@ class BrainRuntime:
     tool_service: ToolService
     scheduler: Scheduler
     inference: InferenceProvider
+    chat: ChatService
+    tasks: TaskService
 
 
 def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None = None,
@@ -49,9 +53,11 @@ def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None 
     tools = tools or build_default_tools(memory)
     tool_service = ToolService(db, tools, runs, agents, clock=clock)
     scheduler = Scheduler(db, clock=clock)
+    chat = ChatService(db, runs, agents, clock=clock)
+    tasks = TaskService(db, clock=clock)
     inference = inference or UnavailableInference()
     return BrainRuntime(db=db, agents=agents, authenticator=auth, runs=runs, memory=memory, tools=tools,
-                        tool_service=tool_service, scheduler=scheduler, inference=inference)
+                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks)
 
 
 class RunCreateRequest(BaseModel):
@@ -91,6 +97,37 @@ class ToolInvokeRequest(BaseModel):
 
 class ApprovalDecisionRequest(BaseModel):
     decision: str = Field(pattern="^(APPROVE|REJECT)$")
+
+
+class ConversationCreateRequest(BaseModel):
+    agent_id: str = Field(min_length=1, max_length=64)
+    title: str = Field(min_length=1, max_length=200)
+
+
+class MessageSendRequest(BaseModel):
+    content: str = Field(min_length=1, max_length=50_000)
+
+
+class TaskCreateRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=300)
+    description: str = Field(default="", max_length=20_000)
+    assignee_id: str | None = Field(default=None, max_length=128)
+    department_id: str | None = Field(default=None, max_length=128)
+    priority: str = Field(default="MEDIUM", pattern="^(LOW|MEDIUM|HIGH|CRITICAL)$")
+    due_at: str | None = None
+    initial_status: str = Field(default="TODO", pattern="^(BACKLOG|TODO)$")
+    source_run_id: str | None = Field(default=None, max_length=128)
+
+
+class TaskStatusRequest(BaseModel):
+    target: str = Field(pattern="^(BACKLOG|TODO|IN_PROGRESS|WAITING_APPROVAL|BLOCKED|DONE|CANCELLED)$")
+    expected_version: int = Field(ge=1)
+    note: str = Field(default="", max_length=2000)
+
+
+class TaskAssignRequest(BaseModel):
+    assignee_id: str = Field(min_length=1, max_length=128)
+    expected_version: int = Field(ge=1)
 
 
 def _run_json(run) -> dict:
@@ -201,5 +238,55 @@ def create_app(runtime: BrainRuntime) -> FastAPI:
     @app.post("/v1/approvals/{approval_id}/decide")
     def decide_approval(approval_id: str, body: ApprovalDecisionRequest, ctx: AuthContext = Depends(auth)) -> dict:
         return runtime.tool_service.decide_approval(ctx, approval_id, body.decision)
+
+    @app.post("/v1/conversations", status_code=201)
+    def create_conversation(body: ConversationCreateRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.chat.create_conversation(ctx, body.agent_id, body.title)
+
+    @app.get("/v1/conversations")
+    def list_conversations(ctx: AuthContext = Depends(auth)) -> dict:
+        return {"items": runtime.chat.list_conversations(ctx)}
+
+    @app.get("/v1/conversations/{conversation_id}")
+    def get_conversation(conversation_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.chat.get_conversation(ctx, conversation_id)
+
+    @app.get("/v1/conversations/{conversation_id}/messages")
+    def list_messages(conversation_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return {"items": runtime.chat.list_messages(ctx, conversation_id)}
+
+    @app.post("/v1/conversations/{conversation_id}/messages")
+    def send_message(conversation_id: str, body: MessageSendRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        result = runtime.chat.send_message(ctx, conversation_id, body.content, runtime.inference)
+        result["run"] = _run_json(result["run"])
+        return result
+
+    @app.post("/v1/conversations/{conversation_id}/archive")
+    def archive_conversation(conversation_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.chat.archive(ctx, conversation_id)
+
+    @app.post("/v1/tasks", status_code=201)
+    def create_task(body: TaskCreateRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.tasks.create_task(ctx, **body.model_dump())
+
+    @app.get("/v1/tasks")
+    def list_tasks(status: str | None = None, assignee_id: str | None = None, ctx: AuthContext = Depends(auth)) -> dict:
+        return {"items": runtime.tasks.list_tasks(ctx, status=status, assignee_id=assignee_id)}
+
+    @app.get("/v1/tasks/{task_id}")
+    def get_task(task_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.tasks.get_task(ctx, task_id)
+
+    @app.get("/v1/tasks/{task_id}/events")
+    def task_events(task_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return {"items": runtime.tasks.events(ctx, task_id)}
+
+    @app.post("/v1/tasks/{task_id}/status")
+    def update_task_status(task_id: str, body: TaskStatusRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.tasks.update_status(ctx, task_id, body.target, body.expected_version, note=body.note)
+
+    @app.post("/v1/tasks/{task_id}/assign")
+    def assign_task(task_id: str, body: TaskAssignRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.tasks.assign(ctx, task_id, body.assignee_id, body.expected_version)
 
     return app

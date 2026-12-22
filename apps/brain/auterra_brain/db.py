@@ -127,6 +127,60 @@ CREATE TABLE IF NOT EXISTS jobs (
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS jobs_due_idx ON jobs (state, available_at);
+
+CREATE TABLE IF NOT EXISTS conversations (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  agent_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  state TEXT NOT NULL CHECK (state IN ('OPEN','ARCHIVED')),
+  version INTEGER NOT NULL DEFAULT 1 CHECK (version > 0),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS conversations_owner_idx ON conversations (tenant_id, owner_id, updated_at);
+
+CREATE TABLE IF NOT EXISTS conversation_messages (
+  id TEXT PRIMARY KEY,
+  conversation_id TEXT NOT NULL REFERENCES conversations(id),
+  tenant_id TEXT NOT NULL,
+  seq INTEGER NOT NULL,
+  sender_type TEXT NOT NULL CHECK (sender_type IN ('USER','AGENT','SYSTEM')),
+  sender_id TEXT NOT NULL,
+  content TEXT NOT NULL,
+  citations_json TEXT NOT NULL DEFAULT '[]',
+  run_id TEXT,
+  created_at TEXT NOT NULL,
+  UNIQUE (conversation_id, seq)
+);
+
+CREATE TABLE IF NOT EXISTS tasks (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  assignee_id TEXT,
+  department_id TEXT,
+  status TEXT NOT NULL CHECK (status IN ('BACKLOG','TODO','IN_PROGRESS','WAITING_APPROVAL','BLOCKED','DONE','CANCELLED')),
+  priority TEXT NOT NULL CHECK (priority IN ('LOW','MEDIUM','HIGH','CRITICAL')),
+  due_at TEXT,
+  created_by TEXT NOT NULL,
+  source_run_id TEXT,
+  version INTEGER NOT NULL DEFAULT 1 CHECK (version > 0),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS tasks_scope_idx ON tasks (tenant_id, status, assignee_id, department_id);
+
+CREATE TABLE IF NOT EXISTS task_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  task_id TEXT NOT NULL REFERENCES tasks(id),
+  actor_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  detail_json TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
 """
 
 SCHEMA_PG = SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")

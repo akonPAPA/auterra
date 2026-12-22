@@ -27,6 +27,8 @@ OWNER_SCOPES = frozenset({
     "brain.run", "brain.execute", "brain.tools.invoke", "brain.admin",
     "memory.read", "memory.write", "memory.publish", "memory.review",
     "brain.approve", "brain.approve.high", "erp.reserve",
+    "brain.chat.read", "brain.chat.write", "brain.tasks.read", "brain.tasks.write",
+    "brain.tasks.assign", "brain.tasks.read_all", "brain.tasks.write_all",
 })
 BASE_SCOPES = frozenset({"brain.run", "brain.execute", "brain.tools.invoke", "memory.read"})
 APPROVER_SCOPES = frozenset({"brain.approve", "brain.approve.high", "memory.read", "brain.run", "brain.tools.invoke"})
@@ -38,6 +40,7 @@ def make_tokens() -> dict[str, AuthContext]:
     approver_a = Principal("u2", "t1", ("warehouse",), APPROVER_SCOPES, "internal")
     approver_b = Principal("u3", "t1", ("finance",), APPROVER_SCOPES, "confidential")
     other_tenant = Principal("u9", "t2", ("sales",), OWNER_SCOPES, "confidential")
+    worker = Principal("u5", "t1", ("sales",), frozenset({"brain.tasks.read", "brain.tasks.write", "brain.chat.read"}), "internal")
     return {
         "tok-owner": AuthContext(owner),
         "tok-owner-stepup": AuthContext(owner, frozenset({"brain.tools.invoke"})),
@@ -45,6 +48,7 @@ def make_tokens() -> dict[str, AuthContext]:
         "tok-u2": AuthContext(approver_a),
         "tok-u3": AuthContext(approver_b),
         "tok-t2": AuthContext(other_tenant),
+        "tok-worker": AuthContext(worker),
     }
 
 

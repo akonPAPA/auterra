@@ -43,6 +43,14 @@ commerce/storefront is intentionally untouched.
 - **Scheduler:** dedupe-key singleton enqueue, `BEGIN IMMEDIATE` claims,
   lease expiry reclaim, owner-only ack, retry with bounded exponential backoff
   and max attempts.
+- **Corporate chats:** durable conversations/messages; employee message is
+  persisted before inference. A failed/unavailable model leaves the user
+  message and failed run, never a fabricated assistant answer. Successful
+  grounded answers store citations and run id. Owner/tenant isolation and
+  archive state are enforced.
+- **Tasks:** versioned tasks with priorities, assignees, department visibility,
+  optimistic `expected_version`, explicit transition table and append-only
+  task events. Assignment is restricted to creator/authorized managers.
 - **API:** FastAPI app with bearer tokens resolved server-side to scoped
   principals, uniform safe error payloads, no stack traces. Missing/unknown
   token → 401. No default dev token is built in.
