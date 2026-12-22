@@ -59,3 +59,18 @@ def test_zero_trust_runbook_covers_vpn_access_waf_and_restore():
         assert phrase in text, f"runbook missing {phrase}"
     script = (ROOT / "scripts" / "check-zero-trust.py").read_text(encoding="utf-8")
     assert "--allow-private" in script and "frame-ancestors 'none'" in script and "55432" in script and "auterra-corporate" in script
+
+
+def test_n8n_queue_compose_profile_is_pinned_and_loopback_bounded():
+    text = (INFRA / "n8n-queue.compose.yml").read_text(encoding="utf-8")
+    assert ":latest" not in text
+    assert "docker.n8n.io/n8nio/n8n:2.50.16" in text and "valkey/valkey:8.1.0" in text and "postgres:18.4" in text
+    assert "EXECUTIONS_MODE: queue" in text and "QUEUE_BULL_REDIS_HOST: n8n-redis" in text
+    assert text.count('["worker", "--concurrency=5"]') == 2
+    assert 'profiles: ["second-worker"]' in text and "N8N_CONCURRENCY_PRODUCTION_LIMIT" in text
+    assert "127.0.0.1:5678:5678" in text and "0.0.0.0:5678" not in text
+    assert "POSTGRES_DB: n8n" in text and "N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?set in local .env}" in text
+    assert "POSTGRES_PASSWORD: ${N8N_DB_PASSWORD:?set in local .env}" in text and "DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:?set in local .env}" in text
+    limits = [int(x) for x in re.findall(r"mem_limit:\s*(\d+)m", text)]
+    # default profile = main + one worker + n8n postgres + redis = 4544 MiB; two-worker profile = 6336 MiB
+    assert sum(limits[:4]) == 4544 and sum(limits[:4]) < 6144

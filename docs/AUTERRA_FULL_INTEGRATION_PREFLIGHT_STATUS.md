@@ -99,8 +99,8 @@ python scripts\check-zero-trust.py
 |---|---|---|
 | G1/B37 recheck | PARTIAL / lab rem. PASS | fresh audit/SBOM/workflow evidence above; root 3 moderate open; full G1 external |
 | Worker Engine (async, priorities, single-flight, cache invalidation, batching, DLQ, UNKNOWN, metrics) | BLOCKED / not implemented | Core has outbox/inbox/idempotency primitives only; no bounded worker pools/metrics/UNKNOWN reconciliation/retry DLQ |
-| n8n queue mode (main+worker concurrency=5) | BLOCKED | no Redis queue-mode runtime started; only lab CLI execution |
-| n8n/Chatwoot/Redis RAM budget | BLOCKED | no processes/measurements; not claimed |
+| n8n queue mode (main+worker concurrency=5) | BLOCKED runtime / config prepared | `infra/brain/n8n-queue.compose.yml` defines pinned n8n 2.50.16, Valkey 8.1.0, separate n8n PostgreSQL DB, main + worker concurrency=5, optional second-worker profile, healthchecks/loopback; YAML parsed + static tests only because Docker is absent (`docker` MISSING). No queue-mode runtime started |
+| n8n/Chatwoot/Redis RAM budget | BLOCKED | only compose mem caps: default n8n+Redis+n8n-DB = 4544 MiB; no measured consumption and Chatwoot absent; not claimed |
 | Real 1C OData/marketplaces adapters | BLOCKED | no credentials/test copy; not implemented; no fake calls |
 | Traccar/PostGIS/MapLibre/Valhalla/2GIS | BLOCKED / FAIL | not implemented in this preflight |
 | Chatwoot/WhatsApp/Telegram aiogram/email | BLOCKED / PARTIAL | Brain direct Telegram adapter + tests exist; no real network bot/Chatwoot/WhatsApp/email integration |
