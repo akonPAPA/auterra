@@ -64,6 +64,8 @@ Services intentionally running on loopback:
 - PostgreSQL `127.0.0.1:55432`.
 - experimental n8n Queue Mode lab: main `127.0.0.1:5678`, worker broker
   `127.0.0.1:5681` (worker concurrency=5), Valkey `127.0.0.1:56379`.
+- experimental Vision Gateway `127.0.0.1:8110` (SQLite event store, API token
+  local/gitignored); Portal `/cameras` reads live events. AI/VLM disabled.
 
 Stopped / not running: Ollama (`11434` stopped), AI inference not configured.
 `GET /v1/inference/status` reports `{enabled:false, mode:"disabled"}`;
@@ -107,7 +109,7 @@ python scripts\check-zero-trust.py
 | Traccar/PostGIS/MapLibre/Valhalla/2GIS | BLOCKED / FAIL | not implemented in this preflight |
 | Chatwoot/WhatsApp/Telegram aiogram/email | BLOCKED / PARTIAL | Brain direct Telegram adapter + tests exist; no real network bot/Chatwoot/WhatsApp/email integration |
 | Docling/FFmpeg/faster-whisper | PARTIAL | real Docling DOCX+PNG OCR and faster-whisper WAV verified earlier; FFmpeg CLI absent; adapters disabled in preflight; no inference invoked now |
-| Frigate/go2rtc/Mosquitto/Vision | BLOCKED / FAIL | no video gateway, no MQTT/RTSP, no camera UI |
+| Frigate/go2rtc/Mosquitto/Vision | PARTIAL experimental | standalone `apps/vision-gateway`: Frigate MQTT event validation, camera/label allowlists (no face/identity labels), cooldown coalescing, idempotent update/end, SQLite event store, snapshot/clip URL references, API auth, Portal `/cameras` page shows live events with honest `AI analysis UNAVAILABLE`. Live synthetic ingest + portal verified. **Not present:** real Frigate/go2rtc/Mosquitto/RTSP/video, frame extraction/FFmpeg, bounded analysis queue, real MQTT broker test |
 | Brain knowledge/DB full-text/pgvector/retrieval | PARTIAL | document vault/search/ACL/version/hash/audit exist; PostgreSQL FTS/pgvector/embeddings adapter/retrieval not implemented; embeddings disabled |
 | Inference Gateway (queue/concurrency/budget/cancel/circuit breaker/Mac Mini) | PARTIAL / BLOCKED | text adapter and env contract exist; current flag OFF; vision/embeddings adapters, queue management and Mac Mini failover not implemented |
 | UI: CRM/orders/approvals/catalog/inbox/map/cameras/integration monitor/n8n monitor | BLOCKED / FAIL | current Portal has dashboard/agents/chats/tasks/documents/BI/roles/automation/settings; requested remaining screens absent |
@@ -128,7 +130,7 @@ python scripts\check-zero-trust.py
 |6|Telegram/WhatsApp doc→draft→operator|PARTIAL (Brain adapter/quarantine/tests; no live bot/Chatwoot/WhatsApp)|
 |7|partial catalog update|BLOCKED (not implemented for new pipeline)|
 |8|GPS→position→map|BLOCKED (Traccar/MapLibre absent)|
-|9|video event→frames→dashboard, AI disabled|BLOCKED (Frigate/Vision absent)|
+|9|video event→frames→dashboard, AI disabled|PARTIAL: synthetic Frigate MQTT-shaped event → stored event → Dashboard `/cameras` → AI `UNAVAILABLE` (verified live); real frames/video/Frigate absent|
 |10|document→index→search→ACL→version|PARTIAL (vault/extract/search/ACL present; version change/update not implemented; PG FTS not)|
 |11|n8n worker stopped→queue recover|BLOCKED (queue mode not running)|
 |12|Redis/PostgreSQL/adapter down→recover|PARTIAL (Brain DB persistence tests; Redis absent; full adapter recovery not run)|

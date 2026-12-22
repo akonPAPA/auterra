@@ -9,6 +9,7 @@ import uvicorn
 from .app import PortalConfig, create_portal
 from .brain import BrainClient
 from .store import PortalStore
+from .vision import VisionClient
 
 
 def main() -> None:
@@ -23,10 +24,14 @@ def main() -> None:
         session_ttl_seconds=int(os.environ.get("AUTERRA_PORTAL_SESSION_TTL", "3600")),
     )
     data_dir = Path(os.environ.get("AUTERRA_PORTAL_DATA_DIR", "data/portal"))
+    vision = None
+    if os.environ.get("AUTERRA_VISION_URL") and os.environ.get("AUTERRA_VISION_TOKEN"):
+        vision = VisionClient(os.environ["AUTERRA_VISION_URL"], os.environ["AUTERRA_VISION_TOKEN"])
     app = create_portal(
         config,
         store=PortalStore(data_dir / "portal.sqlite3"),
         brain=BrainClient(os.environ.get("AUTERRA_BRAIN_URL", "http://127.0.0.1:8090"), timeout=float(os.environ.get("AUTERRA_BRAIN_HTTP_TIMEOUT", "60"))),
+        vision=vision,
     )
     uvicorn.run(app, host=os.environ.get("AUTERRA_PORTAL_HOST", "127.0.0.1"), port=int(os.environ.get("AUTERRA_PORTAL_PORT", "3100")))
 

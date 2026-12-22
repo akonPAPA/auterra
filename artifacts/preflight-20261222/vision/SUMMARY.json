@@ -1,0 +1,45 @@
+{
+  "service": "auterra-vision-gateway",
+  "port": 8110,
+  "real_frigate": "not installed (real camera/MQTT/RTSP not connected)",
+  "synthetic_event_ingested_via": "POST /v1/ingest/frigate (simulates Frigate MQTT payload)",
+  "health": {
+    "status": "ok",
+    "service": "auterra-vision-gateway",
+    "version": "0.1.0",
+    "ai_enabled": false,
+    "events": 1,
+    "ended": 0,
+    "coalesced": 0
+  },
+  "events": [
+    {
+      "event_id": "synthetic-live-1",
+      "camera": "gate",
+      "zone": "dock",
+      "label": "truck",
+      "status": "RECORDED",
+      "started_at": 1797928200.0,
+      "ended_at": null,
+      "snapshot_url": "http://127.0.0.1:5000/api/events/synthetic-live-1/snapshot.jpg",
+      "clip_url": "http://127.0.0.1:5000/api/events/synthetic-live-1/clip.mp4",
+      "merged_count": 0,
+      "created_at": "2026-12-22T08:36:53.524959Z",
+      "updated_at": "2026-12-22T08:36:53.524959Z",
+      "ai_analysis": {
+        "status": "UNAVAILABLE",
+        "reason": "AI inference disabled (no VLM calls in this build)"
+      }
+    }
+  ],
+  "ai_enabled": false,
+  "portal_page": "/cameras verified in live corporate E2E with stored event and UNAVAILABLE",
+  "not_claimed": [
+    "no real Frigate/go2rtc/Mosquitto runtime",
+    "no frame extraction/ffmpeg",
+    "no bounded worker queue for analysis",
+    "no MQTT broker test",
+    "no RTSP/video test",
+    "no VLM"
+  ]
+}

@@ -101,12 +101,12 @@ class FakeBrain:
         return 404, {"error": {"code": "NOT_FOUND", "message": "not found"}}
 
 
-def build(tmp_path):
+def build(tmp_path, vision=None):
     clock = Clock()
     cfg = PortalConfig(issuer="https://idp.test/realms/auterra-corporate", client_id="auterra-corporate-portal", client_secret="test-only", redirect_uri="http://127.0.0.1:3100/auth/callback", cookie_secure=False)
     store = PortalStore(tmp_path / "portal.sqlite3", clock=clock)
     brain = FakeBrain()
-    app = create_portal(cfg, oidc=FakeOidc(), brain=brain, store=store)
+    app = create_portal(cfg, oidc=FakeOidc(), brain=brain, store=store, vision=vision)
     return TestClient(app), brain, store, clock, cfg
 
 
@@ -224,6 +224,17 @@ def test_portal_document_upload_extract_publish_search_review_and_retire(tmp_pat
     assert reviewed.status_code == 303 and brain.documents[-1]["status"] == "DRAFT"
     bad = client.post("/documents/upload", files={"file": ("bad.exe", b"MZ", "application/octet-stream")}, data={"classification": "internal", "scope": "personal"})
     assert bad.status_code == 422 and "VALIDATION_FAILED" in bad.text
+
+
+def test_portal_cameras_page_blocked_and_with_vision_events(tmp_path):
+    client, brain, store, clock, cfg = build(tmp_path)
+    login(client, cfg)
+    blocked = client.get("/cameras")
+    assert blocked.status_code == 200 and "Vision Gateway не настроен" in blocked.text and "AI" in blocked.text
+    client2, brain2, store2, clock2, cfg2 = build(tmp_path / "withvision", vision=type("FakeVision", (), {"list_events": lambda self: (200, {"items": [{"event_id": "evt-live-1", "camera": "gate", "zone": "dock", "label": "truck", "status": "RECORDED", "started_at": "2026-12-22T10:00:00Z", "ai_analysis": {"status": "UNAVAILABLE", "reason": "AI inference disabled (no VLM calls in this build)"}}]})})())
+    login(client2, cfg2)
+    page = client2.get("/cameras")
+    assert page.status_code == 200 and "evt-live-1" in page.text and "gate" in page.text and "UNAVAILABLE" in page.text and "no VLM calls" in page.text
 
 
 def test_pkce_pair_and_brain_client_transport():

@@ -35,7 +35,7 @@ def esc(value) -> str:
 
 
 def _page(title: str, principal: dict, body: str, *, active: str = "") -> str:
-    nav = [("", "Обзор"), ("agents", "Агенты"), ("chats", "Чаты"), ("tasks", "Задачи"), ("documents", "Документы"), ("analytics", "BI/KPI"), ("roles", "Роли"), ("automation", "Автоматизация"), ("settings", "Настройки")]
+    nav = [("", "Обзор"), ("agents", "Агенты"), ("chats", "Чаты"), ("tasks", "Задачи"), ("documents", "Документы"), ("analytics", "BI/KPI"), ("cameras", "Камеры"), ("roles", "Роли"), ("automation", "Автоматизация"), ("settings", "Настройки")]
     links = " ".join(f'<a class="{"active" if key == active else ""}" href="/{key}">{label}</a>' for key, label in nav)
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} · AUTERRA Corporate</title><style>
@@ -65,12 +65,12 @@ async def _form(request: Request) -> dict[str, str]:
     return {k: v[0] for k, v in parse_qs(raw, keep_blank_values=True).items()}
 
 
-def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, brain: BrainClient | None = None, store: PortalStore | None = None) -> FastAPI:
+def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, brain: BrainClient | None = None, store: PortalStore | None = None, vision: object | None = None) -> FastAPI:
     app = FastAPI(title="AUTERRA Corporate Portal", docs_url=None, redoc_url=None)
     oidc = oidc or KeycloakOidcProvider(issuer=config.issuer, client_id=config.client_id, client_secret=config.client_secret, redirect_uri=config.redirect_uri)
     brain = brain or BrainClient("http://127.0.0.1:8090")
     store = store or PortalStore("data/portal/portal.sqlite3")
-    app.state.config, app.state.oidc, app.state.brain, app.state.store = config, oidc, brain, store
+    app.state.config, app.state.oidc, app.state.brain, app.state.store, app.state.vision = config, oidc, brain, store, vision
 
     @app.middleware("http")
     async def portal_security_headers(request: Request, call_next):
@@ -397,6 +397,24 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
             body += f"<section><h2>Статус: <span style='color:{color}'>{badge}</span></h2><p>{esc(data.get('notice'))}</p><p class='muted'>mode: {esc(data.get('mode'))} · text: {esc(data.get('capabilities', {}).get('text'))} · vision: {esc(data.get('capabilities', {}).get('vision'))} · embeddings: {esc(data.get('capabilities', {}).get('embeddings'))}</p></section>"
             body += "<section><h2>Будущее подключение Qwen4-35B-A3B / Mac Mini</h2><p class='muted'>Контракт: OpenAI-compatible local endpoint, включается только явным INFERENCE_ENABLED=true. Адреса основного компьютера и Mac Mini задаются через переменные окружения и не хранятся в портале. Пока inference отключён, AI-зависимые процессы остаются в ручном режиме, а недоступный анализ отображается как unavailable, не подменяясь выдуманным результатом.</p><p class='muted'>Переменные: AUTERRA_BRAIN_INFERENCE_ENABLED, AUTERRA_BRAIN_LOCAL_INFERENCE_URL, AUTERRA_BRAIN_LOCAL_INFERENCE_MODEL, AUTERRA_INFERENCE_MAC_MINI_URL, AUTERRA_INFERENCE_MAC_MINI_MODEL (см. infra/brain/inference.env.example).</p></section>"
         return render("Настройки", s["principal"], body, active="settings")
+
+    @app.get("/cameras", response_class=HTMLResponse)
+    def cameras_page(request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        body = "<h1>Камеры и видеособытия</h1><p class='muted'>События Frigate/MQTT; AI-анализ в этой сборке отключён и показывается как UNAVAILABLE, без выдуманного описания.</p>"
+        if app.state.vision is None:
+            body += "<section class='error'><b>Vision Gateway не настроен</b><div class='muted'>Блокировано: задайте AUTERRA_VISION_URL и AUTERRA_VISION_TOKEN. Камера/RTSP и MQTT-брокер не подключены в этом окружении.</div></section>"
+        else:
+            status, data = app.state.vision.list_events()
+            if status != 200: body += _error_box(status, data)
+            else:
+                rows = ""
+                for e in data.get("items", []):
+                    ai = e.get("ai_analysis") or {}
+                    rows += f"<tr><td>{esc(e.get('event_id'))}</td><td>{esc(e.get('camera'))}</td><td>{esc(e.get('zone'))}</td><td>{esc(e.get('label'))}</td><td><span class='badge'>{esc(e.get('status'))}</span></td><td>{esc(e.get('started_at'))}</td><td>{esc(ai.get('status'))}</td><td>{esc(ai.get('reason'))}</td></tr>"
+                body += f"<section><table><tr><th>Event</th><th>Камера</th><th>Зона</th><th>Label</th><th>Статус</th><th>Начало</th><th>AI</th><th>Причина</th></tr>{rows or '<tr><td colspan=8>Видеособытий пока нет</td></tr>'}</table></section>"
+        return render("Камеры", s["principal"], body, active="cameras")
 
     @app.post("/automation")
     async def change_automation(request: Request) -> Response:
