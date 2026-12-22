@@ -7,8 +7,9 @@ signed-in employee's access token (never a shared browser-visible service
 token).
 
 Implemented pages: overview/dashboard, agents, chats with durable messages,
-tasks create/list, role catalog, automation modes with warning checkboxes and
-reason. Brain is the authority for RBAC/scopes and resource ACLs; the portal
+tasks create/list, document list, BI/KPI overview (NO_DATA shown honestly when
+no verified business events), role catalog, automation modes with warning
+checkboxes and reason. Brain is the authority for RBAC/scopes and resource ACLs; the portal
 only renders what Brain returns and escapes all dynamic text.
 
 Configure environment and start locally (no secrets in source):

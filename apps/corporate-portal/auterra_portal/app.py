@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import html
+import json
 import secrets
 from urllib.parse import parse_qs
 
@@ -33,7 +34,7 @@ def esc(value) -> str:
 
 
 def _page(title: str, principal: dict, body: str, *, active: str = "") -> str:
-    nav = [("", "Обзор"), ("agents", "Агенты"), ("chats", "Чаты"), ("tasks", "Задачи"), ("roles", "Роли"), ("automation", "Автоматизация")]
+    nav = [("", "Обзор"), ("agents", "Агенты"), ("chats", "Чаты"), ("tasks", "Задачи"), ("documents", "Документы"), ("analytics", "BI/KPI"), ("roles", "Роли"), ("automation", "Автоматизация")]
     links = " ".join(f'<a class="{"active" if key == active else ""}" href="/{key}">{label}</a>' for key, label in nav)
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} · AUTERRA Corporate</title><style>
@@ -150,6 +151,41 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
             rows = "".join(f"<tr><td><b>{esc(a.get('id'))}</b></td><td>{esc(a.get('title'))}</td><td>{esc(a.get('department'))}</td><td>{esc(', '.join(a.get('allowed_tools', [])))}</td></tr>" for a in data.get("items", []))
             body += f"<section><table><tr><th>ID</th><th>Название</th><th>Отдел</th><th>Tools</th></tr>{rows}</table></section>"
         return render("Агенты", s["principal"], body, active="agents")
+
+    @app.get("/analytics", response_class=HTMLResponse)
+    def analytics_page(request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        status, data = brain.request("GET", "/v1/analytics/overview", s["access_token"])
+        if status == 401: return login_redirect()
+        body = "<h1>BI / KPI</h1>"
+        if status != 200: body += _error_box(status, data)
+        else:
+            ops = data.get("operational", {})
+            biz = data.get("business", {})
+            op_cards = "".join(f"<article style='min-width:170px'><div class='muted'>{esc(k)}</div><h2>{esc(v)}</h2></article>" for k, v in ops.items())
+            def metric_card(title, key):
+                m = biz.get(key, {})
+                val = m.get("value")
+                display = "—" if val is None else json.dumps(val, ensure_ascii=False)
+                return f"<article><h2>{esc(title)}</h2><div class='muted'>{esc(m.get('status', '—'))}</div><div style='white-space:pre-wrap;font-weight:600'>{esc(display)}</div><div class='muted'>{esc(m.get('definition',''))}</div></article>"
+            body += f"<section><h2>Операционные показатели</h2><div style='display:flex;gap:12px;flex-wrap:wrap'>{op_cards}</div></section>"
+            body += metric_card("Выручка (minor units)", "revenue_by_currency_minor") + metric_card("Возвраты (minor units)", "refunds_by_currency_minor") + metric_card("Net (minor units)", "net_by_currency_minor")
+            body += f"<p class='muted'>{esc(data.get('notice', ''))}</p>"
+        return render("BI/KPI", s["principal"], body, active="analytics")
+
+    @app.get("/documents", response_class=HTMLResponse)
+    def documents_page(request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        status, data = brain.request("GET", "/v1/documents", s["access_token"])
+        if status == 401: return login_redirect()
+        body = "<h1>Документы</h1><p class='muted'>Загрузка, OCR и архив требуют отдельного защищённого upload/OCR-контура; здесь показаны доступные вам документы.</p>"
+        if status != 200: body += _error_box(status, data)
+        else:
+            rows = "".join(f"<tr><td>{esc(d.get('filename'))}</td><td>{esc(d.get('mime'))}</td><td><span class='badge'>{esc(d.get('status'))}</span></td><td>{esc(d.get('classification'))}</td><td>{esc(d.get('extraction_status'))}</td><td>{esc(d.get('created_at'))}</td></tr>" for d in data.get("items", []))
+            body += f"<section><table><tr><th>Файл</th><th>MIME</th><th>Статус</th><th>Классификация</th><th>Extraction</th><th>Создан</th></tr>{rows or '<tr><td colspan=6>Документов пока нет</td></tr>'}</table></section>"
+        return render("Документы", s["principal"], body, active="documents")
 
     @app.get("/tasks", response_class=HTMLResponse)
     def tasks_page(request: Request) -> Response:

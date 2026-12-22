@@ -384,6 +384,10 @@ def create_app(runtime: BrainRuntime) -> FastAPI:
     def search_documents(q: str, limit: int = 8, ctx: AuthContext = Depends(auth)) -> dict:
         return {"items": runtime.documents.search(ctx, q, limit)}
 
+    @app.get("/v1/documents")
+    def list_documents(ctx: AuthContext = Depends(auth)) -> dict:
+        return {"items": [_doc_out(d) for d in runtime.documents.list_documents(ctx)]}
+
     @app.post("/v1/documents", status_code=201)
     def create_document(body: DocumentCreateRequest, ctx: AuthContext = Depends(auth)) -> dict:
         try:

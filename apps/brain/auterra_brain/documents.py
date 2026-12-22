@@ -176,6 +176,14 @@ class DocumentService:
             raise NotFound("Document not found")
         return d
 
+    def list_documents(self, ctx: AuthContext, *, limit: int = 100) -> list[dict]:
+        ctx.require("documents.read")
+        limit = max(1, min(int(limit), 500))
+        now = self.clock()
+        with self.db.read() as conn:
+            rows = conn.execute("SELECT * FROM documents WHERE tenant_id=? ORDER BY updated_at DESC LIMIT ?", (ctx.principal.tenant_id, limit)).fetchall()
+        return [_doc(r) for r in rows if self._visible(ctx, _doc(r), now)]
+
     def get_content(self, ctx: AuthContext, doc_id: str) -> bytes:
         d = self.get_document(ctx, doc_id)
         try:

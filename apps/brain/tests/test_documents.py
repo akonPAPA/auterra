@@ -132,6 +132,8 @@ def test_documents_api_upload_extract_publish_search_content(runtime):
         assert extracted.status_code == 200 and extracted.json()["extraction_status"] == "READY"
         assert extracted.json()["extracted_text_length"] > 0
         assert c.post(f"/v1/documents/{doc_id}/publish", headers=auth("tok-owner")).json()["status"] == "PUBLISHED"
+        listed = c.get("/v1/documents", headers=auth("tok-owner"))
+        assert listed.status_code == 200 and any(x["id"] == doc_id for x in listed.json()["items"])
         content = c.get(f"/v1/documents/{doc_id}/content", headers=auth("tok-owner"))
         assert content.status_code == 200 and content.content == b"Purchase order SKU-7 quantity 3"
         results = c.get("/v1/documents/search?q=SKU-7", headers=auth("tok-owner"))
