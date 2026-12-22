@@ -3,18 +3,20 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from datetime import datetime
+import base64
 from pathlib import Path
 from typing import Callable, Any
 
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from . import __version__
 from .automation import AutomationService
 from .chat import ChatService
 from .db import Database
+from .documents import DocumentExtractor, DocumentService
 from .errors import BrainError, ValidationFailure
 from .inference import InferenceProvider, UnavailableInference
 from .memory import MemoryService
@@ -42,13 +44,15 @@ class BrainRuntime:
     chat: ChatService
     tasks: TaskService
     automation: AutomationService
+    documents: DocumentService
     telegram: Any | None = None
 
 
 def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None = None,
                   clock: Callable[[], datetime] = now_utc, inference: InferenceProvider | None = None,
                   agents: AgentRegistry | None = None, tools: ToolRegistry | None = None,
-                  authenticator: Any | None = None, telegram: Any | None = None) -> BrainRuntime:
+                  authenticator: Any | None = None, telegram: Any | None = None,
+                  document_storage_dir: str | Path | None = None, document_extractor: DocumentExtractor | None = None) -> BrainRuntime:
     db = Database(db_path)
     db.migrate()
     agents = agents or AgentRegistry()
@@ -61,9 +65,12 @@ def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None 
     chat = ChatService(db, runs, agents, clock=clock)
     tasks = TaskService(db, clock=clock)
     automation = AutomationService(db, clock=clock)
+    if document_storage_dir is None:
+        document_storage_dir = (Path("data/brain/documents") if db.dsn else Path(db.path).parent / "documents")
+    documents = DocumentService(db, document_storage_dir, extractor=document_extractor, clock=clock)
     inference = inference or UnavailableInference()
     return BrainRuntime(db=db, agents=agents, authenticator=auth, runs=runs, memory=memory, tools=tools,
-                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, telegram=telegram)
+                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, documents=documents, telegram=telegram)
 
 
 class RunCreateRequest(BaseModel):
@@ -141,6 +148,29 @@ class AutomationModeRequest(BaseModel):
     expected_version: int = Field(ge=0)
     acknowledgements: list[str] = Field(default_factory=list)
     reason: str = Field(min_length=1, max_length=2000)
+
+
+class DocumentCreateRequest(BaseModel):
+    filename: str = Field(min_length=1, max_length=255)
+    mime: str = Field(min_length=3, max_length=128)
+    content_base64: str = Field(min_length=1)
+    scope: str = "personal"
+    classification: str = "internal"
+    department_id: str | None = None
+    trust_state: str = "trusted"
+    retention_days: int | None = Field(default=None, ge=1, le=3650)
+    source_ref: str = Field(default="", max_length=500)
+
+
+class DocumentReviewRequest(BaseModel):
+    approve: bool
+    reason: str = Field(min_length=1, max_length=2000)
+
+
+def _doc_out(d: dict) -> dict:
+    out = {k: v for k, v in d.items() if k != "extracted_text"}
+    out["extracted_text_length"] = len(d.get("extracted_text") or "")
+    return out
 
 
 def _run_json(run) -> dict:
@@ -333,5 +363,43 @@ def create_app(runtime: BrainRuntime) -> FastAPI:
         except Exception:
             raise ValidationFailure("invalid Telegram JSON")
         return runtime.telegram.handle_update(update, x_telegram_bot_api_secret_token)
+
+    @app.get("/v1/documents/search")
+    def search_documents(q: str, limit: int = 8, ctx: AuthContext = Depends(auth)) -> dict:
+        return {"items": runtime.documents.search(ctx, q, limit)}
+
+    @app.post("/v1/documents", status_code=201)
+    def create_document(body: DocumentCreateRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        try:
+            content = base64.b64decode(body.content_base64, validate=True)
+        except Exception:
+            raise ValidationFailure("content_base64 is not valid base64")
+        d = runtime.documents.create_document(ctx, filename=body.filename, mime=body.mime, content=content, scope=body.scope, classification=body.classification, department_id=body.department_id, trust_state=body.trust_state, retention_days=body.retention_days, source_ref=body.source_ref)
+        return _doc_out(d)
+
+    @app.get("/v1/documents/{doc_id}")
+    def get_document(doc_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return _doc_out(runtime.documents.get_document(ctx, doc_id))
+
+    @app.get("/v1/documents/{doc_id}/content")
+    def get_document_content(doc_id: str, ctx: AuthContext = Depends(auth)) -> Response:
+        d = runtime.documents.get_document(ctx, doc_id)
+        return Response(content=runtime.documents.get_content(ctx, doc_id), media_type=d["mime"], headers={"X-Auterra-Content-SHA256": d["content_hash"]})
+
+    @app.post("/v1/documents/{doc_id}/extract")
+    def extract_document(doc_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return _doc_out(runtime.documents.extract(ctx, doc_id))
+
+    @app.post("/v1/documents/{doc_id}/publish")
+    def publish_document(doc_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return _doc_out(runtime.documents.publish(ctx, doc_id))
+
+    @app.post("/v1/documents/{doc_id}/review")
+    def review_document(doc_id: str, body: DocumentReviewRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        return _doc_out(runtime.documents.review(ctx, doc_id, body.approve, body.reason))
+
+    @app.post("/v1/documents/{doc_id}/retire")
+    def retire_document(doc_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return _doc_out(runtime.documents.retire(ctx, doc_id))
 
     return app

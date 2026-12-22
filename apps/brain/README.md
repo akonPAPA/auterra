@@ -90,6 +90,17 @@ commerce/storefront is intentionally untouched.
   duplicating the chat message. Non-text/unknown chats are ignored safely.
   Service is wired programmatically with explicit chat/user/principal map;
   real bot token/webhook and admin UI are deployment configuration.
+- **Documents/OCR-ready vault:** `DocumentService` stores content-addressed
+  blobs with SHA-256 integrity check, atomic fsync/replace writes, metadata in
+  PostgreSQL/SQLite, versions and append-only events. Supported MIME allowlist;
+  path traversal neutralized. Lifecycle `DRAFT/QUARANTINED/REJECTED/PUBLISHED/RETIRED`,
+  provenance/trust, classification clearance and personal/department/corporate
+  ACL-before-search; optional retention expiry. Extractors are pluggable:
+  built-in plain-text supports text/Markdown/JSON; PDF/image/office MIME stays
+  `UNAVAILABLE` unless a real Docling/PaddleOCR adapter is wired (no fake OCR).
+  Publish requires trusted extraction READY. Search returns authorized snippets
+  only. Endpoints: `/v1/documents`, `/v1/documents/search`, `/content`,
+  `/extract`, `/review`, `/publish`, `/retire`.
 
 ## Run tests
 

@@ -225,6 +225,51 @@ CREATE TABLE IF NOT EXISTS telegram_chats (
   conversation_id TEXT NOT NULL REFERENCES conversations(id),
   created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS documents (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  department_id TEXT,
+  scope TEXT NOT NULL CHECK (scope IN ('personal','department','corporate')),
+  classification TEXT NOT NULL CHECK (classification IN ('public','internal','confidential','restricted')),
+  filename TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL CHECK (size_bytes >= 0),
+  content_hash TEXT NOT NULL,
+  storage_key TEXT NOT NULL,
+  trust_state TEXT NOT NULL CHECK (trust_state IN ('trusted','untrusted')),
+  status TEXT NOT NULL CHECK (status IN ('DRAFT','PUBLISHED','QUARANTINED','REJECTED','RETIRED')),
+  current_version INTEGER NOT NULL DEFAULT 1 CHECK (current_version > 0),
+  extraction_status TEXT NOT NULL DEFAULT 'PENDING' CHECK (extraction_status IN ('PENDING','READY','UNAVAILABLE','FAILED')),
+  extracted_text TEXT,
+  extraction_meta_json TEXT,
+  retention_until TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  CHECK (scope <> 'department' OR department_id IS NOT NULL)
+);
+CREATE INDEX IF NOT EXISTS documents_scope_idx ON documents (tenant_id, status, scope, classification);
+
+CREATE TABLE IF NOT EXISTS document_versions (
+  id TEXT PRIMARY KEY,
+  document_id TEXT NOT NULL REFERENCES documents(id),
+  version INTEGER NOT NULL,
+  content_hash TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  mime TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE (document_id, version)
+);
+
+CREATE TABLE IF NOT EXISTS document_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  document_id TEXT NOT NULL REFERENCES documents(id),
+  actor_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  detail_json TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
 """
 
 SCHEMA_PG = SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")
