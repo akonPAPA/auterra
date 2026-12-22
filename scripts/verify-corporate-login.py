@@ -39,22 +39,34 @@ def main() -> int:
     must(token_resp.status_code == 200, "master admin token obtained")
     token = token_resp.json()["access_token"]
     auth = {"Authorization": f"Bearer {token}"}
-    username = f"e2e.corporate.{int(time.time())}"
-    password = secrets.token_urlsafe(24)
+    existing_user = os.environ.get("AUTERRA_VERIFY_EXISTING_USER", "0") == "1"
+    if existing_user:
+        creds = json.loads((ROOT / "data/local-test-user.json").read_text(encoding="utf-8"))
+        username, password = creds["username"], creds["password"]
+    else:
+        username = f"e2e.corporate.{int(time.time())}"
+        password = secrets.token_urlsafe(24)
     user_id = None
     try:
-        created = admin.post(f"{BASE}/admin/realms/{REALM}/users", headers=auth, json={"username": username, "email": f"{username}@auterra.invalid", "firstName": "E2E", "lastName": "Corporate", "enabled": True, "emailVerified": True})
-        must(created.status_code in (201, 409), "temporary corporate user created (or exists)")
-        found = admin.get(f"{BASE}/admin/realms/{REALM}/users", headers=auth, params={"username": username, "exact": "true"})
-        must(found.status_code == 200 and len(found.json()) == 1, "temporary user found via admin API")
-        user_id = found.json()[0]["id"]
-        reset = admin.put(f"{BASE}/admin/realms/{REALM}/users/{user_id}/reset-password", headers=auth, json={"type": "password", "value": password, "temporary": False})
-        must(reset.status_code == 204, "temporary password set (value not logged)")
-        role = admin.get(f"{BASE}/admin/realms/{REALM}/roles/CEO", headers=auth)
-        must(role.status_code == 200, "canonical CEO realm role exists")
-        role_rep = role.json()
-        mapped = admin.post(f"{BASE}/admin/realms/{REALM}/users/{user_id}/role-mappings/realm", headers=auth, json=[{"id": role_rep["id"], "name": role_rep["name"]}])
-        must(mapped.status_code == 204, "CEO realm role assigned")
+        if existing_user:
+            found = admin.get(f"{BASE}/admin/realms/{REALM}/users", headers=auth, params={"username": username, "exact": "true"})
+            must(found.status_code == 200 and len(found.json()) == 1, "existing local test user found via admin API")
+            user_id = found.json()[0]["id"]
+            mapped_list = admin.get(f"{BASE}/admin/realms/{REALM}/users/{user_id}/role-mappings/realm", headers=auth)
+            must(mapped_list.status_code == 200 and any(r.get("name") == "CEO" for r in mapped_list.json()), "existing local test user has CEO role")
+        else:
+            created = admin.post(f"{BASE}/admin/realms/{REALM}/users", headers=auth, json={"username": username, "email": f"{username}@auterra.invalid", "firstName": "E2E", "lastName": "Corporate", "enabled": True, "emailVerified": True})
+            must(created.status_code in (201, 409), "temporary corporate user created (or exists)")
+            found = admin.get(f"{BASE}/admin/realms/{REALM}/users", headers=auth, params={"username": username, "exact": "true"})
+            must(found.status_code == 200 and len(found.json()) == 1, "temporary user found via admin API")
+            user_id = found.json()[0]["id"]
+            reset = admin.put(f"{BASE}/admin/realms/{REALM}/users/{user_id}/reset-password", headers=auth, json={"type": "password", "value": password, "temporary": False})
+            must(reset.status_code == 204, "temporary password set (value not logged)")
+            role = admin.get(f"{BASE}/admin/realms/{REALM}/roles/CEO", headers=auth)
+            must(role.status_code == 200, "canonical CEO realm role exists")
+            role_rep = role.json()
+            mapped = admin.post(f"{BASE}/admin/realms/{REALM}/users/{user_id}/role-mappings/realm", headers=auth, json=[{"id": role_rep["id"], "name": role_rep["name"]}])
+            must(mapped.status_code == 204, "CEO realm role assigned")
 
         portal = httpx.Client(timeout=180, follow_redirects=False)
         start = portal.get(f"{PORTAL}/login")
@@ -136,7 +148,7 @@ def main() -> int:
         print("LIVE_CORPORATE_E2E_OK user=", username)
         return 0
     finally:
-        if user_id:
+        if user_id and not existing_user:
             try:
                 admin.delete(f"{BASE}/admin/realms/{REALM}/users/{user_id}", headers=auth)
                 print("cleanup: temporary Keycloak user deleted")

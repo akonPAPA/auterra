@@ -46,6 +46,11 @@ Caveats:
 - current repository **root** `npm audit` separately reports **3 moderate**
   (`cron-parser`, `node-schedule`, `@medusajs/medusa` chain), while `npm test`
   is 83/83 PASS and `npm ls ajv semver --all` exit 0. Do not claim root audit 0;
+  a forced override `cron-parser=5.11.0` was tested and rejected: latest
+  `node-schedule@2.1.2` still requires cron-parser v4's `lib/date`, so the lock
+  became invalid/broken at runtime; experiment reverted. No compatible upstream
+  node-schedule release was available; this remains a known moderate residual
+  (avoid untrusted cron expressions), not silently waived;
 - full G1 remains externally blocked (1C test copy, hardware, GPS, corporate
   Clefio, payments, commercial policies) — B37 dependency gate is only one gate.
 - G2 full acceptance not claimed; only existing foundation inspected.
@@ -70,6 +75,12 @@ inference-disabled mode) verifies: PKCE login, dashboard, roles, BI NO_DATA,
 document upload→extract READY→publish→search, conversation creates USER message
 and returns controlled `model_unavailable` with no AGENT reply, durable task,
 logout revocation. Run output: LIVE_CORPORATE_E2E_OK.
+
+Safe local test user: `scripts/create-local-test-user.py` creates/resets
+local-only `qa.ceo` with role CEO in `auterra-corporate`; random credentials are
+stored only in git-ignored `data/local-test-user.json` (never printed). Live
+verification with `AUTERRA_VERIFY_EXISTING_USER=1` passed for `qa.ceo`:
+LIVE_CORPORATE_E2E_OK (inference-disabled path, no cleanup of the local user).
 
 Commands (do not print secrets):
 ```powershell
