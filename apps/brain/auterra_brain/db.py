@@ -12,6 +12,13 @@ from pathlib import Path
 import sqlite3
 from typing import Iterator
 
+try:  # PostgreSQL is optional for pure SQLite/unit runs, mandatory for production backend.
+    import psycopg
+    from psycopg.rows import dict_row
+except ImportError:  # pragma: no cover - exercised only in minimal environments
+    psycopg = None
+    dict_row = None
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS runs (
   id TEXT PRIMARY KEY,
@@ -122,13 +129,79 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE INDEX IF NOT EXISTS jobs_due_idx ON jobs (state, available_at);
 """
 
+SCHEMA_PG = SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")
+
+
+class _PgRow(dict):
+    """Mapping row that also supports positional access used by SQLite code paths."""
+
+    def __init__(self, mapping, columns):
+        super().__init__(mapping)
+        self._columns = columns
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return super().__getitem__(self._columns[key])
+        return super().__getitem__(key)
+
+
+class _PgCursor:
+    def __init__(self, cursor):
+        self._cursor = cursor
+        self.rowcount = cursor.rowcount
+
+    def fetchone(self):
+        row = self._cursor.fetchone()
+        if row is None:
+            return None
+        columns = [d.name for d in self._cursor.description]
+        return _PgRow(row, columns)
+
+    def fetchall(self):
+        rows = self._cursor.fetchall()
+        columns = [d.name for d in self._cursor.description]
+        return [_PgRow(row, columns) for row in rows]
+
+
+class _PgConnection:
+    """Small DB-API compatibility facade used by the existing SQL statements."""
+
+    def __init__(self, dsn: str):
+        if psycopg is None:
+            raise RuntimeError("psycopg is required for PostgreSQL Brain storage")
+        self._raw = psycopg.connect(dsn, row_factory=dict_row, autocommit=True)
+        self._raw.execute("SET TIME ZONE 'UTC'")
+
+    def execute(self, sql: str, params=()):
+        query = sql.replace("?", "%s")
+        if query.startswith("INSERT OR IGNORE INTO jobs"):
+            query = query.replace("INSERT OR IGNORE INTO", "INSERT INTO", 1) + " ON CONFLICT (dedupe_key) DO NOTHING"
+        return _PgCursor(self._raw.execute(query, tuple(params)))
+
+    def commit(self):
+        self._raw.execute("COMMIT")
+
+    def rollback(self):
+        try:
+            self._raw.execute("ROLLBACK")
+        except Exception:
+            pass
+
+    def close(self):
+        self._raw.close()
+
 
 class Database:
     def __init__(self, path: str | Path):
         self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.dsn = str(path) if str(path).startswith(("postgres://", "postgresql://")) else None
+        self.backend = "postgresql" if self.dsn else "sqlite"
+        if not self.dsn:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
 
-    def connect(self) -> sqlite3.Connection:
+    def connect(self):
+        if self.dsn:
+            return _PgConnection(self.dsn)
         conn = sqlite3.connect(str(self.path), timeout=10.0)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys=ON")
@@ -136,6 +209,15 @@ class Database:
         return conn
 
     def migrate(self) -> None:
+        if self.backend == "postgresql":
+            conn = self.connect()
+            try:
+                for statement in SCHEMA_PG.split(";"):
+                    if statement.strip():
+                        conn.execute(statement)
+            finally:
+                conn.close()
+            return
         with self.connect() as conn:
             conn.executescript(SCHEMA)
             conn.commit()
@@ -144,7 +226,14 @@ class Database:
     def tx(self) -> Iterator[sqlite3.Connection]:
         conn = self.connect()
         try:
-            conn.execute("BEGIN IMMEDIATE")
+            if self.backend == "postgresql":
+                # A short global transaction-scoped advisory lock preserves the serialized
+                # write invariants of the SQLite reference without relying on pg-specific
+                # row-version rewrites yet. It is released automatically on commit/rollback.
+                conn.execute("BEGIN")
+                conn.execute("SELECT pg_advisory_xact_lock(78312945)")
+            else:
+                conn.execute("BEGIN IMMEDIATE")
             yield conn
             conn.commit()
         except Exception:

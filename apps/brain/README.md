@@ -1,6 +1,9 @@
 # AUTERRA Corporate Brain — baseline implementation
 
-Python 3.11 / FastAPI / SQLite reference slice for the approved Brain baseline.
+Python 3.11 / FastAPI for the approved Brain baseline. Persistence supports
+SQLite for fast unit/local runs and a real PostgreSQL backend selected by
+`AUTERRA_BRAIN_DATABASE_URL` (or passing a `postgresql://` DSN to
+`build_runtime`).
 This is implementation code, not production acceptance. Product code for
 commerce/storefront is intentionally untouched.
 
@@ -52,8 +55,11 @@ From `apps/brain`:
 python -m pytest -q
 ```
 
-Tests use a deterministic clock and temporary SQLite databases only; no
-network, real credentials or product database are touched.
+Default unit/API tests use a deterministic clock and temporary SQLite
+databases; no network, real credentials or product database are touched.
+PostgreSQL integration tests are skipped unless `AUTERRA_TEST_POSTGRES_DSN`
+points to a disposable database. They drop/recreate the public schema there;
+never point this variable at production.
 
 ## Run local service
 
@@ -65,12 +71,18 @@ $env:AUTERRA_BRAIN_DB='data/brain/brain.sqlite3'
 python -m auterra_brain
 ```
 
+For PostgreSQL use `AUTERRA_BRAIN_DATABASE_URL='postgresql://user:password@host:port/dbname'`
+(schema is idempotently migrated on start; write transactions use a short
+transaction-scoped advisory lock to preserve serialized invariants).
+
 Health: `GET /healthz`, `GET /readyz`. Business endpoints are under `/v1`;
 interactive OpenAPI docs at `/docs` on localhost.
 
 ## Explicit limits of this slice (not hidden)
 
-- Persistence is SQLite reference adapter, not the PostgreSQL production schema.
+- SQLite is the fast test/default adapter; PostgreSQL is supported through a
+  DB-API compatibility layer with the same schema. It is a validated MVP
+  backend, not yet the final long-term partitioned production data model.
 - Default inference is unavailable; a real internal runtime adapter must be
   wired and measured before answers are expected.
 - Real 1C reservation/payment/Clefio/Telegram adapters are not connected.

@@ -34,8 +34,8 @@ def runtime_from_env():
                 active=bool(cfg.get("active", True)),
             )
             tokens[token] = AuthContext(principal, frozenset(str(x) for x in cfg.get("step_up_scopes", [])))
-    db_path = os.environ.get("AUTERRA_BRAIN_DB", "data/brain/brain.sqlite3")
-    return build_runtime(db_path, tokens=tokens)
+    db_target = os.environ.get("AUTERRA_BRAIN_DATABASE_URL") or os.environ.get("AUTERRA_BRAIN_DB", "data/brain/brain.sqlite3")
+    return build_runtime(db_target, tokens=tokens)
 
 
 def main() -> None:
