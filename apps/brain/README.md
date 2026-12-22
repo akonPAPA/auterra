@@ -135,6 +135,14 @@ commerce/storefront is intentionally untouched.
   requires `audit.read` and returns `chain_valid`. Unauthenticated attempts
   are rejected before audit. Audit failure during a mutation returns
   `AUDIT_LOG_UNAVAILABLE` (visible error).
+- **Backup/restore with integrity:** `python -m auterra_brain.backup` provides
+  `backup`, `restore`, `verify`, `prune`. Backups combine `pg_dump` custom
+  format plus the content-addressed document blobs; `manifest.json` records
+  SHA-256 for each blob and the dump. Restore verifies the manifest before any
+  DB/document write, refuses a non-empty document target, copies blobs and
+  re-verifies digests. DSN passwords are passed via `PGPASSWORD`, never in
+  argv/manifests. Store backups on encrypted access-controlled storage.
+  Tested by a real PostgreSQL backup -> tamper detection -> restore drill.
 
 ## Run tests
 
