@@ -62,6 +62,8 @@ Services intentionally running on loopback:
 - Corporate Portal `http://127.0.0.1:3100`;
 - Keycloak `http://127.0.0.1:8080` realm `auterra-corporate`;
 - PostgreSQL `127.0.0.1:55432`.
+- experimental n8n Queue Mode lab: main `127.0.0.1:5678`, worker broker
+  `127.0.0.1:5681` (worker concurrency=5), Valkey `127.0.0.1:56379`.
 
 Stopped / not running: Ollama (`11434` stopped), AI inference not configured.
 `GET /v1/inference/status` reports `{enabled:false, mode:"disabled"}`;
@@ -139,6 +141,8 @@ python scripts\check-zero-trust.py
 ## 6. Tests / commands run in this preflight
 
 - root `npm test`: **83 pass, 0 fail**;
+- root `npm run typecheck`: **exit 0** (commerce + storefront), log
+  `artifacts/preflight-20261222/typecheck.log`;
 - root `npm audit`: **3 moderate** (not zero; see above);
 - n8n lab baseline audit: 20 advisories; after remediation: audit 0, `npm ls` 0, SBOM built, workflow execution success;
 - Brain default test suite with PostgreSQL, no live-model env: **112 passed, 4 skipped**
