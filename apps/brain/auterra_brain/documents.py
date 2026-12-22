@@ -303,6 +303,22 @@ class DocumentService:
         limit = max(1, min(int(limit), 50))
         tokens = tokens_for_search(query)
         now = self.clock()
+        if self.db.backend == "postgresql":
+            with self.db.read() as conn:
+                rows = conn.execute(
+                    "SELECT *, ts_rank(to_tsvector('simple', coalesce(filename,'') || ' ' || coalesce(extracted_text,'')), plainto_tsquery('simple', ?)) AS rank, "
+                    "ts_headline('simple', coalesce(extracted_text, filename), plainto_tsquery('simple', ?), 'MaxFragments=1,MaxWords=24,MinWords=3') AS snippet "
+                    "FROM documents WHERE tenant_id=? AND status='PUBLISHED' AND to_tsvector('simple', coalesce(filename,'') || ' ' || coalesce(extracted_text,'')) @@ plainto_tsquery('simple', ?) "
+                    "ORDER BY rank DESC, id LIMIT 500",
+                    (query, query, ctx.principal.tenant_id, query),
+                ).fetchall()
+            hits = []
+            for row in rows:
+                d = _doc(row)
+                if not self._visible(ctx, d, now):
+                    continue
+                hits.append({"id": d["id"], "filename": d["filename"], "mime": d["mime"], "classification": d["classification"], "scope": d["scope"], "score": round(float(d.get("rank") or 0), 6), "snippet": str(d.get("snippet") or "").replace("<b>", "").replace("</b>", "")})
+            return hits[:limit]
         with self.db.read() as conn:
             rows = conn.execute("SELECT * FROM documents WHERE tenant_id=? AND status='PUBLISHED'", (ctx.principal.tenant_id,)).fetchall()
         hits = []

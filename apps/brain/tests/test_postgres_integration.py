@@ -34,7 +34,7 @@ class Clock:
 
 
 def tokens():
-    owner = Principal("u1", "t1", ("sales",), frozenset({"brain.run", "brain.execute", "brain.tools.invoke", "memory.read", "memory.write", "memory.publish", "memory.review", "erp.reserve", "brain.chat.read", "brain.chat.write"}), "confidential")
+    owner = Principal("u1", "t1", ("sales",), frozenset({"brain.run", "brain.execute", "brain.tools.invoke", "memory.read", "memory.write", "memory.publish", "memory.review", "erp.reserve", "brain.chat.read", "brain.chat.write", "documents.read", "documents.write", "documents.review", "documents.publish"}), "confidential")
     approver = Principal("u2", "t1", (), frozenset({"brain.approve", "brain.approve.high", "memory.read"}), "internal")
     return {"owner": AuthContext(owner), "approver": AuthContext(approver)}
 
@@ -145,3 +145,15 @@ def test_postgres_audit_hash_chain_and_immutable_triggers(pg_runtime):
         with rt.db.tx() as conn:
             conn.execute("DELETE FROM audit_log WHERE id=?", (a["id"],))
     assert rt.audit.verify_chain("t1") is True
+
+
+def test_postgres_document_full_text_search_and_acl(pg_runtime):
+    rt, clock = pg_runtime
+    ctx = tokens()["owner"]
+    doc = rt.documents.create_document(ctx, filename="warehouse.txt", mime="text/plain", content=b"Invoice SKU-FTS-42 quantity 7 delivered to dock", scope="department", department_id="sales", classification="internal", source_ref="upload")
+    rt.documents.extract(ctx, doc["id"]); rt.documents.publish(ctx, doc["id"])
+    hits = rt.documents.search(ctx, "SKU-FTS-42")
+    assert len(hits) == 1 and hits[0]["id"] == doc["id"] and "SKU-FTS-42" in hits[0]["snippet"] and hits[0]["score"] > 0
+    other_dept = AuthContext(Principal("u8", "t1", ("warehouse",), frozenset({"documents.read"}), "internal"))
+    assert rt.documents.search(other_dept, "SKU-FTS-42") == []
+    assert rt.documents.search(ctx, "unrelatedterm") == []
