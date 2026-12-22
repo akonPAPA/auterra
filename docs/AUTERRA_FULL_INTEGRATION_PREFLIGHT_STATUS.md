@@ -155,6 +155,7 @@ python scripts\check-zero-trust.py
 - live corporate E2E (inference disabled): **PASS** — controlled `model_unavailable`,
   no fabricated assistant reply; settings shows OFF; document upload/publish/search and task flows pass;
 - zero-trust local check: **PASS** (loopback listeners + headers + corporate discovery);
+- zero-trust extended check after Vision/n8n/Valkey start: **PASS** — Vision `:8110`, n8n main `:5678`, n8n worker broker `:5681`, Valkey `:56379` all bound to `127.0.0.1`;
 - Ollama listener count: **0** after stopping the runtime and cancelling its launcher.
 
 ## 7. Next gating conditions (not yet closed)

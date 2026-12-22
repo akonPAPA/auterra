@@ -14,6 +14,7 @@ import sys
 import urllib.request
 
 SERVICES = {8090: "Brain API", 3100: "Corporate Portal", 8080: "Keycloak", 55432: "PostgreSQL"}
+OPTIONAL_SERVICES = {8110: "Vision Gateway", 5678: "n8n main", 5681: "n8n worker broker", 56379: "Valkey lab"}
 PRIVATE_NETS = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10")]
 
 
@@ -81,6 +82,15 @@ def main(argv: list[str] | None = None) -> int:
         addrs = sorted({addr for addr, p in rows if p == port})
         if not addrs:
             failures.append(f"{name} :{port} is not listening")
+            continue
+        bad = [a for a in addrs if not allowed(a, args.allow_private)]
+        if bad:
+            failures.append(f"{name} :{port} exposed on non-loopback/non-private address(es): {', '.join(bad)}")
+        else:
+            print(f"PASS: {name} :{port} listeners restricted to {', '.join(addrs)}")
+    for port, name in OPTIONAL_SERVICES.items():
+        addrs = sorted({addr for addr, p in rows if p == port})
+        if not addrs:
             continue
         bad = [a for a in addrs if not allowed(a, args.allow_private)]
         if bad:
