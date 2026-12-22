@@ -180,6 +180,12 @@ class DocumentReviewRequest(BaseModel):
     reason: str = Field(min_length=1, max_length=2000)
 
 
+class DocumentUpdateRequest(BaseModel):
+    content_base64: str = Field(min_length=1)
+    filename: str | None = Field(default=None, max_length=255)
+    mime: str | None = Field(default=None, max_length=128)
+
+
 class MetricEventRequest(BaseModel):
     event_id: str = Field(min_length=1, max_length=128)
     event_type: str = Field(min_length=2, max_length=64)
@@ -455,6 +461,18 @@ def create_app(runtime: BrainRuntime, *, rate_limit_per_minute: int = 600, max_b
     def get_document_content(doc_id: str, ctx: AuthContext = Depends(auth)) -> Response:
         d = runtime.documents.get_document(ctx, doc_id)
         return Response(content=runtime.documents.get_content(ctx, doc_id), media_type=d["mime"], headers={"X-Auterra-Content-SHA256": d["content_hash"]})
+
+    @app.put("/v1/documents/{doc_id}/content")
+    def update_document_content(doc_id: str, body: DocumentUpdateRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        try:
+            content = base64.b64decode(body.content_base64, validate=True)
+        except Exception:
+            raise ValidationFailure("content_base64 is not valid base64")
+        return _doc_out(runtime.documents.update_document(ctx, doc_id, content=content, mime=body.mime, filename=body.filename))
+
+    @app.get("/v1/documents/{doc_id}/versions")
+    def get_document_versions(doc_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return {"items": runtime.documents.list_versions(ctx, doc_id)}
 
     @app.post("/v1/documents/{doc_id}/extract")
     def extract_document(doc_id: str, ctx: AuthContext = Depends(auth)) -> dict:

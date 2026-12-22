@@ -176,6 +176,40 @@ class DocumentService:
             raise NotFound("Document not found")
         return d
 
+    def update_document(self, ctx: AuthContext, doc_id: str, *, content: bytes, mime: str | None = None, filename: str | None = None) -> dict:
+        """Add a new immutable version; published/draft doc returns to DRAFT for re-extract/re-publish."""
+        ctx.require("documents.write")
+        current = self.get_document(ctx, doc_id)
+        p = ctx.principal
+        if current["owner_id"] != p.id and not p.has("brain.admin"):
+            raise Forbidden("Only owner or brain.admin can add a document version")
+        if current["status"] in {"REJECTED", "RETIRED", "QUARANTINED"}:
+            raise Conflict("Cannot update REJECTED/RETIRED/QUARANTINED document")
+        if not isinstance(content, (bytes, bytearray)) or len(content) == 0 or len(content) > self.max_bytes:
+            raise ValidationFailure("document content must be non-empty and within size limit")
+        new_mime = mime or current["mime"]
+        if new_mime not in ALLOWED_MIME:
+            raise ValidationFailure("unsupported MIME type")
+        clean_name = Path(str(filename).replace("\\", "/")).name if filename is not None else current["filename"]
+        if not clean_name or clean_name in {".", ".."} or len(clean_name) > 255 or "\x00" in clean_name:
+            raise ValidationFailure("invalid filename")
+        digest = hashlib.sha256(bytes(content)).hexdigest()
+        key = self._store_bytes(digest, bytes(content))
+        now = self.clock()
+        version = int(current["current_version"]) + 1
+        with self.db.tx() as conn:
+            conn.execute("UPDATE documents SET filename=?,mime=?,size_bytes=?,content_hash=?,storage_key=?,trust_state='trusted',status='DRAFT',current_version=?,extraction_status='PENDING',extracted_text=NULL,extraction_meta_json=NULL,updated_at=? WHERE id=?",
+                         (clean_name, new_mime, len(content), digest, key, version, to_iso(now), doc_id))
+            conn.execute("INSERT INTO document_versions (id,document_id,version,content_hash,size_bytes,mime,created_at) VALUES (?,?,?,?,?,?,?)", (new_id("dv"), doc_id, version, digest, len(content), new_mime, to_iso(now)))
+            self._event(conn, doc_id, p.id, "new_version", {"version": version, "content_hash": digest, "mime": new_mime}, now)
+            return _doc(conn.execute("SELECT * FROM documents WHERE id=?", (doc_id,)).fetchone())
+
+    def list_versions(self, ctx: AuthContext, doc_id: str) -> list[dict]:
+        self.get_document(ctx, doc_id)
+        with self.db.read() as conn:
+            rows = conn.execute("SELECT * FROM document_versions WHERE document_id=? ORDER BY version DESC", (doc_id,)).fetchall()
+        return [dict(r) for r in rows]
+
     def list_documents(self, ctx: AuthContext, *, limit: int = 100) -> list[dict]:
         ctx.require("documents.read")
         limit = max(1, min(int(limit), 500))
