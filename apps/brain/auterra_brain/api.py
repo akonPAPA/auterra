@@ -474,6 +474,11 @@ def create_app(runtime: BrainRuntime, *, rate_limit_per_minute: int = 600, max_b
     def get_document_versions(doc_id: str, ctx: AuthContext = Depends(auth)) -> dict:
         return {"items": runtime.documents.list_versions(ctx, doc_id)}
 
+    @app.get("/v1/documents/{doc_id}/versions/{version}/content")
+    def get_document_version_content(doc_id: str, version: int, ctx: AuthContext = Depends(auth)) -> Response:
+        entry, content = runtime.documents.get_version_content(ctx, doc_id, version)
+        return Response(content=content, media_type=entry["mime"], headers={"X-Auterra-Content-SHA256": entry["content_hash"], "X-Auterra-Document-Version": str(entry["version"])})
+
     @app.post("/v1/documents/{doc_id}/extract")
     def extract_document(doc_id: str, ctx: AuthContext = Depends(auth)) -> dict:
         return _doc_out(runtime.documents.extract(ctx, doc_id))

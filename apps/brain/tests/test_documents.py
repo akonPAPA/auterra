@@ -131,6 +131,13 @@ def test_document_new_version_resets_extraction_and_preserves_history(runtime, c
     assert [v["version"] for v in versions] == [2, 1]
     assert versions[0]["content_hash"] != versions[1]["content_hash"]
     assert runtime.documents.get_content(ctx, d["id"]) == b"new price 250"
+    old_entry, old_content = runtime.documents.get_version_content(ctx, d["id"], 1)
+    assert old_entry["version"] == 1 and old_content == b"old price 100"
+    assert runtime.documents.get_version_content(ctx, d["id"], 2)[1] == b"new price 250"
+    with pytest.raises(NotFound):
+        runtime.documents.get_version_content(ctx, d["id"], 99)
+    with pytest.raises(NotFound):
+        runtime.documents.get_version_content(reader(uid="another", clearance="confidential"), d["id"], 1)
     with pytest.raises(Conflict):
         runtime.documents.publish(ctx, d["id"])  # extraction reset required
     runtime.documents.extract(ctx, d["id"]); runtime.documents.publish(ctx, d["id"])
@@ -148,6 +155,11 @@ def test_document_update_api_and_permissions(runtime, ctx, tokens):
         assert r.status_code == 200 and r.json()["current_version"] == 2 and r.json()["status"] == "DRAFT"
         versions = c.get(f"/v1/documents/{d['id']}/versions", headers=h)
         assert versions.status_code == 200 and [v["version"] for v in versions.json()["items"]] == [2, 1]
+        old = c.get(f"/v1/documents/{d['id']}/versions/1/content", headers=h)
+        assert old.status_code == 200 and old.content == b"Invoice for SKU-42 amount 120000 KZT" and old.headers["x-auterra-document-version"] == "1"
+        current = c.get(f"/v1/documents/{d['id']}/versions/2/content", headers=h)
+        assert current.status_code == 200 and current.content == b"version two content"
+        assert c.get(f"/v1/documents/{d['id']}/versions/99/content", headers=h).status_code == 404
         denied = c.put(f"/v1/documents/{d['id']}/content", headers={"Authorization": "Bearer tok-u2"}, json={"content_base64": payload})
         assert denied.status_code == 403
         bad = c.put(f"/v1/documents/{d['id']}/content", headers=h, json={"content_base64": "bad!"})

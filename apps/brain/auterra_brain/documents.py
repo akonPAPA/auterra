@@ -210,6 +210,22 @@ class DocumentService:
             rows = conn.execute("SELECT * FROM document_versions WHERE document_id=? ORDER BY version DESC", (doc_id,)).fetchall()
         return [dict(r) for r in rows]
 
+    def get_version_content(self, ctx: AuthContext, doc_id: str, version: int) -> tuple[dict, bytes]:
+        """Read an immutable historical version blob after the same ACL visibility check as the document."""
+        self.get_document(ctx, doc_id)
+        with self.db.read() as conn:
+            row = conn.execute("SELECT * FROM document_versions WHERE document_id=? AND version=?", (doc_id, int(version))).fetchone()
+        if row is None:
+            raise NotFound("Document version not found")
+        entry = dict(row)
+        try:
+            content = self._path(f"{entry['content_hash'][:2]}/{entry['content_hash']}").read_bytes()
+        except OSError:
+            raise DocumentIntegrityError("Stored document version blob is missing")
+        if hashlib.sha256(content).hexdigest() != entry["content_hash"]:
+            raise DocumentIntegrityError("Stored document version hash mismatch")
+        return entry, content
+
     def list_documents(self, ctx: AuthContext, *, limit: int = 100) -> list[dict]:
         ctx.require("documents.read")
         limit = max(1, min(int(limit), 500))
