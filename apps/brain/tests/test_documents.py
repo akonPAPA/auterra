@@ -166,7 +166,7 @@ def test_document_update_api_and_permissions(runtime, ctx, tokens):
         assert bad.status_code == 422
 
 
-def test_documents_api_upload_extract_publish_search_content(runtime):
+def test_documents_api_upload_extract_publish_search_content(runtime, ctx):
     with TestClient(create_app(runtime), raise_server_exceptions=False) as c:
         payload = base64.b64encode(b"Purchase order SKU-7 quantity 3").decode()
         created = c.post("/v1/documents", headers=auth("tok-owner"), json={"filename": "order.txt", "mime": "text/plain", "content_base64": payload, "scope": "personal", "classification": "internal", "source_ref": "api"})
@@ -183,6 +183,10 @@ def test_documents_api_upload_extract_publish_search_content(runtime):
         assert content.status_code == 200 and content.content == b"Purchase order SKU-7 quantity 3"
         results = c.get("/v1/documents/search?q=SKU-7", headers=auth("tok-owner"))
         assert results.status_code == 200 and results.json()["items"][0]["id"] == doc_id
+        audit_items = runtime.audit.list(ctx, limit=200)
+        access_actions = {e["action"] for e in audit_items}
+        assert {"documents.search", "documents.list", "documents.get", "documents.content.read"} <= access_actions
+        assert all(e["actor_id"] == "u1" for e in audit_items if e["action"].startswith("documents."))
         bad = c.post("/v1/documents", headers=auth("tok-owner"), json={"filename": "x.txt", "mime": "text/plain", "content_base64": "not-base64!"})
         assert bad.status_code == 422 and bad.json()["error"]["code"] == "VALIDATION_FAILED"
         forbidden = c.get("/v1/documents/search?q=SKU-7", headers=auth("tok-u2"))

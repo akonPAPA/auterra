@@ -438,11 +438,15 @@ def create_app(runtime: BrainRuntime, *, rate_limit_per_minute: int = 600, max_b
 
     @app.get("/v1/documents/search")
     def search_documents(q: str, limit: int = 8, ctx: AuthContext = Depends(auth)) -> dict:
-        return {"items": runtime.documents.search(ctx, q, limit)}
+        hits = runtime.documents.search(ctx, q, limit)
+        runtime.audit.append(ctx.principal.tenant_id, ctx.principal.id, "documents.search", "SUCCESS", resource_type="documents", detail={"result_count": len(hits), "limit": limit})
+        return {"items": hits}
 
     @app.get("/v1/documents")
     def list_documents(ctx: AuthContext = Depends(auth)) -> dict:
-        return {"items": [_doc_out(d) for d in runtime.documents.list_documents(ctx)]}
+        items = [_doc_out(d) for d in runtime.documents.list_documents(ctx)]
+        runtime.audit.append(ctx.principal.tenant_id, ctx.principal.id, "documents.list", "SUCCESS", resource_type="documents", detail={"result_count": len(items)})
+        return {"items": items}
 
     @app.post("/v1/documents", status_code=201)
     def create_document(body: DocumentCreateRequest, ctx: AuthContext = Depends(auth)) -> dict:
@@ -455,12 +459,16 @@ def create_app(runtime: BrainRuntime, *, rate_limit_per_minute: int = 600, max_b
 
     @app.get("/v1/documents/{doc_id}")
     def get_document(doc_id: str, ctx: AuthContext = Depends(auth)) -> dict:
-        return _doc_out(runtime.documents.get_document(ctx, doc_id))
+        d = runtime.documents.get_document(ctx, doc_id)
+        runtime.audit.append(ctx.principal.tenant_id, ctx.principal.id, "documents.get", "SUCCESS", resource_type="document", resource_id=doc_id)
+        return _doc_out(d)
 
     @app.get("/v1/documents/{doc_id}/content")
     def get_document_content(doc_id: str, ctx: AuthContext = Depends(auth)) -> Response:
         d = runtime.documents.get_document(ctx, doc_id)
-        return Response(content=runtime.documents.get_content(ctx, doc_id), media_type=d["mime"], headers={"X-Auterra-Content-SHA256": d["content_hash"]})
+        content = runtime.documents.get_content(ctx, doc_id)
+        runtime.audit.append(ctx.principal.tenant_id, ctx.principal.id, "documents.content.read", "SUCCESS", resource_type="document", resource_id=doc_id, detail={"version": d["current_version"], "size_bytes": len(content)})
+        return Response(content=content, media_type=d["mime"], headers={"X-Auterra-Content-SHA256": d["content_hash"]})
 
     @app.put("/v1/documents/{doc_id}/content")
     def update_document_content(doc_id: str, body: DocumentUpdateRequest, ctx: AuthContext = Depends(auth)) -> dict:
@@ -472,11 +480,14 @@ def create_app(runtime: BrainRuntime, *, rate_limit_per_minute: int = 600, max_b
 
     @app.get("/v1/documents/{doc_id}/versions")
     def get_document_versions(doc_id: str, ctx: AuthContext = Depends(auth)) -> dict:
-        return {"items": runtime.documents.list_versions(ctx, doc_id)}
+        items = runtime.documents.list_versions(ctx, doc_id)
+        runtime.audit.append(ctx.principal.tenant_id, ctx.principal.id, "documents.versions.list", "SUCCESS", resource_type="document", resource_id=doc_id, detail={"versions": len(items)})
+        return {"items": items}
 
     @app.get("/v1/documents/{doc_id}/versions/{version}/content")
     def get_document_version_content(doc_id: str, version: int, ctx: AuthContext = Depends(auth)) -> Response:
         entry, content = runtime.documents.get_version_content(ctx, doc_id, version)
+        runtime.audit.append(ctx.principal.tenant_id, ctx.principal.id, "documents.version.content.read", "SUCCESS", resource_type="document", resource_id=doc_id, detail={"version": entry["version"], "size_bytes": len(content)})
         return Response(content=content, media_type=entry["mime"], headers={"X-Auterra-Content-SHA256": entry["content_hash"], "X-Auterra-Document-Version": str(entry["version"])})
 
     @app.post("/v1/documents/{doc_id}/extract")
