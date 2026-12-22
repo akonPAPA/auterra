@@ -1,0 +1,23 @@
+﻿6aecc47 feat(portal): show embeddings/pgvector disabled status in settings
+a82a44b docs(preflight): add machine-readable PASS/FAIL/BLOCKED acceptance matrix
+27e0566 docs(preflight): add interim final report with verified scope, idle footprint and blockers
+c89cd59 feat(knowledge): add disabled-by-default embeddings/pgvector status contract
+11332a4 feat(audit): append document read/search/version access to hash-chained audit log
+e130937 chore(evidence): add consolidated preflight regression logs and summary
+4018dea chore(security): extend zero-trust listener check to Vision, n8n and Valkey
+b6f3e51 feat(portal): add document version history page and historical content download proxy
+e4b5eff feat(knowledge): add historical document version content endpoint with ACL and hash verification
+a75c65f feat(portal): add document new-version upload action wired to immutable version API
+1ca9fff feat(core): add bounded WorkerEngine with priority lanes, single-flight cache, retries, DLQ and metrics
+e43dd18 feat(knowledge): use PostgreSQL full-text rank/headline search with ACL visibility
+323d385 feat(portal): add read-only n8n execution monitor from queue-mode PostgreSQL
+36311dd feat(knowledge): add immutable document versions with re-extract and ACL search regression
+d17719f feat(portal): add integrations status panel with honest adapter states
+7dd5a76 feat(vision): add Frigate event gateway without VLM and Portal cameras view with honest unavailable AI
+a16d437 chore(evidence): include typecheck log
+35c01a3 chore(preflight): record typecheck pass and live n8n queue-mode runtime snapshot
+b23a03b chore(evidence): include n8n queue-mode runtime logs
+f17c98b test(n8n): verify real queue-mode main/worker, Valkey, webhook execution and worker-down recovery
+4f7bef9 feat(ops): add pinned n8n queue-mode compose profile with worker concurrency=5 and memory caps
+6469bd6 feat(preflight): provision local QA CEO user and verify existing-user inference-disabled journey; document cron-parser residual
+f108b5f feat(preflight): disable AI inference by default, expose gateway status, record B37 remediation and requirement registry

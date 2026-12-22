@@ -5,6 +5,7 @@ Preflight" request. **Inference is disabled and Ollama is not running.** This re
 is not a claim that all requested components are delivered; the detailed PASS /
 FAIL / BLOCKED matrix is in `AUTERRA_FULL_INTEGRATION_PREFLIGHT_STATUS.md`.
 Machine-readable per-item status: `artifacts/preflight-20261222/ACCEPTANCE.json`.
+Delivery trace (23 commits from first preflight commit): `artifacts/preflight-20261222/COMMITS.txt`.
 
 ## Working interface / services (all loopback)
 
