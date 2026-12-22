@@ -7,6 +7,7 @@ from auterra_brain.api import create_app
 from auterra_brain.errors import Unauthenticated, Unavailable
 from auterra_brain.inference import InferenceRequest, InferenceResponse
 from auterra_brain.telegram import TelegramService, TelegramTransport
+from auterra_brain.transcription import TranscriptResult, TranscriptionUnavailable
 
 SECRET = "webhook-secret-test"
 
@@ -43,8 +44,8 @@ class FakeTransport:
         return content
 
 
-def service(runtime, transport, *, provider=None, chat="-100", user="42", docs=False):
-    return TelegramService(runtime.db, runtime.chat, transport, SECRET, {chat: "executive"}, {user: runtime.authenticator.resolve("tok-owner")}, provider or FixedInference(), documents=runtime.documents if docs else None)
+def service(runtime, transport, *, provider=None, chat="-100", user="42", docs=False, transcriber=None):
+    return TelegramService(runtime.db, runtime.chat, transport, SECRET, {chat: "executive"}, {user: runtime.authenticator.resolve("tok-owner")}, provider or FixedInference(), documents=runtime.documents if docs else None, transcriber=transcriber)
 
 
 def update(update_id, *, chat=-100, user=42, text="What is the revenue plan?", message_id=10):
@@ -184,6 +185,39 @@ def test_telegram_document_rejects_too_large_and_download_errors(runtime, ctx):
     bad_mime = {"update_id": 6103, "message": {"message_id": 81, "chat": {"id": -100}, "from": {"id": 42}, "document": {"file_id": "f1", "file_name": "a.exe", "mime_type": "application/x-msdownload", "file_size": 4}}}
     assert svc.handle_update(bad_mime, SECRET)["error_code"] == "VALIDATION_FAILED"
     assert runtime.documents.list_documents(ctx) == []
+
+
+class FixedTranscriber:
+    def transcribe(self, content, mime, filename):
+        assert content == b"fakeogg" and mime == "audio/ogg"
+        return TranscriptResult(text="голосовая заявка SKU-77", meta={"provider": "fake"})
+
+
+class UnavailableTranscriber:
+    def transcribe(self, content, mime, filename):
+        raise TranscriptionUnavailable("not installed")
+
+
+def test_telegram_voice_transcription_into_quarantined_text_document(runtime, ctx):
+    transport = FakeTransport()
+    transport.files["voice-1"] = b"fakeogg"
+    svc = service(runtime, transport, docs=True, transcriber=FixedTranscriber())
+    voice_update = {"update_id": 7001, "message": {"message_id": 90, "chat": {"id": -100}, "from": {"id": 42}, "voice": {"file_id": "voice-1", "mime_type": "audio/ogg", "file_size": 7}}}
+    result = svc.handle_update(voice_update, SECRET)
+    assert result["status"] == "SENT" and result.get("document_id") and "расшифровано" in transport.sent[-1][1] and "SKU-77" in transport.sent[-1][1]
+    docs = runtime.documents.list_documents(ctx)
+    assert len(docs) == 1 and docs[0]["filename"] == "telegram-voice-90.txt" and docs[0]["status"] == "QUARANTINED" and docs[0]["extraction_status"] == "READY"
+    assert runtime.documents.get_content(ctx, docs[0]["id"]).decode("utf-8") == "голосовая заявка SKU-77"
+    dup = svc.handle_update(voice_update, SECRET)
+    assert dup["duplicate"] is True and len(runtime.documents.list_documents(ctx)) == 1
+    # unavailable whisper: no fake transcript document created
+    transport.files["voice-2"] = b"fakeogg"
+    bad = service(runtime, transport, docs=True, transcriber=UnavailableTranscriber())
+    unavailable = bad.handle_update({"update_id": 7002, "message": {"message_id": 91, "chat": {"id": -100}, "from": {"id": 42}, "voice": {"file_id": "voice-2", "mime_type": "audio/ogg"}}}, SECRET)
+    assert unavailable["status"] == "TRANSCRIPTION_UNAVAILABLE" and len(runtime.documents.list_documents(ctx)) == 1
+    no_transcriber = service(runtime, transport, docs=True)
+    ignored = no_transcriber.handle_update({"update_id": 7003, "message": {"message_id": 92, "chat": {"id": -100}, "from": {"id": 42}, "voice": {"file_id": "voice-2", "mime_type": "audio/ogg"}}}, SECRET)
+    assert ignored["status"] == "IGNORED_UNSUPPORTED"
 
 
 def test_telegram_webhook_api_secret_and_flow(runtime):

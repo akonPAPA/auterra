@@ -162,6 +162,18 @@ commerce/storefront is intentionally untouched.
   outbound-only Cloudflare Tunnel ingress, placeholder env files, and a
   zero-trust/VPN runbook; `scripts/check-zero-trust.py` verifies local
   listener exposure, headers and corporate realm discovery.
+- **Voice transcription adapter:** `WhisperCliExtractor` runs an explicitly
+  configured local faster-whisper/whisper-ctranslate2 CLI (`shell=False`, temp
+  dir, bounded timeout/output), reading JSON/text from stdout or output files
+  (`text`/`transcription`/`segments`). Configure
+  `AUTERRA_BRAIN_WHISPER_COMMAND` as a JSON argv array with `{input}` (and
+  optional `{output_dir}`). If a `TelegramService` has both `DocumentService`
+  and a transcriber, allowlisted `voice`/`audio` messages are downloaded,
+  transcribed, and the transcript is stored as an untrusted QUARANTINED text
+  document `telegram-voice-<message_id>.txt` with source ref; reply includes a
+  bounded excerpt. Unavailable/timeout/empty output → `TRANSCRIPTION_UNAVAILABLE`,
+  no fake transcript document. Real whisper binary/model is not installed here;
+  tests use fake CLI and fake transcriber.
 
 ## Run tests
 

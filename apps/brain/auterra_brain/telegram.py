@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 import hmac
-from typing import Callable
+from typing import Any, Callable
 
 import httpx
 
@@ -84,6 +84,50 @@ class TelegramService:
     clock: Callable[[], datetime] = now_utc
     documents: DocumentService | None = None
     max_upload_bytes: int = 20 * 1024 * 1024
+    transcriber: Any | None = None
+
+    def _ingest_voice(self, update_id: int, chat_id: str, message_id, voice: dict, principal_ctx: AuthContext) -> dict:
+        file_id = voice.get("file_id")
+        size = voice.get("file_size")
+        filename = str(voice.get("file_name") or f"telegram-voice-{message_id}.ogg")
+        mime = str(voice.get("mime_type") or "audio/ogg")
+        if not isinstance(file_id, str) or not file_id or (isinstance(size, int) and size > self.max_upload_bytes):
+            status = "IGNORED_TOO_LARGE" if isinstance(size, int) and size > self.max_upload_bytes else "IGNORED_UNSUPPORTED"
+            self._status(update_id, status)
+            return {"ok": True, "duplicate": False, "status": status, "update_id": update_id}
+        try:
+            file_path = self.transport.get_file(file_id)
+            content = self.transport.download_file(file_path, self.max_upload_bytes)
+        except TelegramFileTooLarge:
+            self._status(update_id, "IGNORED_TOO_LARGE")
+            return {"ok": True, "duplicate": False, "status": "IGNORED_TOO_LARGE", "update_id": update_id}
+        except Exception:
+            self._status(update_id, "FAILED", error_code="TELEGRAM_FILE_DOWNLOAD_FAILED")
+            return {"ok": True, "duplicate": False, "status": "FAILED", "error_code": "TELEGRAM_FILE_DOWNLOAD_FAILED", "update_id": update_id}
+        try:
+            transcript = self.transcriber.transcribe(content, mime, filename)
+            text = str(transcript.text).strip()
+            if not text:
+                raise ValueError("empty transcript")
+        except Exception as exc:
+            code = getattr(exc, "code", "TRANSCRIPTION_UNAVAILABLE")
+            self._status(update_id, "TRANSCRIPTION_UNAVAILABLE", error_code=str(code))
+            return {"ok": True, "duplicate": False, "status": "TRANSCRIPTION_UNAVAILABLE", "error_code": str(code), "update_id": update_id}
+        try:
+            created = self.documents.create_document(principal_ctx, filename=f"telegram-voice-{message_id}.txt", mime="text/plain", content=text.encode("utf-8"), scope="personal", classification="internal", trust_state="untrusted", source_ref=f"telegram:{chat_id}:{message_id}:voice")
+            extracted = self.documents.extract(principal_ctx, created["id"])
+        except BrainError as exc:
+            self._status(update_id, "FAILED", error_code=exc.code)
+            return {"ok": True, "duplicate": False, "status": "FAILED", "error_code": exc.code, "update_id": update_id}
+        excerpt = text[:400]
+        reply = f"Голосовое сообщение расшифровано и сохранено в карантин: {created['id']}. Текст: {excerpt}"
+        try:
+            self.transport.send_message(chat_id, reply[:4096])
+        except Exception:
+            self._status(update_id, "REPLY_FAILED", reply_text=reply[:4096], error_code="TELEGRAM_SEND_FAILED")
+            raise Unavailable("Telegram reply delivery failed")
+        self._status(update_id, "SENT", reply_text=reply[:4096])
+        return {"ok": True, "duplicate": False, "status": "SENT", "update_id": update_id, "document_id": created["id"], "extraction_status": extracted["extraction_status"]}
 
     def verify_secret(self, header_value: str | None) -> None:
         if not self.webhook_secret or not header_value or not hmac.compare_digest(self.webhook_secret, header_value):
@@ -134,6 +178,12 @@ class TelegramService:
             return {"ok": True, "duplicate": False, "status": "IGNORED_NOT_ALLOWED", "update_id": update_id}
         text = message.get("text")
         if not isinstance(text, str) or not text.strip() or len(text) > 4000:
+            voice = message.get("voice") if isinstance(message.get("voice"), dict) else (message.get("audio") if isinstance(message.get("audio"), dict) else None)
+            if voice is not None:
+                if self.documents is None or self.transcriber is None:
+                    self._status(update_id, "IGNORED_UNSUPPORTED")
+                    return {"ok": True, "duplicate": False, "status": "IGNORED_UNSUPPORTED", "update_id": update_id}
+                return self._ingest_voice(update_id, chat_id, message_id, voice, self.principals_by_user[user_id])
             media = message.get("document") if isinstance(message.get("document"), dict) else None
             photo = message.get("photo")
             if media is None and isinstance(photo, list) and photo:
