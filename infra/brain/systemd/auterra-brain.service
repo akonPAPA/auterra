@@ -1,0 +1,30 @@
+[Unit]
+Description=AUTERRA Corporate Brain API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=auterra
+Group=auterra
+WorkingDirectory=/opt/auterra/apps/brain
+EnvironmentFile=/etc/auterra/brain.env
+ExecStart=/opt/auterra/.venv/bin/python -m auterra_brain
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/auterra/brain
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

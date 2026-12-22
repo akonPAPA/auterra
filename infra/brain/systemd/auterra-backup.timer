@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily AUTERRA Brain backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+RandomizedDelaySec=600
+Unit=auterra-backup.service
+
+[Install]
+WantedBy=timers.target

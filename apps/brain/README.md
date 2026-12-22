@@ -158,6 +158,10 @@ commerce/storefront is intentionally untouched.
   no-referrer, no-store, restrictive CSP, HSTS only for HTTPS behind trusted
   proxy). The limiter is per-worker; use a shared edge/WAF limiter for
   multi-worker deployments.
+- **Deployment baseline:** `infra/brain/` provides hardened systemd units,
+  outbound-only Cloudflare Tunnel ingress, placeholder env files, and a
+  zero-trust/VPN runbook; `scripts/check-zero-trust.py` verifies local
+  listener exposure, headers and corporate realm discovery.
 
 ## Run tests
 

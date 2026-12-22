@@ -1,0 +1,25 @@
+# AUTERRA edge: Cloudflare Tunnel (outbound-only) to loopback services.
+# Replace example hostnames/TUNNEL_UUID in deployment config, never commit credentials JSON.
+# Dashboard policy: protect portal.auterra.example and auth.auterra.example with
+# Cloudflare Access (corporate IdP, MFA, allowed domains/groups); api hostname
+# requires Access service token or mTLS and should not be publicly anonymous.
+tunnel: TUNNEL_UUID
+credentials-file: /etc/cloudflared/TUNNEL_UUID.json
+protocol: quic
+ingress:
+  - hostname: portal.auterra.example
+    service: http://127.0.0.1:3100
+    originRequest:
+      connectTimeout: 10s
+      noHappyEyeballs: true
+  - hostname: api.auterra.example
+    service: http://127.0.0.1:8090
+    originRequest:
+      connectTimeout: 10s
+      noHappyEyeballs: true
+  - hostname: auth.auterra.example
+    service: http://127.0.0.1:8080
+    originRequest:
+      connectTimeout: 10s
+      noHappyEyeballs: true
+  - service: http_status:404

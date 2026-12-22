@@ -1,0 +1,30 @@
+[Unit]
+Description=AUTERRA Corporate Portal
+After=network-online.target auterra-brain.service
+Wants=network-online.target auterra-brain.service
+
+[Service]
+Type=simple
+User=auterra
+Group=auterra
+WorkingDirectory=/opt/auterra/apps/corporate-portal
+EnvironmentFile=/etc/auterra/portal.env
+ExecStart=/opt/auterra/.venv/bin/python -m auterra_portal
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/auterra/portal
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

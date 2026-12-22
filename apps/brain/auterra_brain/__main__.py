@@ -58,11 +58,12 @@ def runtime_from_env():
     issuer = os.environ.get("AUTERRA_BRAIN_OIDC_ISSUER")
     audience = os.environ.get("AUTERRA_BRAIN_OIDC_AUDIENCE")
     document_extractor = build_extractor_from_env()
+    document_storage_dir = os.environ.get("AUTERRA_BRAIN_DOCUMENTS_DIR") or None
     if issuer and audience:
         # Production/local corporate mode: bearer tokens are Keycloak access tokens.
         authenticator = OidcJwtAuthenticator(issuer=issuer, audience=audience)
-        return build_runtime(db_target, authenticator=authenticator, inference=local_inference, document_extractor=document_extractor)
-    return build_runtime(db_target, tokens=tokens, inference=local_inference, document_extractor=document_extractor)
+        return build_runtime(db_target, authenticator=authenticator, inference=local_inference, document_extractor=document_extractor, document_storage_dir=document_storage_dir)
+    return build_runtime(db_target, tokens=tokens, inference=local_inference, document_extractor=document_extractor, document_storage_dir=document_storage_dir)
 
 
 def main() -> None:
