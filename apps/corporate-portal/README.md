@@ -20,6 +20,13 @@ Configure environment and start locally (no secrets in source):
 - `AUTERRA_PORTAL_REDIRECT_URI=http://127.0.0.1:3100/auth/callback`
 - `AUTERRA_PORTAL_COOKIE_SECURE=false` only for localhost HTTP development
 
+When local Keycloak (`scripts/keycloak.mjs start`) is running, run
+`node scripts/keycloak-corporate-import.mjs`: it creates the separate
+`auterra-corporate` realm idempotently via the Keycloak Admin API, generates the
+confidential client secret only under git-ignored `data/`, verifies the issuer
+discovery document, and writes git-ignored `data/portal.env` for Portal/Brain
+OIDC. It never prints secrets.
+
 ```powershell
 cd apps\corporate-portal
 python -m auterra_portal
