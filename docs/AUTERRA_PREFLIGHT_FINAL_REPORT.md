@@ -89,6 +89,11 @@ Enable only after separate approval and a real model/server test.
 ## Commands used (inference OFF)
 
 ```powershell
+# One-shot secure local start/stop (loopback-only, forces inference OFF):
+powershell -ExecutionPolicy Bypass -File scripts\start-preflight.ps1
+powershell -ExecutionPolicy Bypass -File scripts\stop-preflight.ps1
+# Stop also local PostgreSQL: add -IncludePostgres
+
 # core local environment (never print secret files)
 node scripts\postgres.mjs start
 # Keycloak native was launched loopback-bound; then:
