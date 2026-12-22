@@ -503,6 +503,26 @@ def create_app(runtime: BrainRuntime, *, rate_limit_per_minute: int = 600, max_b
             "notice": "Inference is enabled for text only" if enabled else "Inference is disabled (INFERENCE_ENABLED=false); manual mode only, no model calls are made",
         }
 
+    @app.get("/v1/integrations/status")
+    def integrations_status(ctx: AuthContext = Depends(auth)) -> dict:
+        ctx.require("brain.run")
+        inferred = not isinstance(runtime.inference, UnavailableInference)
+        items = [
+            {"id": "brain", "status": "CONNECTED", "detail": f"database backend: {runtime.db.backend}"},
+            {"id": "inference", "status": "ENABLED" if inferred else "DISABLED", "detail": "manual mode; no model calls" if not inferred else "local text adapter configured"},
+            {"id": "telegram", "status": "CONFIGURED" if runtime.telegram is not None else "NOT_CONFIGURED", "detail": "direct webhook adapter; real bot token not exposed"},
+            {"id": "n8n", "status": "CONFIGURED" if runtime.n8n_gateway is not None else "NOT_CONFIGURED", "detail": "HMAC signed inbound webhook"},
+            {"id": "paperless", "status": "CONFIGURED" if runtime.archive.archive is not None else "NOT_CONFIGURED", "detail": "archive export adapter; token not exposed"},
+            {"id": "1c", "status": "NOT_CONFIGURED", "detail": "no authorized test OData endpoint; real calls not made"},
+            {"id": "ozon", "status": "NOT_CONFIGURED", "detail": "no seller credentials"},
+            {"id": "kaspi", "status": "NOT_CONFIGURED", "detail": "no seller credentials"},
+            {"id": "wildberries", "status": "NOT_CONFIGURED", "detail": "no seller credentials"},
+            {"id": "traccar", "status": "NOT_CONFIGURED", "detail": "GPS adapter not implemented"},
+            {"id": "chatwoot", "status": "NOT_CONFIGURED", "detail": "no Chatwoot runtime/credentials"},
+            {"id": "whatsapp", "status": "NOT_CONFIGURED", "detail": "no official Cloud API credentials"},
+        ]
+        return {"items": items, "vision_gateway": "separate_service_configured_by_portal_env"}
+
     @app.post("/v1/integrations/n8n/webhook")
     async def n8n_webhook(request: Request, x_auterra_timestamp: str | None = Header(default=None, alias="X-Auterra-Timestamp"), x_auterra_signature: str | None = Header(default=None, alias="X-Auterra-Signature")) -> dict:
         if runtime.n8n_gateway is None:

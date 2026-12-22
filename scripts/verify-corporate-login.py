@@ -117,6 +117,8 @@ def main() -> int:
         must(settings.status_code == 200 and "AI Gateway" in settings.text and "ОТКЛЮЧЁН" in settings.text and "Mac Mini" in settings.text, "AI Gateway settings page clearly shows inference disabled and future Qwen4/Mac Mini contract")
         cameras = portal.get(f"{PORTAL}/cameras")
         must(cameras.status_code == 200 and "synthetic-live-1" in cameras.text and "UNAVAILABLE" in cameras.text and "no VLM calls" in cameras.text, "Vision Events UI shows stored camera event and honest AI UNAVAILABLE status")
+        integrations = portal.get(f"{PORTAL}/integrations")
+        must(integrations.status_code == 200 and "Интеграции" in integrations.text and "DISABLED" in integrations.text and "NOT_CONFIGURED" in integrations.text, "Integrations UI reports inference disabled and missing external adapters honestly")
         docs = portal.get(f"{PORTAL}/documents")
         must(docs.status_code == 200 and "Документы" in docs.text and "Загрузить документ" in docs.text and "Ошибка Brain" not in docs.text, "documents page loads via Brain with upload UI (no 403)")
         uploaded = portal.post(f"{PORTAL}/documents/upload", files={"file": ("live-e2e.txt", b"Live E2E invoice SKU-LIVE-777", "text/plain")}, data={"classification": "internal", "scope": "personal"})

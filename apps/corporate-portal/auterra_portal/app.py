@@ -35,7 +35,7 @@ def esc(value) -> str:
 
 
 def _page(title: str, principal: dict, body: str, *, active: str = "") -> str:
-    nav = [("", "Обзор"), ("agents", "Агенты"), ("chats", "Чаты"), ("tasks", "Задачи"), ("documents", "Документы"), ("analytics", "BI/KPI"), ("cameras", "Камеры"), ("roles", "Роли"), ("automation", "Автоматизация"), ("settings", "Настройки")]
+    nav = [("", "Обзор"), ("agents", "Агенты"), ("chats", "Чаты"), ("tasks", "Задачи"), ("documents", "Документы"), ("analytics", "BI/KPI"), ("cameras", "Камеры"), ("integrations", "Интеграции"), ("roles", "Роли"), ("automation", "Автоматизация"), ("settings", "Настройки")]
     links = " ".join(f'<a class="{"active" if key == active else ""}" href="/{key}">{label}</a>' for key, label in nav)
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} · AUTERRA Corporate</title><style>
@@ -415,6 +415,23 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
                     rows += f"<tr><td>{esc(e.get('event_id'))}</td><td>{esc(e.get('camera'))}</td><td>{esc(e.get('zone'))}</td><td>{esc(e.get('label'))}</td><td><span class='badge'>{esc(e.get('status'))}</span></td><td>{esc(e.get('started_at'))}</td><td>{esc(ai.get('status'))}</td><td>{esc(ai.get('reason'))}</td></tr>"
                 body += f"<section><table><tr><th>Event</th><th>Камера</th><th>Зона</th><th>Label</th><th>Статус</th><th>Начало</th><th>AI</th><th>Причина</th></tr>{rows or '<tr><td colspan=8>Видеособытий пока нет</td></tr>'}</table></section>"
         return render("Камеры", s["principal"], body, active="cameras")
+
+    @app.get("/integrations", response_class=HTMLResponse)
+    def integrations_page(request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        status, data = brain.request("GET", "/v1/integrations/status", s["access_token"])
+        if status == 401: return login_redirect()
+        body = "<h1>Интеграции и состояние подключения</h1><p class='muted'>Показаны только фактические настройки Brain; секреты и URL не раскрываются. NOT_CONFIGURED означает блокер, а не рабочий адаптер.</p>"
+        if status != 200:
+            body += _error_box(status, data)
+        else:
+            colors = {"CONNECTED": "#047857", "CONFIGURED": "#047857", "ENABLED": "#047857", "DISABLED": "#b91c1c", "NOT_CONFIGURED": "#b45309"}
+            rows = "".join(f"<tr><td><b>{esc(i.get('id'))}</b></td><td><span class='badge' style='color:{colors.get(i.get('status'), '#334155')}'>{esc(i.get('status'))}</span></td><td>{esc(i.get('detail'))}</td></tr>" for i in data.get("items", []))
+            body += f"<section><table><tr><th>Интеграция</th><th>Статус</th><th>Детали</th></tr>{rows}</table></section>"
+            if data.get("vision_gateway"):
+                body += f"<p class='muted'>Vision Gateway: {esc(data.get('vision_gateway'))} (см. /cameras).</p>"
+        return render("Интеграции", s["principal"], body, active="integrations")
 
     @app.post("/automation")
     async def change_automation(request: Request) -> Response:

@@ -53,3 +53,8 @@ def test_inference_status_reports_disabled_for_unavailable_runtime(runtime):
         assert data["enabled"] is False and data["mode"] == "disabled"
         assert data["capabilities"] == {"text": False, "vision": False, "embeddings": False}
         assert "disabled" in data["notice"].lower()
+        integrations = c.get("/v1/integrations/status", headers=auth("tok-owner"))
+        assert integrations.status_code == 200
+        by_id = {i["id"]: i for i in integrations.json()["items"]}
+        assert by_id["inference"]["status"] == "DISABLED" and by_id["1c"]["status"] == "NOT_CONFIGURED"
+        assert by_id["telegram"]["status"] == "NOT_CONFIGURED"

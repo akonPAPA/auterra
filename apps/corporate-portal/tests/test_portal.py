@@ -71,6 +71,7 @@ class FakeBrain:
         if method == "GET" and path == "/v1/roles": return 200, {"items": [{"id": "CEO", "title": "Chief executive", "description": "Executive"}]}
         if method == "GET" and path == "/v1/analytics/overview": return 200, {"operational": {"tasks_open": 2, "runs_failed": 1}, "business": {"revenue_by_currency_minor": {"status": "NO_DATA", "value": None, "definition": "verified sales"}, "net_by_currency_minor": {"status": "NO_DATA", "value": None, "definition": "revenue minus refunds"}}, "notice": "no business events"}
         if method == "GET" and path == "/v1/inference/status": return 200, {"enabled": False, "mode": "disabled", "capabilities": {"text": False, "vision": False, "embeddings": False}, "notice": "Inference is disabled (INFERENCE_ENABLED=false); manual mode only, no model calls are made"}
+        if method == "GET" and path == "/v1/integrations/status": return 200, {"items": [{"id": "inference", "status": "DISABLED", "detail": "manual mode; no model calls"}, {"id": "telegram", "status": "NOT_CONFIGURED", "detail": "direct webhook adapter"}, {"id": "1c", "status": "NOT_CONFIGURED", "detail": "no authorized test OData endpoint; real calls not made"}], "vision_gateway": "separate_service_configured_by_portal_env"}
         if method == "GET" and path == "/v1/documents": return 200, {"items": self.documents}
         if method == "GET" and path.startswith("/v1/documents/search?q="):
             q = path.split("q=", 1)[1].lower()
@@ -169,6 +170,8 @@ def test_portal_tasks_chats_roles_and_automation_ui(tmp_path):
     assert docs.status_code == 200 and "report.txt" in docs.text and "PUBLISHED" in docs.text
     settings = client.get("/settings")
     assert settings.status_code == 200 and "AI Gateway" in settings.text and "ОТКЛЮЧЁН" in settings.text and "Mac Mini" in settings.text
+    integrations = client.get("/integrations")
+    assert integrations.status_code == 200 and "Интеграции" in integrations.text and "DISABLED" in integrations.text and "NOT_CONFIGURED" in integrations.text and "1c" in integrations.text
     created = client.post("/tasks", data={"title": "Review KPI", "priority": "HIGH", "description": "board"}, follow_redirects=False)
     assert created.status_code == 303 and created.headers["location"] == "/tasks"
     tasks = client.get("/tasks")
