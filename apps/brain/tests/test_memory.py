@@ -90,3 +90,16 @@ def test_retire_blocks_future_retrieval(runtime, tokens, ctx):
     assert runtime.memory.search(ctx, "forecast") == []
     with pytest.raises(NotFound):
         runtime.memory.get_item(ctx, item.id)
+
+
+def test_retention_expiry_hides_item_and_context(runtime, ctx, clock):
+    item = runtime.memory.create_item(ctx, title="Temporary", content="ephemeral planning note", scope="personal", classification="internal", source_ref="doc://tmp", retention_days=1)
+    runtime.memory.publish(ctx, item.id)
+    assert [x.id for x, _ in runtime.memory.search(ctx, "ephemeral planning")] == [item.id]
+    clock.advance(days=2)
+    assert runtime.memory.search(ctx, "ephemeral planning") == []
+    with pytest.raises(NotFound):
+        runtime.memory.get_item(ctx, item.id)
+    assert runtime.memory.compile_context(ctx, "ephemeral planning")["insufficient_evidence"] is True
+    with pytest.raises(ValidationFailure):
+        runtime.memory.create_item(ctx, title="bad", content="x", scope="personal", classification="internal", source_ref="x", retention_days=0)

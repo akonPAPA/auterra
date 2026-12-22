@@ -48,3 +48,8 @@ class Unavailable(BrainError):
 class InferenceUnavailable(BrainError):
     code = "INFERENCE_UNAVAILABLE"
     http_status = 503
+
+
+class CitationError(BrainError):
+    code = "UNVERIFIED_CITATION"
+    http_status = 422

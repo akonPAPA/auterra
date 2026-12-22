@@ -7,7 +7,7 @@ import json
 from typing import Callable
 
 from .db import Database
-from .errors import Conflict, Forbidden, NotFound, ValidationFailure
+from .errors import CitationError, Conflict, Forbidden, NotFound, ValidationFailure
 from .inference import InferenceProvider, InferenceRequest, InferenceResponse, UnavailableInference
 from .registry import AgentRegistry
 from .security import AuthContext
@@ -49,10 +49,12 @@ def _row(row) -> Run:
 
 
 class RunService:
-    def __init__(self, db: Database, agents: AgentRegistry, *, clock: Callable[[], datetime] = now_utc):
+    def __init__(self, db: Database, agents: AgentRegistry, *, clock: Callable[[], datetime] = now_utc,
+                 context_compiler: Callable[[AuthContext, str], dict] | None = None):
         self.db = db
         self.agents = agents
         self.clock = clock
+        self.context_compiler = context_compiler
 
     def _principal_or_admin(self, ctx: AuthContext, run: Run) -> None:
         p = ctx.principal
@@ -172,11 +174,26 @@ class RunService:
             self._transition(conn, run_id, {"QUEUED"}, "RUNNING", now=now)
             current = _row(conn.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone())
         try:
-            result = provider.complete(InferenceRequest(run_id=run_id, agent_id=current.agent_id, principal_id=current.owner_id, prompt=str(current.input.get("query") or canonical_json(current.input))))
+            context: tuple[dict, ...] = ()
+            allowed_memory_ids: set[str] = set()
+            if self.context_compiler is not None and isinstance(current.input.get("query"), str):
+                compiled = self.context_compiler(ctx, current.input["query"])
+                context = tuple(compiled.get("citations", ()))
+                allowed_memory_ids = {c["memory_id"] for c in context if isinstance(c, dict) and "memory_id" in c}
+            result = provider.complete(InferenceRequest(
+                run_id=run_id, agent_id=current.agent_id, principal_id=current.owner_id,
+                prompt=str(current.input.get("query") or canonical_json(current.input)), context=context,
+            ))
             if not isinstance(result, InferenceResponse) or not result.text.strip():
                 raise ValueError("invalid or empty inference response")
+            # Citations must point to context provided to this call; invented references fail closed.
+            for citation in result.citations:
+                if not isinstance(citation, dict) or citation.get("memory_id") not in allowed_memory_ids:
+                    raise CitationError("Unverified citation returned by inference provider")
         except Exception as exc:  # fail closed; never persist raw exception text
             code = getattr(exc, "code", "INFERENCE_FAILED")
+            if isinstance(exc, ValueError):
+                code = "INFERENCE_INVALID_RESPONSE"
             with self.db.tx() as conn:
                 self._transition(conn, run_id, {"RUNNING"}, "FAILED", error_code=code, now=self.clock())
                 return _row(conn.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone())
@@ -185,5 +202,5 @@ class RunService:
             row = conn.execute("SELECT state FROM runs WHERE id=?", (run_id,)).fetchone()
             if row["state"] != "RUNNING":
                 return _row(conn.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone())
-            self._transition(conn, run_id, {"RUNNING"}, "SUCCEEDED", result={"text": result.text, "model": result.model, "citations": list(result.citations)}, now=self.clock())
+            self._transition(conn, run_id, {"RUNNING"}, "SUCCEEDED", result={"text": result.text, "model": result.model, "citations": list(result.citations), "context_memory_ids": sorted(allowed_memory_ids)}, now=self.clock())
             return _row(conn.execute("SELECT * FROM runs WHERE id=?", (run_id,)).fetchone())

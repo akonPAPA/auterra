@@ -44,8 +44,8 @@ def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None 
     db.migrate()
     agents = agents or AgentRegistry()
     auth = Authenticator(tokens)
-    runs = RunService(db, agents, clock=clock)
     memory = MemoryService(db, clock=clock)
+    runs = RunService(db, agents, clock=clock, context_compiler=lambda c, q: memory.compile_context(c, q, budget_chars=4000, max_items=6))
     tools = tools or build_default_tools(memory)
     tool_service = ToolService(db, tools, runs, agents, clock=clock)
     scheduler = Scheduler(db, clock=clock)
@@ -68,6 +68,7 @@ class MemoryCreateRequest(BaseModel):
     source_hash: str | None = None
     trust_state: str = "trusted"
     department_id: str | None = None
+    retention_days: int | None = Field(default=None, ge=1, le=3650)
 
 
 class MemoryReviewRequest(BaseModel):

@@ -7,8 +7,13 @@ from auterra_brain.inference import InferenceRequest, InferenceResponse
 
 
 class FixedInference:
+    def __init__(self, citations=()):
+        self.citations = tuple(citations)
+        self.requests = []
+
     def complete(self, request: InferenceRequest) -> InferenceResponse:
-        return InferenceResponse(text=f"answer for {request.agent_id}", model="test/fixed", citations=(("cit-1",),))
+        self.requests.append(request)
+        return InferenceResponse(text=f"answer for {request.agent_id}", model="test/fixed", citations=self.citations)
 
 
 def test_create_get_list_and_queue_invariants(runtime, tokens, ctx):
@@ -49,6 +54,22 @@ def test_successful_execution_persists_answer_and_citation(runtime, ctx):
     assert result.result["model"] == "test/fixed"
     with pytest.raises(Conflict):
         runtime.runs.execute(ctx, run.id, FixedInference())
+
+
+def test_execution_compiles_authorized_context_and_rejects_invented_citations(runtime, ctx):
+    item = runtime.memory.create_item(ctx, title="Pipeline", content="Revenue pipeline plan for enterprise accounts", scope="personal", classification="internal", source_ref="doc://pipeline")
+    runtime.memory.publish(ctx, item.id)
+    provider = FixedInference(citations=({"memory_id": item.id},))
+    run = runtime.runs.create(ctx, "sales_b2b", {"query": "pipeline plan"})
+    result = runtime.runs.execute(ctx, run.id, provider)
+    assert result.state == "SUCCEEDED"
+    assert result.result["context_memory_ids"] == [item.id]
+    assert provider.requests[0].context[0]["memory_id"] == item.id
+    assert provider.requests[0].context[0]["source_ref"] == "doc://pipeline"
+    # Invented citation id is rejected closed; no fabricated answer is stored.
+    bad = runtime.runs.create(ctx, "executive", {"query": "anything"})
+    failed = runtime.runs.execute(ctx, bad.id, FixedInference(citations=({"memory_id": "mem_fake"},)))
+    assert failed.state == "FAILED" and failed.error_code == "UNVERIFIED_CITATION" and failed.result is None
 
 
 def test_cancel_rules_and_terminal_states(runtime, tokens, ctx):

@@ -81,7 +81,7 @@ def build_default_tools(memory: MemoryService) -> ToolRegistry:
             ctx, title=args["title"], content=args["content"], scope=args["scope"],
             classification=args["classification"], source_ref=args["source_ref"],
             source_hash=args.get("source_hash"), department_id=args.get("department_id"),
-            trust_state=args.get("trust_state", "trusted"),
+            trust_state=args.get("trust_state", "trusted"), retention_days=args.get("retention_days"),
         )
         return {"memory_id": item.id, "status": item.status, "version": item.version, "content_hash": item.content_hash}
 
@@ -105,7 +105,7 @@ def build_default_tools(memory: MemoryService) -> ToolRegistry:
                              "properties": {"title": {"type": "string", "minLength": 1, "maxLength": 200}, "content": {"type": "string", "minLength": 1, "maxLength": 200000},
                                             "scope": {"type": "string", "enum": ["personal", "department", "corporate"]}, "classification": {"type": "string", "enum": ["public", "internal", "confidential"]},
                                             "source_ref": {"type": "string", "minLength": 1, "maxLength": 500}, "source_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-                                            "department_id": {"type": "string"}, "trust_state": {"type": "string", "enum": ["trusted", "untrusted"]}}},
+                                            "department_id": {"type": "string"}, "trust_state": {"type": "string", "enum": ["trusted", "untrusted"]}, "retention_days": {"type": "integer", "minimum": 1, "maximum": 3650}}},
         memory_create_draft, baseline_allowlisted=True,
     ))
     registry.register(ToolDefinition(

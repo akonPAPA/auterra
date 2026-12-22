@@ -75,7 +75,7 @@ class MemoryService:
 
     def create_item(self, ctx: AuthContext, *, title: str, content: str, scope: str, classification: str,
                     source_ref: str, source_hash: str | None = None, trust_state: str = "trusted",
-                    department_id: str | None = None) -> MemoryItem:
+                    department_id: str | None = None, retention_days: int | None = None) -> MemoryItem:
         ctx.require("memory.write")
         if scope not in VALID_SCOPES or classification not in VALID_CLASSES:
             raise ValidationFailure("Unsupported memory scope or classification")
@@ -96,16 +96,19 @@ class MemoryService:
             raise ValidationFailure("memory content is too large")
         if trust_state not in {"trusted", "untrusted"}:
             raise ValidationFailure("invalid trust_state")
+        if retention_days is not None and (not isinstance(retention_days, int) or retention_days < 1 or retention_days > 3650):
+            raise ValidationFailure("retention_days must be an integer in 1..3650")
         digest = sha256_text(content)
         if source_hash is not None and source_hash.lower() != digest:
             raise ValidationFailure("source_hash does not match content")
         now = self.clock()
+        retention_until = to_iso(now + timedelta(days=retention_days)) if retention_days is not None else None
         status = "DRAFT" if trust_state == "trusted" else "QUARANTINED"
         item_id = new_id("mem")
         with self.db.tx() as conn:
             conn.execute(
                 "INSERT INTO memory_items (id,tenant_id,owner_id,department_id,scope,classification,title,content,source_ref,source_hash,content_hash,trust_state,status,version,created_at,updated_at,retention_until) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (item_id, ctx.principal.tenant_id, ctx.principal.id, department_id, scope, classification, title.strip(), content, source_ref.strip(), digest, digest, trust_state, status, 1, to_iso(now), to_iso(now), None),
+                (item_id, ctx.principal.tenant_id, ctx.principal.id, department_id, scope, classification, title.strip(), content, source_ref.strip(), digest, digest, trust_state, status, 1, to_iso(now), to_iso(now), retention_until),
             )
             row = conn.execute("SELECT * FROM memory_items WHERE id=?", (item_id,)).fetchone()
             return _row(row)

@@ -11,12 +11,15 @@ commerce/storefront is intentionally untouched.
   owner/tenant authorization, cancel and deadline handling.
 - **Inference fail-closed:** a provider boundary (`InferenceProvider`). If no
   model is configured, execution ends `FAILED / INFERENCE_UNAVAILABLE`; no fake
-  answer is generated. `/readyz` only means persistence is reachable.
+  answer is generated. Authorized published memory is compiled into budgeted
+  citations before inference; citations not matching that context fail with
+  `UNVERIFIED_CITATION`. `/readyz` only means persistence is reachable.
 - **Scoped memory:** personal/department/corporate, classification clearance,
   draft/published/quarantined/rejected/retired lifecycle, provenance hash,
   untrusted-source quarantine, review/publish/retire. ACL and classification
   filtering happens **before** scoring; unpublished or inaccessible rows are
-  indistinguishable from missing.
+  indistinguishable from missing. Optional `retention_days` hides expired items
+  from reads, search and context compilation.
 - **Context compiler:** citation-only, budgeted context with provenance and
   explicit untrusted-data notice. Empty authorized result returns
   `insufficient_evidence: true`; no permission/tool instructions are derived
@@ -28,6 +31,8 @@ commerce/storefront is intentionally untouched.
   step-up assertion. Model never supplies actor/approver/policy. Idempotency
   key replay returns stored result; same key + different args → conflict;
   execution is not repeated. Pending approvals expire and are terminal.
+  Concurrency is guarded by unique keys plus `EXECUTING` CAS; cancellation
+  during an in-flight inference call never resurrects the run.
 - **ERP/1C boundary:** `erp.reserve` is registered as a high-risk tool but its
   handler returns `UNAVAILABLE` because no ERP adapter/credentials are wired.
   The local `1C`/`1cv8` directories in the workspace are vendor/runtime files;
