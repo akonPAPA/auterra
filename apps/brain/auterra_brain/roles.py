@@ -26,6 +26,7 @@ _ADMIN = frozenset({
     "brain.automation.read", "brain.automation.manage", "erp.reserve",
     "documents.review", "documents.publish",
     "analytics.read", "analytics.write",
+    "audit.read",
 })
 
 

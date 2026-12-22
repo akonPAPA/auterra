@@ -127,6 +127,14 @@ commerce/storefront is intentionally untouched.
   allowlists; service principal uses explicit scopes. Failed events are
   recorded with safe error code. n8n itself is not bundled/run here; this is
   the secured inbound contract for its service identity.
+- **Append-only audit chain:** `AuditService` stores per-tenant SHA-256 hash
+  chain (`prev_hash` + canonical body incl. `detail_hash`). UPDATE/DELETE are
+  rejected by DB triggers in both SQLite and PostgreSQL. FastAPI middleware
+  records every authenticated POST/PUT/PATCH/DELETE (success or error status)
+  with actor, route template, resource id and outcome; `GET /v1/audit/events`
+  requires `audit.read` and returns `chain_valid`. Unauthenticated attempts
+  are rejected before audit. Audit failure during a mutation returns
+  `AUDIT_LOG_UNAVAILABLE` (visible error).
 
 ## Run tests
 

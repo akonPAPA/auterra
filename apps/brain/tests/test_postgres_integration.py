@@ -130,3 +130,18 @@ def test_postgres_telegram_webhook_dedupe_and_reply(pg_runtime):
     assert transport.sent == [("-100", "ok from local")]
     assert service.handle_update(update, "secret")["duplicate"] is True and len(transport.sent) == 1
     assert len(rt.chat.list_messages(ctx, rt.chat.list_conversations(ctx)[0]["id"])) == 2
+
+
+def test_postgres_audit_hash_chain_and_immutable_triggers(pg_runtime):
+    rt, clock = pg_runtime
+    a = rt.audit.append("t1", "u1", "test.one", "SUCCESS", detail={"n": 1})
+    b = rt.audit.append("t1", "u1", "test.two", "SUCCESS", detail={"n": 2})
+    assert a["prev_hash"] == "0" * 64 and b["prev_hash"] == a["entry_hash"]
+    assert rt.audit.verify_chain("t1") is True
+    with pytest.raises(Exception):
+        with rt.db.tx() as conn:
+            conn.execute("UPDATE audit_log SET action='tamper' WHERE id=?", (a["id"],))
+    with pytest.raises(Exception):
+        with rt.db.tx() as conn:
+            conn.execute("DELETE FROM audit_log WHERE id=?", (a["id"],))
+    assert rt.audit.verify_chain("t1") is True

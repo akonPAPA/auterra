@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from . import __version__
 from .analytics import AnalyticsService
+from .audit import AuditService
 from .automation import AutomationService
 from .chat import ChatService
 from .db import Database
@@ -48,6 +49,7 @@ class BrainRuntime:
     automation: AutomationService
     documents: DocumentService
     analytics: AnalyticsService
+    audit: AuditService
     telegram: Any | None = None
     n8n_gateway: Any | None = None
 
@@ -74,9 +76,10 @@ def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None 
         document_storage_dir = (Path("data/brain/documents") if db.dsn else Path(db.path).parent / "documents")
     documents = DocumentService(db, document_storage_dir, extractor=document_extractor, clock=clock)
     analytics = AnalyticsService(db, clock=clock)
+    audit = AuditService(db, clock=clock)
     inference = inference or UnavailableInference()
     return BrainRuntime(db=db, agents=agents, authenticator=auth, runs=runs, memory=memory, tools=tools,
-                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, documents=documents, analytics=analytics, telegram=telegram, n8n_gateway=n8n_gateway)
+                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, documents=documents, analytics=analytics, audit=audit, telegram=telegram, n8n_gateway=n8n_gateway)
 
 
 class RunCreateRequest(BaseModel):
@@ -218,11 +221,30 @@ def create_app(runtime: BrainRuntime) -> FastAPI:
         # Never expose exception text / stack / secrets.
         return JSONResponse(status_code=500, content={"error": {"code": "INTERNAL_ERROR", "message": "Internal error", "details": {}}})
 
-    def auth(authorization: str | None = Header(default=None)) -> AuthContext:
+    def auth(request: Request, authorization: str | None = Header(default=None)) -> AuthContext:
         token = None
         if authorization and authorization.lower().startswith("bearer "):
             token = authorization[7:].strip()
-        return runtime.authenticator.resolve(token)
+        ctx = runtime.authenticator.resolve(token)
+        request.state.auth_context = ctx
+        return ctx
+
+    @app.middleware("http")
+    async def audit_authenticated_mutations(request: Request, call_next):
+        response = await call_next(request)
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+            ctx = getattr(request.state, "auth_context", None)
+            if ctx is not None:
+                route = request.scope.get("route")
+                route_path = getattr(route, "path", request.url.path)
+                resource_type = next((p for p in route_path.split("/") if p and p not in {"v1", "integrations"}), "api")
+                resource_id = next((str(v) for v in getattr(request, "path_params", {}).values() if v), None)
+                try:
+                    runtime.audit.append(ctx.principal.tenant_id, ctx.principal.id, f"{request.method} {route_path}", "SUCCESS" if response.status_code < 400 else f"ERROR_{response.status_code}",
+                                          resource_type=resource_type, resource_id=resource_id, detail={"status_code": response.status_code, "path": request.url.path})
+                except Exception:
+                    return JSONResponse(status_code=500, content={"error": {"code": "AUDIT_LOG_UNAVAILABLE", "message": "Audit sink failure", "details": {}}})
+        return response
 
     @app.get("/healthz")
     def healthz() -> dict:
@@ -429,6 +451,10 @@ def create_app(runtime: BrainRuntime) -> FastAPI:
     @app.get("/v1/analytics/overview")
     def analytics_overview(ctx: AuthContext = Depends(auth)) -> dict:
         return runtime.analytics.overview(ctx)
+
+    @app.get("/v1/audit/events")
+    def audit_events(limit: int = 100, ctx: AuthContext = Depends(auth)) -> dict:
+        return {"items": runtime.audit.list(ctx, limit=limit), "chain_valid": runtime.audit.verify_chain(ctx.principal.tenant_id)}
 
     @app.post("/v1/integrations/n8n/webhook")
     async def n8n_webhook(request: Request, x_auterra_timestamp: str | None = Header(default=None, alias="X-Auterra-Timestamp"), x_auterra_signature: str | None = Header(default=None, alias="X-Auterra-Signature")) -> dict:

@@ -301,9 +301,29 @@ CREATE TABLE IF NOT EXISTS automation_inbox (
   updated_at TEXT NOT NULL,
   UNIQUE (tenant_id, event_id)
 );
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tenant_id TEXT NOT NULL,
+  actor_id TEXT NOT NULL,
+  action TEXT NOT NULL,
+  resource_type TEXT,
+  resource_id TEXT,
+  outcome TEXT NOT NULL,
+  detail_json TEXT NOT NULL DEFAULT '{}',
+  prev_hash TEXT NOT NULL,
+  entry_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS audit_log_tenant_idx ON audit_log (tenant_id, id);
 """
 
 SCHEMA_PG = SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")
+
+TRIGGERS_SQLITE = """
+CREATE TRIGGER IF NOT EXISTS audit_log_no_update BEFORE UPDATE ON audit_log BEGIN SELECT RAISE(ABORT, 'AUTERRA_AUDIT_APPEND_ONLY'); END;
+CREATE TRIGGER IF NOT EXISTS audit_log_no_delete BEFORE DELETE ON audit_log BEGIN SELECT RAISE(ABORT, 'AUTERRA_AUDIT_APPEND_ONLY'); END;
+"""
 
 
 class _PgRow(dict):
@@ -389,11 +409,21 @@ class Database:
                 for statement in SCHEMA_PG.split(";"):
                     if statement.strip():
                         conn.execute(statement)
+                conn.execute("""CREATE OR REPLACE FUNCTION audit_reject_mutation() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'AUTERRA_AUDIT_APPEND_ONLY';
+END;
+$$""")
+                conn.execute("DROP TRIGGER IF EXISTS audit_log_no_update ON audit_log")
+                conn.execute("DROP TRIGGER IF EXISTS audit_log_no_delete ON audit_log")
+                conn.execute("CREATE TRIGGER audit_log_no_update BEFORE UPDATE ON audit_log FOR EACH ROW EXECUTE FUNCTION audit_reject_mutation()")
+                conn.execute("CREATE TRIGGER audit_log_no_delete BEFORE DELETE ON audit_log FOR EACH ROW EXECUTE FUNCTION audit_reject_mutation()")
             finally:
                 conn.close()
             return
         with self.connect() as conn:
             conn.executescript(SCHEMA)
+            conn.executescript(TRIGGERS_SQLITE)
             conn.commit()
 
     @contextmanager
