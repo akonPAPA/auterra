@@ -287,6 +287,20 @@ CREATE TABLE IF NOT EXISTS metric_events (
   CHECK ((amount_minor IS NULL AND currency IS NULL) OR (amount_minor IS NOT NULL AND currency IS NOT NULL))
 );
 CREATE INDEX IF NOT EXISTS metric_events_type_idx ON metric_events (tenant_id, event_type, occurred_at);
+
+CREATE TABLE IF NOT EXISTS automation_inbox (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  event_id TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  payload_hash TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('PROCESSING','COMPLETED','FAILED')),
+  result_json TEXT,
+  error_code TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (tenant_id, event_id)
+);
 """
 
 SCHEMA_PG = SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")

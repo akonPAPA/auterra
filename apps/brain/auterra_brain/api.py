@@ -18,9 +18,10 @@ from .automation import AutomationService
 from .chat import ChatService
 from .db import Database
 from .documents import DocumentExtractor, DocumentService
-from .errors import BrainError, ValidationFailure
+from .errors import BrainError, NotFound, ValidationFailure
 from .inference import InferenceProvider, UnavailableInference
 from .memory import MemoryService
+from .n8n_gateway import N8nGateway
 from .registry import AgentRegistry
 from .runs import RunService
 from .roles import roles_catalog
@@ -48,13 +49,15 @@ class BrainRuntime:
     documents: DocumentService
     analytics: AnalyticsService
     telegram: Any | None = None
+    n8n_gateway: Any | None = None
 
 
 def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None = None,
                   clock: Callable[[], datetime] = now_utc, inference: InferenceProvider | None = None,
                   agents: AgentRegistry | None = None, tools: ToolRegistry | None = None,
                   authenticator: Any | None = None, telegram: Any | None = None,
-                  document_storage_dir: str | Path | None = None, document_extractor: DocumentExtractor | None = None) -> BrainRuntime:
+                  document_storage_dir: str | Path | None = None, document_extractor: DocumentExtractor | None = None,
+                  n8n_gateway: Any | None = None) -> BrainRuntime:
     db = Database(db_path)
     db.migrate()
     agents = agents or AgentRegistry()
@@ -73,7 +76,7 @@ def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None 
     analytics = AnalyticsService(db, clock=clock)
     inference = inference or UnavailableInference()
     return BrainRuntime(db=db, agents=agents, authenticator=auth, runs=runs, memory=memory, tools=tools,
-                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, documents=documents, analytics=analytics, telegram=telegram)
+                        tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, documents=documents, analytics=analytics, telegram=telegram, n8n_gateway=n8n_gateway)
 
 
 class RunCreateRequest(BaseModel):
@@ -422,5 +425,12 @@ def create_app(runtime: BrainRuntime) -> FastAPI:
     @app.get("/v1/analytics/overview")
     def analytics_overview(ctx: AuthContext = Depends(auth)) -> dict:
         return runtime.analytics.overview(ctx)
+
+    @app.post("/v1/integrations/n8n/webhook")
+    async def n8n_webhook(request: Request, x_auterra_timestamp: str | None = Header(default=None, alias="X-Auterra-Timestamp"), x_auterra_signature: str | None = Header(default=None, alias="X-Auterra-Signature")) -> dict:
+        if runtime.n8n_gateway is None:
+            raise NotFound("n8n integration is not configured")
+        raw = await request.body()
+        return runtime.n8n_gateway.receive(raw, x_auterra_timestamp, x_auterra_signature)
 
     return app

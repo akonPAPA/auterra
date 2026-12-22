@@ -108,6 +108,15 @@ commerce/storefront is intentionally untouched.
   never invented zero revenue. Endpoints `/v1/analytics/events` (scope
   `analytics.write`) and `/v1/analytics/overview` (`analytics.read`); no API
   exists to set a KPI directly.
+- **n8n automation contract:** `N8nGateway` + `/v1/integrations/n8n/webhook`.
+  Requires HMAC-SHA256 `X-Auterra-Signature` over `timestamp.raw_body` plus
+  `X-Auterra-Timestamp` within 300 seconds (constant-time compare). Durable
+  `automation_inbox` dedupes `event_id`: same payload replay returns stored
+  result without re-execution; different payload conflicts. Only allowlisted
+  events `task.create`, `task.status.update`, `kpi.overview` with strict field
+  allowlists; service principal uses explicit scopes. Failed events are
+  recorded with safe error code. n8n itself is not bundled/run here; this is
+  the secured inbound contract for its service identity.
 
 ## Run tests
 
