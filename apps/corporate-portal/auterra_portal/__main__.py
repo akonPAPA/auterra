@@ -1,0 +1,23 @@
+"""Local Corporate Portal entrypoint (configure via environment, no baked secrets)."""
+from __future__ import annotations
+
+import os
+
+import uvicorn
+
+from .app import PortalConfig, create_portal
+
+
+def main() -> None:
+    required = ["AUTERRA_PORTAL_OIDC_ISSUER", "AUTERRA_PORTAL_CLIENT_ID", "AUTERRA_PORTAL_CLIENT_SECRET", "AUTERRA_PORTAL_REDIRECT_URI"]
+    missing = [k for k in required if not os.environ.get(k)]
+    if missing:
+        raise RuntimeError("Missing portal configuration: " + ", ".join(missing))
+    config = PortalConfig(
+        issuer=os.environ["AUTERRA_PORTAL_OIDC_ISSUER"], client_id=os.environ["AUTERRA_PORTAL_CLIENT_ID"],
+        client_secret=os.environ["AUTERRA_PORTAL_CLIENT_SECRET"], redirect_uri=os.environ["AUTERRA_PORTAL_REDIRECT_URI"],
+        cookie_secure=os.environ.get("AUTERRA_PORTAL_COOKIE_SECURE", "true").lower() == "true",
+        session_ttl_seconds=int(os.environ.get("AUTERRA_PORTAL_SESSION_TTL", "3600")),
+    )
+    app = create_portal(config)
+    uvicorn.run(app, host=os.environ.get("AUTERRA_PORTAL_HOST", "127.0.0.1"), port=int(os.environ.get("AUTERRA_PORTAL_PORT", "3100")))

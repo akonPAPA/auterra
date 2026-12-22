@@ -1,0 +1,281 @@
+"""Separate AUTERRA Corporate Portal (employee login/session + Brain API UI)."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import html
+import secrets
+from urllib.parse import parse_qs
+
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from starlette.responses import Response
+
+from .brain import BrainClient
+from .oidc import KeycloakOidcProvider, OidcProvider, pkce_pair
+from .store import PortalStore
+
+
+@dataclass(frozen=True)
+class PortalConfig:
+    issuer: str
+    client_id: str
+    client_secret: str
+    redirect_uri: str
+    cookie_name: str = "auterra_portal_session"
+    cookie_secure: bool = True
+    session_ttl_seconds: int = 3600
+    auth_tx_ttl_seconds: int = 600
+
+
+def esc(value) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def _page(title: str, principal: dict, body: str, *, active: str = "") -> str:
+    nav = [("", "Обзор"), ("agents", "Агенты"), ("chats", "Чаты"), ("tasks", "Задачи"), ("roles", "Роли"), ("automation", "Автоматизация")]
+    links = " ".join(f'<a class="{"active" if key == active else ""}" href="/{key}">{label}</a>' for key, label in nav)
+    return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)} · AUTERRA Corporate</title><style>
+:root{{color-scheme:light}}*{{box-sizing:border-box}}body{{margin:0;font:15px/1.45 system-ui,Segoe UI,Arial;background:#f4f6fb;color:#172033}}
+header{{background:#111827;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}}header b{{font-size:18px}}nav a{{color:#cbd5e1;text-decoration:none;margin-right:12px}}nav a.active{{color:#fff;font-weight:700}}
+main{{max-width:1180px;margin:24px auto;padding:0 18px}}section,article{{background:#fff;border:1px solid #dce2ee;border-radius:12px;padding:18px;margin-bottom:16px}}
+h1,h2{{margin:0 0 12px}}table{{width:100%;border-collapse:collapse}}td,th{{text-align:left;padding:8px;border-bottom:1px solid #e4e8f0;vertical-align:top}}
+label{{display:block;font-size:13px;color:#475569;margin:8px 0 3px}}input,select,textarea{{font:inherit;width:100%;max-width:620px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:7px;background:#fff}}
+button{{font:inherit;padding:8px 16px;border:0;border-radius:7px;background:#2563eb;color:#fff;cursor:pointer;margin-top:10px}}.muted{{color:#64748b;font-size:13px}}.badge{{display:inline-block;padding:2px 8px;border-radius:99px;background:#e2e8f0;font-size:12px}}.error{{background:#fef2f2;border-color:#fecaca;color:#991b1b}}.link{{color:#2563eb;text-decoration:none}}
+</style></head><body><header><b>AUTERRA Corporate</b><nav>{links}</nav><span style="margin-left:auto">{esc(principal.get("name") or principal.get("id"))} · <form method="post" action="/logout" style="display:inline"><button style="background:transparent;padding:0;margin:0;color:#cbd5e1">выход</button></form></span></header><main>{body}</main></body></html>"""
+
+
+def _error_box(status: int, body: dict | str) -> str:
+    if isinstance(body, dict) and isinstance(body.get("error"), dict):
+        err = body["error"]
+        text = f"{err.get('code', 'ERROR')}: {err.get('message', '')}"
+        details = err.get("details")
+        if details:
+            text += f" · {details}"
+    else:
+        text = str(body)
+    return f'<section class="error"><b>Ошибка Brain ({status})</b><div class="muted">{esc(text)}</div></section>'
+
+
+async def _form(request: Request) -> dict[str, str]:
+    raw = (await request.body()).decode("utf-8", errors="replace")
+    return {k: v[0] for k, v in parse_qs(raw, keep_blank_values=True).items()}
+
+
+def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, brain: BrainClient | None = None, store: PortalStore | None = None) -> FastAPI:
+    app = FastAPI(title="AUTERRA Corporate Portal", docs_url=None, redoc_url=None)
+    oidc = oidc or KeycloakOidcProvider(issuer=config.issuer, client_id=config.client_id, client_secret=config.client_secret, redirect_uri=config.redirect_uri)
+    brain = brain or BrainClient("http://127.0.0.1:8090")
+    store = store or PortalStore("data/portal/portal.sqlite3")
+    app.state.config, app.state.oidc, app.state.brain, app.state.store = config, oidc, brain, store
+
+    def session(request: Request) -> dict | None:
+        return store.get_session(request.cookies.get(config.cookie_name))
+
+    def login_redirect() -> RedirectResponse:
+        return RedirectResponse("/login", status_code=303)
+
+    def render(title: str, principal: dict, body: str, active: str = "", status_code: int = 200) -> HTMLResponse:
+        return HTMLResponse(_page(title, principal, body, active=active), status_code=status_code)
+
+    @app.get("/healthz")
+    def healthz() -> dict:
+        brain_status, _ = brain.request("GET", "/healthz")
+        return {"status": "ok" if brain_status == 200 else "degraded", "brain_status": brain_status}
+
+    @app.get("/login")
+    def login() -> RedirectResponse:
+        state, nonce = secrets.token_urlsafe(24), secrets.token_urlsafe(24)
+        verifier, challenge = pkce_pair()
+        store.create_auth_tx(state=state, verifier=verifier, nonce=nonce, redirect_to="/", ttl_seconds=config.auth_tx_ttl_seconds)
+        return RedirectResponse(oidc.authorization_url(state=state, nonce=nonce, code_challenge=challenge, redirect_uri=config.redirect_uri), status_code=302)
+
+    @app.get("/auth/callback")
+    def auth_callback(code: str = "", state: str = "") -> Response:
+        tx = store.consume_auth_tx(state)
+        if tx is None or not code:
+            return HTMLResponse("<h1>Вход не выполнен</h1><p>Сессия входа истекла или state не распознан. <a href='/login'>Повторить вход</a></p>", status_code=400)
+        try:
+            tokens = oidc.exchange_code(code=code, code_verifier=tx["code_verifier"], redirect_uri=config.redirect_uri)
+        except Exception:
+            return HTMLResponse("<h1>Вход не выполнен</h1><p>Провайдер отклонил вход. <a href='/login'>Повторить вход</a></p>", status_code=401)
+        raw_sid = store.create_session(tokens.principal, tokens.access_token, ttl_seconds=config.session_ttl_seconds)
+        response = RedirectResponse(tx["redirect_to"] or "/", status_code=303)
+        response.set_cookie(config.cookie_name, raw_sid, max_age=config.session_ttl_seconds, httponly=True, samesite="lax", secure=config.cookie_secure, path="/")
+        return response
+
+    @app.get("/logout")
+    def logout_get(request: Request) -> RedirectResponse:
+        store.delete_session(request.cookies.get(config.cookie_name))
+        response = RedirectResponse("/login", status_code=303)
+        response.delete_cookie(config.cookie_name, path="/")
+        return response
+
+    @app.post("/logout")
+    def logout_post(request: Request) -> RedirectResponse:
+        return logout_get(request)
+
+    @app.get("/api/me")
+    def me(request: Request) -> JSONResponse:
+        s = session(request)
+        return JSONResponse({"principal": s["principal"]} if s else {"error": {"code": "UNAUTHENTICATED"}}, status_code=200 if s else 401)
+
+    @app.get("/", response_class=HTMLResponse)
+    def dashboard(request: Request) -> Response:
+        s = session(request)
+        if not s:
+            return login_redirect()
+        principal = s["principal"]
+        calls = {name: brain.request("GET", path, s["access_token"]) for name, path in [("runs", "/v1/runs"), ("tasks", "/v1/tasks"), ("chats", "/v1/conversations"), ("agents", "/v1/agents")]}
+        cards = []
+        for name, (status, data) in calls.items():
+            if status == 401:
+                store.delete_session(request.cookies.get(config.cookie_name)); return login_redirect()
+            count = len(data.get("items", [])) if isinstance(data, dict) and "items" in data else "—"
+            cards.append(f'<article><div class="muted">{esc(name)}</div><h2>{esc(count)}</h2></article>')
+        body = f"<h1>Обзор</h1><p class='muted'>Роли: {esc(', '.join(principal.get('roles') or []))}</p><div style='display:flex;gap:14px;flex-wrap:wrap'>{''.join(cards)}</div><section><h2>Состояние Brain</h2><p>{'Brain отвечает' if all(st < 500 for st, _ in calls.values()) else 'Brain недоступен — портал сохраняет сессию и не выдумывает данные'}</p></section>"
+        return render("Обзор", principal, body, active="")
+
+    @app.get("/agents", response_class=HTMLResponse)
+    def agents(request: Request) -> Response:
+        s = session(request)
+        if not s:
+            return login_redirect()
+        status, data = brain.request("GET", "/v1/agents", s["access_token"])
+        if status == 401: return login_redirect()
+        body = "<h1>Агенты</h1>"
+        if status != 200: body += _error_box(status, data)
+        else:
+            rows = "".join(f"<tr><td><b>{esc(a.get('id'))}</b></td><td>{esc(a.get('title'))}</td><td>{esc(a.get('department'))}</td><td>{esc(', '.join(a.get('allowed_tools', [])))}</td></tr>" for a in data.get("items", []))
+            body += f"<section><table><tr><th>ID</th><th>Название</th><th>Отдел</th><th>Tools</th></tr>{rows}</table></section>"
+        return render("Агенты", s["principal"], body, active="agents")
+
+    @app.get("/tasks", response_class=HTMLResponse)
+    def tasks_page(request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        status, data = brain.request("GET", "/v1/tasks", s["access_token"])
+        if status == 401: return login_redirect()
+        body = '<h1>Задачи</h1><section><h2>Новая задача</h2><form method="post" action="/tasks"><label>Название</label><input name="title" required maxlength="300"><label>Описание</label><textarea name="description" rows="3" maxlength="20000"></textarea><label>Приоритет</label><select name="priority"><option>MEDIUM</option><option>HIGH</option><option>LOW</option><option>CRITICAL</option></select><button>Создать</button></form></section>'
+        if status != 200: body += _error_box(status, data)
+        else:
+            rows = "".join(f"<tr><td>{esc(t.get('title'))}</td><td><span class='badge'>{esc(t.get('status'))}</span></td><td>{esc(t.get('priority'))}</td><td>{esc(t.get('assignee_id') or '—')}</td><td>v{esc(t.get('version'))}</td></tr>" for t in data.get("items", []))
+            body += f"<section><table><tr><th>Задача</th><th>Статус</th><th>Приоритет</th><th>Assignee</th><th>Версия</th></tr>{rows or '<tr><td colspan=5>Задач пока нет</td></tr>'}</table></section>"
+        return render("Задачи", s["principal"], body, active="tasks")
+
+    @app.post("/tasks")
+    async def create_task(request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        form = await _form(request)
+        payload = {"title": form.get("title", ""), "description": form.get("description", ""), "priority": form.get("priority", "MEDIUM")}
+        status, data = brain.request("POST", "/v1/tasks", s["access_token"], json=payload)
+        if status in (200, 201): return RedirectResponse("/tasks", status_code=303)
+        body = "<h1>Задачи</h1>" + _error_box(status, data) + "<p><a class='link' href='/tasks'>Назад</a></p>"
+        return render("Ошибка задачи", s["principal"], body, active="tasks", status_code=status if status >= 400 else 502)
+
+    @app.get("/chats", response_class=HTMLResponse)
+    def chats_page(request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        status, data = brain.request("GET", "/v1/conversations", s["access_token"])
+        if status == 401: return login_redirect()
+        body = '<h1>Чаты с агентами</h1><section><h2>Новый чат</h2><form method="post" action="/chats"><label>Агент</label><input name="agent_id" value="executive" required><label>Название</label><input name="title" required maxlength="200"><button>Создать</button></form></section>'
+        if status != 200: body += _error_box(status, data)
+        else:
+            rows = "".join(f"<tr><td><a class='link' href='/chats/{esc(c.get('id'))}'>{esc(c.get('title'))}</a></td><td>{esc(c.get('agent_id'))}</td><td>{esc(c.get('state'))}</td><td>{esc(c.get('updated_at'))}</td></tr>" for c in data.get("items", []))
+            body += f"<section><table><tr><th>Чат</th><th>Агент</th><th>Статус</th><th>Обновлён</th></tr>{rows or '<tr><td colspan=4>Чатов пока нет</td></tr>'}</table></section>"
+        return render("Чаты", s["principal"], body, active="chats")
+
+    @app.post("/chats")
+    async def create_chat(request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        form = await _form(request)
+        status, data = brain.request("POST", "/v1/conversations", s["access_token"], json={"agent_id": form.get("agent_id", ""), "title": form.get("title", "")})
+        if status in (200, 201): return RedirectResponse(f"/chats/{data['id']}", status_code=303)
+        return render("Ошибка чата", s["principal"], "<h1>Чаты</h1>" + _error_box(status, data), active="chats", status_code=status if status >= 400 else 502)
+
+    @app.get("/chats/{conversation_id}", response_class=HTMLResponse)
+    def chat_detail(conversation_id: str, request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        status, data = brain.request("GET", f"/v1/conversations/{conversation_id}/messages", s["access_token"])
+        if status == 401: return login_redirect()
+        if status == 404: return HTMLResponse("Чат не найден", status_code=404)
+        body = f"<p><a class='link' href='/chats'>← Все чаты</a></p><h1>Чат</h1>"
+        if status != 200: body += _error_box(status, data)
+        else:
+            messages = data.get("items", [])
+            rows = "".join(f"<article><div class='muted'>{esc(m.get('sender_type'))} · {esc(m.get('sender_id'))} · {esc(m.get('created_at'))}</div><div style='white-space:pre-wrap'>{esc(m.get('content'))}</div>" + (f"<div class='muted'>citations: {len(m.get('citations') or [])}</div>" if m.get("citations") else "") + "</article>" for m in messages)
+            body += rows or "<p class='muted'>Сообщений пока нет</p>"
+            body += f'<section><form method="post" action="/chats/{esc(conversation_id)}/messages"><label>Сообщение</label><textarea name="content" rows="3" required maxlength="50000"></textarea><button>Отправить</button></form></section>'
+        return render("Чат", s["principal"], body, active="chats")
+
+    @app.post("/chats/{conversation_id}/messages")
+    async def send_chat_message(conversation_id: str, request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        form = await _form(request)
+        status, data = brain.request("POST", f"/v1/conversations/{conversation_id}/messages", s["access_token"], json={"content": form.get("content", "")})
+        if status == 200:
+            run_state = ((data.get("run") or {}).get("state")) if isinstance(data, dict) else None
+            if run_state == "FAILED":
+                # Still redirect to show the durable message; a banner via query param is rendered without storing error text.
+                return RedirectResponse(f"/chats/{conversation_id}?notice=model_unavailable", status_code=303)
+            return RedirectResponse(f"/chats/{conversation_id}", status_code=303)
+        return render("Ошибка сообщения", s["principal"], "<h1>Чат</h1>" + _error_box(status, data), active="chats", status_code=status if status >= 400 else 502)
+
+    @app.get("/roles", response_class=HTMLResponse)
+    def roles_page(request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        status, data = brain.request("GET", "/v1/roles", s["access_token"])
+        if status == 401: return login_redirect()
+        body = "<h1>Роли и полномочия</h1>"
+        if status != 200: body += _error_box(status, data)
+        else:
+            rows = "".join(f"<tr><td><b>{esc(r.get('id'))}</b></td><td>{esc(r.get('title'))}</td><td>{esc(r.get('description'))}</td></tr>" for r in data.get("items", []))
+            body += f"<section><table><tr><th>Роль</th><th>Название</th><th>Назначение</th></tr>{rows}</table></section>"
+        return render("Роли", s["principal"], body, active="roles")
+
+    @app.get("/automation", response_class=HTMLResponse)
+    def automation_page(request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        status, data = brain.request("GET", "/v1/automation/settings/default", s["access_token"])
+        if status == 401: return login_redirect()
+        m_status, modes = brain.request("GET", "/v1/automation/modes", s["access_token"])
+        body = "<h1>Режимы автоматизации</h1>"
+        if status != 200: body += _error_box(status, data)
+        else:
+            mode = data.get("mode") if isinstance(data, dict) else "?"
+            version = data.get("version") if isinstance(data, dict) else "?"
+            body += f"<section><h2>Текущий режим: {esc(mode)}</h2><div class='muted'>version {esc(version)} · scope default</div></section>"
+            if m_status == 200 and isinstance(modes, dict):
+                cards = ""
+                for m in modes.get("items", []):
+                    cons = "".join(f"<li>{esc(c)}</li>" for c in m.get("consequences", []))
+                    cards += f"<section><h2>{esc(m.get('title'))} <span class='badge'>{esc(m.get('id'))}</span></h2><ul>{cons}</ul></section>"
+                body += cards
+                checkboxes = "".join(f"<label><input type='checkbox' name='ack' value='{esc(w)}' style='width:auto'> {esc(w)}</label>" for w in ["AI_REVIEW_AUTONOMY", "AI_REVIEW_SAMPLE_AUDIT", "AI_REVIEW_ANOMALY_ROLLBACK", "FULL_SECURITY_AI_DISABLED", "FULL_SECURITY_APPROVAL_FRICTION"])
+                body += f'<section><h2>Изменить режим</h2><p class="muted">Опасные режимы требуют явного подтверждения последствий. AI_REVIEW дополнительно требует свежий step-up.</p><form method="post" action="/automation"><input type="hidden" name="expected_version" value="{esc(version)}"><label>Режим</label><select name="target"><option>REVIEW</option><option>AI_REVIEW</option><option>FULL_SECURITY</option></select><label>Причина</label><input name="reason" required maxlength="2000">{checkboxes}<button>Применить</button></form></section>'
+        return render("Автоматизация", s["principal"], body, active="automation")
+
+    @app.post("/automation")
+    async def change_automation(request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        form = await _form(request)
+        raw = (await request.body()).decode("utf-8", errors="replace")
+        acks = parse_qs(raw).get("ack", [])
+        try:
+            version = int(form.get("expected_version", "0"))
+        except ValueError:
+            version = -1
+        status, data = brain.request("POST", "/v1/automation/settings/default", s["access_token"], json={"target": form.get("target", ""), "expected_version": version, "acknowledgements": acks, "reason": form.get("reason", "")})
+        if status == 200: return RedirectResponse("/automation", status_code=303)
+        return render("Ошибка режима", s["principal"], "<h1>Автоматизация</h1>" + _error_box(status, data) + "<p><a class='link' href='/automation'>Назад</a></p>", active="automation", status_code=status if status >= 400 else 502)
+
+    return app
