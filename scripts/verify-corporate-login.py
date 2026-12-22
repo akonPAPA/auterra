@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import re
 import secrets
 import sys
@@ -23,6 +24,7 @@ cfg = json.loads((ROOT / "data/local-config.json").read_text(encoding="utf-8"))
 BASE = "http://127.0.0.1:8080"
 REALM = "auterra-corporate"
 PORTAL = "http://127.0.0.1:3100"
+EXPECT_INFERENCE = os.environ.get("AUTERRA_VERIFY_EXPECT_INFERENCE", "0") == "1"
 
 
 def must(condition, message):
@@ -99,6 +101,8 @@ def main() -> int:
         must(roles.status_code == 200 and "TRUSTED_ADMIN" in roles.text and "EMPLOYEE" in roles.text, "Brain /v1/roles accepted the Keycloak JWT and returned canonical roles")
         analytics = portal.get(f"{PORTAL}/analytics")
         must(analytics.status_code == 200 and "BI / KPI" in analytics.text and "NO_DATA" in analytics.text, "BI/KPI page loads via Brain and honestly shows NO_DATA")
+        settings = portal.get(f"{PORTAL}/settings")
+        must(settings.status_code == 200 and "AI Gateway" in settings.text and "ОТКЛЮЧЁН" in settings.text and "Mac Mini" in settings.text, "AI Gateway settings page clearly shows inference disabled and future Qwen4/Mac Mini contract")
         docs = portal.get(f"{PORTAL}/documents")
         must(docs.status_code == 200 and "Документы" in docs.text and "Загрузить документ" in docs.text and "Ошибка Brain" not in docs.text, "documents page loads via Brain with upload UI (no 403)")
         uploaded = portal.post(f"{PORTAL}/documents/upload", files={"file": ("live-e2e.txt", b"Live E2E invoice SKU-LIVE-777", "text/plain")}, data={"classification": "internal", "scope": "personal"})
@@ -115,9 +119,13 @@ def main() -> int:
         must(chat.status_code in (302, 303) and chat.headers.get("location", "").startswith("/chats/"), "portal creates a conversation with executive agent")
         conversation_id = chat.headers["location"].rsplit("/", 1)[-1]
         sent_chat = portal.post(f"{PORTAL}/chats/{conversation_id}/messages", data={"content": "Please reply with one short sentence confirming that the local model is available."})
-        must(sent_chat.status_code in (302, 303) and "model_unavailable" not in sent_chat.headers.get("location", ""), "real local Ollama inference produced a successful assistant reply through Brain chat")
         chat_after = portal.get(f"{PORTAL}/chats/{conversation_id}")
-        must(chat_after.status_code == 200 and "AGENT" in chat_after.text and "USER" in chat_after.text, "durable conversation shows both user and assistant messages")
+        if EXPECT_INFERENCE:
+            must(sent_chat.status_code in (302, 303) and "model_unavailable" not in sent_chat.headers.get("location", ""), "real local inference produced a successful assistant reply through Brain chat")
+            must(chat_after.status_code == 200 and "AGENT" in chat_after.text and "USER" in chat_after.text, "durable conversation shows both user and assistant messages")
+        else:
+            must(sent_chat.status_code in (302, 303) and "model_unavailable" in sent_chat.headers.get("location", ""), "inference-disabled build returns controlled model_unavailable, no fabricated assistant reply")
+            must(chat_after.status_code == 200 and "USER ·" in chat_after.text and "AGENT ·" not in chat_after.text and "Please reply" in chat_after.text, "durable conversation keeps the user message and has no AGENT message when inference is disabled")
         title = f"Live E2E task {username}"
         created_task = portal.post(f"{PORTAL}/tasks", data={"title": title, "description": "created through real OIDC session", "priority": "HIGH"})
         must(created_task.status_code in (302, 303), "portal creates a durable Brain task with user token")

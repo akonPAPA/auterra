@@ -1,0 +1,150 @@
+# AUTERRA Full Integration & Local Preflight — requirement/evidence registry
+
+Date: 2026-12-22 (Asia/Dubai). Scope: direct user preflight request in this session.
+This file is an honest snapshot, not a claim of full acceptance. Current build has
+**AI inference disabled** (Ollama stopped, Brain env has no inference URL/model,
+`AUTERRA_BRAIN_INFERENCE_ENABLED=false` default). Historical real Ollama/ASR/OCR
+experiments from earlier rounds remain documented in code history but are not
+used by this preflight runtime.
+
+## 1. Existing-system inventory
+
+| Area | Evidence now | Status |
+|---|---|---|
+| Corporate Brain | `apps/brain`; PostgreSQL tests; OIDC JWT; docs; audit chain; backup/restore; Telegram/Paperless adapters; inference flag | Working baseline |
+| Corporate Portal | `apps/corporate-portal`; real Keycloak corporate login verified in prior live smoke; documents/tasks/chats/BI/settings pages | Working baseline; not full requested CRM/map/camera/n8n UI |
+| Business Core | `apps/core`: Java/Spring G2-A foundation only: approval/credit/idempotency/inbox/outbox/last-unit stock/authorization; 20 integration + 3 ArchUnit rules per README | Foundation only; full G2 worker engine not implemented |
+| Medusa/storefront | `apps/commerce`, `apps/storefront`; root `npm test` now 83 pass; previous B37 integration evidence exists | Existing commerce; current full integration with new Core not proven |
+| n8n | Re-audit found original B37 lock now reports 20 advisories; remediated lab candidate audit 0 and workflow success | Lab remediation PASS; not queue-mode runtime/Bridge integrated |
+| Chatwoot/WhatsApp/email/aiogram/FFmpeg | no integrated runtime/credentials; some adapter code/tests only | BLOCKED / not delivered |
+| Traccar/PostGIS/MapLibre/Valhalla/2GIS | not implemented in this build | BLOCKED / not delivered |
+| Frigate/go2rtc/Mosquitto/Vision Gateway | not implemented in this build | BLOCKED / not delivered |
+| Cloudflare/VPN provisioning | baseline configs only (`infra/brain`); local zero-trust check passed earlier | BLOCKED external provisioning |
+
+## 2. B37 / G1 gate recheck — NOT unchanged
+
+The historical 19 Dec evidence (`artifacts/g1/b37-v4.3.2`) is present with the
+same package-lock hash `ae4e2eee...`. On 22 Dec, `npm audit --json` against that
+installed lab reported **20 vulnerabilities (17 high, 3 moderate)** due to newer
+advisories (`parse5`, `jsdom`, `cheerio`, `cron-parser`, `bull` chain). Therefore
+the old claim is stale for the current advisory snapshot.
+
+Experimental remediation in `.work/n8n-native` added overrides:
+`parse5=8.1.1`, `cron-parser=5.11.0`, `jsdom=31.3.0`.
+
+Fresh evidence: `artifacts/g1/b37-remediation-20261222/`:
+- `npm audit`: 0 vulnerabilities; exit 0;
+- `npm ls --all`: exit 0;
+- CycloneDX SBOM generated (exit 0);
+- fresh PostgreSQL DB `auterra_n8n_r2_test`: import 1 workflow; `n8n execute --id=...`
+  status `success`, `mode=cli`, `storedAt=db`, DB row id=1;
+- `SUMMARY.json` with hashes.
+
+Caveats:
+- this is a lab remediation, not production certification; old B37 artifact was
+  not modified; exact npm advisory DB is time-dependent;
+- current repository **root** `npm audit` separately reports **3 moderate**
+  (`cron-parser`, `node-schedule`, `@medusajs/medusa` chain), while `npm test`
+  is 83/83 PASS and `npm ls ajv semver --all` exit 0. Do not claim root audit 0;
+- full G1 remains externally blocked (1C test copy, hardware, GPS, corporate
+  Clefio, payments, commercial policies) — B37 dependency gate is only one gate.
+- G2 full acceptance not claimed; only existing foundation inspected.
+
+## 3. Local runtime snapshot (inference OFF)
+
+Services intentionally running on loopback:
+- Brain `http://127.0.0.1:8090` — PostgreSQL `auterra_brain_dev`, OIDC corporate realm;
+- Corporate Portal `http://127.0.0.1:3100`;
+- Keycloak `http://127.0.0.1:8080` realm `auterra-corporate`;
+- PostgreSQL `127.0.0.1:55432`.
+
+Stopped / not running: Ollama (`11434` stopped), AI inference not configured.
+`GET /v1/inference/status` reports `{enabled:false, mode:"disabled"}`;
+Portal `/settings` shows AI Gateway **ОТКЛЮЧЁН** and future Qwen4/Mac Mini contract.
+`infra/brain/inference.env.example` contains future URL/model/budget placeholders
+with `AUTERRA_BRAIN_INFERENCE_ENABLED=false`, `AUTERRA_EMBEDDINGS_ENABLED=false`,
+`AUTERRA_PGVECTOR_ENABLED=false`; no model is called by default.
+
+Live corporate login smoke (`scripts/verify-corporate-login.py`, default
+inference-disabled mode) verifies: PKCE login, dashboard, roles, BI NO_DATA,
+document upload→extract READY→publish→search, conversation creates USER message
+and returns controlled `model_unavailable` with no AGENT reply, durable task,
+logout revocation. Run output: LIVE_CORPORATE_E2E_OK.
+
+Commands (do not print secrets):
+```powershell
+# load git-ignored local env in current PowerShell without echoing it
+Get-Content C:\auterra\data\portal.env | % { if($_ -match '^([^=]+)=(.*)$'){ Set-Item "Env:$($Matches[1])" $Matches[2] } }
+$env:AUTERRA_BRAIN_INFERENCE_ENABLED='false'
+python -m auterra_brain          # cwd apps/brain
+python -m auterra_portal         # cwd apps/corporate-portal
+python scripts\verify-corporate-login.py
+python scripts\check-zero-trust.py
+```
+
+## 4. Requested components — status matrix
+
+| Requested item | Status | Evidence / missing condition |
+|---|---|---|
+| G1/B37 recheck | PARTIAL / lab rem. PASS | fresh audit/SBOM/workflow evidence above; root 3 moderate open; full G1 external |
+| Worker Engine (async, priorities, single-flight, cache invalidation, batching, DLQ, UNKNOWN, metrics) | BLOCKED / not implemented | Core has outbox/inbox/idempotency primitives only; no bounded worker pools/metrics/UNKNOWN reconciliation/retry DLQ |
+| n8n queue mode (main+worker concurrency=5) | BLOCKED | no Redis queue-mode runtime started; only lab CLI execution |
+| n8n/Chatwoot/Redis RAM budget | BLOCKED | no processes/measurements; not claimed |
+| Real 1C OData/marketplaces adapters | BLOCKED | no credentials/test copy; not implemented; no fake calls |
+| Traccar/PostGIS/MapLibre/Valhalla/2GIS | BLOCKED / FAIL | not implemented in this preflight |
+| Chatwoot/WhatsApp/Telegram aiogram/email | BLOCKED / PARTIAL | Brain direct Telegram adapter + tests exist; no real network bot/Chatwoot/WhatsApp/email integration |
+| Docling/FFmpeg/faster-whisper | PARTIAL | real Docling DOCX+PNG OCR and faster-whisper WAV verified earlier; FFmpeg CLI absent; adapters disabled in preflight; no inference invoked now |
+| Frigate/go2rtc/Mosquitto/Vision | BLOCKED / FAIL | no video gateway, no MQTT/RTSP, no camera UI |
+| Brain knowledge/DB full-text/pgvector/retrieval | PARTIAL | document vault/search/ACL/version/hash/audit exist; PostgreSQL FTS/pgvector/embeddings adapter/retrieval not implemented; embeddings disabled |
+| Inference Gateway (queue/concurrency/budget/cancel/circuit breaker/Mac Mini) | PARTIAL / BLOCKED | text adapter and env contract exist; current flag OFF; vision/embeddings adapters, queue management and Mac Mini failover not implemented |
+| UI: CRM/orders/approvals/catalog/inbox/map/cameras/integration monitor/n8n monitor | BLOCKED / FAIL | current Portal has dashboard/agents/chats/tasks/documents/BI/roles/automation/settings; requested remaining screens absent |
+| Reproducible Docker Compose/healthchecks/migrations/README | PARTIAL | Python packages/systemd/cloudflared baseline + README; no full Docker Compose for all components |
+| Local safe test user/browser E2E | PARTIAL | transient CEO user live smoke passed; visual browser/mobile E2E not run; no persistent safe user created |
+| Load scenario 6000 SKU/10–20 users | BLOCKED | not run; no CPU/RAM/disk measurements |
+| Backup/restore | PASS (Brain) | real PostgreSQL backup/tamper/restore drill in tests; full multi-service backup not done |
+
+## 5. End-to-end scenarios (requested §9)
+
+| # | Scenario | Status |
+|---|---|---|
+|1|new user login/RBAC/forbidden foreign data|PASS (live smoke; Brain tests)|
+|2|order import→SKU→draft→approval→status|BLOCKED (no integrated order/1C adapter in this build)|
+|3|duplicate webhook/order exactly once|PASS for Brain idempotency/n8n/Telegram/workflow; commerce+Core full flow not re-proven|
+|4|two orders for last unit|PASS only Core G2-A unit/integration foundation (prior evidence); not end-to-end UI|
+|5|external timeout→UNKNOWN→reconcile|PARTIAL (Core synthetic ERP tests only; real adapters blocked)|
+|6|Telegram/WhatsApp doc→draft→operator|PARTIAL (Brain adapter/quarantine/tests; no live bot/Chatwoot/WhatsApp)|
+|7|partial catalog update|BLOCKED (not implemented for new pipeline)|
+|8|GPS→position→map|BLOCKED (Traccar/MapLibre absent)|
+|9|video event→frames→dashboard, AI disabled|BLOCKED (Frigate/Vision absent)|
+|10|document→index→search→ACL→version|PARTIAL (vault/extract/search/ACL present; version change/update not implemented; PG FTS not)|
+|11|n8n worker stopped→queue recover|BLOCKED (queue mode not running)|
+|12|Redis/PostgreSQL/adapter down→recover|PARTIAL (Brain DB persistence tests; Redis absent; full adapter recovery not run)|
+|13|inference down→sales/CRM/cameras continue|PARTIAL (inference disabled/missing→controlled failure; other components not integrated)|
+|14|server restart→data persists|PASS (PostgreSQL Brain restored/restarted multiple times)|
+|15|load 6000 SKU / 10–20 users|BLOCKED (not run)|
+|16|backup/restore test DB|PASS (Brain drill); full system pending|
+|17|full browser E2E desktop/mobile/JS errors|BLOCKED (HTTP live smoke only; no browser automation)|
+
+## 6. Tests / commands run in this preflight
+
+- root `npm test`: **83 pass, 0 fail**;
+- root `npm audit`: **3 moderate** (not zero; see above);
+- n8n lab baseline audit: 20 advisories; after remediation: audit 0, `npm ls` 0, SBOM built, workflow execution success;
+- Brain default test suite with PostgreSQL, no live-model env: **112 passed, 4 skipped**
+  (live Ollama/ASR/Docling opt-in tests skipped; no inference invoked);
+- Portal tests: **6 passed**;
+- live corporate E2E (inference disabled): **PASS** — controlled `model_unavailable`,
+  no fabricated assistant reply; settings shows OFF; document upload/publish/search and task flows pass;
+- zero-trust local check: **PASS** (loopback listeners + headers + corporate discovery);
+- Ollama listener count: **0** after stopping the runtime and cancelling its launcher.
+
+## 7. Next gating conditions (not yet closed)
+
+1. root audit remaining 3 moderate: agree/apply `cron-parser@5.11.0` override in
+   repository lock with fresh audit/SBOM; re-run Medusa/Valkey/Bridge integration.
+2. Implement Worker Engine/UNKNOWN reconciliation/metrics and queue-mode n8n
+   runtime with real memory measurements (or record actual consumption).
+3. Add real adapters only with authorized test credentials/hardware; keep
+   missing adapters `UNKNOWN/BLOCKED`, never fake results.
+4. Build Vision Gateway, GIS stack, full CRM/order/inventory UI and Docker Compose.
+5. Run full browser E2E, load scenario, multi-service backup/restore.

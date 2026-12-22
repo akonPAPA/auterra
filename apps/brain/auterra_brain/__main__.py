@@ -49,8 +49,9 @@ def runtime_from_env():
     db_target = os.environ.get("AUTERRA_BRAIN_DATABASE_URL") or os.environ.get("AUTERRA_BRAIN_DB", "data/brain/brain.sqlite3")
     local_url = os.environ.get("AUTERRA_BRAIN_LOCAL_INFERENCE_URL")
     local_model = os.environ.get("AUTERRA_BRAIN_LOCAL_INFERENCE_MODEL")
+    inference_enabled = os.environ.get("AUTERRA_BRAIN_INFERENCE_ENABLED", "false").strip().lower() == "true"
     local_inference = None
-    if local_url and local_model:
+    if inference_enabled and local_url and local_model:
         local_inference = LocalInferenceClient(
             local_url, local_model, api_key=os.environ.get("AUTERRA_BRAIN_LOCAL_INFERENCE_API_KEY") or None,
             timeout_seconds=float(os.environ.get("AUTERRA_BRAIN_LOCAL_INFERENCE_TIMEOUT", "30")),

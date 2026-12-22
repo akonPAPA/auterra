@@ -1,5 +1,12 @@
 # AUTERRA Corporate Portal — separate employee app
 
+**Current preflight build: AI inference is OFF** (`AUTERRA_BRAIN_INFERENCE_ENABLED=false`).
+Portal `/settings` shows the AI Gateway as disabled and the future Qwen4/Mac Mini
+contract. The live smoke defaults to asserting controlled `model_unavailable`,
+no assistant message and no fabricated analysis. Set
+`AUTERRA_VERIFY_EXPECT_INFERENCE=1` only for a separately approved future
+inference-enabled test.
+
 Shipped separately from the public storefront and Brain API. It has its own
 OIDC login flow (Authorization Code + PKCE S256) against the corporate Keycloak
 realm, its own opaque server-side session cookie, and calls Brain API with the

@@ -35,7 +35,7 @@ def esc(value) -> str:
 
 
 def _page(title: str, principal: dict, body: str, *, active: str = "") -> str:
-    nav = [("", "Обзор"), ("agents", "Агенты"), ("chats", "Чаты"), ("tasks", "Задачи"), ("documents", "Документы"), ("analytics", "BI/KPI"), ("roles", "Роли"), ("automation", "Автоматизация")]
+    nav = [("", "Обзор"), ("agents", "Агенты"), ("chats", "Чаты"), ("tasks", "Задачи"), ("documents", "Документы"), ("analytics", "BI/KPI"), ("roles", "Роли"), ("automation", "Автоматизация"), ("settings", "Настройки")]
     links = " ".join(f'<a class="{"active" if key == active else ""}" href="/{key}">{label}</a>' for key, label in nav)
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} · AUTERRA Corporate</title><style>
@@ -380,6 +380,23 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
                 checkboxes = "".join(f"<label><input type='checkbox' name='ack' value='{esc(w)}' style='width:auto'> {esc(w)}</label>" for w in ["AI_REVIEW_AUTONOMY", "AI_REVIEW_SAMPLE_AUDIT", "AI_REVIEW_ANOMALY_ROLLBACK", "FULL_SECURITY_AI_DISABLED", "FULL_SECURITY_APPROVAL_FRICTION"])
                 body += f'<section><h2>Изменить режим</h2><p class="muted">Опасные режимы требуют явного подтверждения последствий. AI_REVIEW дополнительно требует свежий step-up.</p><form method="post" action="/automation"><input type="hidden" name="expected_version" value="{esc(version)}"><label>Режим</label><select name="target"><option>REVIEW</option><option>AI_REVIEW</option><option>FULL_SECURITY</option></select><label>Причина</label><input name="reason" required maxlength="2000">{checkboxes}<button>Применить</button></form></section>'
         return render("Автоматизация", s["principal"], body, active="automation")
+
+    @app.get("/settings", response_class=HTMLResponse)
+    def settings_page(request: Request) -> Response:
+        s = session(request)
+        if not s: return login_redirect()
+        status, data = brain.request("GET", "/v1/inference/status", s["access_token"])
+        if status == 401: return login_redirect()
+        body = "<h1>Настройки AI Gateway</h1>"
+        if status != 200:
+            body += _error_box(status, data)
+        else:
+            enabled = bool(data.get("enabled"))
+            badge = "ВКЛЮЧЁН" if enabled else "ОТКЛЮЧЁН"
+            color = "#b91c1c" if not enabled else "#047857"
+            body += f"<section><h2>Статус: <span style='color:{color}'>{badge}</span></h2><p>{esc(data.get('notice'))}</p><p class='muted'>mode: {esc(data.get('mode'))} · text: {esc(data.get('capabilities', {}).get('text'))} · vision: {esc(data.get('capabilities', {}).get('vision'))} · embeddings: {esc(data.get('capabilities', {}).get('embeddings'))}</p></section>"
+            body += "<section><h2>Будущее подключение Qwen4-35B-A3B / Mac Mini</h2><p class='muted'>Контракт: OpenAI-compatible local endpoint, включается только явным INFERENCE_ENABLED=true. Адреса основного компьютера и Mac Mini задаются через переменные окружения и не хранятся в портале. Пока inference отключён, AI-зависимые процессы остаются в ручном режиме, а недоступный анализ отображается как unavailable, не подменяясь выдуманным результатом.</p><p class='muted'>Переменные: AUTERRA_BRAIN_INFERENCE_ENABLED, AUTERRA_BRAIN_LOCAL_INFERENCE_URL, AUTERRA_BRAIN_LOCAL_INFERENCE_MODEL, AUTERRA_INFERENCE_MAC_MINI_URL, AUTERRA_INFERENCE_MAC_MINI_MODEL (см. infra/brain/inference.env.example).</p></section>"
+        return render("Настройки", s["principal"], body, active="settings")
 
     @app.post("/automation")
     async def change_automation(request: Request) -> Response:

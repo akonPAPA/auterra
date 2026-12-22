@@ -70,6 +70,7 @@ class FakeBrain:
         if method == "GET" and path == "/v1/agents": return 200, {"items": [{"id": "executive", "title": "Executive Advisor", "department": "management", "allowed_tools": ["memory.search"]}]}
         if method == "GET" and path == "/v1/roles": return 200, {"items": [{"id": "CEO", "title": "Chief executive", "description": "Executive"}]}
         if method == "GET" and path == "/v1/analytics/overview": return 200, {"operational": {"tasks_open": 2, "runs_failed": 1}, "business": {"revenue_by_currency_minor": {"status": "NO_DATA", "value": None, "definition": "verified sales"}, "net_by_currency_minor": {"status": "NO_DATA", "value": None, "definition": "revenue minus refunds"}}, "notice": "no business events"}
+        if method == "GET" and path == "/v1/inference/status": return 200, {"enabled": False, "mode": "disabled", "capabilities": {"text": False, "vision": False, "embeddings": False}, "notice": "Inference is disabled (INFERENCE_ENABLED=false); manual mode only, no model calls are made"}
         if method == "GET" and path == "/v1/documents": return 200, {"items": self.documents}
         if method == "GET" and path.startswith("/v1/documents/search?q="):
             q = path.split("q=", 1)[1].lower()
@@ -166,6 +167,8 @@ def test_portal_tasks_chats_roles_and_automation_ui(tmp_path):
     assert bi.status_code == 200 and "BI / KPI" in bi.text and "NO_DATA" in bi.text and "tasks_open" in bi.text
     docs = client.get("/documents")
     assert docs.status_code == 200 and "report.txt" in docs.text and "PUBLISHED" in docs.text
+    settings = client.get("/settings")
+    assert settings.status_code == 200 and "AI Gateway" in settings.text and "ОТКЛЮЧЁН" in settings.text and "Mac Mini" in settings.text
     created = client.post("/tasks", data={"title": "Review KPI", "priority": "HIGH", "description": "board"}, follow_redirects=False)
     assert created.status_code == 303 and created.headers["location"] == "/tasks"
     tasks = client.get("/tasks")

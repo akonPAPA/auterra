@@ -1,0 +1,27 @@
+﻿{
+    "generated_at":  "2026-12-22T08:13:12Z",
+    "candidate":  "n8n@2.50.16 + overrides parse5=8.1.1 cron-parser=5.11.0 jsdom=31.3.0",
+    "npm_audit":  {
+                      "info":  0,
+                      "low":  0,
+                      "moderate":  0,
+                      "high":  0,
+                      "critical":  0,
+                      "total":  0
+                  },
+    "npm_ls_exit":  0,
+    "sbom_exit":  0,
+    "workflow_import":  "1 workflow imported",
+    "workflow_execution":  "success (mode=cli, storedAt=db, id=1)",
+    "database":  "auterra_n8n_r2_test on PostgreSQL 18.4",
+    "files":  {
+                  "execute":  "cfa368d7ffb09e175fbb7ec9aa19cc49447bd5918b67cf12378561f0bead7fe4",
+                  "npm_audit":  "7d7328dfeb4824f262f7d0b5fab75539d020a01732d03bc3d26cddb72e671bf7",
+                  "npm_ls":  "6d0c1ab99253decf7544ae5a261319a7da991515a088cb2f930f4a5ceb39227f",
+                  "sbom":  "5656f338982237b4a4661a52826cdecd869ab4c016b8fbaca118a2e75f42b69c",
+                  "package_json":  "7b596ffae325977a066173b5a635daa92d678aee9e85996791c574eca20b11dc",
+                  "package_lock":  "e6f3a385f6d5f17c29bb1d8cbc739d2470a89d36ce7307693af6597466f3ffe8"
+              },
+    "baseline":  "B37 evidence lock hash ae4e2eee... was current-audit 20 (17 high,3 moderate) before remediation; previous artifact retained unchanged",
+    "note":  "Experimental remediation lab; not production acceptance. Root repo audit separately had 3 moderate cron-parser/node-schedule findings."
+}

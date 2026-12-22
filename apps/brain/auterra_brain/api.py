@@ -492,6 +492,17 @@ def create_app(runtime: BrainRuntime, *, rate_limit_per_minute: int = 600, max_b
     def audit_events(limit: int = 100, ctx: AuthContext = Depends(auth)) -> dict:
         return {"items": runtime.audit.list(ctx, limit=limit), "chain_valid": runtime.audit.verify_chain(ctx.principal.tenant_id)}
 
+    @app.get("/v1/inference/status")
+    def inference_status(ctx: AuthContext = Depends(auth)) -> dict:
+        ctx.require("brain.run")
+        enabled = not isinstance(runtime.inference, UnavailableInference)
+        return {
+            "enabled": enabled,
+            "mode": "local_openai_compatible" if enabled else "disabled",
+            "capabilities": {"text": enabled, "vision": False, "embeddings": False},
+            "notice": "Inference is enabled for text only" if enabled else "Inference is disabled (INFERENCE_ENABLED=false); manual mode only, no model calls are made",
+        }
+
     @app.post("/v1/integrations/n8n/webhook")
     async def n8n_webhook(request: Request, x_auterra_timestamp: str | None = Header(default=None, alias="X-Auterra-Timestamp"), x_auterra_signature: str | None = Header(default=None, alias="X-Auterra-Signature")) -> dict:
         if runtime.n8n_gateway is None:

@@ -46,6 +46,11 @@ def test_env_examples_have_only_placeholders_and_no_secret_values():
     portal = (INFRA / "env.portal.example").read_text(encoding="utf-8")
     assert "AUTERRA_PORTAL_DATA_DIR=/var/lib/auterra/portal" in portal and "AUTERRA_BRAIN_URL" in portal
     assert "AUTERRA_PORTAL_COOKIE_SECURE=true" in portal
+    assert "AUTERRA_BRAIN_INFERENCE_ENABLED=false" in brain
+    assert not any(line.startswith("AUTERRA_BRAIN_LOCAL_INFERENCE_URL=") for line in brain.splitlines())
+    inference = (INFRA / "inference.env.example").read_text(encoding="utf-8")
+    assert "AUTERRA_BRAIN_INFERENCE_ENABLED=false" in inference and "AUTERRA_EMBEDDINGS_ENABLED=false" in inference
+    assert "AUTERRA_INFERENCE_MAC_MINI_URL=" in inference and "qwen4-35b-a3b" in inference
 
 
 def test_zero_trust_runbook_covers_vpn_access_waf_and_restore():

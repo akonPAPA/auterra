@@ -75,6 +75,11 @@ commerce/storefront is intentionally untouched.
   OpenAI-compatible `/chat/completions` endpoint on the internal runtime.
   Configure `AUTERRA_BRAIN_LOCAL_INFERENCE_URL` and
   `AUTERRA_BRAIN_LOCAL_INFERENCE_MODEL` (optional API key/timeout/max tokens).
+  **Preflight build default is OFF:** URL/model alone do not enable calls;
+  `AUTERRA_BRAIN_INFERENCE_ENABLED=true` is additionally required. `GET
+  /v1/inference/status` reports `enabled:false, mode:disabled`, and Portal
+  `/settings` shows the AI Gateway disabled plus the future Qwen4/Mac Mini
+  environment contract in `infra/brain/inference.env.example`.
   Responses must be a strict JSON object `{answer, citations}`; citations are
   restricted to memory ids supplied in context. The client has bounded
   timeout, small retry/backoff, circuit breaker with cooldown, and no external

@@ -43,3 +43,13 @@ def test_request_body_limit_and_disabled_docs(runtime):
         small = c.post("/v1/tasks", headers=auth("tok-worker"), json={"title": "small task"})
         assert small.status_code == 201
         assert c.get("/docs").status_code == 404 and c.get("/openapi.json").status_code == 404
+
+
+def test_inference_status_reports_disabled_for_unavailable_runtime(runtime):
+    with TestClient(create_app(runtime)) as c:
+        r = c.get("/v1/inference/status", headers=auth("tok-owner"))
+        assert r.status_code == 200
+        data = r.json()
+        assert data["enabled"] is False and data["mode"] == "disabled"
+        assert data["capabilities"] == {"text": False, "vision": False, "embeddings": False}
+        assert "disabled" in data["notice"].lower()
