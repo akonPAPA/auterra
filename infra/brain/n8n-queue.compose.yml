@@ -74,6 +74,8 @@ services:
       WEBHOOK_URL: http://127.0.0.1:5678/studio/
       GENERIC_TIMEZONE: Asia/Dubai
     ports: ["127.0.0.1:5678:5678"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - n8n_data:/home/node/.n8n
       - n8n_files:/files
@@ -111,6 +113,8 @@ services:
     volumes:
       - n8n_data:/home/node/.n8n
       - n8n_files:/files
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     mem_limit: 1792m
     restart: unless-stopped
 
