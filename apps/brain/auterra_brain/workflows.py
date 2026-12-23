@@ -77,9 +77,12 @@ class N8nApiClient:
         except httpx.HTTPError:
             raise Unavailable("Automation engine is unavailable") from None
 
-    def call(self, method: str, path: str, *, params: dict | None = None) -> dict:
-        response = self._send(method, self.api + path, params={k: v for k, v in (params or {}).items() if v is not None},
-                              headers={"X-N8N-API-KEY": self.api_key, "Accept": "application/json"})
+    def call(self, method: str, path: str, *, params: dict | None = None, json_body: dict | None = None) -> dict:
+        request_kwargs: dict[str, Any] = {"params": {k: v for k, v in (params or {}).items() if v is not None},
+                                          "headers": {"X-N8N-API-KEY": self.api_key, "Accept": "application/json"}}
+        if json_body is not None:
+            request_kwargs["json"] = json_body
+        response = self._send(method, self.api + path, **request_kwargs)
         if response.status_code == 404:
             raise NotFound("Workflow not found")
         if response.status_code >= 400:

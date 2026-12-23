@@ -505,6 +505,34 @@ CREATE TABLE IF NOT EXISTS crm_deals (
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS crm_deals_tenant_idx ON crm_deals (tenant_id, stage);
+CREATE TABLE IF NOT EXISTS studio_workflow_snapshots (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  workflow_id TEXT NOT NULL,
+  sha256 TEXT NOT NULL,
+  name_label TEXT,
+  document_json TEXT NOT NULL,
+  author_id TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('manual','review','restore')),
+  created_at TEXT NOT NULL,
+  UNIQUE (tenant_id, workflow_id, sha256)
+);
+CREATE INDEX IF NOT EXISTS studio_snapshots_tenant_wf_idx ON studio_workflow_snapshots (tenant_id, workflow_id, created_at);
+CREATE TABLE IF NOT EXISTS studio_workflow_reviews (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  workflow_id TEXT NOT NULL,
+  base_snapshot_id TEXT,
+  proposed_snapshot_id TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('PENDING','APPROVED','REJECTED','WITHDRAWN')),
+  requested_by TEXT NOT NULL,
+  decided_by TEXT,
+  comment TEXT NOT NULL DEFAULT '',
+  decision_comment TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  decided_at TEXT
+);
+CREATE INDEX IF NOT EXISTS studio_reviews_tenant_wf_idx ON studio_workflow_reviews (tenant_id, workflow_id, created_at);
 """
 
 SCHEMA_PG = SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")

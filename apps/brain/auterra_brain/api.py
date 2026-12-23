@@ -40,6 +40,7 @@ from .runs import RunService
 from .roles import roles_catalog
 from .scheduler import Scheduler
 from .security import Authenticator, AuthContext
+from .studio_governance import StudioGovernanceService
 from .tasks import TaskService
 from .tools import ToolRegistry, ToolService, build_default_tools
 from .util import canonical_json, now_utc
@@ -74,6 +75,7 @@ class BrainRuntime:
     integrations: IntegrationHub | None = None
     crm: CrmService | None = None
     person_memory: PersonMemoryService | None = None
+    studio_governance: StudioGovernanceService | None = None
 
 
 def _default_person_memory_dir(db: Database) -> Path:
@@ -133,10 +135,12 @@ def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None 
     archive = ArchiveService(db, documents, document_archive, clock=clock)
     embeddings = EmbeddingService(db)
     inference = inference or UnavailableInference()
+    workflows = WorkflowService(db, audit, n8n_client, tenant_id=n8n_tenant_id, brain_facade_url=brain_facade_url, clock=clock)
     runtime = BrainRuntime(db=db, agents=agents, authenticator=auth, runs=runs, memory=memory, tools=tools,
                         tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, documents=documents, analytics=analytics, audit=audit, archive=archive, embeddings=embeddings, telegram=telegram, n8n_gateway=n8n_gateway,
-                        workflows=WorkflowService(db, audit, n8n_client, tenant_id=n8n_tenant_id, brain_facade_url=brain_facade_url, clock=clock),
-                        access=AccessService(db, audit, identity_admin, tenant_id=n8n_tenant_id, clock=clock), person_memory=people)
+                        workflows=workflows,
+                        access=AccessService(db, audit, identity_admin, tenant_id=n8n_tenant_id, clock=clock), person_memory=people,
+                        studio_governance=StudioGovernanceService(db, audit, workflows, clock=clock))
     runtime.dashboards = DashboardService(db, audit, agents, clock=clock, automation_health=runtime.workflows.health)
     runtime.settings = SettingsService(db, audit, clock=clock)
     runtime.integrations = IntegrationHub(db, scheduler, audit, analytics, default_adapters(), tenant_id=n8n_tenant_id, clock=clock)
@@ -232,6 +236,31 @@ class PersonMemorySaveRequest(BaseModel):
 class MemoryReviewRequest(BaseModel):
     approve: bool
     reason: str = Field(min_length=1, max_length=2000)
+
+
+class StudioSnapshotRequest(BaseModel):
+    name_label: str | None = Field(default=None, max_length=120)
+    source: str = Field(default="manual", pattern="^(manual|review|restore)$")
+
+
+class StudioSnapshotLabelRequest(BaseModel):
+    name_label: str = Field(min_length=1, max_length=120)
+
+
+class StudioReviewRequest(BaseModel):
+    base_snapshot_id: str | None = Field(default=None, max_length=128)
+    proposed_snapshot_id: str | None = Field(default=None, max_length=128)
+    comment: str = Field(default="", max_length=2000)
+
+
+class StudioReviewDecisionRequest(BaseModel):
+    approve: bool
+    comment: str = Field(default="", max_length=2000)
+
+
+class StudioRestoreRequest(BaseModel):
+    snapshot_id: str = Field(min_length=3, max_length=128)
+    review_id: str = Field(min_length=3, max_length=128)
 
 
 class ContextCompileRequest(BaseModel):
@@ -623,6 +652,43 @@ def create_app(runtime: BrainRuntime, *, rate_limit_per_minute: int = 600, max_b
     @app.get("/v1/automation/executions")
     def automation_executions(workflow_id: str | None = None, status: str | None = None, limit: int | None = None, cursor: str | None = None, ctx: AuthContext = Depends(auth)) -> dict:
         return runtime.workflows.page_executions(ctx, workflow_id=workflow_id, status=status, limit=limit, cursor=cursor)
+
+    @app.get("/v1/studio/workflows/{workflow_id}/snapshots")
+    def studio_snapshots(workflow_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.studio_governance.list_snapshots(ctx, workflow_id)
+
+    @app.post("/v1/studio/workflows/{workflow_id}/snapshots")
+    def studio_capture_snapshot(workflow_id: str, body: StudioSnapshotRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.studio_governance.capture(ctx, workflow_id, name_label=body.name_label, source=body.source)
+
+    @app.get("/v1/studio/workflows/{workflow_id}/snapshots/{snapshot_id}")
+    def studio_get_snapshot(workflow_id: str, snapshot_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.studio_governance.get_snapshot(ctx, workflow_id, snapshot_id)
+
+    @app.post("/v1/studio/workflows/{workflow_id}/snapshots/{snapshot_id}/label")
+    def studio_label_snapshot(workflow_id: str, snapshot_id: str, body: StudioSnapshotLabelRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.studio_governance.label_snapshot(ctx, workflow_id, snapshot_id, body.name_label)
+
+    @app.get("/v1/studio/workflows/{workflow_id}/diff")
+    def studio_snapshot_diff(workflow_id: str, from_snapshot: str, to_snapshot: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.studio_governance.diff(ctx, workflow_id, from_snapshot, to_snapshot)
+
+    @app.get("/v1/studio/workflows/{workflow_id}/reviews")
+    def studio_reviews(workflow_id: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.studio_governance.list_reviews(ctx, workflow_id)
+
+    @app.post("/v1/studio/workflows/{workflow_id}/reviews", status_code=201)
+    def studio_request_review(workflow_id: str, body: StudioReviewRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.studio_governance.request_review(ctx, workflow_id, base_snapshot_id=body.base_snapshot_id,
+                                                       proposed_snapshot_id=body.proposed_snapshot_id, comment=body.comment)
+
+    @app.post("/v1/studio/workflows/{workflow_id}/reviews/{review_id}/decide")
+    def studio_decide_review(workflow_id: str, review_id: str, body: StudioReviewDecisionRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.studio_governance.decide_review(ctx, workflow_id, review_id, approve=body.approve, comment=body.comment)
+
+    @app.post("/v1/studio/workflows/{workflow_id}/restore")
+    def studio_restore(workflow_id: str, body: StudioRestoreRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.studio_governance.restore(ctx, workflow_id, body.snapshot_id, review_id=body.review_id)
 
     @app.get("/v1/automation/bindings")
     def automation_bindings(ctx: AuthContext = Depends(auth)) -> dict:
