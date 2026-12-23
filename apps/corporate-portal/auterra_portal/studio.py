@@ -43,7 +43,7 @@ _BRAND_JS = (_THEME_DIR / "brand.js").read_text(encoding="utf-8")
 _BRAND_VER = hashlib.sha256((_BRAND_CSS + _BRAND_JS).encode("utf-8")).hexdigest()[:12]
 BRAND_ASSETS = {"auterra.css": (_BRAND_CSS, "text/css"), "brand.js": (_BRAND_JS, "text/javascript"), "favicon.svg": (_BRAND_FAVICON, "image/svg+xml")}
 _HEAD_STRIP = re.compile(rb"""<link[^>]+rel=["'](?:shortcut icon|icon|apple-touch-icon|mask-icon|manifest)["'][^>]*>|<meta[^>]+(?:name|property)=["'](?:description|application-name|apple-mobile-web-app-title|og:[^"']*|twitter:[^"']*)["'][^>]*>""", re.I)
-_BRAND_HEAD = (f'<title>{BRAND_NAME}</title><meta name="application-name" content="{BRAND_NAME}"><link rel="icon" href="/studio-brand/favicon.svg" type="image/svg+xml">'
+_BRAND_HEAD = (f'<title>{BRAND_NAME}</title><meta name="application-name" content="{BRAND_NAME}"><meta name="description" content="AUTERRA Studio — automation workspace"><meta name="theme-color" content="#0f172a"><link rel="icon" href="/studio-brand/favicon.svg" type="image/svg+xml">'
                f'<link rel="stylesheet" href="/studio-brand/auterra.css?v={_BRAND_VER}"><script src="/studio-brand/brand.js?v={_BRAND_VER}" defer></script></head>').encode()
 
 
@@ -148,6 +148,8 @@ def register_studio(app: FastAPI, *, cookie_name: str, store, sessions: StudioSe
                 "<p><a style='color:#fb923c' href='/app/studio'>Открыть AUTERRA Studio через Portal</a></p></body></html>",
                 status_code=403, media_type="text/html",
             )
+        if request.method in ("GET", "HEAD") and rel.strip("/") in {"favicon.ico", "favicon.svg"}:
+            return Response(_BRAND_FAVICON, media_type="image/svg+xml")
         body = await request.body()
         if len(body) > MAX_BODY_BYTES:
             return error(413, "PAYLOAD_TOO_LARGE", "Studio request body is too large")

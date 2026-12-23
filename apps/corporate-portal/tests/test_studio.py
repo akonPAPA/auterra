@@ -156,6 +156,9 @@ def test_studio_blocks_ingress_and_account_management(tmp_path):
         r = client.request(method, path, headers={"origin": "http://127.0.0.1:3100"})
         assert r.status_code == 403 and r.json()["error"]["code"] == "STUDIO_ROUTE_BLOCKED", (method, path)
     assert upstream.requests == []
+    icon = client.get("/studio/favicon.ico")
+    assert icon.status_code == 200 and icon.headers["content-type"].startswith("image/svg+xml") and icon.text.startswith("<svg")
+    assert upstream.requests == []
     probe = client.get("/studio/rest/login")
     assert probe.status_code == 200 and probe.json()["path"] == "/rest/login"
     signin = client.get("/studio/signin")
