@@ -66,8 +66,8 @@ class N8nApiClient:
     def __init__(self, origin: str, api_key: str, *, run_token: str = "", transport: httpx.BaseTransport | None = None, timeout: float = 10.0):
         if not api_key:
             raise ValueError("n8n api_key is required")
-        self.api = origin.rstrip("/") + "/studio/api/v1"
-        self.webhooks = origin.rstrip("/") + "/studio/webhook/"
+        self.api = origin.rstrip("/") + "/api/v1"
+        self.webhooks = origin.rstrip("/") + "/webhook/"
         self.api_key, self.run_token, self.transport, self.timeout = api_key, run_token, transport, timeout
 
     def _send(self, method: str, url: str, **kwargs) -> httpx.Response:

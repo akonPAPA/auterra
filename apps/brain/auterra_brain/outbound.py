@@ -35,7 +35,7 @@ class AutomationOutbox:
         if not signing_secret:
             raise ValueError("automation signing secret is required")
         self.db, self.scheduler, self.workflows = db, scheduler, workflows
-        self.webhooks = origin.rstrip("/") + "/studio/webhook/"
+        self.webhooks = origin.rstrip("/") + "/webhook/"
         self.run_token, self.secret, self.transport, self.clock, self.timeout = run_token, signing_secret, transport, clock, timeout
 
     def emit(self, tenant_id: str, event: str, subject_key: str, data: dict, occurred_at: str | None = None) -> int:

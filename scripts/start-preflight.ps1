@@ -57,6 +57,7 @@ function Register-Running([string]$name, [int]$port) {
 function Start-PythonService([string]$name, [string]$module, [string]$workdir, [int]$port, [string]$envFile) {
     if (Get-Owner $port) { Register-Running $name $port; return }
     if ($envFile) { Load-Env $envFile }
+    if ($name -eq 'brain' -and (Test-Path (Join-Path $root 'data\n8n-integration.env'))) { Load-Env (Join-Path $root 'data\n8n-integration.env') }
     if ($EnableInference) {
         if (Test-Path (Join-Path $root 'data\inference.env')) { Load-Env (Join-Path $root 'data\inference.env') }
         $env:AUTERRA_BRAIN_INFERENCE_ENABLED = 'true'
@@ -172,7 +173,7 @@ if (-not $NoAutomation) {
         }
         $encKey = (Get-Content $keyFile -Raw).Trim()
         $env:DB_TYPE = 'postgresdb'; $env:DB_POSTGRESDB_HOST = '127.0.0.1'; $env:DB_POSTGRESDB_PORT = '55432'; $env:DB_POSTGRESDB_DATABASE = 'auterra_n8n_queue_test'; $env:DB_POSTGRESDB_USER = 'auterra'; $env:DB_POSTGRESDB_PASSWORD = $cfg.password
-        $env:N8N_ENCRYPTION_KEY = $encKey; $env:N8N_DIAGNOSTICS_ENABLED = 'false'; $env:N8N_VERSION_NOTIFICATIONS_ENABLED = 'false'; $env:N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS = 'false'; $env:EXECUTIONS_MODE = 'queue'; $env:QUEUE_BULL_REDIS_HOST = '127.0.0.1'; $env:QUEUE_BULL_REDIS_PORT = '56379'; $env:N8N_HOST = '127.0.0.1'; $env:N8N_PORT = '5678'; $env:N8N_LISTEN_ADDRESS = '127.0.0.1'; $env:N8N_PUBLIC_API_DISABLED = 'true'; $env:N8N_DIAGNOSTICS_ENABLED = 'false'
+        $env:N8N_ENCRYPTION_KEY = $encKey; $env:N8N_DIAGNOSTICS_ENABLED = 'false'; $env:N8N_VERSION_NOTIFICATIONS_ENABLED = 'false'; $env:N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS = 'false'; $env:EXECUTIONS_MODE = 'queue'; $env:QUEUE_BULL_REDIS_HOST = '127.0.0.1'; $env:QUEUE_BULL_REDIS_PORT = '56379'; $env:N8N_HOST = '127.0.0.1'; $env:N8N_PORT = '5678'; $env:N8N_LISTEN_ADDRESS = '127.0.0.1'; $env:N8N_PUBLIC_API_DISABLED = 'false'; $env:N8N_PUBLIC_API_SWAGGERUI_DISABLED = 'true'; $env:N8N_DIAGNOSTICS_ENABLED = 'false'
         New-Item -ItemType Directory -Path $mainHome -Force | Out-Null
         $env:N8N_USER_FOLDER = $mainHome; $env:N8N_RUNNERS_BROKER_PORT = '5679'; $env:N8N_RUNNERS_BROKER_LISTEN_ADDRESS = '127.0.0.1'; $env:N8N_PREVIEW_MODE = 'true'; $env:N8N_PATH = '/studio/'; $env:N8N_EDITOR_BASE_URL = 'http://127.0.0.1:3100/studio/'; $env:WEBHOOK_URL = 'http://127.0.0.1:5678/studio/'; $env:N8N_PUSH_BACKEND = 'sse'
         Start-NodeService 'n8n-main' $n8nEntry @('start') $n8nDir 5678 120
@@ -180,6 +181,13 @@ if (-not $NoAutomation) {
         if (-not (Wait-Http 'http://127.0.0.1:5678/rest/settings' 90)) { throw 'n8n main REST API did not become ready; see data\preflight\n8n-main.log' }
         & python (Join-Path $root 'scripts\setup-n8n-owner.py')
         if ($LASTEXITCODE -ne 0) { throw 'n8n owner setup for Portal single-auth failed' }
+        & python (Join-Path $root 'scripts\provision_n8n_integration.py')
+        if ($LASTEXITCODE -ne 0) { throw 'n8n automation integration provisioning failed' }
+        if ($state.ContainsKey('brain')) {
+            $bp = [int]$state['brain']; Stop-Process -Id $bp -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800
+            $state.Remove('brain'); Save-State
+            Start-PythonService 'brain' 'auterra_brain' (Join-Path $root 'apps\brain') 8090 (Join-Path $root 'data\portal.env')
+        }
         New-Item -ItemType Directory -Path $workerHome -Force | Out-Null
         $env:N8N_USER_FOLDER = $workerHome; $env:N8N_RUNNERS_BROKER_PORT = '5681'; $env:N8N_RUNNERS_BROKER_LISTEN_ADDRESS = '127.0.0.1'; $env:N8N_CONCURRENCY_PRODUCTION_LIMIT = '5'
         if (-not (Get-Owner 5681)) {

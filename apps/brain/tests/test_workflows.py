@@ -39,12 +39,12 @@ class FakeN8n:
             raise httpx.ConnectError("refused: secret-host")
         path = request.url.path
         self.calls.append((request.method, path))
-        if path.startswith("/studio/webhook/"):
-            self.triggers.append((path.removeprefix("/studio/webhook/"), json.loads(request.content), request.headers.get("x-auterra-run-token", "")))
+        if path.startswith("/webhook/"):
+            self.triggers.append((path.removeprefix("/webhook/"), json.loads(request.content), request.headers.get("x-auterra-run-token", "")))
             return httpx.Response(200, json={"message": "Workflow was started"})
         if request.headers.get("x-n8n-api-key") != "api-key":
             return httpx.Response(401, json={"message": "X-N8N-API-KEY header required, key=api-key"})
-        rel = path.removeprefix("/studio/api/v1")
+        rel = path.removeprefix("/api/v1")
         q = request.url.params
         if rel == "/workflows":
             items = sorted(self.workflows.values(), key=lambda w: w["id"])

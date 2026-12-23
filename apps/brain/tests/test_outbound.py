@@ -69,7 +69,7 @@ def test_unbound_events_are_not_queued_and_bound_ones_are_delivered_signed(setup
     result = outbox.deliver()
     assert result == {"delivered": 2, "failed": 0}
     req = next(r for r in receiver.received if json.loads(r.content)["data"]["task_id"] == task["id"])
-    assert req.url.path == "/studio/webhook/auterra/task-created" and req.headers["x-auterra-run-token"] == "run-token"
+    assert req.url.path == "/webhook/auterra/task-created" and req.headers["x-auterra-run-token"] == "run-token"
     expected = hmac.new(SECRET.encode(), req.headers["x-auterra-timestamp"].encode() + b"." + req.content, hashlib.sha256).hexdigest()
     assert hmac.compare_digest(expected, req.headers["x-auterra-signature"])
     body = json.loads(req.content)

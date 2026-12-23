@@ -12,7 +12,7 @@ services:
       POSTGRES_USER: n8n
       POSTGRES_PASSWORD: ${N8N_DB_PASSWORD:?set in local .env}
     volumes:
-      - n8n_pgdata:/var/lib/postgresql/data
+      - n8n_pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U n8n -d n8n"]
       interval: 10s
@@ -52,13 +52,26 @@ services:
       N8N_RUNNERS_ENABLED: "true"
       N8N_USER_MANAGEMENT_DISABLED: "false"
       N8N_DIAGNOSTICS_ENABLED: "false"
-      N8N_PUBLIC_API_DISABLED: "true"
+      # Public API is used only by Brain AutomationService with a server-held key (AUTERRA_N8N_API_KEY);
+      # the Portal proxy blocks /studio/api/* so browsers cannot reach it.
+      N8N_PUBLIC_API_DISABLED: "false"
+      N8N_PUBLIC_API_SWAGGERUI_DISABLED: "true"
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
       N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      # Studio is served same-origin by the Portal under /studio/ (ADR-0001); upstream package is not modified.
+      N8N_PATH: /studio/
+      N8N_EDITOR_BASE_URL: ${AUTERRA_PORTAL_PUBLIC_URL:-http://127.0.0.1:3100}/studio/
+      N8N_PUSH_BACKEND: sse
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_HIRING_BANNER_ENABLED: "false"
+      N8N_COMMUNITY_PACKAGES_ENABLED: "false"
+      NODES_EXCLUDE: &nodes_exclude '["n8n-nodes-base.code","n8n-nodes-base.function","n8n-nodes-base.functionItem","n8n-nodes-base.executeCommand","n8n-nodes-base.ssh","n8n-nodes-base.ftp","n8n-nodes-base.postgres","n8n-nodes-base.mySql","n8n-nodes-base.microsoftSql","n8n-nodes-base.mongoDb","n8n-nodes-base.redis","n8n-nodes-base.readWriteFile","n8n-nodes-base.localFileTrigger"]'
       N8N_HOST: 127.0.0.1
       N8N_PORT: 5678
       N8N_PROTOCOL: http
-      WEBHOOK_URL: http://127.0.0.1:5678/
+      WEBHOOK_URL: http://127.0.0.1:5678/studio/
       GENERIC_TIMEZONE: Asia/Dubai
     ports: ["127.0.0.1:5678:5678"]
     volumes:
@@ -94,6 +107,7 @@ services:
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
       N8N_CONCURRENCY_PRODUCTION_LIMIT: "5"
       N8N_PAYLOAD_SIZE_MAX: "16"
+      NODES_EXCLUDE: *nodes_exclude
     volumes:
       - n8n_data:/home/node/.n8n
       - n8n_files:/files
@@ -122,6 +136,7 @@ services:
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
       N8N_CONCURRENCY_PRODUCTION_LIMIT: "5"
+      NODES_EXCLUDE: *nodes_exclude
     volumes:
       - n8n_data:/home/node/.n8n
       - n8n_files:/files
