@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+from pathlib import Path
 import re
 import threading
 import time
@@ -34,16 +35,10 @@ _DENY_MUTATION = re.compile(r"^rest/(login|users|me|role|project-roles|settings|
 
 BRAND_NAME = "AUTERRA Studio"
 _BRAND_FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0f172a"/><path d="M9 23 16 8l7 15h-3.6L16 15.4 12.6 23z" fill="#ea580c"/></svg>"""
-# n8n design tokens are HSL triplets; AUTERRA orange #ea580c = hsl(21 90% 48%).
-_BRAND_CSS = """:root,body{--color-primary-h:21;--color-primary-s:90%;--color-primary-l:48%;--color-secondary-h:222;--color-secondary-s:47%;--color-secondary-l:11%}
-[data-test-id="n8n-logo"],.n8n-logo,img[src*="n8n-logo"],img[alt="n8n"],img[alt="n8n.io"],a[href*="n8n.io"],a[href*="community.n8n"],
-[data-test-id="version-updates-panel-button"],[data-test-id="whats-new-menu-item"],[data-test-id="banners"] .n8n-callout{display:none!important}
-[data-test-id="main-sidebar-logo"],[class*="logo-container"]{background:url(/studio-brand/favicon.svg) left center/24px no-repeat;min-height:28px}
-[data-test-id="main-sidebar-logo"] svg,[data-test-id="main-sidebar-logo"] img,[class*="logo-container"] svg{visibility:hidden}
-"""
-_BRAND_JS = """(function(){var B=%s;function fix(){var t=document.title,n=t.replace(/\\bn8n(\\.io)?\\b/gi,B).replace(/\\s*-\\s*Workflow Automation/i,"");if(n.indexOf(B)<0)n=n?n+" \\u2014 "+B:B;if(n!==t)document.title=n}
-fix();new MutationObserver(fix).observe(document.head,{childList:true,subtree:true,characterData:true})})();
-""" % ('"' + BRAND_NAME + '"')
+# Full portal-side theme assets. n8n upstream assets/package remain untouched.
+_THEME_DIR = Path(__file__).resolve().with_name("studio_theme")
+_BRAND_CSS = (_THEME_DIR / "auterra.css").read_text(encoding="utf-8")
+_BRAND_JS = (_THEME_DIR / "brand.js").read_text(encoding="utf-8")
 BRAND_ASSETS = {"auterra.css": (_BRAND_CSS, "text/css"), "brand.js": (_BRAND_JS, "text/javascript"), "favicon.svg": (_BRAND_FAVICON, "image/svg+xml")}
 _HEAD_STRIP = re.compile(rb"""<link[^>]+rel=["'](?:shortcut icon|icon|apple-touch-icon|mask-icon|manifest)["'][^>]*>|<meta[^>]+(?:name|property)=["'](?:description|application-name|apple-mobile-web-app-title|og:[^"']*|twitter:[^"']*)["'][^>]*>""", re.I)
 _BRAND_HEAD = (f'<title>{BRAND_NAME}</title><meta name="application-name" content="{BRAND_NAME}"><link rel="icon" href="/studio-brand/favicon.svg" type="image/svg+xml">'
