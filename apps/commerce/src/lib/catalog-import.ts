@@ -2,7 +2,7 @@
 import { parse } from 'csv-parse/sync';
 import ExcelJS from 'exceljs';
 import { normalizeArticle } from './request-policy';
-export type ImportRow = { title: string; brand: string; article: string; normalized_article: string; category: string; price: number | null; image_url: string | null; aliases: string[] };
+export type ImportRow = { title: string; brand: string; article: string; normalized_article: string; category: string; price: number | null; image_url: string | null; aliases: string[]; vehicle_makes: string[]; vehicle_models: string[] };
 const categories = ['brakes', 'filters', 'suspension', 'engine'];
 
 /** Check ZIP central-directory sizes before allowing an XLSX parser to allocate decompressed data. */
@@ -53,6 +53,9 @@ export async function parseCatalog(filename: string, buffer: Buffer) {
     const price = r.price?.trim() ? Number(r.price.replace(',', '.')) : null;
     const image_url = r.image_url?.trim() || null;
     const aliases = String(r.aliases || '').split('|').map(value => value.trim()).filter(Boolean);
+    // Vehicle columns are optional navigation aids; an empty value means "not stated", never "fits everything".
+    const vehicle_makes = String(r.vehicle_makes || '').split('|').map(value => value.trim()).filter(Boolean);
+    const vehicle_models = String(r.vehicle_models || '').split('|').map(value => value.trim()).filter(Boolean);
     const key = `${normalizeArticle(brand)}:${normalized_article}`;
     let error = '';
     if (!title || title.length > 200 || !brand || brand.length > 80 || !normalized_article || article.length > 100) error = 'Проверьте title, brand, article';
@@ -60,9 +63,11 @@ export async function parseCatalog(filename: string, buffer: Buffer) {
     else if (price !== null && (!Number.isFinite(price) || price <= 0 || price > 1000000000)) error = 'price должна быть положительной либо пустой';
     else if (image_url && (!/^https:\/\//.test(image_url) || image_url.length > 2000)) error = 'image_url: HTTPS URL либо пустое значение';
     else if (aliases.length > 20 || aliases.some(value => value.length > 60)) error = 'aliases: до 20 названий по 60 символов, разделённых |';
+    else if (vehicle_makes.length > 10 || vehicle_makes.some(value => value.length > 60)) error = 'vehicle_makes: до 10 марок по 60 символов, разделённых |';
+    else if (vehicle_models.length > 10 || vehicle_models.some(value => value.length > 60)) error = 'vehicle_models: до 10 моделей по 60 символов, разделённых |';
     else if (seen.has(key)) error = 'Дубликат бренда и артикула в файле';
     if (error) errors.push({ row: index + 2, error });
-    else { seen.add(key); rows.push({ title, brand, article, normalized_article, category, price, image_url, aliases }); }
+    else { seen.add(key); rows.push({ title, brand, article, normalized_article, category, price, image_url, aliases, vehicle_makes, vehicle_models }); }
   }
   return { rows, errors };
 }

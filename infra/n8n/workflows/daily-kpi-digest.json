@@ -1,0 +1,72 @@
+{
+  "name": "AUTERRA · Утренняя сводка KPI",
+  "meta": { "auterra_template": "daily-kpi-digest", "auterra_version": "1.0.0", "auterra_event": null },
+  "active": false,
+  "settings": { "executionOrder": "v1", "saveDataErrorExecution": "all", "saveDataSuccessExecution": "none", "timezone": "Asia/Dubai" },
+  "tags": [{ "name": "auterra" }, { "name": "kpi" }],
+  "nodes": [
+    {
+      "name": "Weekdays 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": { "rule": { "interval": [{ "field": "cronExpression", "expression": "0 9 * * 1-5" }] } }
+    },
+    {
+      "name": "Facade request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 0],
+      "parameters": {
+        "mode": "manual",
+        "assignments": { "assignments": [
+          { "id": "ts", "name": "ts", "type": "string", "value": "={{ Math.floor(Date.now() / 1000).toString() }}" },
+          { "id": "body", "name": "body", "type": "string", "value": "={{ JSON.stringify({ event_id: 'kpi-digest-' + $now.toFormat('yyyy-LL-dd'), event_type: 'kpi.overview', payload: {} }) }}" }
+        ] },
+        "options": {}
+      }
+    },
+    {
+      "name": "Sign",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [480, 0],
+      "parameters": { "action": "hmac", "type": "SHA256", "value": "={{ $json.ts + '.' + $json.body }}", "dataPropertyName": "signature", "secret": "__AUTERRA_N8N_WEBHOOK_SECRET__", "encoding": "hex" }
+    },
+    {
+      "name": "Brain facade",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "__AUTERRA_BRAIN_FACADE_URL__",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-Auterra-Timestamp", "value": "={{ $json.ts }}" }, { "name": "X-Auterra-Signature", "value": "={{ $json.signature }}" }] },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": { "timeout": 10000 }
+      }
+    },
+    {
+      "name": "Send digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [960, 0],
+      "parameters": {
+        "chatId": "__AUTERRA_TELEGRAM_CHAT_ID__",
+        "text": "={{ 'Сводка AUTERRA на ' + $now.toFormat('dd.LL.yyyy') + '\\nОткрытых задач: ' + ($json.result.overview.operational.tasks_open ?? '—') + '\\nПросрочено: ' + ($json.result.overview.operational.tasks_overdue ?? '—') + '\\nСбоев запусков: ' + ($json.result.overview.operational.runs_failed ?? '—') }}",
+        "additionalFields": { "disable_web_page_preview": true }
+      },
+      "credentials": { "telegramApi": { "name": "AUTERRA Telegram bot" } }
+    }
+  ],
+  "connections": {
+    "Weekdays 09:00": { "main": [[{ "node": "Facade request", "type": "main", "index": 0 }]] },
+    "Facade request": { "main": [[{ "node": "Sign", "type": "main", "index": 0 }]] },
+    "Sign": { "main": [[{ "node": "Brain facade", "type": "main", "index": 0 }]] },
+    "Brain facade": { "main": [[{ "node": "Send digest", "type": "main", "index": 0 }]] }
+  }
+}

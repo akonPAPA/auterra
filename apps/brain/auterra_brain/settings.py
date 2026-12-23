@@ -15,14 +15,17 @@ from .util import canonical_json, now_utc, to_iso
 
 DEFAULT_PREFERENCES: dict[str, Any] = {
     "theme": "system", "density": "comfortable", "start_page": "/", "sidebar_collapsed": False,
+    "accent_color": "#ea580c", "radius": "soft", "font_size": 14,
+    "content_width": "wide", "background": "plain",
     "notifications": {"tasks": True, "approvals": True, "automation_failures": True, "agent_replies": True},
 }
 DEFAULT_TENANT: dict[str, Any] = {
     "company_name": "", "timezone": "Asia/Almaty", "currency": "KZT", "locale": "ru-RU",
     "work_days": [1, 2, 3, 4, 5], "work_hours": {"start": "09:00", "end": "18:00"}, "task_default_due_days": 3,
 }
-_START_PAGES = {"/", "/tasks", "/agents", "/documents", "/automation", "/approvals"}
+_START_PAGES = {"/", "/tasks", "/agents", "/documents", "/automation", "/approvals", "/memory"}
 _HHMM = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+_HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 def _merge(base: dict, patch: dict) -> dict:
@@ -37,6 +40,16 @@ def _check_preferences(p: dict) -> None:
         raise ValidationFailure("invalid theme or density")
     if p["start_page"] not in _START_PAGES or not isinstance(p["sidebar_collapsed"], bool):
         raise ValidationFailure("invalid start_page or sidebar_collapsed")
+    if not isinstance(p["accent_color"], str) or not _HEX_COLOR.match(p["accent_color"]):
+        raise ValidationFailure("accent_color must be a #RRGGBB color")
+    if p["radius"] not in ("sharp", "soft", "round"):
+        raise ValidationFailure("invalid radius")
+    if isinstance(p["font_size"], bool) or not isinstance(p["font_size"], int) or not 12 <= p["font_size"] <= 18:
+        raise ValidationFailure("font_size must be an integer in 12..18")
+    if p["content_width"] not in ("narrow", "wide", "full"):
+        raise ValidationFailure("invalid content_width")
+    if p["background"] not in ("plain", "tint", "grid"):
+        raise ValidationFailure("invalid background")
     n = p["notifications"]
     if not isinstance(n, dict) or set(n) != set(DEFAULT_PREFERENCES["notifications"]) or not all(isinstance(v, bool) for v in n.values()):
         raise ValidationFailure("invalid notifications")
@@ -89,6 +102,8 @@ class SettingsService:
 
     def update_preferences(self, ctx: AuthContext, patch: dict, expected_version: int | None) -> dict:
         ctx.require("brain.run")
+        if isinstance(patch.get("accent_color"), str):
+            patch = {**patch, "accent_color": patch["accent_color"].lower()}
         p, now = ctx.principal, to_iso(self.clock())
         with self.db.tx() as conn:
             row = conn.execute("SELECT settings_json, version FROM user_preferences WHERE tenant_id=? AND user_id=?", (p.tenant_id, p.id)).fetchone()

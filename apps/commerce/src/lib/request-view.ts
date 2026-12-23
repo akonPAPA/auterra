@@ -58,6 +58,7 @@ function publicItems(items: unknown) {
   return items.slice(0, 100).map((item) => {
     const row = (item || {}) as Record<string, unknown>;
     const unit = Number(row.quoted_unit_price);
+    const effective = Number(row.effective_unit_price);
     return {
       variant_id: text(row.variant_id, 100),
       title: text(row.title, 200),
@@ -66,11 +67,12 @@ function publicItems(items: unknown) {
       model: text(row.model, 80),
       quantity: Number.isInteger(row.quantity) && (row.quantity as number) > 0 ? Math.min(row.quantity as number, 99) : 1,
       quoted_unit_price: Number.isFinite(unit) && unit > 0 ? unit : null,
+      effective_unit_price: Number.isFinite(effective) && effective > 0 ? effective : null,
     };
   });
 }
 
-/** Owner-facing view: status, safe history, submitted vehicle and quoted lines only. */
+/** Owner-facing view: status, safe history, submitted vehicle, discount snapshot and quoted lines only. */
 export function publicRequestView(record: Record<string, any>) {
   const customer = record.customer || {};
   return {
@@ -80,6 +82,7 @@ export function publicRequestView(record: Record<string, any>) {
     created_at: record.created_at,
     request_type: customer.request_type === 'fitment' ? 'fitment' : 'cart',
     requested_part: text(customer.requested_part, 300) || null,
+    discount_percent: Number.isFinite(Number(record.discount_percent)) ? Math.min(50, Math.max(0, Math.trunc(Number(record.discount_percent)))) : 0,
     vehicle: vehicleView(customer.vehicle),
     items: publicItems(record.items),
     history: publicHistory(record.history),
@@ -93,8 +96,11 @@ export function adminRequestView(record: Record<string, any>) {
     status: status(record.status),
     version: record.version,
     created_at: record.created_at,
+    discount_percent: Number.isFinite(Number(record.discount_percent)) ? Math.min(50, Math.max(0, Math.trunc(Number(record.discount_percent)))) : 0,
+    /** Whether a signed-in customer sent it; the subject hash itself stays server-side. */
+    registered_customer: typeof record.subject_hash === 'string' && record.subject_hash.length > 0,
     customer: record.customer || {},
-    items: record.items || [],
+    items: publicItems(record.items),
     history: publicHistory(record.history),
   };
 }

@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
 MAX_JSON_BODY = 2 * 1024 * 1024
 _ID = r"[A-Za-z0-9_.:-]{1,128}"
+_PERSON_ID = r"[A-Za-z0-9_.:@-]{1,128}"
 
 # (method, path regex relative to /v1). Service-only webhooks are deliberately absent.
 ALLOWED_ROUTES: tuple[tuple[str, str], ...] = (
@@ -43,6 +44,7 @@ ALLOWED_ROUTES: tuple[tuple[str, str], ...] = (
     ("GET", r"crm/deals"), ("POST", r"crm/deals"), ("POST", rf"crm/deals/{_ID}/stage"),
     ("GET", r"documents"), ("GET", r"documents/search"), ("GET", rf"documents/{_ID}"), ("GET", rf"documents/{_ID}/versions"),
     ("POST", rf"documents/{_ID}/(extract|publish|retire|review)"),
+    ("GET", r"memory/people"), ("GET", rf"memory/people/{_PERSON_ID}"), ("POST", rf"memory/people/{_PERSON_ID}"),
     ("GET", r"analytics/overview"), ("GET", r"audit/events"),
     ("GET", r"inference/status"), ("GET", r"embeddings/status"),
     ("GET", r"integrations/status"), ("GET", r"integrations"), ("GET", rf"integrations/{_ID}"), ("POST", rf"integrations/{_ID}/(check|enable|disable|config|commands)"),

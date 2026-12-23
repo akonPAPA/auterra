@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0e13">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Гостевой Wi‑Fi — AUTERRA group</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/portal.css">
+  <!-- AUTERRA_WISPR_SESSION -->
+  <script src="/portal.js" defer></script>
+</head>
+<body>
+  <div class="portal-shell">
+    <aside class="brand-panel" aria-label="AUTERRA group — гостевой Wi‑Fi">
+      <div class="brand-top">
+        <img class="brand-logo" src="/logo.svg" width="288" height="58" alt="AUTERRA group">
+        <span class="edition"><span class="edition__dot" aria-hidden="true"></span> Guest access</span>
+      </div>
+
+      <div class="hero">
+        <p class="eyebrow"><span class="signal" aria-hidden="true"></span> Гостевой Wi‑Fi</p>
+        <h1>Добро пожаловать<br>в <span class="hero__brand">AUTERRA</span></h1>
+        <p class="hero__lead">Оставьте контакты — и получите доступ к гостевой сети. Это займёт меньше минуты.</p>
+      </div>
+
+      <ol class="steps" aria-label="Как получить гостевой доступ">
+        <li class="step">
+          <span class="step__num">01</span>
+          <span class="step__copy"><strong>Заполните форму</strong><span>Коротко о себе и компании</span></span>
+        </li>
+        <li class="step">
+          <span class="step__num">02</span>
+          <span class="step__copy"><strong>Получите доступ</strong><span>К гостевому интернету AUTERRA</span></span>
+        </li>
+        <li class="step">
+          <span class="step__num">03</span>
+          <span class="step__copy"><strong>Оставайтесь на связи</strong><span>Работайте, общайтесь, планируйте</span></span>
+        </li>
+      </ol>
+
+      <p class="brand-foot"><span>© 2026 AUTERRA group</span><span aria-hidden="true">/</span><span>Guest network</span></p>
+    </aside>
+
+    <main class="form-panel">
+      <div class="form-wrap">
+        <section id="form-view" aria-labelledby="form-title">
+          <header class="form-head">
+            <p class="kicker">Регистрация гостя</p>
+            <h2 id="form-title">Подключение к гостевому Wi‑Fi</h2>
+            <p class="form-intro">Заполните четыре поля — этого достаточно для доступа.</p>
+          </header>
+
+          <form id="guest-form" class="guest-form" novalidate>
+            <div class="form-grid">
+              <div class="field field--full">
+                <label for="email">Email <span class="req" aria-hidden="true">*</span></label>
+                <div class="control">
+                  <svg class="control__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="254" placeholder="name@company.kz" aria-describedby="email-error">
+                </div>
+                <p class="field-error" id="email-error" data-error-for="email"></p>
+              </div>
+
+              <div class="field">
+                <label for="company">Компания <span class="req" aria-hidden="true">*</span></label>
+                <div class="control">
+                  <svg class="control__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 21V6.5L13 3v18M13 9h7v12M7.5 8.5h2M7.5 12.5h2M7.5 16.5h2M16 13h1M16 17h1M2.5 21h19" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <input id="company" name="company" type="text" autocomplete="organization" required maxlength="120" placeholder="ТОО «Компания»" aria-describedby="company-error">
+                </div>
+                <p class="field-error" id="company-error" data-error-for="company"></p>
+              </div>
+
+              <div class="field">
+                <label for="position">Должность <span class="req" aria-hidden="true">*</span></label>
+                <div class="control">
+                  <svg class="control__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18M10 12.5v2h4v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <input id="position" name="position" type="text" autocomplete="organization-title" required maxlength="100" placeholder="Коммерческий директор" aria-describedby="position-error">
+                </div>
+                <p class="field-error" id="position-error" data-error-for="position"></p>
+              </div>
+
+              <div class="field field--full">
+                <label for="phone">Телефон <span class="req" aria-hidden="true">*</span></label>
+                <div class="control">
+                  <svg class="control__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.2 3.8h2.7l1.3 4.2-1.9 1.4a14.2 14.2 0 0 0 4.3 4.3l1.4-1.9 4.2 1.3v2.7c0 1.4-1.1 2.5-2.5 2.5C10.4 18.3 5.7 13.6 4.7 6.3a2.5 2.5 0 0 1 2.5-2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="24" placeholder="+7 700 000 00 00" aria-describedby="phone-error">
+                </div>
+                <p class="field-error" id="phone-error" data-error-for="phone"></p>
+              </div>
+            </div>
+
+            <!-- Honeypot: people never see or fill this field. -->
+            <div class="bait" aria-hidden="true">
+              <label for="website">Ваш сайт</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="field field--consent">
+              <label class="consent" for="consent">
+                <input id="consent" name="consent" type="checkbox" required aria-describedby="consent-error">
+                <span class="consent__box" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="m3.2 8.4 3 3 6.6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="consent__text">Я даю согласие на обработку персональных данных для предоставления гостевого Wi‑Fi и связи по моему обращению. <a href="/privacy.html" target="_blank" rel="noopener">Политика обработки данных</a></span>
+              </label>
+              <p class="field-error" id="consent-error" data-error-for="consent"></p>
+            </div>
+
+            <p id="form-status" class="form-status" role="alert" aria-live="assertive"></p>
+
+            <button id="submit-button" class="submit-button" type="submit">
+              <span class="submit-button__label">Получить доступ</span>
+              <svg class="submit-button__arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="submit-button__spinner" aria-hidden="true"></span>
+            </button>
+
+            <p class="privacy-note">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10M12 14v2.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <span>Данные используются для гостевого доступа и связи с вами.</span>
+            </p>
+          </form>
+        </section>
+
+        <section id="success-view" class="success-view" aria-labelledby="success-title" hidden tabindex="-1">
+          <div class="success-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none"><path d="m17 33 10 10 21-23" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <p class="kicker">Готово</p>
+          <h2 id="success-title">Спасибо!<br>Вы в гостевой сети.</h2>
+          <p class="success-copy">Ваша заявка принята. Теперь можно пользоваться гостевым интернетом AUTERRA. Хорошего дня!</p>
+          <div class="success-ticket" aria-hidden="true">
+            <span class="success-ticket__status"><span class="success-ticket__dot"></span> Guest access</span>
+            <span class="success-ticket__brand">AUTERRA <span>group</span></span>
+          </div>
+          <button id="register-another" class="secondary-button" type="button">Зарегистрировать ещё одного гостя</button>
+        </section>
+
+        <p class="legal">Нажимая «Получить доступ», вы подтверждаете согласие на обработку персональных данных. <a href="/privacy.html" target="_blank" rel="noopener">Подробнее</a></p>
+      </div>
+    </main>
+  </div>
+
+  <noscript>
+    <div class="noscript">Для регистрации в гостевой сети включите JavaScript в браузере и обновите страницу.</div>
+  </noscript>
+</body>
+</html>

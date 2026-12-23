@@ -41,7 +41,7 @@ def _agents() -> dict[str, AgentDefinition]:
     agents = {
         agent_id: AgentDefinition(
             id=agent_id, title=title, department=department, required_scopes=_BASE_READ,
-            allowed_tools=_BASE_TOOLS + ("memory.create_draft",), allowed_classifications=_SAFE_CLASSES,
+            allowed_tools=_BASE_TOOLS + ("memory.create_draft", "memory.person_read", "memory.person_write"), allowed_classifications=_SAFE_CLASSES,
             persona=persona, position=position,
         )
         for agent_id, title, department, persona, position in rows

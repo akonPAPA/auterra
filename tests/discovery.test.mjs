@@ -137,3 +137,20 @@ test('price buckets filter accurately and return live cross-filtered facet count
   assert.equal(brakes.facets.brands.find(b => b.name === 'BREMBO').count, 2);
   assert.equal(brakes.facets.price_ranges.find(r => r.id === '5000-15000').count, 2);
 });
+
+test('vehicle filters narrow results by make and model without inventing fitment', () => {
+  const vehicleIndex = new CatalogIndex([
+    { id: 'camry-pad', title: 'Колодки', brand: 'BREMBO', article: 'P1', category: 'brakes', price: 9000, vehicle_makes: ['Toyota'], vehicle_models: ['Camry'] },
+    { id: 'rx-pad', title: 'Колодки', brand: 'BREMBO', article: 'P2', category: 'brakes', price: 12000, vehicle_makes: ['Lexus'], vehicle_models: ['RX'] },
+    { id: 'generic', title: 'Фильтр', brand: 'MANN-FILTER', article: 'W1', category: 'filters', price: 3000 },
+  ]);
+  assert.deepEqual(vehicleIndex.search({ vehicle_make: 'toyota' }).products.map(p => p.id), ['camry-pad']);
+  assert.deepEqual(vehicleIndex.search({ vehicle_make: 'toyota', vehicle_model: 'camry' }).products.map(p => p.id), ['camry-pad']);
+  assert.deepEqual(vehicleIndex.search({ vehicle_make: 'toyota', vehicle_model: 'rx' }).products, []);
+  // An untagged product is never claimed to fit a specific car.
+  assert.deepEqual(vehicleIndex.search({ vehicle_model: 'camry' }).products.map(p => p.id), ['camry-pad']);
+  // Without a vehicle filter the whole catalog is still visible.
+  assert.equal(vehicleIndex.search({}).count, 3);
+  // A search query combines with the vehicle filter.
+  assert.deepEqual(vehicleIndex.search({ q: 'колодки', vehicle_make: 'lexus' }).products.map(p => p.id), ['rx-pad']);
+});

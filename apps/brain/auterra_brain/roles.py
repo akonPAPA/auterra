@@ -17,12 +17,14 @@ class RoleDefinition:
     description: str
 
 
-_COMMON = {"brain.run", "brain.chat.read", "brain.chat.write", "memory.read", "memory.write", "brain.tasks.read", "brain.tasks.write", "documents.read", "documents.write", "crm.read", "crm.write"}
+# Every employee can talk to their agents and invoke their allowlisted low-risk tools.
+# Higher-risk tools still require approval/step-up and per-agent allowlists.
+_COMMON = {"brain.run", "brain.execute", "brain.tools.invoke", "brain.chat.read", "brain.chat.write", "memory.read", "memory.write", "brain.tasks.read", "brain.tasks.write", "documents.read", "documents.write", "crm.read", "crm.write"}
 _ADMIN = frozenset({
     "brain.admin", "brain.run", "brain.execute", "brain.chat.read", "brain.chat.write",
     "brain.tools.invoke", "brain.tasks.read", "brain.tasks.write", "brain.tasks.assign",
     "brain.tasks.read_all", "brain.tasks.write_all", "brain.approve", "brain.approve.high",
-    "memory.read", "memory.write", "memory.publish", "memory.review", "memory.admin",
+    "memory.read", "memory.write", "memory.publish", "memory.review", "memory.admin", "memory.manage",
     "brain.automation.read", "brain.automation.manage", "erp.reserve",
     "documents.read", "documents.write", "documents.review", "documents.publish",
     "analytics.read", "analytics.write",
@@ -40,7 +42,7 @@ def _role(role_id: str, title: str, scopes: set[str] | frozenset[str], descripti
 ROLE_CATALOG: dict[str, RoleDefinition] = {
     "TRUSTED_ADMIN": _role("TRUSTED_ADMIN", "Trusted administrator", _ADMIN, "Platform administration; MFA/step-up and audit apply; cannot self-approve high-risk action."),
     "CEO": _role("CEO", "Chief executive", _ADMIN - _ADMIN_ONLY, "Executive read/approve/automation; no unrestricted platform administration."),
-    "DEPARTMENT_HEAD": _role("DEPARTMENT_HEAD", "Department head", _COMMON | {"roles.read", "brain.execute", "brain.tools.invoke", "brain.tasks.read_all", "brain.tasks.write_all", "brain.tasks.assign", "brain.approve", "brain.chat.read", "brain.automation.read", "memory.publish", "memory.review", "brain.chat.write", "documents.review", "documents.publish", "analytics.read"}, "Department-level management and approvals."),
+    "DEPARTMENT_HEAD": _role("DEPARTMENT_HEAD", "Department head", _COMMON | {"roles.read", "brain.execute", "brain.tools.invoke", "brain.tasks.read_all", "brain.tasks.write_all", "brain.tasks.assign", "brain.approve", "brain.chat.read", "brain.automation.read", "memory.manage", "memory.publish", "memory.review", "brain.chat.write", "documents.review", "documents.publish", "analytics.read"}, "Department-level management and approvals."),
     "SALES": _role("SALES", "Sales manager", _COMMON | {"brain.chat.read", "brain.chat.write"}, "Own chats, own/assigned tasks, scoped memory."),
     "ACCOUNTANT": _role("ACCOUNTANT", "Accountant", _COMMON | {"brain.approve", "memory.publish", "brain.automation.read", "documents.review", "documents.publish", "analytics.read"}, "Finance review and publish authority within approval bounds."),
     "WAREHOUSE": _role("WAREHOUSE", "Warehouse operator", _COMMON, "Scoped tasks/memory/chats; no approval/admin scopes."),

@@ -25,6 +25,7 @@ export const router = createBrowserRouter(
         { path: "tasks", element: <PAGES.tasks /> },
         { path: "crm", element: <PAGES.crm /> },
         { path: "approvals", element: <PAGES.approvals /> },
+        { path: "memory", element: <PAGES.memory /> },
         { path: "settings", element: <PAGES.settings /> },
         { path: "integrations", element: <PAGES.integrations /> },
         { path: "*", element: <NotFound /> },

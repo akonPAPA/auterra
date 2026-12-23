@@ -2,9 +2,9 @@
 // exact articles, per-token layout recovery, Russian morphology/stemming, compound split/merge,
 // keyboard-weighted Damerau-Levenshtein, phonetic + consonant skeletons, BM25-style IDF ranking and live facets.
 
-export type SearchProduct = { id: string; title: string; brand: string; article: string; category: string; price: number | null; search_aliases?: string[] };
+export type SearchProduct = { id: string; title: string; brand: string; article: string; category: string; price: number | null; search_aliases?: string[]; vehicle_makes?: string[]; vehicle_models?: string[] };
 export type MatchKind = 'exact' | 'alias' | 'layout' | 'fuzzy' | 'related';
-export type SearchInput = { q?: string; category?: string; brand?: string[]; price?: string[]; sort?: string; limit?: number; offset?: number };
+export type SearchInput = { q?: string; category?: string; brand?: string[]; price?: string[]; sort?: string; limit?: number; offset?: number; vehicle_make?: string; vehicle_model?: string };
 export type PriceBucket = { id: string; label: string; min: number | null; max: number | null };
 export type AutoIntent = { brand: string | null; category: string | null; article_like: boolean };
 
@@ -599,6 +599,18 @@ export class CatalogIndex<T extends SearchProduct> {
     const candidates = query ? [...scores.keys()] : [...this.products.keys()];
     const allMatched = candidates.map(id => ({ product: this.products[id], match: scores.get(id) }));
     const activePrices = (input.price || []).filter(id => bucketMap.has(id));
+    // Vehicle filters compare normalized names only; they narrow results and never claim verified fitment.
+    const makeNeedle = normalizeSearch(input.vehicle_make || '');
+    const modelNeedle = normalizeSearch(input.vehicle_model || '');
+    const byVehicle = (row: { product: T }) => {
+      if (!makeNeedle && !modelNeedle) return true;
+      const item = row.product as T & { vehicle_makes?: string[]; vehicle_models?: string[] };
+      const makes = (item.vehicle_makes || []).map(normalizeSearch);
+      const models = (item.vehicle_models || []).map(normalizeSearch);
+      if (makeNeedle && !makes.includes(makeNeedle)) return false;
+      if (modelNeedle && !models.includes(modelNeedle)) return false;
+      return true;
+    };
     const byCategory = (row: { product: T }) => !input.category || row.product.category === input.category;
     const byBrand = (row: { product: T }) => !input.brand?.length || input.brand.includes(row.product.brand);
     const byPrice = (row: { product: T }) => !activePrices.length || activePrices.some(id => matchesPriceBucket(row.product.price, id));
@@ -617,7 +629,7 @@ export class CatalogIndex<T extends SearchProduct> {
       count: allMatched.filter(row => byCategory(row) && byBrand(row) && matchesPriceBucket(row.product.price, bucket.id)).length,
     }));
 
-    const rows = allMatched.filter(row => byCategory(row) && byBrand(row) && byPrice(row));
+    const rows = allMatched.filter(row => byCategory(row) && byBrand(row) && byPrice(row) && byVehicle(row));
     rows.sort((a, b) => {
       const exactArticleA = normalizeSearch(a.product.article) === normalized && !!normalized;
       const exactArticleB = normalizeSearch(b.product.article) === normalized && !!normalized;
@@ -637,7 +649,7 @@ export class CatalogIndex<T extends SearchProduct> {
     const correctedJoined = top?.correctedWords?.join(' ') || '';
     const suggested = top?.kind === 'fuzzy' && correctedJoined && normalizeSearch(correctedJoined) !== normalized ? correctedJoined : null;
     const facets = {
-      total_in_query: allMatched.filter(row => byBrand(row) && byPrice(row)).length,
+      total_in_query: allMatched.filter(row => byBrand(row) && byPrice(row) && byVehicle(row)).length,
       categories: Object.fromEntries(categoryCounts),
       brands: this.brands.map(name => ({ name, count: brandCounts.get(name) || 0 })),
       price_ranges: priceCounts,

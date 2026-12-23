@@ -17,6 +17,7 @@ import { formatProductLabel } from '@/lib/format-product';
 import type { Product } from '@/lib/types';
 import { AddToCart } from './product';
 import { useStore } from './store-provider';
+import { VoiceRecorder, voicePayload, type VoiceNote } from './voice-recorder';
 
 type DecodedVehicleSpecs = {
   make: string | null;
@@ -102,6 +103,7 @@ export function VehicleFinder() {
   const [error, setError] = useState('');
   const [checkError, setCheckError] = useState('');
   const [consent, setConsent] = useState(false);
+  const [voice, setVoice] = useState<VoiceNote | null>(null);
 
   const retryKey = useRef<string | null>(null);
   const checkController = useRef<AbortController | null>(null);
@@ -233,7 +235,8 @@ export function VehicleFinder() {
         body: JSON.stringify({
           idempotency_key: retryKey.current,
           vehicle: { kind, identifier, make, model, year, engine },
-          part,
+          part: part.trim(),
+          ...(voice ? { voice: await voicePayload(voice) } : {}),
           customer: {
             name: form.get('name'),
             phone: form.get('phone'),
@@ -249,7 +252,7 @@ export function VehicleFinder() {
         if (response.status === 409) retryKey.current = null;
         throw new Error(data.message === 'IDEMPOTENCY_CONFLICT' ? 'Данные изменились после предыдущей отправки. Проверьте их и повторите.' : data.message);
       }
-      rememberRequest({ id: data.request.id, created_at: new Date().toISOString(), type: 'fitment', summary: `Подбор: ${(part || `${make} ${model}` || identifier).slice(0, 60)}` });
+      rememberRequest({ id: data.request.id, created_at: new Date().toISOString(), type: 'fitment', summary: `Подбор: ${(part.trim() || (voice ? 'голосовое сообщение' : '') || `${make} ${model}` || identifier).slice(0, 60)}` });
       router.push(`/requests/${data.request.id}`);
     } catch (e) {
       setError((e as Error).message);
@@ -438,7 +441,12 @@ export function VehicleFinder() {
             </div>
             <Field>
               <FieldLabel htmlFor="vehicle-part">Какие запчасти подобрать?</FieldLabel>
-              <Input id="vehicle-part" name="part" value={part} onChange={e => setPart(e.target.value)} required minLength={2} maxLength={300} placeholder="Например: передние амортизаторы и опорные подшипники" />
+              <Input id="vehicle-part" name="part" value={part} onChange={e => setPart(e.target.value)} required={!voice} minLength={voice ? undefined : 2} maxLength={300} placeholder="Например: передние амортизаторы и опорные подшипники" />
+            </Field>
+            <Field>
+              <FieldLabel>Или скажите голосом</FieldLabel>
+              <FieldDescription>Опишите, что нужно, своими словами — до 2 минут. Запись уйдёт менеджеру вместе с заявкой; текст тогда можно не заполнять.</FieldDescription>
+              <VoiceRecorder value={voice} onChange={setVoice} disabled={sending} />
             </Field>
           </FieldSet>
 

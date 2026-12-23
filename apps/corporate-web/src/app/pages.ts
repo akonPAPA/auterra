@@ -15,6 +15,7 @@ const loaders = {
   approvals: () => import("@/pages/approvals"),
   settings: () => import("@/pages/settings"),
   integrations: () => import("@/pages/integrations"),
+  memory: () => import("@/pages/memory"),
 } satisfies Record<string, Loader>
 
 export type PageId = keyof typeof loaders

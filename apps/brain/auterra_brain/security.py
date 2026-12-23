@@ -25,6 +25,8 @@ class Principal:
     active: bool = True
     # Canonical corporate roles from the verified token; used for presentation defaults only, never for authorization.
     roles: tuple[str, ...] = ()
+    # Display-only label derived from the verified token/profile; never used for authorization.
+    display_name: str = ""
 
     def has(self, scope: str) -> bool:
         return self.active and scope in self.scopes

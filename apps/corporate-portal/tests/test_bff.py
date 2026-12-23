@@ -77,6 +77,8 @@ def test_allowlist_blocks_service_routes_without_calling_brain(tmp_path):
     assert client.get("/api/v1/../healthz").status_code in (404, 401)
     assert len(brain.calls) == calls
     assert route_allowed("GET", "tasks/task_1/events") and not route_allowed("DELETE", "tasks") and not route_allowed("GET", "tasks/a/b/c")
+    assert route_allowed("GET", "memory/people") and route_allowed("GET", "memory/people/u-1")
+    assert route_allowed("POST", "memory/people/u-1") and not route_allowed("GET", "memory/people/a/b")
 
 
 def test_spa_shell_assets_csp_and_login_next(tmp_path):

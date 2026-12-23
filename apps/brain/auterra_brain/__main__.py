@@ -60,6 +60,7 @@ def context_from_config(cfg: dict) -> AuthContext:
         clearance=str(cfg.get("clearance", "internal")),
         active=bool(cfg.get("active", True)),
         roles=tuple(sorted({str(r) for r in cfg.get("roles") or ()})),
+        display_name=str(cfg.get("name") or cfg.get("display_name") or ""),
     )
     return AuthContext(principal, frozenset(str(x) for x in cfg.get("step_up_scopes", [])))
 

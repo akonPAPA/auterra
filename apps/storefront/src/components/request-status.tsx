@@ -16,8 +16,9 @@ export type PublicRequestData = {
   created_at: string;
   request_type: 'cart' | 'fitment';
   requested_part: string | null;
+  discount_percent?: number;
   vehicle: { kind: string; identifier: string; make: string; model: string; year: string; engine: string } | null;
-  items: { variant_id: string; title: string; article?: string; brand?: string; model?: string; quantity: number; quoted_unit_price: number | null }[];
+  items: { variant_id: string; title: string; article?: string; brand?: string; model?: string; quantity: number; quoted_unit_price: number | null; effective_unit_price?: number | null }[];
   history: { status: string; at: string; actor: 'customer' | 'manager' }[];
 };
 
@@ -130,11 +131,14 @@ export function RequestStatusPanel({ initial }: { initial: PublicRequestData }) 
 
     {request.requested_part ? <p className="my-4"><strong>Запрос на подбор:</strong> {request.requested_part}</p> : null}
     {request.items.length ? <section className="status-items" aria-label="Состав заявки">
-      <h2>Состав заявки</h2>
-      <ul className="checkout-items">{request.items.map((item) => <li key={item.variant_id}>
-        <span>{formatProductLabel({ title: item.title, article: item.article, model: item.model, brand: item.brand })} × {item.quantity}</span>
-        <strong>{item.quoted_unit_price === null ? 'Цена по запросу' : `${(item.quoted_unit_price * item.quantity).toLocaleString('ru-KZ')} ₸`}</strong>
-      </li>)}</ul>
+      <h2>Состав заявки{request.discount_percent ? ` · скидка −${request.discount_percent}%` : ''}</h2>
+      <ul className="checkout-items">{request.items.map((item) => {
+        const unit = item.effective_unit_price ?? item.quoted_unit_price;
+        return <li key={item.variant_id}>
+          <span>{formatProductLabel({ title: item.title, article: item.article, model: item.model, brand: item.brand })} × {item.quantity}</span>
+          <strong>{unit === null ? 'Цена по запросу' : `${(unit * item.quantity).toLocaleString('ru-KZ')} ₸`}</strong>
+        </li>;
+      })}</ul>
     </section> : null}
 
     {request.history.length ? <section className="status-history" aria-label="История подтверждений">

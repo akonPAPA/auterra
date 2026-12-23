@@ -30,6 +30,7 @@ export function Shell() {
   const { preferences, update } = usePreferences()
   const [paletteOpen, setPaletteOpen] = useState(false)
   const collapsed = preferences.sidebar_collapsed
+  const contentWidth = ({ narrow: "max-w-[1100px]", wide: "max-w-[1440px]", full: "max-w-none" } as const)[preferences.content_width] ?? "max-w-none"
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -115,9 +116,11 @@ export function Shell() {
           </div>
         </header>
         <main className="min-h-0 flex-1 overflow-y-auto p-5 lg:p-7">
-          <Suspense key={location.pathname} fallback={<PageFallback />}>
-            <Outlet />
-          </Suspense>
+          <div className={cn("mx-auto w-full", contentWidth)}>
+            <Suspense key={location.pathname} fallback={<PageFallback />}>
+              <Outlet />
+            </Suspense>
+          </div>
         </main>
       </div>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />

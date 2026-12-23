@@ -13,3 +13,12 @@ output/qa/
 .tmp/
 .work/
 target/
+# Local 1C client profile, platform binaries and infobase caches: business data, never commit.
+/1C/
+/1cv8/
+/1cv8c/
+/cache/
+*.1CD
+*.1CL
+*.dt
+*.v8i

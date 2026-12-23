@@ -1,4 +1,4 @@
-import { BadgeCheck, Bot, Building2, ClipboardList, FileText, Gauge, LayoutDashboard, PlugZap, ScrollText, Settings, ShieldCheck, Workflow, type LucideIcon } from "lucide-react"
+import { BadgeCheck, BookOpen, Bot, Building2, ClipboardList, FileText, Gauge, LayoutDashboard, PlugZap, ScrollText, Settings, ShieldCheck, Workflow, type LucideIcon } from "lucide-react"
 
 import type { Capability } from "@/lib/roles"
 
@@ -14,6 +14,7 @@ export const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
       { to: "/agents", label: "Агенты", icon: Bot, keywords: "чаты ai сотрудники" },
       { to: "/approvals", label: "Согласования", icon: BadgeCheck, capability: "approvals", keywords: "одобрение риск a2 a3" },
       { to: "/documents", label: "Документы", icon: FileText, keywords: "файлы архив" },
+      { to: "/memory", label: "Память", icon: BookOpen, keywords: "obsidian заметки сотрудники команда память agent" },
     ],
   },
   {

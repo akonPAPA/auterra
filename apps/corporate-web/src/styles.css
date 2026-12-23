@@ -51,10 +51,6 @@
   --sidebar-active: #172033;
 }
 
-[data-density="compact"] {
-  font-size: 13px;
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -92,8 +88,22 @@
 @layer base {
   * { border-color: var(--border); }
   html, body, #root { height: 100%; }
-  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 14px; }
+  body { background-color: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 0.875rem; }
   ::selection { background: #fed7aa; color: #111827; }
+}
+
+html[data-background="tint"] body {
+  background-image:
+    radial-gradient(900px 440px at 100% -8%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 68%),
+    radial-gradient(700px 420px at 0% 105%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+
+html[data-background="grid"] body {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--border) 80%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--border) 80%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 @utility scrollbar-thin {

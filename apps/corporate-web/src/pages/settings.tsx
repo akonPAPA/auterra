@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowDown, ArrowUp, Monitor, Moon, Save, Sun } from "lucide-react"
-import { useState } from "react"
+import { ArrowDown, ArrowUp, Check, Monitor, Moon, RotateCcw, Save, Sun } from "lucide-react"
+import { useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, PageHeader } from "@/components/ui/card"
@@ -8,7 +8,7 @@ import { Badge, ErrorBox, Skeleton } from "@/components/ui/feedback"
 import { Field, Input, Select, Switch } from "@/components/ui/form"
 import { Tabs } from "@/components/ui/overlay"
 import type { LayoutItem, WidgetId } from "@/components/widgets"
-import { usePreferences, type Preferences } from "@/app/preferences"
+import { APPEARANCE_DEFAULTS, usePreferences, type Preferences } from "@/app/preferences"
 import { api } from "@/lib/api"
 import { ROLE_IDS, ROLE_LABELS, type RoleId } from "@/lib/roles"
 import { useSession } from "@/lib/session"
@@ -24,7 +24,14 @@ type CatalogItem = { id: WidgetId; title: string; w: number; h: number }
 type KpiDef = { id: string; title: string; unit: string; direction: "up" | "down"; description: string }
 type KpiValue = KpiDef & { target: number | null }
 
-const START_PAGES: [string, string][] = [["/", "Дашборд"], ["/tasks", "Задачи"], ["/agents", "Агенты"], ["/approvals", "Согласования"], ["/documents", "Документы"], ["/automation", "Центр автоматизации"]]
+const START_PAGES: [string, string][] = [["/", "Дашборд"], ["/tasks", "Задачи"], ["/agents", "Агенты"], ["/approvals", "Согласования"], ["/documents", "Документы"], ["/memory", "Память"], ["/automation", "Центр автоматизации"]]
+const ACCENTS = [
+  ["#ea580c", "AUTERRA"], ["#d97706", "Янтарь"], ["#059669", "Изумруд"], ["#0d9488", "Бирюза"],
+  ["#2563eb", "Синий"], ["#4f46e5", "Индиго"], ["#7c3aed", "Фиолетовый"], ["#e11d48", "Роза"], ["#475569", "Графит"],
+] as const
+const RADII: [Preferences["radius"], string][] = [["sharp", "Строгие"], ["soft", "Мягкие"], ["round", "Округлые"]]
+const WIDTHS: [Preferences["content_width"], string][] = [["narrow", "Узкая"], ["wide", "Широкая"], ["full", "Во весь экран"]]
+const BACKGROUNDS: [Preferences["background"], string][] = [["plain", "Однотонный"], ["tint", "Мягкое свечение"], ["grid", "Сетка"]]
 const NOTIFY: [keyof Preferences["notifications"], string, string][] = [
   ["tasks", "Задачи", "Назначение, смена статуса, просрочка"], ["approvals", "Согласования", "Новые запросы на одобрение действий агентов"],
   ["automation_failures", "Сбои автоматизаций", "Ошибки сценариев и интеграций"], ["agent_replies", "Ответы агентов", "Новые сообщения в чатах с AI-сотрудниками"],
@@ -32,29 +39,111 @@ const NOTIFY: [keyof Preferences["notifications"], string, string][] = [
 const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 
 function InterfaceTab() {
-  const { preferences: p, update, saving } = usePreferences()
+  const { preferences: p, update, saving, error } = usePreferences()
+  const [customColor, setCustomColor] = useState(p.accent_color)
+  useEffect(() => setCustomColor(p.accent_color), [p.accent_color])
   const themes: [Preferences["theme"], string, typeof Sun][] = [["light", "Светлая", Sun], ["dark", "Тёмная", Moon], ["system", "Как в системе", Monitor]]
+  const commitCustomColor = () => {
+    if (/^#[0-9a-f]{6}$/i.test(customColor) && customColor.toLowerCase() !== p.accent_color) update({ accent_color: customColor })
+  }
   return (
-    <Card>
-      <CardContent className="space-y-6 pt-5">
-        <div>
-          <div className="mb-2 text-sm font-medium">Тема</div>
-          <div className="grid max-w-xl grid-cols-3 gap-3">
-            {themes.map(([id, label, Icon]) => (
-              <button key={id} type="button" onClick={() => update({ theme: id })} className={cn("flex cursor-pointer flex-col items-center gap-2 rounded-xl border p-4 text-sm transition-colors", p.theme === id ? "border-primary bg-accent" : "hover:bg-muted")}>
-                <Icon className="size-5" />{label}
-              </button>
-            ))}
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <Card>
+        <CardContent className="space-y-6 pt-5">
+          <div>
+            <div className="mb-2 text-sm font-medium">Тема</div>
+            <div className="grid max-w-xl grid-cols-3 gap-3">
+              {themes.map(([id, label, Icon]) => (
+                <button key={id} type="button" onClick={() => update({ theme: id })} className={cn("flex cursor-pointer flex-col items-center gap-2 rounded-xl border p-4 text-sm transition-colors", p.theme === id ? "border-primary bg-accent" : "hover:bg-muted")}>
+                  <Icon className="size-5" />{label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="grid max-w-xl gap-4 sm:grid-cols-2">
-          <Field label="Плотность"><Select value={p.density} onChange={(e) => update({ density: e.target.value as Preferences["density"] })}><option value="comfortable">Свободная</option><option value="compact">Компактная</option></Select></Field>
-          <Field label="Стартовая страница"><Select value={p.start_page} onChange={(e) => update({ start_page: e.target.value })}>{START_PAGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
-        </div>
-        <label className="flex items-center gap-3 text-sm"><Switch label="Свёрнутое меню" checked={p.sidebar_collapsed} onChange={(v) => update({ sidebar_collapsed: v })} /> Свёрнутое боковое меню</label>
-        <div className="text-xs text-muted-foreground">{saving ? "Сохранение…" : `Сохраняется автоматически · версия ${p.version}`}</div>
-      </CardContent>
-    </Card>
+
+          <div>
+            <div className="mb-2 text-sm font-medium">Акцентный цвет</div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {ACCENTS.map(([color, label]) => (
+                <button key={color} type="button" title={label} aria-label={`Акцент: ${label}`} onClick={() => update({ accent_color: color })}
+                  className={cn("flex size-9 cursor-pointer items-center justify-center rounded-full ring-offset-2 ring-offset-card transition-transform hover:scale-105", p.accent_color === color && "ring-2 ring-ring")}
+                  style={{ backgroundColor: color }}>
+                  {p.accent_color === color ? <Check className="size-4 text-white drop-shadow" /> : null}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <input type="color" aria-label="Свой акцентный цвет" value={/^#[0-9a-f]{6}$/i.test(customColor) ? customColor : "#ea580c"}
+                onChange={(e) => setCustomColor(e.target.value)} onBlur={commitCustomColor}
+                className="h-9 w-14 cursor-pointer rounded-md border bg-card p-1" />
+              <code className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">{customColor}</code>
+              <Button size="xs" variant="outline" onClick={commitCustomColor} disabled={customColor.toLowerCase() === p.accent_color}>Применить цвет</Button>
+              <span className="text-xs text-muted-foreground">или выберите готовый оттенок</span>
+            </div>
+          </div>
+
+          <div className="grid max-w-2xl gap-4 sm:grid-cols-2">
+            <Field label="Плотность"><Select value={p.density} onChange={(e) => update({ density: e.target.value as Preferences["density"] })}><option value="comfortable">Свободная</option><option value="compact">Компактная</option></Select></Field>
+            <Field label="Стартовая страница"><Select value={p.start_page} onChange={(e) => update({ start_page: e.target.value })}>{START_PAGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
+            <Field label="Скругление углов"><Select value={p.radius} onChange={(e) => update({ radius: e.target.value as Preferences["radius"] })}>{RADII.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
+            <Field label="Ширина рабочей области"><Select value={p.content_width} onChange={(e) => update({ content_width: e.target.value as Preferences["content_width"] })}>{WIDTHS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
+          </div>
+
+          <div className="max-w-xl">
+            <div className="mb-2 flex items-center justify-between text-sm"><span className="font-medium">Масштаб текста</span><span className="text-xs text-muted-foreground">{p.font_size} из 18</span></div>
+            <input type="range" min={12} max={18} step={1} value={p.font_size} aria-label="Масштаб текста"
+              onChange={(e) => update({ font_size: Number(e.target.value) })} className="w-full cursor-pointer accent-[var(--primary)]" />
+            <div className="mt-1 flex justify-between text-[11px] text-muted-foreground"><span>Компактнее</span><span>Крупнее</span></div>
+          </div>
+
+          <div>
+            <div className="mb-2 text-sm font-medium">Фон рабочей области</div>
+            <div className="grid max-w-xl grid-cols-3 gap-2">
+              {BACKGROUNDS.map(([id, label]) => (
+                <button key={id} type="button" onClick={() => update({ background: id })}
+                  className={cn("cursor-pointer rounded-lg border px-3 py-2 text-xs transition-colors", p.background === id ? "border-primary bg-accent text-accent-foreground" : "hover:bg-muted")}>{label}</button>
+              ))}
+            </div>
+          </div>
+
+          <label className="flex items-center gap-3 text-sm"><Switch label="Свёрнутое меню" checked={p.sidebar_collapsed} onChange={(v) => update({ sidebar_collapsed: v })} /> Свёрнутое боковое меню</label>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+            <div className="text-xs text-muted-foreground">{saving ? "Сохранение…" : `Сохраняется автоматически · версия ${p.version}`}</div>
+            <Button size="sm" variant="outline" onClick={() => update(APPEARANCE_DEFAULTS)}><RotateCcw /> Сбросить оформление</Button>
+          </div>
+          {error ? <ErrorBox error={error} title="Настройки не сохранены" /> : null}
+        </CardContent>
+      </Card>
+
+      <Card className="h-fit xl:sticky xl:top-0">
+        <CardHeader><CardTitle>Предпросмотр</CardTitle><Badge tone="brand">{saving ? "Сохраняем…" : "Live"}</Badge></CardHeader>
+        <CardContent>
+          <div className="overflow-hidden rounded-lg border bg-background shadow-xs">
+            <div className="flex items-center gap-2 bg-sidebar px-3 py-2 text-sidebar-foreground">
+              <span className="size-5 rounded-md bg-primary" />
+              <span className="text-xs font-semibold text-white">AUTERRA</span>
+            </div>
+            <div className="space-y-2.5 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="h-2.5 w-24 rounded-full bg-foreground/80" />
+                <span className="h-4 w-12 rounded-full bg-primary" />
+              </div>
+              <div className="rounded-lg border bg-card p-2.5">
+                <div className="mb-1.5 h-2 w-16 rounded-full bg-foreground/65" />
+                <div className="mb-2 h-1.5 w-full rounded-full bg-muted-foreground/25" />
+                <div className="mb-2.5 h-1.5 w-3/4 rounded-full bg-muted-foreground/25" />
+                <div className="flex gap-1.5">
+                  <span className="h-5 w-14 rounded-md bg-primary" />
+                  <span className="h-5 w-12 rounded-md border bg-card" />
+                </div>
+              </div>
+              <div className="flex gap-1.5"><span className="h-5 w-16 rounded-full bg-accent" /><span className="h-5 w-12 rounded-full bg-accent" /></div>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">Оформление применяется сразу на всех страницах портала и сохраняется за вашей учётной записью.</p>
+        </CardContent>
+      </Card>
+    </div>
   )
 }
 

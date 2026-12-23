@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import type { Product } from '@/lib/types';
 import { formatProductLabel } from '@/lib/format-product';
+import { effectivePrice, formatTenge } from '@/lib/pricing';
 import { useStore } from './store-provider';
 
 /** Render generated demo art, an imported product image, or an explicit image-unavailable fallback. */
@@ -58,20 +59,23 @@ export function AddToCart({ product, showOpenCart = false }: { product: Product;
 }
 
 /** Present one flat, dense automotive catalog card with monospace SKU line and pipe-formatted name. */
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, discountPercent = 0 }: { product: Product; discountPercent?: number }) {
   const label = formatProductLabel({ title: product.title, article: product.article, model: product.model, brand: product.brand });
+  const discounted = effectivePrice(product.price, discountPercent);
+  const showDiscount = discountPercent > 0 && product.price !== null && discounted !== null && discounted !== product.price;
   return <article className="product-card">
     <Link href={`/products/${product.handle}`} aria-label={label} className="product-card-media"><ProductImage product={product} /></Link>
     <div className="product-sku-row">
       {product.brand ? <span className="product-sku-brand">{product.brand}</span> : null}
       {product.article ? <code className="product-sku-code">{product.article}</code> : null}
-      {product.match_kind === 'fuzzy' || product.match_kind === 'related' ? <Badge variant="secondary" className="ml-auto text-[11px]">Похожий</Badge> : null}
+      {showDiscount ? <Badge className="ml-auto text-[11px]">−{discountPercent}%</Badge> : null}
+      {product.match_kind === 'fuzzy' || product.match_kind === 'related' ? <Badge variant="secondary" className={showDiscount ? 'text-[11px]' : 'ml-auto text-[11px]'}>Похожий</Badge> : null}
     </div>
     <Link className="product-title" href={`/products/${product.handle}`}>{label}</Link>
     <div className="kaspi-price-row">
       <div>
         <span className="kaspi-price-caption">Цена</span>
-        <p className="product-price">{product.price === null ? 'По запросу' : `${new Intl.NumberFormat('ru-KZ').format(product.price)} ₸`}</p>
+        {showDiscount ? <p className="product-price"><s className="price-was">{formatTenge(product.price)}</s> {formatTenge(discounted)}</p> : <p className="product-price">{product.price === null ? 'По запросу' : formatTenge(product.price)}</p>}
       </div>
       <div className="kaspi-availability">
         <span className="kaspi-price-caption">Наличие</span>

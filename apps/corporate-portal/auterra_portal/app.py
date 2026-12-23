@@ -57,7 +57,7 @@ def esc(value) -> str:
 def _page(title: str, principal: dict, body: str, *, active: str = "") -> str:
     nav = [("app/", "← Рабочее пространство"), ("documents", "Документы"), ("cameras", "Камеры")]
     links = " ".join(f'<a class="{"active" if key == active else ""}" href="/{key}">{label}</a>' for key, label in nav)
-    return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
 <title>{esc(title)} · AUTERRA Corporate</title><style>
 :root{{color-scheme:light}}*{{box-sizing:border-box}}body{{margin:0;font:15px/1.45 system-ui,Segoe UI,Arial;background:#f4f6fb;color:#172033}}
 header{{background:#111827;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}}header b{{font-size:18px}}nav a{{color:#cbd5e1;text-decoration:none;margin-right:12px}}nav a.active{{color:#fff;font-weight:700}}
@@ -132,7 +132,7 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
 
     def _login_page(next: str, error: str = "", status_code: int = 200) -> HTMLResponse:
         error_html = f"<div class='err'>{esc(error)}</div>" if error else ""
-        return HTMLResponse(f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        return HTMLResponse(f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
 <title>Вход · AUTERRA Corporate</title><style>
 *{{box-sizing:border-box}}body{{margin:0;font:15px/1.5 system-ui,Segoe UI,Arial;background:radial-gradient(1200px 600px at 10% 0%,#e0e7ff 0,transparent 55%),#f4f6fb;color:#0f172a;min-height:100vh;display:grid;place-items:center;padding:24px}}
 .card{{width:min(430px,100%);background:#fff;border:1px solid #dbe2ee;border-radius:20px;box-shadow:0 24px 70px rgba(15,23,42,.12);padding:34px}}

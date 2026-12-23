@@ -29,13 +29,24 @@ def test_preferences_patch_merge_versioning_and_validation(client):
     c, runtime = client
     first = c.get("/v1/preferences/me", headers=h("emp")).json()
     assert first["version"] == 0 and first["theme"] == "system" and first["notifications"]["tasks"] is True
-    saved = c.post("/v1/preferences/me", headers=h("emp"), json={"theme": "dark", "notifications": {"tasks": False}, "expected_version": 0}).json()
+    assert first["accent_color"] == "#ea580c" and first["radius"] == "soft" and first["font_size"] == 14
+    assert first["content_width"] == "wide" and first["background"] == "plain"
+    saved = c.post("/v1/preferences/me", headers=h("emp"), json={
+        "theme": "dark", "notifications": {"tasks": False}, "accent_color": "#0D9488",
+        "radius": "round", "font_size": 16, "content_width": "narrow", "background": "grid",
+        "expected_version": 0,
+    }).json()
     assert saved["version"] == 1 and saved["theme"] == "dark" and saved["notifications"] == {"tasks": False, "approvals": True, "automation_failures": True, "agent_replies": True}
+    assert saved["accent_color"] == "#0d9488" and saved["radius"] == "round" and saved["font_size"] == 16
+    assert saved["content_width"] == "narrow" and saved["background"] == "grid"
     assert c.post("/v1/preferences/me", headers=h("emp"), json={"density": "compact", "expected_version": 0}).status_code == 409
-    for bad in ({"theme": "neon"}, {"start_page": "https://evil.example"}, {"notifications": {"sms": True}}, {"sidebar_collapsed": "yes"}, {"role": "TRUSTED_ADMIN"}):
+    for bad in ({"theme": "neon"}, {"start_page": "https://evil.example"}, {"notifications": {"sms": True}}, {"sidebar_collapsed": "yes"}, {"role": "TRUSTED_ADMIN"},
+                {"accent_color": "red"}, {"accent_color": "#fff"}, {"radius": "square"}, {"font_size": 30}, {"font_size": True},
+                {"content_width": "huge"}, {"background": "image;url(evil)"}):
         assert c.post("/v1/preferences/me", headers=h("emp"), json={**bad, "expected_version": 1}).status_code == 422, bad
     assert c.get("/v1/preferences/me", headers=h("emp")).json()["version"] == 1  # rejected writes changed nothing
     assert c.post("/v1/preferences/me", headers=h("emp"), json={"sidebar_collapsed": True}).json()["version"] == 2  # version optional for own prefs
+    assert c.post("/v1/preferences/me", headers=h("emp"), json={"start_page": "/memory", "density": "compact"}).json()["start_page"] == "/memory"
     assert c.get("/v1/preferences/me", headers=h("ceo")).json()["version"] == 0  # per user
     assert c.get("/v1/preferences/me", headers=h("emp-t2")).json()["theme"] == "system"  # per tenant
     assert c.get("/v1/preferences/me", headers=h("none")).status_code == 403

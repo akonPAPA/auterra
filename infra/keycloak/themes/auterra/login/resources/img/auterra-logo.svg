@@ -1,0 +1,10 @@
+<svg viewBox="0 0 288 58" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AUTERRA group">
+  <text x="2" y="37" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="33" letter-spacing="1.8">AUT</text>
+  <g transform="translate(88, 3)">
+    <path d="M2 24.5C15 19.5 28 11.2 38 1.5H54.5C43.5 13 30.5 21.8 12.5 26L2 24.5Z" fill="#FFFFFF"/>
+    <path d="M3.5 26.8C17.5 23.6 31 20.8 43.8 19.8L53.5 26.5L43 33.2C30.2 32.3 16.8 30 3.5 26.8Z" fill="#E11D25"/>
+    <path d="M3 29.2L14 28.4C31 32.6 42.5 39.8 52.5 49.5H36.5C27 40.8 15 34.2 3 29.2Z" fill="#FFFFFF"/>
+  </g>
+  <text x="151" y="37" fill="#FFFFFF" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="33" letter-spacing="1.8">RRA</text>
+  <text x="189" y="53" fill="#CBD5E1" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="14.5" letter-spacing="1.9">group</text>
+</svg>

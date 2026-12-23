@@ -9,7 +9,7 @@ export type RoleId = (typeof ROLE_IDS)[number]
 
 export type Capability =
   | "studio" | "automation.manage" | "automation.read" | "roles.read" | "roles.manage" | "audit.read"
-  | "analytics.read" | "integrations.manage" | "dashboards.manage" | "tasks.all" | "approvals"
+  | "analytics.read" | "integrations.manage" | "dashboards.manage" | "tasks.all" | "approvals" | "memory.manage"
 
 export const ROLE_LABELS: Record<RoleId, string> = {
   TRUSTED_ADMIN: "Администратор платформы",
@@ -27,9 +27,9 @@ export const ROLE_LABELS: Record<RoleId, string> = {
 }
 
 const CAPABILITIES: Record<RoleId, Capability[]> = {
-  TRUSTED_ADMIN: ["studio", "automation.manage", "automation.read", "roles.read", "roles.manage", "audit.read", "analytics.read", "integrations.manage", "dashboards.manage", "tasks.all", "approvals"],
-  CEO: ["studio", "automation.read", "roles.read", "audit.read", "analytics.read", "dashboards.manage", "tasks.all", "approvals"],
-  DEPARTMENT_HEAD: ["automation.read", "roles.read", "analytics.read", "tasks.all", "approvals"],
+  TRUSTED_ADMIN: ["studio", "automation.manage", "automation.read", "roles.read", "roles.manage", "audit.read", "analytics.read", "integrations.manage", "dashboards.manage", "tasks.all", "approvals", "memory.manage"],
+  CEO: ["studio", "automation.read", "roles.read", "audit.read", "analytics.read", "dashboards.manage", "tasks.all", "approvals", "memory.manage"],
+  DEPARTMENT_HEAD: ["automation.read", "roles.read", "analytics.read", "tasks.all", "approvals", "memory.manage"],
   SECURITY: ["automation.read", "roles.read", "audit.read", "approvals"],
   AI_OPERATOR: ["studio", "automation.manage", "automation.read"],
   ACCOUNTANT: ["automation.read", "analytics.read", "approvals"],

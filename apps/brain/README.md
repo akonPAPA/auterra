@@ -23,6 +23,19 @@ commerce/storefront is intentionally untouched.
   filtering happens **before** scoring; unpublished or inaccessible rows are
   indistinguishable from missing. Optional `retention_days` hides expired items
   from reads, search and context compilation.
+- **Obsidian person memory:** a filesystem vault (`AUTERRA_OBSIDIAN_VAULT`;
+  default `data/obsidian-vault`, or the SQLite DB's sibling in tests) stores one
+  real Markdown `.md` note per employee/user with YAML frontmatter. Humans edit
+  notes in Obsidian or through `GET/POST /v1/memory/people/...`; agents use the
+  allowlisted A0/A1 tools `memory.person_read` and `memory.person_write`
+  (create/append/replace-with-revision). Everyone can read/edit their own note;
+  `DEPARTMENT_HEAD` (`memory.manage`) can access notes whose `department_id` is
+  one of their departments; `CEO`/`TRUSTED_ADMIN` (`memory.admin`) can access
+  the whole tenant. Notes are tenant-isolated, audit-logged without body text,
+  checked with optimistic SHA-256 revisions, and never silently overwrite an
+  Obsidian edit. Own note (and query-matching team notes for managers) is added
+  as citation-only context to agent chats, with untrusted-data framing. External
+  edits are detected via the stored body hash and reported as human/Obsidian.
 - **Context compiler:** citation-only, budgeted context with provenance and
   explicit untrusted-data notice. Empty authorized result returns
   `insufficient_evidence: true`; no permission/tool instructions are derived
