@@ -2,20 +2,22 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
 import base64
 import html
-import json
+from pathlib import Path
 import secrets
+from typing import Callable
 from urllib.parse import parse_qs, quote
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.responses import Response
 
+from .bff import register_bff
 from .brain import BrainClient
 from .oidc import KeycloakOidcProvider, OidcProvider, pkce_pair
 from .store import PortalStore
+from .studio import StudioSessions, register_studio
 
 
 @dataclass(frozen=True)
@@ -28,6 +30,24 @@ class PortalConfig:
     cookie_secure: bool = True
     session_ttl_seconds: int = 3600
     auth_tx_ttl_seconds: int = 600
+    csrf_secret: str = ""
+    web_dist: str | None = None
+    n8n_origin: str = "http://127.0.0.1:5678"
+
+
+LEGACY_CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; frame-ancestors 'none'"
+# Server-rendered pages retired in favour of the SPA; documents (multipart upload, binary versions) and cameras remain until the SPA covers them.
+LEGACY_REDIRECTS = {
+    "/": "/app/", "/agents": "/app/agents", "/chats": "/app/agents", "/analytics": "/app/", "/tasks": "/app/tasks", "/roles": "/app/roles",
+    "/automation": "/app/automation", "/settings": "/app/settings", "/integrations": "/app/integrations", "/n8n": "/app/studio", "/n8n/launch": "/app/studio",
+}
+SPA_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+
+def safe_next(value: str | None) -> str:
+    if not value or not value.startswith("/") or value.startswith("//") or "\\" in value or len(value) > 512:
+        return "/"
+    return value
 
 
 def esc(value) -> str:
@@ -35,9 +55,9 @@ def esc(value) -> str:
 
 
 def _page(title: str, principal: dict, body: str, *, active: str = "") -> str:
-    nav = [("", "Обзор"), ("agents", "Агенты"), ("chats", "Чаты"), ("tasks", "Задачи"), ("documents", "Документы"), ("analytics", "BI/KPI"), ("cameras", "Камеры"), ("integrations", "Интеграции"), ("n8n", "n8n"), ("roles", "Роли"), ("automation", "Автоматизация"), ("settings", "Настройки")]
+    nav = [("app/", "← Рабочее пространство"), ("documents", "Документы"), ("cameras", "Камеры")]
     links = " ".join(f'<a class="{"active" if key == active else ""}" href="/{key}">{label}</a>' for key, label in nav)
-    return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
 <title>{esc(title)} · AUTERRA Corporate</title><style>
 :root{{color-scheme:light}}*{{box-sizing:border-box}}body{{margin:0;font:15px/1.45 system-ui,Segoe UI,Arial;background:#f4f6fb;color:#172033}}
 header{{background:#111827;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}}header b{{font-size:18px}}nav a{{color:#cbd5e1;text-decoration:none;margin-right:12px}}nav a.active{{color:#fff;font-weight:700}}
@@ -65,22 +85,32 @@ async def _form(request: Request) -> dict[str, str]:
     return {k: v[0] for k, v in parse_qs(raw, keep_blank_values=True).items()}
 
 
-def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, brain: BrainClient | None = None, store: PortalStore | None = None, vision: object | None = None, n8n_monitor: object | None = None) -> FastAPI:
+def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, brain: BrainClient | None = None, store: PortalStore | None = None, vision: object | None = None, n8n_launcher: object | None = None, studio_transport: object | None = None) -> FastAPI:
     app = FastAPI(title="AUTERRA Corporate Portal", docs_url=None, redoc_url=None)
     oidc = oidc or KeycloakOidcProvider(issuer=config.issuer, client_id=config.client_id, client_secret=config.client_secret, redirect_uri=config.redirect_uri)
     brain = brain or BrainClient("http://127.0.0.1:8090")
     store = store or PortalStore("data/portal/portal.sqlite3")
-    app.state.config, app.state.oidc, app.state.brain, app.state.store, app.state.vision, app.state.n8n_monitor = config, oidc, brain, store, vision, n8n_monitor
+    app.state.config, app.state.oidc, app.state.brain, app.state.store, app.state.vision, app.state.n8n_launcher = config, oidc, brain, store, vision, n8n_launcher
+    register_bff(app, cookie_name=config.cookie_name, csrf_secret=config.csrf_secret or secrets.token_urlsafe(32), store=store, brain=brain,
+                 web_dist=Path(config.web_dist) if config.web_dist else None)
+    register_studio(app, cookie_name=config.cookie_name, store=store, upstream=config.n8n_origin, transport=studio_transport,
+                    sessions=StudioSessions(n8n_launcher.login_cookies) if n8n_launcher is not None else None)
 
     @app.middleware("http")
     async def portal_security_headers(request: Request, call_next):
         response = await call_next(request)
         https = request.url.scheme == "https" or (request.headers.get("x-forwarded-proto") or "").lower() == "https"
-        response.headers["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        path = request.url.path
+        if path.startswith("/studio/"):
+            # Studio is framed only by the same-origin SPA; its own CSP is set by the proxy.
+            response.headers["X-Frame-Options"] = "SAMEORIGIN"
+        else:
+            response.headers["Content-Security-Policy"] = SPA_CSP if path == "/app" or path.startswith(("/app/", "/api/")) else LEGACY_CSP
+            response.headers["X-Frame-Options"] = "DENY"
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
-        response.headers["Cache-Control"] = "no-store"
+        if "cache-control" not in response.headers:
+            response.headers["Cache-Control"] = "no-store"
         response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=(), payment=()"
         if https:
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
@@ -100,11 +130,51 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
         brain_status, _ = brain.request("GET", "/healthz")
         return {"status": "ok" if brain_status == 200 else "degraded", "brain_status": brain_status}
 
+    def _login_page(next: str, error: str = "", status_code: int = 200) -> HTMLResponse:
+        error_html = f"<div class='err'>{esc(error)}</div>" if error else ""
+        return HTMLResponse(f"""<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
+<title>Вход · AUTERRA Corporate</title><style>
+*{{box-sizing:border-box}}body{{margin:0;font:15px/1.5 system-ui,Segoe UI,Arial;background:radial-gradient(1200px 600px at 10% 0%,#e0e7ff 0,transparent 55%),#f4f6fb;color:#0f172a;min-height:100vh;display:grid;place-items:center;padding:24px}}
+.card{{width:min(430px,100%);background:#fff;border:1px solid #dbe2ee;border-radius:20px;box-shadow:0 24px 70px rgba(15,23,42,.12);padding:34px}}
+.brand{{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;margin-bottom:24px}}.mark{{width:34px;height:34px;border-radius:10px;background:#0f172a;color:#fb923c;display:grid;place-items:center;font-weight:900}}
+h1{{margin:0 0 6px;font-size:24px}}.sub{{margin:0 0 22px;color:#64748b;font-size:14px}}
+label{{display:block;font-size:13px;font-weight:600;color:#334155;margin:14px 0 6px}}input{{width:100%;padding:12px 13px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff;outline:none}}input:focus{{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.15)}}
+button{{width:100%;margin-top:22px;padding:12px 16px;border:0;border-radius:10px;background:#111827;color:#fff;font:inherit;font-weight:700;cursor:pointer}}button:hover{{background:#1f2937}}
+.err{{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}}
+.foot{{margin-top:18px;color:#94a3b8;font-size:12px;text-align:center}}.secure{{color:#047857;font-weight:600}}
+</style></head><body><main class="card"><div class="brand"><span class="mark">A</span> AUTERRA Corporate</div>
+<h1>Вход в портал</h1><p class="sub">Единая учётная запись сотрудника. После входа откроется рабочее пространство AUTERRA.</p>{error_html}
+<form method="post" action="/login"><input type="hidden" name="next" value="{esc(next)}">
+<label for="username">Логин или email</label><input id="username" name="username" autocomplete="username" required autofocus>
+<label for="password">Пароль</label><input id="password" type="password" name="password" autocomplete="current-password" required>
+<button type="submit">Войти в AUTERRA</button></form>
+<p class="foot"><span class="secure">● Защищённый вход</span> · одна учётная запись, без повторного входа в Keycloak</p></main></body></html>""", status_code=status_code)
+
     @app.get("/login")
-    def login() -> RedirectResponse:
+    def login(request: Request, next: str = "/") -> Response:
+        if session(request):
+            return RedirectResponse("/app/", status_code=303)
+        return _login_page(safe_next(next))
+
+    @app.post("/login")
+    async def login_submit(request: Request) -> Response:
+        form = await _form(request)
+        target = safe_next(form.get("next"))
+        username, password = form.get("username", ""), form.get("password", "")
+        try:
+            tokens = oidc.password_login(username=username, password=password)
+        except Exception:
+            return _login_page(target, error="Неверный логин или пароль. Проверьте данные и попробуйте ещё раз.", status_code=401)
+        raw_sid = store.create_session(tokens.principal, tokens.access_token, ttl_seconds=config.session_ttl_seconds)
+        response = RedirectResponse(target or "/", status_code=303)
+        response.set_cookie(config.cookie_name, raw_sid, max_age=config.session_ttl_seconds, httponly=True, samesite="lax", secure=config.cookie_secure, path="/")
+        return response
+
+    @app.get("/auth/keycloak")
+    def login_keycloak(next: str = "/") -> RedirectResponse:
         state, nonce = secrets.token_urlsafe(24), secrets.token_urlsafe(24)
         verifier, challenge = pkce_pair()
-        store.create_auth_tx(state=state, verifier=verifier, nonce=nonce, redirect_to="/", ttl_seconds=config.auth_tx_ttl_seconds)
+        store.create_auth_tx(state=state, verifier=verifier, nonce=nonce, redirect_to=safe_next(next), ttl_seconds=config.auth_tx_ttl_seconds)
         return RedirectResponse(oidc.authorization_url(state=state, nonce=nonce, code_challenge=challenge, redirect_uri=config.redirect_uri), status_code=302)
 
     @app.get("/auth/callback")
@@ -137,57 +207,15 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
         s = session(request)
         return JSONResponse({"principal": s["principal"]} if s else {"error": {"code": "UNAUTHENTICATED"}}, status_code=200 if s else 401)
 
-    @app.get("/", response_class=HTMLResponse)
-    def dashboard(request: Request) -> Response:
-        s = session(request)
-        if not s:
-            return login_redirect()
-        principal = s["principal"]
-        calls = {name: brain.request("GET", path, s["access_token"]) for name, path in [("runs", "/v1/runs"), ("tasks", "/v1/tasks"), ("chats", "/v1/conversations"), ("agents", "/v1/agents")]}
-        cards = []
-        for name, (status, data) in calls.items():
-            if status == 401:
-                store.delete_session(request.cookies.get(config.cookie_name)); return login_redirect()
-            count = len(data.get("items", [])) if isinstance(data, dict) and "items" in data else "—"
-            cards.append(f'<article><div class="muted">{esc(name)}</div><h2>{esc(count)}</h2></article>')
-        body = f"<h1>Обзор</h1><p class='muted'>Роли: {esc(', '.join(principal.get('roles') or []))}</p><div style='display:flex;gap:14px;flex-wrap:wrap'>{''.join(cards)}</div><section><h2>Состояние Brain</h2><p>{'Brain отвечает' if all(st < 500 for st, _ in calls.values()) else 'Brain недоступен — портал сохраняет сессию и не выдумывает данные'}</p></section>"
-        return render("Обзор", principal, body, active="")
+    def _to_app(target: str) -> Callable[[], RedirectResponse]:
+        return lambda: RedirectResponse(target, status_code=302)
 
-    @app.get("/agents", response_class=HTMLResponse)
-    def agents(request: Request) -> Response:
-        s = session(request)
-        if not s:
-            return login_redirect()
-        status, data = brain.request("GET", "/v1/agents", s["access_token"])
-        if status == 401: return login_redirect()
-        body = "<h1>Агенты</h1>"
-        if status != 200: body += _error_box(status, data)
-        else:
-            rows = "".join(f"<tr><td><b>{esc(a.get('id'))}</b></td><td>{esc(a.get('title'))}</td><td>{esc(a.get('department'))}</td><td>{esc(', '.join(a.get('allowed_tools', [])))}</td></tr>" for a in data.get("items", []))
-            body += f"<section><table><tr><th>ID</th><th>Название</th><th>Отдел</th><th>Tools</th></tr>{rows}</table></section>"
-        return render("Агенты", s["principal"], body, active="agents")
+    for legacy, target in LEGACY_REDIRECTS.items():
+        app.add_api_route(legacy, _to_app(target), methods=["GET"], include_in_schema=False)
 
-    @app.get("/analytics", response_class=HTMLResponse)
-    def analytics_page(request: Request) -> Response:
-        s = session(request)
-        if not s: return login_redirect()
-        status, data = brain.request("GET", "/v1/analytics/overview", s["access_token"])
-        if status == 401: return login_redirect()
-        body = "<h1>BI / KPI</h1>"
-        if status != 200: body += _error_box(status, data)
-        else:
-            ops = data.get("operational", {})
-            biz = data.get("business", {})
-            op_cards = "".join(f"<article style='min-width:170px'><div class='muted'>{esc(k)}</div><h2>{esc(v)}</h2></article>" for k, v in ops.items())
-            def metric_card(title, key):
-                m = biz.get(key, {})
-                val = m.get("value")
-                display = "—" if val is None else json.dumps(val, ensure_ascii=False)
-                return f"<article><h2>{esc(title)}</h2><div class='muted'>{esc(m.get('status', '—'))}</div><div style='white-space:pre-wrap;font-weight:600'>{esc(display)}</div><div class='muted'>{esc(m.get('definition',''))}</div></article>"
-            body += f"<section><h2>Операционные показатели</h2><div style='display:flex;gap:12px;flex-wrap:wrap'>{op_cards}</div></section>"
-            body += metric_card("Выручка (minor units)", "revenue_by_currency_minor") + metric_card("Возвраты (minor units)", "refunds_by_currency_minor") + metric_card("Net (minor units)", "net_by_currency_minor")
-            body += f"<p class='muted'>{esc(data.get('notice', ''))}</p>"
-        return render("BI/KPI", s["principal"], body, active="analytics")
+    @app.get("/chats/{conversation_id}")
+    def legacy_chat(conversation_id: str) -> RedirectResponse:
+        return RedirectResponse(f"/app/agents?chat={quote(conversation_id, safe='')}", status_code=302)
 
     @app.get("/documents", response_class=HTMLResponse)
     def documents_page(request: Request, q: str = "") -> Response:
@@ -312,140 +340,6 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
             return render("Ошибка версии", s["principal"], "<h1>Документы</h1>" + _error_box(status, {"error": {"code": "NOT_FOUND" if status == 404 else "ERROR", "message": "Не удалось получить версию"}}) + "<p><a class='link' href='/documents'>Назад</a></p>", active="documents", status_code=status if status >= 400 else 502)
         return Response(content=content, media_type=headers.get("content-type", "application/octet-stream"), headers={"Content-Disposition": f'attachment; filename="document-{doc_id}-v{version}.bin"', "X-Autera-Document-Version": str(version), "Cache-Control": "no-store"})
 
-    @app.get("/tasks", response_class=HTMLResponse)
-    def tasks_page(request: Request) -> Response:
-        s = session(request)
-        if not s: return login_redirect()
-        status, data = brain.request("GET", "/v1/tasks", s["access_token"])
-        if status == 401: return login_redirect()
-        body = '<h1>Задачи</h1><section><h2>Новая задача</h2><form method="post" action="/tasks"><label>Название</label><input name="title" required maxlength="300"><label>Описание</label><textarea name="description" rows="3" maxlength="20000"></textarea><label>Приоритет</label><select name="priority"><option>MEDIUM</option><option>HIGH</option><option>LOW</option><option>CRITICAL</option></select><button>Создать</button></form></section>'
-        if status != 200: body += _error_box(status, data)
-        else:
-            rows = "".join(f"<tr><td>{esc(t.get('title'))}</td><td><span class='badge'>{esc(t.get('status'))}</span></td><td>{esc(t.get('priority'))}</td><td>{esc(t.get('assignee_id') or '—')}</td><td>v{esc(t.get('version'))}</td></tr>" for t in data.get("items", []))
-            body += f"<section><table><tr><th>Задача</th><th>Статус</th><th>Приоритет</th><th>Assignee</th><th>Версия</th></tr>{rows or '<tr><td colspan=5>Задач пока нет</td></tr>'}</table></section>"
-        return render("Задачи", s["principal"], body, active="tasks")
-
-    @app.post("/tasks")
-    async def create_task(request: Request) -> Response:
-        s = session(request)
-        if not s: return login_redirect()
-        form = await _form(request)
-        payload = {"title": form.get("title", ""), "description": form.get("description", ""), "priority": form.get("priority", "MEDIUM")}
-        status, data = brain.request("POST", "/v1/tasks", s["access_token"], json=payload)
-        if status in (200, 201): return RedirectResponse("/tasks", status_code=303)
-        body = "<h1>Задачи</h1>" + _error_box(status, data) + "<p><a class='link' href='/tasks'>Назад</a></p>"
-        return render("Ошибка задачи", s["principal"], body, active="tasks", status_code=status if status >= 400 else 502)
-
-    @app.get("/chats", response_class=HTMLResponse)
-    def chats_page(request: Request) -> Response:
-        s = session(request)
-        if not s: return login_redirect()
-        status, data = brain.request("GET", "/v1/conversations", s["access_token"])
-        if status == 401: return login_redirect()
-        body = '<h1>Чаты с агентами</h1><section><h2>Новый чат</h2><form method="post" action="/chats"><label>Агент</label><input name="agent_id" value="executive" required><label>Название</label><input name="title" required maxlength="200"><button>Создать</button></form></section>'
-        if status != 200: body += _error_box(status, data)
-        else:
-            rows = "".join(f"<tr><td><a class='link' href='/chats/{esc(c.get('id'))}'>{esc(c.get('title'))}</a></td><td>{esc(c.get('agent_id'))}</td><td>{esc(c.get('state'))}</td><td>{esc(c.get('updated_at'))}</td></tr>" for c in data.get("items", []))
-            body += f"<section><table><tr><th>Чат</th><th>Агент</th><th>Статус</th><th>Обновлён</th></tr>{rows or '<tr><td colspan=4>Чатов пока нет</td></tr>'}</table></section>"
-        return render("Чаты", s["principal"], body, active="chats")
-
-    @app.post("/chats")
-    async def create_chat(request: Request) -> Response:
-        s = session(request)
-        if not s: return login_redirect()
-        form = await _form(request)
-        status, data = brain.request("POST", "/v1/conversations", s["access_token"], json={"agent_id": form.get("agent_id", ""), "title": form.get("title", "")})
-        if status in (200, 201): return RedirectResponse(f"/chats/{data['id']}", status_code=303)
-        return render("Ошибка чата", s["principal"], "<h1>Чаты</h1>" + _error_box(status, data), active="chats", status_code=status if status >= 400 else 502)
-
-    @app.get("/chats/{conversation_id}", response_class=HTMLResponse)
-    def chat_detail(conversation_id: str, request: Request) -> Response:
-        s = session(request)
-        if not s: return login_redirect()
-        status, data = brain.request("GET", f"/v1/conversations/{conversation_id}/messages", s["access_token"])
-        if status == 401: return login_redirect()
-        if status == 404: return HTMLResponse("Чат не найден", status_code=404)
-        body = f"<p><a class='link' href='/chats'>← Все чаты</a></p><h1>Чат</h1>"
-        if status != 200: body += _error_box(status, data)
-        else:
-            messages = data.get("items", [])
-            rows = "".join(f"<article><div class='muted'>{esc(m.get('sender_type'))} · {esc(m.get('sender_id'))} · {esc(m.get('created_at'))}</div><div style='white-space:pre-wrap'>{esc(m.get('content'))}</div>" + (f"<div class='muted'>citations: {len(m.get('citations') or [])}</div>" if m.get("citations") else "") + "</article>" for m in messages)
-            body += rows or "<p class='muted'>Сообщений пока нет</p>"
-            body += f'<section><form method="post" action="/chats/{esc(conversation_id)}/messages"><label>Сообщение</label><textarea name="content" rows="3" required maxlength="50000"></textarea><button>Отправить</button></form></section>'
-        return render("Чат", s["principal"], body, active="chats")
-
-    @app.post("/chats/{conversation_id}/messages")
-    async def send_chat_message(conversation_id: str, request: Request) -> Response:
-        s = session(request)
-        if not s: return login_redirect()
-        form = await _form(request)
-        status, data = brain.request("POST", f"/v1/conversations/{conversation_id}/messages", s["access_token"], json={"content": form.get("content", "")})
-        if status == 200:
-            run_state = ((data.get("run") or {}).get("state")) if isinstance(data, dict) else None
-            if run_state == "FAILED":
-                # Still redirect to show the durable message; a banner via query param is rendered without storing error text.
-                return RedirectResponse(f"/chats/{conversation_id}?notice=model_unavailable", status_code=303)
-            return RedirectResponse(f"/chats/{conversation_id}", status_code=303)
-        return render("Ошибка сообщения", s["principal"], "<h1>Чат</h1>" + _error_box(status, data), active="chats", status_code=status if status >= 400 else 502)
-
-    @app.get("/roles", response_class=HTMLResponse)
-    def roles_page(request: Request) -> Response:
-        s = session(request)
-        if not s: return login_redirect()
-        status, data = brain.request("GET", "/v1/roles", s["access_token"])
-        if status == 401: return login_redirect()
-        body = "<h1>Роли и полномочия</h1>"
-        if status != 200: body += _error_box(status, data)
-        else:
-            rows = "".join(f"<tr><td><b>{esc(r.get('id'))}</b></td><td>{esc(r.get('title'))}</td><td>{esc(r.get('description'))}</td></tr>" for r in data.get("items", []))
-            body += f"<section><table><tr><th>Роль</th><th>Название</th><th>Назначение</th></tr>{rows}</table></section>"
-        return render("Роли", s["principal"], body, active="roles")
-
-    @app.get("/automation", response_class=HTMLResponse)
-    def automation_page(request: Request) -> Response:
-        s = session(request)
-        if not s: return login_redirect()
-        status, data = brain.request("GET", "/v1/automation/settings/default", s["access_token"])
-        if status == 401: return login_redirect()
-        m_status, modes = brain.request("GET", "/v1/automation/modes", s["access_token"])
-        body = "<h1>Режимы автоматизации</h1>"
-        if status != 200: body += _error_box(status, data)
-        else:
-            mode = data.get("mode") if isinstance(data, dict) else "?"
-            version = data.get("version") if isinstance(data, dict) else "?"
-            body += f"<section><h2>Текущий режим: {esc(mode)}</h2><div class='muted'>version {esc(version)} · scope default</div></section>"
-            if m_status == 200 and isinstance(modes, dict):
-                cards = ""
-                for m in modes.get("items", []):
-                    cons = "".join(f"<li>{esc(c)}</li>" for c in m.get("consequences", []))
-                    cards += f"<section><h2>{esc(m.get('title'))} <span class='badge'>{esc(m.get('id'))}</span></h2><ul>{cons}</ul></section>"
-                body += cards
-                checkboxes = "".join(f"<label><input type='checkbox' name='ack' value='{esc(w)}' style='width:auto'> {esc(w)}</label>" for w in ["AI_REVIEW_AUTONOMY", "AI_REVIEW_SAMPLE_AUDIT", "AI_REVIEW_ANOMALY_ROLLBACK", "FULL_SECURITY_AI_DISABLED", "FULL_SECURITY_APPROVAL_FRICTION"])
-                body += f'<section><h2>Изменить режим</h2><p class="muted">Опасные режимы требуют явного подтверждения последствий. AI_REVIEW дополнительно требует свежий step-up.</p><form method="post" action="/automation"><input type="hidden" name="expected_version" value="{esc(version)}"><label>Режим</label><select name="target"><option>REVIEW</option><option>AI_REVIEW</option><option>FULL_SECURITY</option></select><label>Причина</label><input name="reason" required maxlength="2000">{checkboxes}<button>Применить</button></form></section>'
-        return render("Автоматизация", s["principal"], body, active="automation")
-
-    @app.get("/settings", response_class=HTMLResponse)
-    def settings_page(request: Request) -> Response:
-        s = session(request)
-        if not s: return login_redirect()
-        status, data = brain.request("GET", "/v1/inference/status", s["access_token"])
-        if status == 401: return login_redirect()
-        body = "<h1>Настройки AI Gateway</h1>"
-        if status != 200:
-            body += _error_box(status, data)
-        else:
-            enabled = bool(data.get("enabled"))
-            badge = "ВКЛЮЧЁН" if enabled else "ОТКЛЮЧЁН"
-            color = "#b91c1c" if not enabled else "#047857"
-            body += f"<section><h2>Статус: <span style='color:{color}'>{badge}</span></h2><p>{esc(data.get('notice'))}</p><p class='muted'>mode: {esc(data.get('mode'))} · text: {esc(data.get('capabilities', {}).get('text'))} · vision: {esc(data.get('capabilities', {}).get('vision'))} · embeddings: {esc(data.get('capabilities', {}).get('embeddings'))}</p></section>"
-            emb_status, emb = brain.request("GET", "/v1/embeddings/status", s["access_token"])
-            if emb_status == 200 and isinstance(emb, dict):
-                body += f"<section><h2>Embeddings / pgvector</h2><p class='muted'>enabled: {esc(emb.get('enabled'))} · provider: {esc(emb.get('provider'))} · dimensions: {esc(emb.get('dimensions'))} · pgvector available: {esc(emb.get('pgvector_available'))}</p><p class='muted'>{esc(emb.get('notice'))}</p></section>"
-            elif emb_status not in (200, 401):
-                body += _error_box(emb_status, emb)
-            body += "<section><h2>Будущее подключение Qwen4-35B-A3B / Mac Mini</h2><p class='muted'>Контракт: OpenAI-compatible local endpoint, включается только явным INFERENCE_ENABLED=true. Адреса основного компьютера и Mac Mini задаются через переменные окружения и не хранятся в портале. Пока inference отключён, AI-зависимые процессы остаются в ручном режиме, а недоступный анализ отображается как unavailable, не подменяясь выдуманным результатом.</p><p class='muted'>Переменные: AUTERRA_BRAIN_INFERENCE_ENABLED, AUTERRA_BRAIN_LOCAL_INFERENCE_URL, AUTERRA_BRAIN_LOCAL_INFERENCE_MODEL, AUTERRA_INFERENCE_MAC_MINI_URL, AUTERRA_INFERENCE_MAC_MINI_MODEL (см. infra/brain/inference.env.example).</p></section>"
-        return render("Настройки", s["principal"], body, active="settings")
-
     @app.get("/cameras", response_class=HTMLResponse)
     def cameras_page(request: Request) -> Response:
         s = session(request)
@@ -463,60 +357,5 @@ def create_portal(config: PortalConfig, *, oidc: OidcProvider | None = None, bra
                     rows += f"<tr><td>{esc(e.get('event_id'))}</td><td>{esc(e.get('camera'))}</td><td>{esc(e.get('zone'))}</td><td>{esc(e.get('label'))}</td><td><span class='badge'>{esc(e.get('status'))}</span></td><td>{esc(e.get('started_at'))}</td><td>{esc(ai.get('status'))}</td><td>{esc(ai.get('reason'))}</td></tr>"
                 body += f"<section><table><tr><th>Event</th><th>Камера</th><th>Зона</th><th>Label</th><th>Статус</th><th>Начало</th><th>AI</th><th>Причина</th></tr>{rows or '<tr><td colspan=8>Видеособытий пока нет</td></tr>'}</table></section>"
         return render("Камеры", s["principal"], body, active="cameras")
-
-    @app.get("/integrations", response_class=HTMLResponse)
-    def integrations_page(request: Request) -> Response:
-        s = session(request)
-        if not s: return login_redirect()
-        status, data = brain.request("GET", "/v1/integrations/status", s["access_token"])
-        if status == 401: return login_redirect()
-        body = "<h1>Интеграции и состояние подключения</h1><p class='muted'>Показаны только фактические настройки Brain; секреты и URL не раскрываются. NOT_CONFIGURED означает блокер, а не рабочий адаптер.</p>"
-        if status != 200:
-            body += _error_box(status, data)
-        else:
-            colors = {"CONNECTED": "#047857", "CONFIGURED": "#047857", "ENABLED": "#047857", "DISABLED": "#b91c1c", "NOT_CONFIGURED": "#b45309"}
-            rows = "".join(f"<tr><td><b>{esc(i.get('id'))}</b></td><td><span class='badge' style='color:{colors.get(i.get('status'), '#334155')}'>{esc(i.get('status'))}</span></td><td>{esc(i.get('detail'))}</td></tr>" for i in data.get("items", []))
-            body += f"<section><table><tr><th>Интеграция</th><th>Статус</th><th>Детали</th></tr>{rows}</table></section>"
-            if data.get("vision_gateway"):
-                body += f"<p class='muted'>Vision Gateway: {esc(data.get('vision_gateway'))} (см. /cameras).</p>"
-        return render("Интеграции", s["principal"], body, active="integrations")
-
-    @app.get("/n8n", response_class=HTMLResponse)
-    def n8n_page(request: Request) -> Response:
-        s = session(request)
-        if not s: return login_redirect()
-        principal = s["principal"]
-        if not any(role in {"TRUSTED_ADMIN", "CEO", "AI_OPERATOR"} for role in (principal.get("roles") or [])):
-            return render("n8n", principal, "<h1>n8n monitor</h1>" + _error_box(403, {"error": {"code": "FORBIDDEN", "message": "n8n monitor is restricted to CEO/AI_OPERATOR/TRUSTED_ADMIN"}}), active="n8n", status_code=403)
-        body = "<h1>n8n automation monitor</h1><p class='muted'>Read-only снимок из PostgreSQL n8n: workflows, executions, statuses. Повтор/остановка задач из UI пока не реализованы.</p>"
-        monitor = app.state.n8n_monitor
-        if monitor is None:
-            body += "<section class='error'><b>n8n monitor не настроен</b><div class='muted'>Блокировано: задайте AUTERRA_N8N_DATABASE_URL (read-only мониторинг).</div></section>"
-        else:
-            try:
-                data = monitor.snapshot(limit=25)
-            except Exception:
-                body += _error_box(503, {"error": {"code": "N8N_UNAVAILABLE", "message": "n8n database unavailable"}})
-            else:
-                exec_rows = "".join(f"<tr><td>{esc(e.get('id'))}</td><td><span class='badge'>{esc(e.get('status'))}</span></td><td>{esc(e.get('mode'))}</td><td>{esc(e.get('workflow_id'))}</td><td>{esc(e.get('started_at'))}</td><td>{esc(e.get('stopped_at'))}</td></tr>" for e in data.get("executions", []))
-                wf_rows = "".join(f"<tr><td>{esc(w.get('id'))}</td><td>{esc(w.get('name'))}</td><td>{'active' if w.get('active') else 'inactive'}</td></tr>" for w in data.get("workflows", []))
-                body += f"<section><h2>Executions</h2><table><tr><th>ID</th><th>Status</th><th>Mode</th><th>Workflow</th><th>Started</th><th>Stopped</th></tr>{exec_rows or '<tr><td colspan=6>Запусков пока нет</td></tr>'}</table></section>"
-                body += f"<section><h2>Workflows</h2><table><tr><th>ID</th><th>Name</th><th>State</th></tr>{wf_rows or '<tr><td colspan=3>Workflow пока нет</td></tr>'}</table></section>"
-        return render("n8n", principal, body, active="n8n")
-
-    @app.post("/automation")
-    async def change_automation(request: Request) -> Response:
-        s = session(request)
-        if not s: return login_redirect()
-        form = await _form(request)
-        raw = (await request.body()).decode("utf-8", errors="replace")
-        acks = parse_qs(raw).get("ack", [])
-        try:
-            version = int(form.get("expected_version", "0"))
-        except ValueError:
-            version = -1
-        status, data = brain.request("POST", "/v1/automation/settings/default", s["access_token"], json={"target": form.get("target", ""), "expected_version": version, "acknowledgements": acks, "reason": form.get("reason", "")})
-        if status == 200: return RedirectResponse("/automation", status_code=303)
-        return render("Ошибка режима", s["principal"], "<h1>Автоматизация</h1>" + _error_box(status, data) + "<p><a class='link' href='/automation'>Назад</a></p>", active="automation", status_code=status if status >= 400 else 502)
 
     return app

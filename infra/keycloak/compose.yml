@@ -39,6 +39,7 @@ services:
       - "127.0.0.1:8080:8080"
     volumes:
       - ../../data/keycloak-realm.json:/opt/keycloak/data/import/auterra-realm.json:ro
+      - ./themes/auterra:/opt/keycloak/themes/auterra:ro
     depends_on:
       db:
         condition: service_healthy

@@ -106,8 +106,9 @@ export function RequestForm() {
   if (!cart?.items.length) return <div className="surface"><h2 className="text-xl font-semibold">Корзина пуста</h2><p className="my-5 text-muted-foreground">Выберите детали перед отправкой заявки.</p><Button asChild><Link href="/">Перейти в каталог</Link></Button></div>;
 
   const totalCount = cart.items.reduce((sum, item) => sum + item.quantity, 0);
-  const knownSubtotal = cart.items.reduce((sum, item) => sum + (item.unit_price ? item.unit_price * item.quantity : 0), 0);
+  const knownSubtotal = cart.items.reduce((sum, item) => sum + ((item.effective_unit_price ?? item.unit_price) ?? 0) * item.quantity, 0);
   const hasUnknownPrice = cart.items.some((item) => item.unit_price === null);
+  const discount = cart.discount ?? null;
 
   return <>
     <div className="checkout-grid">
@@ -140,7 +141,7 @@ export function RequestForm() {
             <LineThumb item={item} />
             <div className="checkout-summary-copy">
               <span className="checkout-summary-title">{label}</span>
-              <span className="checkout-summary-meta">{item.quantity} шт. · {item.unit_price === null ? 'Цена по запросу' : `${(item.unit_price * item.quantity).toLocaleString('ru-KZ')} ₸`}</span>
+              <span className="checkout-summary-meta">{item.quantity} шт. · {(() => { const unit = item.effective_unit_price ?? item.unit_price; return unit === null ? 'Цена по запросу' : `${(unit * item.quantity).toLocaleString('ru-KZ')} ₸`; })()}</span>
             </div>
           </li>;
         })}</ul>
@@ -149,6 +150,10 @@ export function RequestForm() {
             <span>Предварительно</span>
             <strong>{knownSubtotal > 0 ? `${knownSubtotal.toLocaleString('ru-KZ')} ₸${hasUnknownPrice ? ' + по запросу' : ''}` : 'Уточнит менеджер'}</strong>
           </div>
+          {discount ? <div className="cart-total-row cart-total-discount">
+            <span>Скидка клиента −{discount.percent}%</span>
+            <strong>−{(discount.base_total - discount.total).toLocaleString('ru-KZ')} ₸</strong>
+          </div> : null}
           <p className="cart-summary">Оплата и резервирование на этом этапе не выполняются. Менеджер подтвердит цену, наличие и получение.</p>
         </div>
       </aside>
@@ -163,7 +168,7 @@ export function RequestForm() {
         {pendingConfirm ? <div className="confirm-summary">
           <ul className="checkout-items">{cart.items.map(item => <li key={item.id}>
             <span>{formatProductLabel({ title: item.title, article: item.article, model: item.model, brand: item.brand })} × {item.quantity}</span>
-            <strong>{item.unit_price === null ? 'По запросу' : `${(item.unit_price * item.quantity).toLocaleString('ru-KZ')} ₸`}</strong>
+            <strong>{(() => { const unit = item.effective_unit_price ?? item.unit_price; return unit === null ? 'По запросу' : `${(unit * item.quantity).toLocaleString('ru-KZ')} ₸`; })()}</strong>
           </li>)}</ul>
           <dl className="detail-specs confirm-contacts">
             <dt>Получатель</dt><dd>{pendingConfirm.name}</dd>

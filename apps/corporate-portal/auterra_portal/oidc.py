@@ -22,6 +22,7 @@ class TokenSet:
 class OidcProvider(Protocol):
     def authorization_url(self, *, state: str, nonce: str, code_challenge: str, redirect_uri: str) -> str: ...
     def exchange_code(self, *, code: str, code_verifier: str, redirect_uri: str) -> TokenSet: ...
+    def password_login(self, *, username: str, password: str) -> TokenSet: ...
 
 
 def pkce_pair() -> tuple[str, str]:
@@ -63,10 +64,34 @@ class KeycloakOidcProvider:
         id_token = data.get("id_token")
         if not access_token or not id_token:
             raise ValueError("token response missing access_token/id_token")
+        claims = self._decode_id_token(id_token)
+        principal = {"id": str(claims["sub"]), "name": str(claims.get("name") or claims.get("preferred_username") or claims["sub"]), "email": str(claims.get("email") or ""), "roles": list((claims.get("realm_access") or {}).get("roles", []))}
+        return TokenSet(access_token=access_token, principal=principal)
+
+    def _decode_id_token(self, id_token: str) -> dict:
         try:
             key = self._jwk_client.get_signing_key_from_jwt(id_token).key
-            claims = jwt.decode(id_token, key, algorithms=["RS256"], audience=self.client_id, issuer=self.issuer, options={"require": ["exp", "iat", "iss", "aud", "sub"]})
+            return jwt.decode(id_token, key, algorithms=["RS256"], audience=self.client_id, issuer=self.issuer, options={"require": ["exp", "iat", "iss", "aud", "sub"]})
         except Exception:
             raise ValueError("invalid id_token")
+
+    def password_login(self, *, username: str, password: str) -> TokenSet:
+        """Portal-native login: authenticate credentials server-side against Keycloak.
+
+        The browser never leaves the Portal and never sees the Keycloak login page.
+        Keycloak's confidential client must have Direct Access Grants enabled.
+        """
+        if not username or not password:
+            raise ValueError("username and password are required")
+        endpoint = self._discover()["token_endpoint"]
+        response = self._http.post(endpoint, data={"grant_type": "password", "client_id": self.client_id, "client_secret": self.client_secret, "username": username, "password": password, "scope": self.scope})
+        if response.status_code in (400, 401):
+            raise ValueError("invalid credentials")
+        response.raise_for_status()
+        data = response.json()
+        access_token, id_token = data.get("access_token"), data.get("id_token")
+        if not access_token or not id_token:
+            raise ValueError("token response missing access_token/id_token")
+        claims = self._decode_id_token(id_token)
         principal = {"id": str(claims["sub"]), "name": str(claims.get("name") or claims.get("preferred_username") or claims["sub"]), "email": str(claims.get("email") or ""), "roles": list((claims.get("realm_access") or {}).get("roles", []))}
         return TokenSet(access_token=access_token, principal=principal)

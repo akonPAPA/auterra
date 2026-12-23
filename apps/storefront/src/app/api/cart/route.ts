@@ -1,8 +1,8 @@
 // Own the guest cart at the BFF; browsers provide variants/quantities, never authoritative prices or cart identities.
-import { apiError, cartCookie, checkOrigin, commerce, session, publicCartWithCatalog } from '@/lib/commerce';
+import { apiError, cartCookie, checkOrigin, commerce, customerDiscount, publicCartWithCatalog, session } from '@/lib/commerce';
 import { withCartMutation } from '@/lib/cart-queue';
 
-/** Return only the cart belonging to this signed browser session. */
+/** Return only the cart belonging to this signed browser session, priced for the current customer. */
 export async function GET() {
   try {
     const owner = await session();
@@ -10,7 +10,7 @@ export async function GET() {
     if (!owner || !id) return Response.json({ cart: null });
     const { cart } = await commerce(`/store/carts/${encodeURIComponent(id)}`);
     if (cart.metadata?.owner_hash !== owner) return Response.json({ cart: null });
-    return Response.json({ cart: await publicCartWithCatalog(cart) });
+    return Response.json({ cart: await publicCartWithCatalog(cart, await customerDiscount()) });
   } catch (e) { return apiError(e); }
 }
 
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     }
     await commerce(path, { method, ...(method === 'POST' ? { body: JSON.stringify(payload) } : {}) });
     const updated = await commerce(`/store/carts/${id}`);
-    return Response.json({ cart: await publicCartWithCatalog(updated.cart) });
+    return Response.json({ cart: await publicCartWithCatalog(updated.cart, await customerDiscount()) });
     });
   } catch (e) { return apiError(e); }
 }

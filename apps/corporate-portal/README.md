@@ -15,10 +15,37 @@ token).
 
 Implemented pages: overview/dashboard, agents, chats with durable messages,
 tasks create/list, document upload/extract/publish/review/retire/search UI,
-BI/KPI overview (NO_DATA shown honestly when
-no verified business events), role catalog, automation modes with warning
-checkboxes and reason. Brain is the authority for RBAC/scopes and resource ACLs; the portal
-only renders what Brain returns and escapes all dynamic text.
+BI/KPI overview (NO_DATA shown honestly when no verified business events), role
+catalog, automation modes with warning checkboxes and reason, and **Memory**.
+Brain is the authority for RBAC/scopes and resource ACLs; the portal only
+renders what Brain returns and escapes all dynamic text.
+
+### Portal customization
+
+`/app/settings` → «Интерфейс» stores per-user, server-side preferences: light /
+dark / system theme, accent color (presets or custom `#RRGGBB`), density, start
+page (including `/memory`), sidebar collapse, corner radius, text scale 12–18,
+content width and working-area background (plain / tint / grid). Values are
+strictly validated by Brain, versioned optimistically, applied live as CSS
+variables and survive reload/other devices. Users can reset appearance without
+resetting notifications, start page or sidebar. Existing dashboard layout
+customization remains available on the dashboard itself.
+
+### Obsidian memory
+
+`/app/memory` shows the signed-in person's own Obsidian Markdown note and, for
+department heads / CEO / platform admins, the accessible team notes. Notes are
+plain `.md` files with YAML frontmatter in the Obsidian vault configured by
+`AUTERRA_OBSIDIAN_VAULT` (default for the PostgreSQL/reference run:
+`data/obsidian-vault`; README inside the vault explains the layout). They can
+be edited directly in Obsidian, in the portal editor, or by AI agents through
+the allowlisted `memory.person_read` / `memory.person_write` tools. The vault is
+the source of truth: refreshes pick up direct Obsidian edits; stale portal
+saves get HTTP 409 instead of overwriting them. A department head sees notes
+whose department is one of their departments; CEO/admin see the whole tenant;
+other employees see only their own. Agents can create memory for the current
+person, or a manager's agent can create it for a person in their department
+(admins may target any employee or external `user` subject).
 
 Configure environment and start locally (no secrets in source):
 

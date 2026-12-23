@@ -1,0 +1,7 @@
+# Runtime lead database and CSV exports contain personal data.
+data/
+*.sqlite
+*.sqlite-*
+*.csv
+.env
+.env.*

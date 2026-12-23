@@ -8,10 +8,13 @@ import { AddToCart } from '@/components/product';
 import { CopyArticleButton, ProductGallery, ProductTabs } from '@/components/product-detail-client';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { commerce } from '@/lib/commerce';
+import { ProductReviewsSection, RatingSummaryLink } from '@/components/reviews';
+import { accountHeaders, readVerifiedSession, type Session } from '@/lib/auth';
+import { commerce, customerDiscount } from '@/lib/commerce';
 import { formatProductLabel } from '@/lib/format-product';
+import { effectivePrice, formatTenge } from '@/lib/pricing';
 import { productJsonLd, safeJsonLd } from '@/lib/seo';
-import type { Product } from '@/lib/types';
+import type { Product, ProductReviews } from '@/lib/types';
 export const dynamic = 'force-dynamic';
 
 /** Load one product by its canonical handle from the public Medusa catalog. */
@@ -20,6 +23,15 @@ async function getProduct(handle: string): Promise<Product> {
   const product = products.find((p: Product) => p.handle === handle);
   if (!product) notFound();
   return product;
+}
+
+/** Load approved reviews, plus the caller's own review for a verified session; a failure degrades to an inline notice. */
+async function loadReviews(handle: string, session: Session | null): Promise<ProductReviews | null> {
+  try {
+    return await commerce(`/auterra/reviews?${new URLSearchParams({ product: handle })}`, { headers: accountHeaders(session) });
+  } catch {
+    return null;
+  }
 }
 
 /** Give each actual product an indexable pipe-formatted title, keywords and OpenGraph metadata. */
@@ -43,9 +55,14 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
 export default async function ProductPage({ params }: { params: Promise<{ handle: string }> }) {
   const p = await getProduct((await params).handle);
   const label = formatProductLabel({ title: p.title, article: p.article, model: p.model, brand: p.brand });
+  const [discount, session] = await Promise.all([customerDiscount(), readVerifiedSession()]);
+  const reviews = await loadReviews(p.handle, session);
+  const discounted = effectivePrice(p.price, discount);
+  const showDiscount = discount > 0 && p.price !== null && discounted !== null && discounted !== p.price;
 
   return <Suspense><SiteShell><div className="container">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(productJsonLd(p, label)) }} />
+    {/* JSON-LD keeps the public base price so member pricing never leaks into search markup. */}
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(productJsonLd(p, label, reviews?.summary)) }} />
     <div className="pdp-topbar">
       <div className="breadcrumbs">
         <Link href="/">Каталог</Link><span>/</span>
@@ -60,13 +77,17 @@ export default async function ProductPage({ params }: { params: Promise<{ handle
       <div className="pdp-info">
         <div className="pdp-badges">
           {p.brand ? <Badge variant="outline">{p.brand}</Badge> : null}
+          {showDiscount ? <Badge>Ваша скидка −{discount}%</Badge> : null}
           {p.demo ? <Badge variant="secondary">Демонстрационный товар</Badge> : null}
         </div>
         <h1>{label}</h1>
+        {reviews ? <RatingSummaryLink average={reviews.summary.average} count={reviews.summary.count} /> : null}
         <div className="pdp-price-strip">
           <div>
             <span className="kaspi-price-caption">Цена</span>
-            <p className="product-price">{p.price === null ? 'Цена по запросу' : `${new Intl.NumberFormat('ru-KZ').format(p.price)} ₸`}</p>
+            {showDiscount
+              ? <p className="product-price"><s className="price-was">{formatTenge(p.price)}</s> {formatTenge(discounted)}</p>
+              : <p className="product-price">{p.price === null ? 'Цена по запросу' : formatTenge(p.price)}</p>}
           </div>
           <div>
             <span className="kaspi-price-caption">Наличие и резерв</span>
@@ -92,5 +113,6 @@ export default async function ProductPage({ params }: { params: Promise<{ handle
     </article>
 
     <ProductTabs product={p} label={label} />
+    <ProductReviewsSection product={p.handle} initial={reviews} signedIn={Boolean(session)} />
   </div></SiteShell></Suspense>;
 }

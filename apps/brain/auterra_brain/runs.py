@@ -9,6 +9,7 @@ from typing import Callable
 from .db import Database
 from .errors import CitationError, Conflict, Forbidden, NotFound, ValidationFailure
 from .inference import InferenceProvider, InferenceRequest, InferenceResponse, UnavailableInference
+from .pagination import MAX_LIMIT, clamp_limit, decode_cursor, page
 from .registry import AgentRegistry
 from .security import AuthContext
 from .util import canonical_json, from_iso, new_id, now_utc, to_iso
@@ -98,10 +99,20 @@ class RunService:
         return run
 
     def list_for_owner(self, ctx: AuthContext) -> list[Run]:
+        return self.page_for_owner(ctx, limit=MAX_LIMIT)["items"]
+
+    def page_for_owner(self, ctx: AuthContext, *, limit: int | None = None, cursor: str | None = None) -> dict:
         ctx.require("brain.run")
+        size = clamp_limit(limit)
+        after = decode_cursor(cursor, 2, (str, str))
+        sql = "SELECT * FROM runs WHERE tenant_id=? AND owner_id=?"
+        params: list = [ctx.principal.tenant_id, ctx.principal.id]
+        if after:
+            sql += " AND (created_at<? OR (created_at=? AND id<?))"
+            params += [after[0], after[0], after[1]]
         with self.db.read() as conn:
-            rows = conn.execute("SELECT * FROM runs WHERE tenant_id=? AND owner_id=? ORDER BY created_at DESC", (ctx.principal.tenant_id, ctx.principal.id)).fetchall()
-        return [_row(r) for r in rows]
+            rows = conn.execute(sql + " ORDER BY created_at DESC, id DESC LIMIT ?", (*params, size + 1)).fetchall()
+        return page([_row(r) for r in rows], size, lambda r: (r.created_at, r.id))
 
     def _step(self, conn, run_id: str, kind: str, detail: dict, now: datetime) -> None:
         seq = conn.execute("SELECT COALESCE(MAX(seq),0)+1 FROM run_steps WHERE run_id=?", (run_id,)).fetchone()[0]

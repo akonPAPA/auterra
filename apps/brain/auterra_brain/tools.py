@@ -16,6 +16,8 @@ from jsonschema.exceptions import ValidationError as JsonSchemaValidationError
 from .db import Database
 from .errors import BrainError, Conflict, Forbidden, NotFound, Unavailable, ValidationFailure
 from .memory import MemoryService
+from .pagination import clamp_limit, decode_cursor, page
+from .person_memory import PersonMemoryService
 from .registry import AgentRegistry
 from .runs import RunService
 from .security import AuthContext
@@ -65,7 +67,7 @@ class ToolRegistry:
         return [self._tools[k] for k in sorted(self._tools)]
 
 
-def build_default_tools(memory: MemoryService) -> ToolRegistry:
+def build_default_tools(memory: MemoryService, person_memory: PersonMemoryService | None = None) -> ToolRegistry:
     registry = ToolRegistry()
 
     def memory_search(ctx: AuthContext, args: dict) -> dict:
@@ -88,6 +90,25 @@ def build_default_tools(memory: MemoryService) -> ToolRegistry:
     def memory_publish(ctx: AuthContext, args: dict) -> dict:
         item = memory.publish(ctx, args["item_id"])
         return {"memory_id": item.id, "status": item.status, "version": item.version}
+
+    def person_memory_read(ctx: AuthContext, args: dict) -> dict:
+        note = person_memory.get_note(ctx, args.get("subject_id") or ctx.principal.id)
+        return {k: note[k] for k in (
+            "subject_id", "subject_name", "subject_kind", "department_id", "content", "content_hash",
+            "revision", "version", "updated_at", "updated_by", "updated_by_kind", "relative_path", "external_edit",
+        )}
+
+    def person_memory_write(ctx: AuthContext, args: dict) -> dict:
+        note = person_memory.write_note(
+            ctx, args.get("subject_id") or ctx.principal.id, content=args["content"],
+            subject_name=args.get("subject_name"), subject_kind=args.get("subject_kind"),
+            department_id=args.get("department_id"), expected_revision=args.get("expected_revision"),
+            mode=args.get("mode", "append"), actor_kind="agent", actor_id="AI-агент",
+        )
+        return {k: note[k] for k in (
+            "subject_id", "subject_name", "subject_kind", "department_id", "revision", "version",
+            "content_hash", "updated_at", "updated_by", "updated_by_kind", "relative_path", "external_edit",
+        )}
 
     def erp_reserve(ctx: AuthContext, args: dict) -> dict:
         # No real ERP/1C adapter is wired to Brain in this code slice; never fake a reservation.
@@ -114,6 +135,27 @@ def build_default_tools(memory: MemoryService) -> ToolRegistry:
                               "properties": {"item_id": {"type": "string", "minLength": 3, "maxLength": 64}}},
         memory_publish, baseline_allowlisted=False,
     ))
+    if person_memory is not None:
+        registry.register(ToolDefinition(
+            "memory.person_read", "Read the Obsidian person-memory note for yourself or (for managers/admins) an employee/user in scope.", "A0",
+            ("memory.read",), {"type": "object", "additionalProperties": False,
+                                "properties": {"subject_id": {"type": "string", "pattern": r"^[A-Za-z0-9_.:@-]{1,128}$"}}},
+            person_memory_read, baseline_allowlisted=True,
+        ))
+        registry.register(ToolDefinition(
+            "memory.person_write", "Create or append an Obsidian person-memory note for yourself or (for a department head/admin) a person in scope. Use mode=replace only with the current revision.", "A1",
+            ("memory.write",), {"type": "object", "additionalProperties": False, "required": ["content"],
+                                 "properties": {
+                                     "subject_id": {"type": "string", "pattern": r"^[A-Za-z0-9_.:@-]{1,128}$"},
+                                     "subject_name": {"type": "string", "minLength": 1, "maxLength": 120},
+                                     "subject_kind": {"type": "string", "enum": ["employee", "user"]},
+                                     "department_id": {"type": "string", "minLength": 1, "maxLength": 128},
+                                     "content": {"type": "string", "minLength": 1, "maxLength": 180000},
+                                     "mode": {"type": "string", "enum": ["append", "replace"]},
+                                     "expected_revision": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                                 }},
+            person_memory_write, baseline_allowlisted=True,
+        ))
     registry.register(ToolDefinition(
         "erp.reserve", "Propose an ERP/1C reservation. High-risk: 2 independent approvals + fresh step-up; no adapter configured here.", "A3",
         ("erp.reserve",), {"type": "object", "additionalProperties": False, "required": ["order_id", "sku_id", "quantity", "unit"],
@@ -298,6 +340,25 @@ class ToolService:
                     if run and run["state"] == "WAITING_APPROVAL":
                         self.runs._transition(conn, inv["run_id"], {"WAITING_APPROVAL"}, "RUNNING", now=now)
             return _approval(conn.execute("SELECT * FROM approvals WHERE id=?", (approval_id,)).fetchone(), conn)
+
+    def page_approvals(self, ctx: AuthContext, *, state: str | None = "PENDING", limit: int | None = None, cursor: str | None = None) -> dict:
+        """Approver inbox: tool name, agent and risk only; tool arguments stay behind the single-approval read."""
+        ctx.require("brain.approve")
+        if state is not None and state not in {"PENDING", "APPROVED", "REJECTED", "EXPIRED", "CANCELLED"}:
+            raise ValidationFailure("Unknown approval state")
+        size = clamp_limit(limit)
+        after = decode_cursor(cursor, 2, (str, str))
+        sql = ("SELECT a.id, a.risk_class, a.required_count, a.state, a.requested_by, a.expires_at, a.created_at, i.tool_name, i.agent_id, i.run_id, "
+               "(SELECT COUNT(*) FROM approval_votes v WHERE v.approval_id=a.id AND v.decision='APPROVE') AS approvals "
+               "FROM approvals a JOIN tool_invocations i ON i.id=a.invocation_id WHERE a.tenant_id=?")
+        params: list = [ctx.principal.tenant_id]
+        if state:
+            sql, params = sql + " AND a.state=?", params + [state]
+        if after:
+            sql, params = sql + " AND (a.created_at<? OR (a.created_at=? AND a.id<?))", params + [after[0], after[0], after[1]]
+        with self.db.read() as conn:
+            rows = [dict(r) for r in conn.execute(sql + " ORDER BY a.created_at DESC, a.id DESC LIMIT ?", (*params, size + 1)).fetchall()]
+        return page(rows, size, lambda r: (r["created_at"], r["id"]))
 
     def get_approval(self, ctx: AuthContext, approval_id: str) -> dict:
         with self.db.read() as conn:

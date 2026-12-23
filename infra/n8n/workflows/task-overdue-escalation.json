@@ -1,0 +1,74 @@
+{
+  "name": "AUTERRA · Просрочка задачи → эскалация",
+  "meta": { "auterra_template": "task-overdue-escalation", "auterra_version": "1.0.0", "auterra_event": "task.overdue" },
+  "active": false,
+  "settings": { "executionOrder": "v1", "saveDataErrorExecution": "all", "saveDataSuccessExecution": "none" },
+  "tags": [{ "name": "auterra" }, { "name": "tasks" }],
+  "nodes": [
+    {
+      "name": "AUTERRA event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "parameters": { "httpMethod": "POST", "path": "auterra/task-overdue", "authentication": "headerAuth", "responseMode": "onReceived", "options": {} },
+      "credentials": { "httpHeaderAuth": { "name": "AUTERRA run token" } }
+    },
+    {
+      "name": "Facade request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 0],
+      "parameters": {
+        "mode": "manual",
+        "assignments": { "assignments": [
+          { "id": "ts", "name": "ts", "type": "string", "value": "={{ Math.floor(Date.now() / 1000).toString() }}" },
+          { "id": "body", "name": "body", "type": "string", "value": "={{ JSON.stringify({ event_id: 'overdue-' + $json.body.data.task_id + '-' + $json.body.data.due_at, event_type: 'task.create', payload: { title: ('Эскалация: просрочена задача «' + $json.body.data.title + '»').slice(0, 200), description: 'Создано автоматически AUTERRA. Исходная задача ' + $json.body.data.task_id + ', срок ' + $json.body.data.due_at + ', статус ' + $json.body.data.status + '.', priority: 'HIGH', department_id: $json.body.data.department_id } }) }}" },
+          { "id": "title", "name": "title", "type": "string", "value": "={{ $json.body.data.title }}" }
+        ] },
+        "options": {}
+      }
+    },
+    {
+      "name": "Sign",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [480, 0],
+      "parameters": { "action": "hmac", "type": "SHA256", "value": "={{ $json.ts + '.' + $json.body }}", "dataPropertyName": "signature", "secret": "__AUTERRA_N8N_WEBHOOK_SECRET__", "encoding": "hex" }
+    },
+    {
+      "name": "Brain facade",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "__AUTERRA_BRAIN_FACADE_URL__",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-Auterra-Timestamp", "value": "={{ $json.ts }}" }, { "name": "X-Auterra-Signature", "value": "={{ $json.signature }}" }] },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": { "timeout": 10000 }
+      }
+    },
+    {
+      "name": "Notify management chat",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [960, 0],
+      "parameters": {
+        "chatId": "__AUTERRA_TELEGRAM_CHAT_ID__",
+        "text": "={{ 'Просрочена задача: ' + $('Facade request').item.json.title + '\\nСоздана задача эскалации: ' + ($json.result && $json.result.task ? $json.result.task.id : 'дубликат события') }}",
+        "additionalFields": { "disable_web_page_preview": true }
+      },
+      "credentials": { "telegramApi": { "name": "AUTERRA Telegram bot" } }
+    }
+  ],
+  "connections": {
+    "AUTERRA event": { "main": [[{ "node": "Facade request", "type": "main", "index": 0 }]] },
+    "Facade request": { "main": [[{ "node": "Sign", "type": "main", "index": 0 }]] },
+    "Sign": { "main": [[{ "node": "Brain facade", "type": "main", "index": 0 }]] },
+    "Brain facade": { "main": [[{ "node": "Notify management chat", "type": "main", "index": 0 }]] }
+  }
+}

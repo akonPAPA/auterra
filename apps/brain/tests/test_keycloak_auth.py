@@ -97,7 +97,8 @@ def test_corporate_realm_template_is_separate_and_matches_role_catalog():
     assert {r["name"] for r in realm["roles"]["realm"]} == set(ROLE_CATALOG)
     portal = next(c for c in realm["clients"] if c["clientId"] == "auterra-corporate-portal")
     assert portal["publicClient"] is False and portal["standardFlowEnabled"] is True
-    assert portal["directAccessGrantsEnabled"] is False and portal["secret"] == "__CORPORATE_CLIENT_SECRET__"
+    # Portal-native embedded login exchanges credentials server-side with this confidential client.
+    assert portal["directAccessGrantsEnabled"] is True and portal["secret"] == "__CORPORATE_CLIENT_SECRET__"
     assert all("3100" in u for u in portal["redirectUris"])
     assert realm["sslRequired"] == "external"  # template is production-safe; local importer relaxes only loopback HTTP
     mappers = {m["name"]: m for m in portal["protocolMappers"]}

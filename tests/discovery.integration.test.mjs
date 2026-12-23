@@ -3,7 +3,7 @@ import test, { before } from 'node:test';
 import { waitForServices } from './wait-services.mjs';
 before(waitForServices);
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 const base = 'http://127.0.0.1:3000'; const backend = 'http://127.0.0.1:9000';
 /** Keep session cookies per synthetic browser without logging any local administration credential. */
@@ -37,6 +37,31 @@ test('VIN/frame validation stays unverified and inquiries are durable, replay-sa
   const config = JSON.parse(await readFile(new URL('../data/local-config.json', import.meta.url), 'utf8'));
   const login = await fetch(`${backend}/auth/user/emailpass`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: config.adminEmail, password: config.adminPassword }) }); assert.equal(login.status, 200); const { token } = await login.json();
   const list = await fetch(`${backend}/admin/sales-requests`, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()); const saved = list.requests.find(r => r.id === first.body.request.id); assert.ok(saved); assert.equal(saved.customer.vehicle.identifier, payload.vehicle.identifier); assert.equal(saved.customer.vehicle.fitment, 'unverified'); assert.equal(saved.customer.requested_part, payload.part); assert.deepEqual(saved.items, []);
+});
+test('a voice note can replace the typed part, is stored once and is audible only to an authenticated manager', async () => {
+  const a = browser();
+  const audio = Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), randomBytes(4096)]);
+  const payload = { idempotency_key: randomUUID(), vehicle: { identifier: '1M8GDM9AXKP042788', make: 'QA', model: 'Voice', year: '1989', engine: 'test' }, part: '', voice: { duration_ms: 4200, data: audio.toString('base64') }, customer: { name: 'QA Voice', phone: '+70000000000', city: 'Тест', delivery: 'pickup', consent: true } };
+  // Neither text nor voice, and bytes that are not audio, are rejected before anything is stored.
+  assert.equal((await a('/api/fitment-requests', { ...payload, idempotency_key: randomUUID(), voice: undefined })).status, 400);
+  assert.equal((await a('/api/fitment-requests', { ...payload, idempotency_key: randomUUID(), voice: { duration_ms: 4200, data: Buffer.from('<html><script>alert(1)</script></html>').toString('base64') } })).status, 400);
+  assert.equal((await a('/api/fitment-requests', { ...payload, idempotency_key: randomUUID(), voice: { duration_ms: 4200, data: 'A'.repeat(3_000_001) } })).status, 413);
+  const first = await a('/api/fitment-requests', payload); assert.equal(first.status, 201, JSON.stringify(first.body));
+  const replay = await a('/api/fitment-requests', payload); assert.equal(replay.body.request.id, first.body.request.id);
+  const id = first.body.request.id;
+  assert.equal((await fetch(`${backend}/admin/sales-requests/${id}/voice`)).status, 401);
+  const config = JSON.parse(await readFile(new URL('../data/local-config.json', import.meta.url), 'utf8'));
+  const login = await fetch(`${backend}/auth/user/emailpass`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: config.adminEmail, password: config.adminPassword }) }); const { token } = await login.json();
+  const headers = { Authorization: `Bearer ${token}` };
+  const list = await fetch(`${backend}/admin/sales-requests`, { headers }).then(r => r.json()); const saved = list.requests.find(r => r.id === id);
+  assert.deepEqual(saved.customer.voice_note, { duration_ms: 4200, mime: 'audio/webm', size_bytes: audio.length }); assert.equal(saved.customer.requested_part, ''); assert.equal(saved.customer.voice, undefined);
+  const voice = await fetch(`${backend}/admin/sales-requests/${id}/voice`, { headers }); assert.equal(voice.status, 200);
+  assert.equal(voice.headers.get('content-type'), 'audio/webm'); assert.equal(voice.headers.get('cache-control'), 'private, no-store'); assert.equal(voice.headers.get('x-content-type-options'), 'nosniff');
+  assert.ok(Buffer.from(await voice.arrayBuffer()).equals(audio));
+  assert.equal((await fetch(`${backend}/admin/sales-requests/sreq_missing/voice`, { headers })).status, 404);
+  // A near-limit two-minute recording must fit through both the BFF and the commerce body parser.
+  const large = Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), randomBytes(1_900_000)]);
+  assert.equal((await a('/api/fitment-requests', { ...payload, idempotency_key: randomUUID(), voice: { duration_ms: 118000, data: large.toString('base64') } })).status, 201);
 });
 test('parallel cart writes respect the 99-item limit for an established browser cart', async () => {
   const client = browser(); const products = await fetch(`${base}/api/search?q=KYB`).then(r => r.json()); const variant_id = products.products[0].variant_id;

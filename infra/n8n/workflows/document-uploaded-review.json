@@ -1,0 +1,68 @@
+{
+  "name": "AUTERRA · Конфиденциальный документ → задача на проверку",
+  "meta": { "auterra_template": "document-uploaded-review", "auterra_version": "1.0.0", "auterra_event": "document.uploaded" },
+  "active": false,
+  "settings": { "executionOrder": "v1", "saveDataErrorExecution": "all", "saveDataSuccessExecution": "none" },
+  "tags": [{ "name": "auterra" }, { "name": "documents" }],
+  "nodes": [
+    {
+      "name": "AUTERRA event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "parameters": { "httpMethod": "POST", "path": "auterra/document-uploaded", "authentication": "headerAuth", "responseMode": "onReceived", "options": {} },
+      "credentials": { "httpHeaderAuth": { "name": "AUTERRA run token" } }
+    },
+    {
+      "name": "Needs review?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [240, 0],
+      "parameters": { "conditions": { "string": [{ "value1": "={{ $json.body.data.classification }}", "operation": "regex", "value2": "^(confidential|restricted)$" }] } }
+    },
+    {
+      "name": "Facade request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [480, -80],
+      "parameters": {
+        "mode": "manual",
+        "assignments": { "assignments": [
+          { "id": "ts", "name": "ts", "type": "string", "value": "={{ Math.floor(Date.now() / 1000).toString() }}" },
+          { "id": "body", "name": "body", "type": "string", "value": "={{ JSON.stringify({ event_id: 'doc-review-' + $json.body.data.document_id, event_type: 'task.create', payload: { title: 'Проверить документ ' + $json.body.data.document_id + ' (' + $json.body.data.classification + ')', description: 'Создано автоматически AUTERRA: загружен документ с классом ' + $json.body.data.classification + '. Проверьте доступ и классификацию.', priority: 'MEDIUM' } }) }}" }
+        ] },
+        "options": {}
+      }
+    },
+    {
+      "name": "Sign",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [720, -80],
+      "parameters": { "action": "hmac", "type": "SHA256", "value": "={{ $json.ts + '.' + $json.body }}", "dataPropertyName": "signature", "secret": "__AUTERRA_N8N_WEBHOOK_SECRET__", "encoding": "hex" }
+    },
+    {
+      "name": "Brain facade",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, -80],
+      "parameters": {
+        "method": "POST",
+        "url": "__AUTERRA_BRAIN_FACADE_URL__",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-Auterra-Timestamp", "value": "={{ $json.ts }}" }, { "name": "X-Auterra-Signature", "value": "={{ $json.signature }}" }] },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": { "timeout": 10000 }
+      }
+    }
+  ],
+  "connections": {
+    "AUTERRA event": { "main": [[{ "node": "Needs review?", "type": "main", "index": 0 }]] },
+    "Needs review?": { "main": [[{ "node": "Facade request", "type": "main", "index": 0 }], []] },
+    "Facade request": { "main": [[{ "node": "Sign", "type": "main", "index": 0 }]] },
+    "Sign": { "main": [[{ "node": "Brain facade", "type": "main", "index": 0 }]] }
+  }
+}

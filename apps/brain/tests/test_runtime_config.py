@@ -1,7 +1,17 @@
 from __future__ import annotations
 
-from auterra_brain.__main__ import runtime_from_env
+import pytest
+
+from auterra_brain.__main__ import context_from_config, runtime_from_env
 from auterra_brain.inference import LocalInferenceClient, UnavailableInference
+
+
+def test_static_principal_keeps_roles_for_role_dashboards():
+    ctx = context_from_config({"id": "u1", "tenant_id": "t1", "roles": ["SALES", "TRUSTED_ADMIN", "SALES"]})
+    assert ctx.principal.roles == ("SALES", "TRUSTED_ADMIN")
+    assert context_from_config({"id": "svc", "scopes": ["brain.tasks.read"]}).principal.roles == ()
+    with pytest.raises(RuntimeError):
+        context_from_config({"id": "u2", "roles": ["SUPERUSER"]})
 
 
 def test_inference_flag_defaults_false_even_when_url_model_present(monkeypatch, tmp_path):

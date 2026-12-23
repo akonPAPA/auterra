@@ -1,0 +1,170 @@
+/* AUTERRA sign-in: storefront palette and geometry over the stock Keycloak login markup.
+ * Values mirror apps/storefront/src/app/globals.css; keep them in sync when the brand changes. */
+:root {
+  --au-primary: #d91e26;
+  --au-primary-hover: #b8161d;
+  --au-obsidian: #0f1116;
+  --au-foreground: #14181f;
+  --au-muted: #5a6473;
+  --au-border: #dce1e8;
+  --au-input: #c6cdd8;
+  --au-page: #f4f5f7;
+  --au-radius: 6px;
+}
+
+html.login-pf, .login-pf body {
+  background: var(--au-page);
+  color: var(--au-foreground);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14.5px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.login-pf a, .login-pf a:hover { color: var(--au-primary); }
+.login-pf a:hover { color: var(--au-primary-hover); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--au-primary); outline-offset: 2px; }
+
+/* Header bar: the storefront's dark top bar with the official wordmark. */
+.login-pf-page { padding-top: 0; min-height: 100vh; display: flex; flex-direction: column; }
+#kc-header {
+  background: var(--au-obsidian);
+  border-bottom: 3px solid var(--au-primary);
+  margin: 0 0 48px;
+  padding: 18px 24px;
+  width: 100%;
+}
+#kc-header-wrapper {
+  height: 36px;
+  width: 180px;
+  margin: 0 auto;
+  padding: 0;
+  font-size: 0;
+  line-height: 0;
+  color: transparent;
+  background: url("../img/auterra-logo.svg") no-repeat center / contain;
+}
+
+/* Card */
+.login-pf-page .card-pf {
+  width: calc(100% - 32px);
+  max-width: 440px;
+  margin: 0 auto 32px;
+  padding: 32px 32px 24px;
+  background: #fff;
+  border: 1px solid var(--au-border);
+  border-top: 1px solid var(--au-border);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(15, 17, 22, 0.04);
+}
+.login-pf-page .login-pf-header { margin-bottom: 4px; }
+#kc-page-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--au-foreground);
+  text-align: left;
+}
+#kc-content-wrapper { margin-top: 20px; }
+#kc-form-wrapper { margin-top: 0; }
+#kc-locale { display: none; }
+
+/* Fields */
+.login-pf-page .form-group { margin-bottom: 16px; }
+.login-pf-page .pf-c-form__label, .login-pf-page .pf-c-form__label-text {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--au-foreground);
+}
+.login-pf-page .pf-c-form-control {
+  height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  color: var(--au-foreground);
+  background: #fff;
+  border: 1px solid var(--au-input);
+  border-radius: var(--au-radius);
+  box-shadow: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.login-pf-page .pf-c-form-control:hover { border-color: #9aa4b2; }
+.login-pf-page .pf-c-form-control:focus {
+  outline: none;
+  border-color: var(--au-primary);
+  box-shadow: 0 0 0 3px rgba(217, 30, 38, 0.15);
+}
+.login-pf-page .pf-c-form-control[aria-invalid="true"] { border-color: #c62828; }
+.login-pf-page .pf-c-input-group { display: flex; }
+.login-pf-page .pf-c-input-group .pf-c-form-control { border-radius: var(--au-radius) 0 0 var(--au-radius); }
+.login-pf-page .pf-c-input-group .pf-c-button.pf-m-control {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--au-input);
+  border-left: 0;
+  border-radius: 0 var(--au-radius) var(--au-radius) 0;
+  background: #fff;
+  color: var(--au-muted);
+}
+.login-pf-page .pf-c-button.pf-m-control::after { border: 0; }
+.login-pf-page .pf-c-input-group .pf-c-button.pf-m-control:hover { color: var(--au-foreground); background: #f2f4f7; }
+.login-pf-page .pf-c-form__helper-text.pf-m-error { display: block; margin-top: 6px; font-size: 13px; color: #c62828; }
+
+/* Primary action */
+#kc-form-buttons { margin-top: 24px; }
+.login-pf-page .pf-c-button.pf-m-primary {
+  height: 46px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--au-primary);
+  border: 0;
+  border-radius: var(--au-radius);
+  transition: background 0.15s ease;
+}
+.login-pf-page .pf-c-button.pf-m-primary::after { border: 0; }
+.login-pf-page .pf-c-button.pf-m-primary:hover, .login-pf-page .pf-c-button.pf-m-primary:focus { background: var(--au-primary-hover); }
+.login-pf-page .pf-c-button.pf-m-primary:disabled { background: #9aa4b2; cursor: wait; }
+
+/* Alerts */
+.login-pf-page .pf-c-alert {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--au-border);
+  border-left: 3px solid var(--au-muted);
+  border-radius: var(--au-radius);
+  background: #f8f9fb;
+  box-shadow: none;
+  font-size: 13.5px;
+}
+.login-pf-page .pf-c-alert::before { display: none; }
+.login-pf-page .pf-c-alert.pf-m-danger { border-left-color: #c62828; background: #fdf1f1; }
+.login-pf-page .pf-c-alert.pf-m-success { border-left-color: #1f8a4c; background: #eff8f2; }
+.login-pf-page .pf-c-alert.pf-m-warning { border-left-color: #c77700; background: #fdf6ea; }
+.login-pf-page .pf-c-alert__title { font-weight: 500; color: var(--au-foreground); }
+
+/* Remembered username after a failed attempt */
+#kc-username { text-align: left; margin: 8px 0 0; display: flex; align-items: center; gap: 8px; }
+#kc-attempted-username { font-size: 15px; font-weight: 600; padding: 0; }
+
+/* Footer links rendered by footer.ftl */
+.auterra-footer {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--au-border);
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--au-muted);
+}
+.auterra-footer p { margin: 0 0 10px; }
+.auterra-signup a { font-weight: 600; }
+.auterra-note { font-size: 12.5px; line-height: 1.45; }
+.auterra-back { display: inline-block; margin-top: 4px; font-weight: 500; color: var(--au-muted) !important; }
+.auterra-back:hover { color: var(--au-foreground) !important; }
+
+@media (max-width: 767px) {
+  .login-pf body { background: var(--au-page); }
+  #kc-header { margin-bottom: 24px; padding: 14px 16px; }
+  .login-pf-page .card-pf { padding: 24px 20px 20px; }
+}

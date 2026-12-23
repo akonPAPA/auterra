@@ -1,0 +1,40 @@
+{
+  "name": "AUTERRA · Новая срочная задача → Telegram",
+  "meta": { "auterra_template": "task-created-notify", "auterra_version": "1.0.0", "auterra_event": "task.created" },
+  "active": false,
+  "settings": { "executionOrder": "v1", "saveDataErrorExecution": "all", "saveDataSuccessExecution": "none" },
+  "tags": [{ "name": "auterra" }, { "name": "tasks" }],
+  "nodes": [
+    {
+      "name": "AUTERRA event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "parameters": { "httpMethod": "POST", "path": "auterra/task-created", "authentication": "headerAuth", "responseMode": "onReceived", "options": {} },
+      "credentials": { "httpHeaderAuth": { "name": "AUTERRA run token" } }
+    },
+    {
+      "name": "High priority?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [240, 0],
+      "parameters": { "conditions": { "string": [{ "value1": "={{ $json.body.data.priority }}", "operation": "regex", "value2": "^(HIGH|CRITICAL)$" }] } }
+    },
+    {
+      "name": "Notify management chat",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [480, -80],
+      "parameters": {
+        "chatId": "__AUTERRA_TELEGRAM_CHAT_ID__",
+        "text": "={{ 'Новая задача (' + $json.body.data.priority + '): ' + $json.body.data.title + ($json.body.data.due_at ? '\\nСрок: ' + $json.body.data.due_at : '') + '\\nID: ' + $json.body.data.task_id }}",
+        "additionalFields": { "disable_web_page_preview": true }
+      },
+      "credentials": { "telegramApi": { "name": "AUTERRA Telegram bot" } }
+    }
+  ],
+  "connections": {
+    "AUTERRA event": { "main": [[{ "node": "High priority?", "type": "main", "index": 0 }]] },
+    "High priority?": { "main": [[{ "node": "Notify management chat", "type": "main", "index": 0 }], []] }
+  }
+}

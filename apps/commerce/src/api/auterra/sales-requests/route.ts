@@ -1,10 +1,20 @@
 // Snapshot a server-side Medusa cart into an owner-bound, durable quote request with replay protection.
+// The customer's discount is resolved from the verified subject, never from request JSON.
 import type { MedusaRequest, MedusaResponse } from '@medusajs/framework/http';
 import { RequestInput, fingerprint, quoteVersion } from '../../../lib/request-policy';
+import { clampDiscount, effectivePrice, readSubjectHeader } from '../../../lib/account-policy';
 import { getPublicCatalog } from '../../../lib/public-catalog';
 import { refreshCartItemsWorkflow } from '@medusajs/medusa/core-flows';
 import { SALES_REQUEST_MODULE } from '../../../modules/sales-request';
 import type SalesRequestService from '../../../modules/sales-request/service';
+
+/** Resolve the discount for this caller: zero for guests, the stored account value for verified customers. */
+async function resolveDiscount(service: SalesRequestService, subject: string | null) {
+  if (!subject) return 0;
+  const [account] = await service.listCustomerAccounts({ subject_hash: subject });
+  if (!account || account.status === 'blocked') return 0;
+  return clampDiscount(account.discount_percent);
+}
 
 /** Create one immutable request per idempotency key; repeat calls cannot change the original submission. */
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -29,10 +39,13 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const { data: fresh } = await query.graph({ entity: 'cart', fields: ['id', 'items.title', 'items.variant_id', 'items.quantity', 'items.unit_price'], filters: { id: cart.id } });
   cart = fresh[0];
   if (quoteVersion(cart.items as any[]) !== input.quote_version) { res.status(409).json({ message: 'PRICE_CHANGED' }); return; }
+  const subject = readSubjectHeader(req.headers['x-auterra-subject']);
+  const discountPercent = await resolveDiscount(service, subject);
   const { products } = await getPublicCatalog(req.scope);
   const byVariant = new Map(products.map((product) => [product.variant_id, product]));
   const items = cart.items.map((item: any) => {
     const product = byVariant.get(item.variant_id);
+    const quoted = Number(item.unit_price) > 0 ? Number(item.unit_price) : null;
     return {
       variant_id: item.variant_id,
       title: product?.title || item.title,
@@ -40,12 +53,13 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       brand: product?.brand || '',
       model: product?.model || '',
       quantity: item.quantity,
-      quoted_unit_price: Number(item.unit_price) > 0 ? Number(item.unit_price) : null,
+      quoted_unit_price: quoted,
+      effective_unit_price: effectivePrice(quoted, discountPercent),
       price_confirmed: false,
     };
   });
   try {
-    const record = await service.createSalesRequests({ owner_hash: owner, idempotency_key: key, input_hash: hash, customer: input.customer, items, history: [{ status: 'submitted', at: new Date().toISOString(), actor: 'customer' }] });
+    const record = await service.createSalesRequests({ owner_hash: owner, subject_hash: subject, idempotency_key: key, input_hash: hash, discount_percent: discountPercent, customer: input.customer, items, history: [{ status: 'submitted', at: new Date().toISOString(), actor: 'customer' }] });
     res.status(201).json({ request: { id: record.id, status: record.status } });
   } catch (error) {
     // A simultaneous replay may lose the unique-index race; return only the matching committed request.

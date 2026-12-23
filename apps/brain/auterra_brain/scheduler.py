@@ -40,15 +40,16 @@ class Scheduler:
                 raise Conflict("dedupe_key belongs to another job/tenant")
             return _job(row), created
 
-    def claim_due(self, worker_id: str, *, batch: int = 10, lease_seconds: int = 30) -> list[dict]:
+    def claim_due(self, worker_id: str, *, batch: int = 10, lease_seconds: int = 30, job_name: str | None = None) -> list[dict]:
         if not worker_id or batch < 1 or batch > 100 or lease_seconds < 1:
             raise ValidationFailure("invalid worker/batch/lease")
         now = self.clock()
         claimed: list[dict] = []
         with self.db.tx() as conn:
+            name_clause, name_params = (" AND job_name=?", (job_name,)) if job_name else ("", ())
             rows = conn.execute(
-                "SELECT * FROM jobs WHERE (state='QUEUED' AND available_at<=?) OR (state='RUNNING' AND lease_until IS NOT NULL AND lease_until<=?) ORDER BY available_at,id LIMIT ?",
-                (to_iso(now), to_iso(now), batch),
+                "SELECT * FROM jobs WHERE ((state='QUEUED' AND available_at<=?) OR (state='RUNNING' AND lease_until IS NOT NULL AND lease_until<=?))" + name_clause + " ORDER BY available_at,id LIMIT ?",
+                (to_iso(now), to_iso(now), *name_params, batch),
             ).fetchall()
             for row in rows:
                 if row["attempts"] >= row["max_attempts"]:
@@ -80,11 +81,11 @@ class Scheduler:
             conn.execute("UPDATE jobs SET state='SUCCEEDED', lease_until=NULL, updated_at=? WHERE id=? AND state='RUNNING' AND lease_owner=?", (to_iso(now), job_id, worker_id))
             return _job(conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone())
 
-    def fail(self, job_id: str, worker_id: str, *, error_code: str = "JOB_FAILED") -> dict:
+    def fail(self, job_id: str, worker_id: str, *, error_code: str = "JOB_FAILED", retry: bool = True) -> dict:
         now = self.clock()
         with self.db.tx() as conn:
             row = self._owned(conn, job_id, worker_id, now)
-            if row["attempts"] < row["max_attempts"]:
+            if retry and row["attempts"] < row["max_attempts"]:
                 delay = min(300, 2 ** min(row["attempts"], 8))
                 available = now + timedelta(seconds=delay)
                 conn.execute("UPDATE jobs SET state='QUEUED', available_at=?, lease_owner=NULL, lease_until=NULL, last_error=?, updated_at=? WHERE id=? AND state='RUNNING' AND lease_owner=?",

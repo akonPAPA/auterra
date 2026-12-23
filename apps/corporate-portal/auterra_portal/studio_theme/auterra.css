@@ -1,0 +1,8 @@
+/* AUTERRA Studio white-label layer. Keep the original n8n layout/design; only replace brand references. */
+:root,body{--color-primary-h:21;--color-primary-s:90%;--color-primary-l:48%;--color-secondary-h:222;--color-secondary-s:47%;--color-secondary-l:11%}
+[data-test-id="n8n-logo"],.n8n-logo,img[src*="n8n-logo"],img[alt="n8n"],img[alt="n8n.io"],
+a[href*="n8n.io"],a[href*="community.n8n"],[data-test-id="version-updates-panel-button"],[data-test-id="whats-new-menu-item"],
+[data-test-id="banners"] .n8n-callout,[data-test-id*="upgrade"],[data-test-id*="trial"],[data-test-id*="upsell"],[data-test-id*="promo"]{display:none!important}
+[data-test-id="main-sidebar-logo"],[class*="logo-container"]{background:url(/studio-brand/favicon.svg) left center/24px no-repeat;min-height:28px}
+[data-test-id="main-sidebar-logo"] svg,[data-test-id="main-sidebar-logo"] img,[class*="logo-container"] svg{visibility:hidden}
+[data-auterra-hidden]{display:none!important}

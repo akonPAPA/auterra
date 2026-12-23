@@ -20,4 +20,6 @@ export default defineMiddlewares({ routes: [
   { matcher: '/auterra/*', middlewares: [gateway] },
   { matcher: '/store/carts/:id/complete', method: ['POST'], middlewares: [noCheckout] },
   { matcher: '/admin/catalog-imports', method: ['POST'], bodyParser: { sizeLimit: '3mb' } },
+  // A fitment request may carry a voice note of up to 2 MB, base64-encoded inside the JSON body.
+  { matcher: '/auterra/fitment-requests', method: ['POST'], bodyParser: { sizeLimit: '3mb' } },
 ] });

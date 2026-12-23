@@ -7,6 +7,7 @@ from typing import Callable
 
 from .db import Database
 from .errors import ValidationFailure
+from .pagination import clamp_limit, decode_cursor, page
 from .security import AuthContext
 from .util import canonical_json, now_utc, sha256_text, to_iso
 
@@ -43,12 +44,25 @@ class AuditService:
         limit = max(1, min(int(limit), 500))
         with self.db.read() as conn:
             rows = conn.execute("SELECT * FROM audit_log WHERE tenant_id=? ORDER BY id DESC LIMIT ?", (ctx.principal.tenant_id, limit)).fetchall()
-        result = []
-        for row in rows:
-            item = dict(row)
-            item["detail"] = json.loads(item.pop("detail_json"))
-            result.append(item)
-        return result
+        return [self._item(row) for row in rows]
+
+    def page_events(self, ctx: AuthContext, *, limit: int | None = None, cursor: str | None = None) -> dict:
+        ctx.require("audit.read")
+        size = clamp_limit(limit)
+        before = decode_cursor(cursor, 1, (int,))
+        sql, params = "SELECT * FROM audit_log WHERE tenant_id=?", [ctx.principal.tenant_id]
+        if before:
+            sql += " AND id<?"
+            params.append(before[0])
+        with self.db.read() as conn:
+            rows = conn.execute(sql + " ORDER BY id DESC LIMIT ?", (*params, size + 1)).fetchall()
+        return page([self._item(r) for r in rows], size, lambda a: (a["id"],))
+
+    @staticmethod
+    def _item(row) -> dict:
+        item = dict(row)
+        item["detail"] = json.loads(item.pop("detail_json"))
+        return item
 
     def verify_chain(self, tenant_id: str) -> bool:
         prev = GENESIS

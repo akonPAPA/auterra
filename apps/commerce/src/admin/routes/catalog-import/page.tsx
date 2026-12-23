@@ -1,5 +1,6 @@
 // Require preview and explicit confirmation before a CSV/XLSX file changes the live public catalog.
 import { defineRouteConfig } from '@medusajs/admin-sdk';
+import { ArrowUpTray } from '@medusajs/icons';
 import { Container, Heading, Button, Text, Table } from '@medusajs/ui';
 import { useState } from 'react';
 import { adminApi } from '../../lib/api';
@@ -26,4 +27,4 @@ export default function CatalogImportPage() {
     {result ? <Text className="my-4" role="status">Импорт завершён. Обработано товаров: {result.processed}.</Text> : null}
   </Container>;
 }
-export const config = defineRouteConfig({ label: 'Импорт каталога' });
+export const config = defineRouteConfig({ label: 'Импорт каталога', icon: ArrowUpTray });

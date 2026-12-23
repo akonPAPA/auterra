@@ -1,5 +1,5 @@
 // Generate clean schema.org JSON-LD payloads for Google/Yandex automatic indexing without exposing internal IDs.
-import type { Product } from './types';
+import type { Product, ReviewSummary } from './types';
 
 /** Resolve the configured canonical public site origin, or empty string when running strictly locally. */
 export function publicOrigin() {
@@ -65,7 +65,7 @@ export function catalogListJsonLd(products: Product[]) {
 }
 
 /** Publish Product + BreadcrumbList JSON-LD with SKU, MPN, Brand and honest KZT Offer metadata. */
-export function productJsonLd(product: Product, label: string) {
+export function productJsonLd(product: Product, label: string, rating?: ReviewSummary | null) {
   const origin = publicOrigin();
   const baseUrl = origin || 'https://auterra.kz';
   const productUrl = `${baseUrl}/products/${encodeURIComponent(product.handle)}`;
@@ -89,6 +89,10 @@ export function productJsonLd(product: Product, label: string) {
         category: product.category_name,
         brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
         url: productUrl,
+        // Only moderated (approved) reviews feed the summary, so the markup reflects what visitors can read.
+        aggregateRating: rating && rating.count > 0 && rating.average !== null
+          ? { '@type': 'AggregateRating', ratingValue: rating.average, reviewCount: rating.count, bestRating: 5, worstRating: 1 }
+          : undefined,
         offers: product.price !== null
           ? {
               '@type': 'Offer',

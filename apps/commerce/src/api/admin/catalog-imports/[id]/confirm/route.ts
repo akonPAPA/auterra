@@ -31,7 +31,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
       const handle = `part-${identity}`;
       const existing: any = byIdentity.get(`${normalizeArticle(r.brand)}:${r.normalized_article}`);
       const [category] = await productService.listProductCategories({ handle: r.category });
-      const metadata = { brand: r.brand, demo: false, request_only: true, public_article: r.article, public_price: r.price, normalized_article: r.normalized_article, search_aliases: r.aliases || [], source: 'catalog_import', import_id: preview.id };
+      const metadata = { brand: r.brand, demo: false, request_only: true, public_article: r.article, public_price: r.price, normalized_article: r.normalized_article, search_aliases: r.aliases || [], vehicle_makes: r.vehicle_makes || [], vehicle_models: r.vehicle_models || [], source: 'catalog_import', import_id: preview.id };
       if (existing) {
         await updateProductsWorkflow(req.scope).run({ input: { selector: { id: existing.id }, update: { title: r.title, thumbnail: r.image_url, metadata, category_ids: [category.id] } } });
         await updateProductVariantsWorkflow(req.scope).run({ input: { product_variants: [{ id: existing.variants[0].id, prices: [{ currency_code: 'kzt', amount: r.price || 0 }] }] } });

@@ -37,6 +37,11 @@ class FakeOidc:
         assert code_verifier and redirect_uri.endswith("/auth/callback")
         return TokenSet(access_token="brain-access", principal={"id": "u1", "name": "Avery CEO", "email": "avery@example.test", "roles": ["CEO"]})
 
+    def password_login(self, *, username, password):
+        if username != "qa.ceo" or password != "secret":
+            raise ValueError("bad credentials")
+        return TokenSet(access_token="brain-access", principal={"id": "u1", "name": "Avery CEO", "email": "avery@example.test", "roles": ["CEO"]})
+
 
 class FakeBrain:
     def __init__(self):
@@ -117,44 +122,38 @@ class FakeBrain:
         return 404, {}, b""
 
 
-def build(tmp_path, vision=None, n8n_monitor=None):
+def build(tmp_path, vision=None, n8n_launcher=None):
     clock = Clock()
     cfg = PortalConfig(issuer="https://idp.test/realms/auterra-corporate", client_id="auterra-corporate-portal", client_secret="test-only", redirect_uri="http://127.0.0.1:3100/auth/callback", cookie_secure=False)
     store = PortalStore(tmp_path / "portal.sqlite3", clock=clock)
     brain = FakeBrain()
-    app = create_portal(cfg, oidc=FakeOidc(), brain=brain, store=store, vision=vision, n8n_monitor=n8n_monitor)
+    app = create_portal(cfg, oidc=FakeOidc(), brain=brain, store=store, vision=vision, n8n_launcher=n8n_launcher)
     return TestClient(app), brain, store, clock, cfg
 
 
 def login(client, cfg):
-    r = client.get("/login", follow_redirects=False)
-    assert r.status_code == 302
-    location = r.headers["location"]
-    query = parse_qs(urlparse(location).query)
-    assert query["code_challenge_method"] == ["S256"] and query["scope"] == ["openid profile email roles"]
-    state = query["state"][0]
-    r2 = client.get(f"/auth/callback?code=good&state={state}", follow_redirects=False)
-    assert r2.status_code == 303 and r2.headers["location"] == "/"
+    r = client.post("/login", data={"username": "qa.ceo", "password": "secret", "next": "/"}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] in ("/", "/app/")
     assert cfg.cookie_name in client.cookies
-    return query
+    return {}
 
 
-def test_login_pkce_session_and_logout(tmp_path):
+def test_portal_native_login_and_logout(tmp_path):
     client, brain, store, clock, cfg = build(tmp_path)
-    assert client.get("/", follow_redirects=False).status_code == 303
+    assert client.get("/documents", follow_redirects=False).status_code == 303
     assert client.get("/api/me").status_code == 401
-    query = login(client, cfg)
-    # PKCE challenge must be S256 of verifier stored for that state.
-    assert len(query["code_challenge"][0]) > 30
+    login(client, cfg)
+    assert client.get("/login", follow_redirects=False).status_code == 303
     me = client.get("/api/me")
     assert me.status_code == 200 and me.json()["principal"]["id"] == "u1"
-    # Dashboard calls Brain with the user's access token, never a service token.
-    home = client.get("/")
-    assert home.status_code == 200 and "Avery CEO" in home.text and "Brain отвечает" in home.text
-    assert home.headers["x-content-type-options"] == "nosniff"
-    assert home.headers["x-frame-options"] == "DENY"
-    assert "script-src 'none'" in home.headers["content-security-policy"] and "frame-ancestors 'none'" in home.headers["content-security-policy"]
-    assert home.headers["cache-control"] == "no-store" and home.headers["referrer-policy"] == "no-referrer"
+    # Server-rendered pages call Brain with the user's access token, never a service token.
+    page = client.get("/documents")
+    assert page.status_code == 200 and "Avery CEO" in page.text
+    assert page.headers["x-content-type-options"] == "nosniff"
+    assert page.headers["x-frame-options"] == "DENY"
+    csp = page.headers["content-security-policy"]
+    assert "script-src 'none'" in csp and "frame-ancestors 'none'" in csp and "frame-src 'none'" in csp and "5678" not in csp
+    assert page.headers["cache-control"] == "no-store" and page.headers["referrer-policy"] == "no-referrer"
     assert any(call[2] == "brain-access" for call in brain.calls)
     out = client.get("/logout", follow_redirects=False)
     assert out.status_code == 303 and out.headers["location"] == "/login"
@@ -163,60 +162,52 @@ def test_login_pkce_session_and_logout(tmp_path):
 
 def test_bad_or_expired_login_callback(tmp_path):
     client, brain, store, clock, cfg = build(tmp_path)
-    r = client.get("/login", follow_redirects=False)
+    r = client.get("/auth/keycloak", follow_redirects=False)
     state = parse_qs(urlparse(r.headers["location"]).query)["state"][0]
     assert client.get(f"/auth/callback?code=bad&state={state}").status_code == 401
     # State is single-use even after failure.
     assert client.get(f"/auth/callback?code=good&state={state}").status_code == 400
-    r = client.get("/login", follow_redirects=False)
+    r = client.get("/auth/keycloak", follow_redirects=False)
     state2 = parse_qs(urlparse(r.headers["location"]).query)["state"][0]
     clock.advance(seconds=601)
     assert client.get(f"/auth/callback?code=good&state={state2}").status_code == 400
 
 
-def test_portal_tasks_chats_roles_and_automation_ui(tmp_path):
+def test_embedded_portal_login_form_rejects_bad_password_then_signs_in(tmp_path):
+    client, brain, store, clock, cfg = build(tmp_path)
+    page = client.get("/login")
+    assert page.status_code == 200 and "Вход в портал" in page.text and 'action="/login"' in page.text
+    bad = client.post("/login", data={"username": "qa.ceo", "password": "wrong", "next": "/app/"})
+    assert bad.status_code == 401 and "Неверный логин или пароль" in bad.text and cfg.cookie_name not in client.cookies
+    ok = client.post("/login", data={"username": "qa.ceo", "password": "secret", "next": "/app/"}, follow_redirects=False)
+    assert ok.status_code == 303 and ok.headers["location"] == "/app/" and cfg.cookie_name in client.cookies
+
+
+def test_retired_pages_redirect_to_spa_and_legacy_forms_are_gone(tmp_path):
     client, brain, store, clock, cfg = build(tmp_path)
     login(client, cfg)
-    assert "Executive Advisor" in client.get("/agents").text
-    assert "Chief executive" in client.get("/roles").text
-    bi = client.get("/analytics")
-    assert bi.status_code == 200 and "BI / KPI" in bi.text and "NO_DATA" in bi.text and "tasks_open" in bi.text
-    docs = client.get("/documents")
-    assert docs.status_code == 200 and "report.txt" in docs.text and "PUBLISHED" in docs.text
-    settings = client.get("/settings")
-    assert settings.status_code == 200 and "AI Gateway" in settings.text and "ОТКЛЮЧЁН" in settings.text and "Mac Mini" in settings.text and "Embeddings / pgvector" in settings.text and "pgvector available: False" in settings.text
-    integrations = client.get("/integrations")
-    assert integrations.status_code == 200 and "Интеграции" in integrations.text and "DISABLED" in integrations.text and "NOT_CONFIGURED" in integrations.text and "1c" in integrations.text
-    created = client.post("/tasks", data={"title": "Review KPI", "priority": "HIGH", "description": "board"}, follow_redirects=False)
-    assert created.status_code == 303 and created.headers["location"] == "/tasks"
-    tasks = client.get("/tasks")
-    assert "Review KPI" in tasks.text and "HIGH" in tasks.text
-    chat = client.post("/chats", data={"agent_id": "executive", "title": "Board chat"}, follow_redirects=False)
-    assert chat.status_code == 303 and chat.headers["location"] == "/chats/conv_1"
-    detail = client.get("/chats/conv_1")
-    assert detail.status_code == 200 and "Сообщений пока нет" in detail.text
-    sent = client.post("/chats/conv_1/messages", data={"content": "Status?"}, follow_redirects=False)
-    assert sent.status_code == 303 and "notice=model_unavailable" in sent.headers["location"]
-    assert client.get("/chats/conv_1").text.count("Status?") >= 1  # durable user message rendered
-    auto = client.get("/automation")
-    assert "REVIEW" in auto.text and "AI_REVIEW_AUTONOMY" in auto.text
-    rejected = client.post("/automation", data={"target": "AI_REVIEW", "expected_version": "0", "reason": "pilot"})
-    assert rejected.status_code == 422 and "missing_warning_ids" in rejected.text
-    accepted = client.post("/automation", data={"target": "AI_REVIEW", "expected_version": "0", "reason": "pilot", "ack": ["AI_REVIEW_AUTONOMY"]}, follow_redirects=False)
-    assert accepted.status_code == 303 and accepted.headers["location"] == "/automation"
-    assert brain.mode == "AI_REVIEW"
+    for legacy, target in {"/": "/app/", "/agents": "/app/agents", "/chats": "/app/agents", "/analytics": "/app/", "/tasks": "/app/tasks", "/roles": "/app/roles",
+                           "/automation": "/app/automation", "/settings": "/app/settings", "/integrations": "/app/integrations", "/n8n": "/app/studio",
+                           "/n8n/launch": "/app/studio", "/chats/conv 1": "/app/agents?chat=conv%201"}.items():
+        r = client.get(legacy, follow_redirects=False)
+        assert r.status_code == 302 and r.headers["location"] == target, legacy
+    calls_before = len(brain.calls)
+    for path, data in (("/tasks", {"title": "x"}), ("/chats", {"agent_id": "executive", "title": "x"}), ("/chats/conv_1/messages", {"content": "x"}),
+                       ("/automation", {"target": "AI_REVIEW", "expected_version": "0", "reason": "x", "ack": ["AI_REVIEW_AUTONOMY"]})):
+        assert client.post(path, data=data, follow_redirects=False).status_code in (404, 405), path
+    assert len(brain.calls) == calls_before and brain.tasks == [] and brain.mode == "REVIEW"
 
 
 def test_xss_escaping_and_unauthorized_brain_redirect(tmp_path):
     client, brain, store, clock, cfg = build(tmp_path)
     login(client, cfg)
-    client.post("/tasks", data={"title": "<script>alert(1)</script>", "priority": "LOW", "description": ""})
-    html = client.get("/tasks").text
+    client.post("/documents/upload", files={"file": ("<script>alert(1)</script>.txt", b"payload", "text/plain")}, data={"classification": "internal", "scope": "personal"})
+    html = client.get("/documents").text
     assert "<script>alert(1)</script>" not in html and "&lt;script&gt;alert(1)&lt;/script&gt;" in html
-    # Revoke server-side session: API 401 -> portal redirects to login (no stale auth).
+    # Revoke server-side session: the portal redirects to login (no stale auth).
     raw = client.cookies.get(cfg.cookie_name)
     store.delete_session(raw)
-    r = client.get("/", follow_redirects=False)
+    r = client.get("/documents", follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/login"
 
 
@@ -270,16 +261,14 @@ def test_portal_document_new_version_upload_ui(tmp_path):
     assert blob.status_code == 200 and blob.content == b"version 2 content" and blob.headers["x-autera-document-version"] == "2"
 
 
-def test_portal_n8n_monitor_blocked_and_read_only_snapshot(tmp_path):
-    client, brain, store, clock, cfg = build(tmp_path)
+def test_legacy_n8n_page_no_longer_hands_out_engine_cookies(tmp_path):
+    launcher = type("FakeLauncher", (), {"base_url": "http://127.0.0.1:5678", "login_cookies": lambda self: {"n8n-auth": "signed-n8n-cookie"}})()
+    client, brain, store, clock, cfg = build(tmp_path, n8n_launcher=launcher)
     login(client, cfg)
-    blocked = client.get("/n8n")
-    assert blocked.status_code == 200 and "n8n monitor не настроен" in blocked.text
-    monitor = type("FakeMonitor", (), {"snapshot": lambda self, limit=25: {"executions": [{"id": 3, "status": "success", "mode": "webhook", "workflow_id": "wf1", "started_at": "2026-12-22T12:40:00Z", "stopped_at": "2026-12-22T12:40:01Z"}], "workflows": [{"id": "wf1", "name": "queue probe", "active": True}]}})()
-    client2, brain2, store2, clock2, cfg2 = build(tmp_path / "n8n", n8n_monitor=monitor)
-    login(client2, cfg2)
-    page = client2.get("/n8n")
-    assert page.status_code == 200 and "queue probe" in page.text and "success" in page.text and "webhook" in page.text and "active" in page.text
+    for path in ("/n8n", "/n8n/launch"):
+        r = client.get(path, follow_redirects=False)
+        assert r.status_code == 302 and r.headers["location"] == "/app/studio"
+    assert client.cookies.get("n8n-auth") is None
 
 
 def test_pkce_pair_and_brain_client_transport():

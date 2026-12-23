@@ -53,10 +53,17 @@ def test_a2_publish_requires_independent_approval_then_executes(runtime, tokens,
     assert runtime.runs.get(ctx, run.id).state == "WAITING_APPROVAL"
     approval = runtime.tool_service.get_approval(ctx, inv["approval_id"])
     assert approval["state"] == "PENDING" and approval["required_count"] == 1
+    inbox = runtime.tool_service.page_approvals(tokens["tok-u2"])["items"]
+    assert [(a["id"], a["tool_name"], a["approvals"]) for a in inbox] == [(approval["id"], "memory.publish", 0)] and "args_json" not in inbox[0]
+    assert runtime.tool_service.page_approvals(tokens["tok-t2"])["items"] == []
+    with pytest.raises(Forbidden):
+        runtime.tool_service.page_approvals(tokens["tok-sales2"])
     with pytest.raises(Forbidden):
         runtime.tool_service.decide_approval(ctx, approval["id"], "APPROVE")
     decided = runtime.tool_service.decide_approval(tokens["tok-u2"], approval["id"], "APPROVE")
     assert decided["state"] == "APPROVED"
+    assert runtime.tool_service.page_approvals(tokens["tok-u2"])["items"] == []
+    assert runtime.tool_service.page_approvals(tokens["tok-u2"], state="APPROVED")["items"][0]["approvals"] == 1
     # Replaying the same key now executes the approved tool.
     executed = runtime.tool_service.invoke(ctx, run.id, "memory.publish", {"item_id": item.id}, "k-publish")
     assert executed["state"] == "EXECUTED" and executed["result"]["status"] == "PUBLISHED"

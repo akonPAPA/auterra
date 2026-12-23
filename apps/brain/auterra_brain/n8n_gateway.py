@@ -99,7 +99,7 @@ class N8nGateway:
                 raise ValidationFailure("Unsupported task.create fields", details={"fields": sorted(unknown)})
             if not isinstance(payload.get("title"), str):
                 raise ValidationFailure("task.create requires title")
-            task = self.tasks.create_task(self.ctx, **payload)
+            task = self.tasks.create_task(self.ctx, **payload, source_kind="AUTOMATION")
             return {"task": task}
         if event_type == "task.status.update":
             allowed = {"task_id", "target", "expected_version", "note"}

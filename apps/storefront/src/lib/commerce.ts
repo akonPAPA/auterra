@@ -2,6 +2,9 @@
 import 'server-only';
 import { cookies, headers } from 'next/headers';
 import { createHmac, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
+import { cache } from 'react';
+import { accountHeaders, readSession, readVerifiedSession } from './auth';
+import { discountView, effectivePrice } from './pricing';
 const url = process.env.COMMERCE_URL || 'http://127.0.0.1:9000';
 
 /** Sign an opaque cookie so a client cannot choose another cart or owner. */
@@ -49,6 +52,23 @@ export async function commerce(path: string, options: RequestInit = {}, owner?: 
   return body;
 }
 
+/** Read the current customer's discount once per request for server-rendered price display. */
+export const customerDiscount = cache(async (): Promise<number> => {
+  // A revoked session must stop receiving member pricing immediately, so verify before reading.
+  const session = await readVerifiedSession();
+  if (!session) return 0;
+  try {
+    const { account } = await commerce('/auterra/account', { headers: accountHeaders(session) });
+    // Mirrors the server snapshot rule: a blocked account is never quoted member prices.
+    if (account?.status === 'blocked') return 0;
+    const percent = Number(account?.discount_percent);
+    return Number.isFinite(percent) && percent > 0 ? Math.min(50, Math.trunc(percent)) : 0;
+  } catch {
+    // A missing or unreachable account must never silently grant a discount.
+    return 0;
+  }
+});
+
 /** Guard mutations against cross-origin form and fetch submissions. */
 export async function checkOrigin(request: Request) {
   const incoming = await headers();
@@ -85,15 +105,22 @@ function publicCartItem(item: any) {
 }
 
 /** Remove private Medusa metadata and attach a confirmation version for the exact visible basket. */
-export function publicCart(cart: any) {
+export function publicCart(cart: any, discountPercent = 0) {
   const items = (cart.items || []).map(publicCartItem);
   const quoted = items.map((item: any) => [item.variant_id, item.quantity, item.unit_price]).sort((a: any[], b: any[]) => String(a[0]).localeCompare(String(b[0])));
-  return { id: cart.id, items, quote_version: createHash('sha256').update(JSON.stringify(quoted)).digest('hex') };
+  // quote_version stays bound to base prices so a discount can never mask a real price change.
+  const quote_version = createHash('sha256').update(JSON.stringify(quoted)).digest('hex');
+  return {
+    id: cart.id,
+    items: items.map((item: any) => ({ ...item, effective_unit_price: effectivePrice(item.unit_price, discountPercent) })),
+    discount: discountView(items, discountPercent),
+    quote_version,
+  };
 }
 
 /** Overlay catalog identity onto cart lines when Medusa omits Auterra metadata on the store cart. */
-export async function publicCartWithCatalog(cart: any) {
-  const projected = publicCart(cart);
+export async function publicCartWithCatalog(cart: any, discountPercent = 0) {
+  const projected = publicCart(cart, discountPercent);
   try {
     const { products } = await commerce('/auterra/catalog');
     const byVariant = new Map<string, { title?: string; article?: string; brand?: string; model?: string; handle?: string; thumbnail?: string | null; image_index?: number | null; demo?: boolean }>(
@@ -101,7 +128,7 @@ export async function publicCartWithCatalog(cart: any) {
     );
     return {
       ...projected,
-      items: projected.items.map((item: { id: string; title: string; article: string; brand: string; model: string; variant_id: string; quantity: number; unit_price: number | null }) => {
+      items: projected.items.map((item: { id: string; title: string; article: string; brand: string; model: string; variant_id: string; quantity: number; unit_price: number | null; effective_unit_price: number | null }) => {
         const product = byVariant.get(item.variant_id);
         if (!product) return item;
         return {

@@ -1,0 +1,72 @@
+{
+  "name": "AUTERRA · Сбой интеграции → тревога и задача",
+  "meta": { "auterra_template": "integration-failed-alert", "auterra_version": "1.0.0", "auterra_event": "integration.failed" },
+  "active": false,
+  "settings": { "executionOrder": "v1", "saveDataErrorExecution": "all", "saveDataSuccessExecution": "none" },
+  "tags": [{ "name": "auterra" }, { "name": "integrations" }],
+  "nodes": [
+    {
+      "name": "AUTERRA event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "parameters": { "httpMethod": "POST", "path": "auterra/integration-failed", "authentication": "headerAuth", "responseMode": "onReceived", "options": {} },
+      "credentials": { "httpHeaderAuth": { "name": "AUTERRA run token" } }
+    },
+    {
+      "name": "Alert operators",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [240, -120],
+      "parameters": {
+        "chatId": "__AUTERRA_TELEGRAM_CHAT_ID__",
+        "text": "={{ 'Сбой интеграции ' + $json.body.data.integration + ': ' + $json.body.data.error_code + '\\nСценарий: ' + ($json.body.data.scenario || '—') }}",
+        "additionalFields": { "disable_web_page_preview": true }
+      },
+      "credentials": { "telegramApi": { "name": "AUTERRA Telegram bot" } }
+    },
+    {
+      "name": "Facade request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 80],
+      "parameters": {
+        "mode": "manual",
+        "assignments": { "assignments": [
+          { "id": "ts", "name": "ts", "type": "string", "value": "={{ Math.floor(Date.now() / 1000).toString() }}" },
+          { "id": "body", "name": "body", "type": "string", "value": "={{ JSON.stringify({ event_id: 'integration-failed-' + $json.body.event_id, event_type: 'task.create', payload: { title: ('Сбой интеграции ' + $json.body.data.integration + ': ' + $json.body.data.error_code).slice(0, 200), description: 'Создано автоматически AUTERRA. Проверьте статус интеграции на странице «Интеграции».', priority: 'HIGH' } }) }}" }
+        ] },
+        "options": {}
+      }
+    },
+    {
+      "name": "Sign",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [480, 80],
+      "parameters": { "action": "hmac", "type": "SHA256", "value": "={{ $json.ts + '.' + $json.body }}", "dataPropertyName": "signature", "secret": "__AUTERRA_N8N_WEBHOOK_SECRET__", "encoding": "hex" }
+    },
+    {
+      "name": "Brain facade",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 80],
+      "parameters": {
+        "method": "POST",
+        "url": "__AUTERRA_BRAIN_FACADE_URL__",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "X-Auterra-Timestamp", "value": "={{ $json.ts }}" }, { "name": "X-Auterra-Signature", "value": "={{ $json.signature }}" }] },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": { "timeout": 10000 }
+      }
+    }
+  ],
+  "connections": {
+    "AUTERRA event": { "main": [[{ "node": "Alert operators", "type": "main", "index": 0 }, { "node": "Facade request", "type": "main", "index": 0 }]] },
+    "Facade request": { "main": [[{ "node": "Sign", "type": "main", "index": 0 }]] },
+    "Sign": { "main": [[{ "node": "Brain facade", "type": "main", "index": 0 }]] }
+  }
+}
