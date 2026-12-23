@@ -41,6 +41,7 @@ from .roles import roles_catalog
 from .scheduler import Scheduler
 from .security import Authenticator, AuthContext
 from .studio_governance import StudioGovernanceService
+from .studio_secrets import StudioSecretsService
 from .tasks import TaskService
 from .tools import ToolRegistry, ToolService, build_default_tools
 from .util import canonical_json, now_utc
@@ -76,6 +77,7 @@ class BrainRuntime:
     crm: CrmService | None = None
     person_memory: PersonMemoryService | None = None
     studio_governance: StudioGovernanceService | None = None
+    studio_secrets: StudioSecretsService | None = None
 
 
 def _default_person_memory_dir(db: Database) -> Path:
@@ -140,7 +142,8 @@ def build_runtime(db_path: str | Path, *, tokens: dict[str, AuthContext] | None 
                         tool_service=tool_service, scheduler=scheduler, inference=inference, chat=chat, tasks=tasks, automation=automation, documents=documents, analytics=analytics, audit=audit, archive=archive, embeddings=embeddings, telegram=telegram, n8n_gateway=n8n_gateway,
                         workflows=workflows,
                         access=AccessService(db, audit, identity_admin, tenant_id=n8n_tenant_id, clock=clock), person_memory=people,
-                        studio_governance=StudioGovernanceService(db, audit, workflows, clock=clock))
+                        studio_governance=StudioGovernanceService(db, audit, workflows, clock=clock),
+                        studio_secrets=StudioSecretsService(db, audit, clock=clock))
     runtime.dashboards = DashboardService(db, audit, agents, clock=clock, automation_health=runtime.workflows.health)
     runtime.settings = SettingsService(db, audit, clock=clock)
     runtime.integrations = IntegrationHub(db, scheduler, audit, analytics, default_adapters(), tenant_id=n8n_tenant_id, clock=clock)
@@ -261,6 +264,13 @@ class StudioReviewDecisionRequest(BaseModel):
 class StudioRestoreRequest(BaseModel):
     snapshot_id: str = Field(min_length=3, max_length=128)
     review_id: str = Field(min_length=3, max_length=128)
+
+
+class StudioVariableRequest(BaseModel):
+    key: str = Field(min_length=1, max_length=120)
+    value: str = Field(min_length=1, max_length=65536)
+    description: str = Field(default="", max_length=500)
+    expected_version: int | None = Field(default=None, ge=0)
 
 
 class ContextCompileRequest(BaseModel):
@@ -689,6 +699,27 @@ def create_app(runtime: BrainRuntime, *, rate_limit_per_minute: int = 600, max_b
     @app.post("/v1/studio/workflows/{workflow_id}/restore")
     def studio_restore(workflow_id: str, body: StudioRestoreRequest, ctx: AuthContext = Depends(auth)) -> dict:
         return runtime.studio_governance.restore(ctx, workflow_id, body.snapshot_id, review_id=body.review_id)
+
+    @app.get("/v1/studio/variables")
+    def studio_variables(ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.studio_secrets.list_variables(ctx)
+
+    @app.post("/v1/studio/variables")
+    def studio_set_variable(body: StudioVariableRequest, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.studio_secrets.set_variable(ctx, key=body.key, value=body.value, description=body.description,
+                                                  expected_version=body.expected_version)
+
+    @app.get("/v1/studio/variables/{key}")
+    def studio_get_variable(key: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.studio_secrets.get_meta(ctx, key)
+
+    @app.delete("/v1/studio/variables/{key}")
+    def studio_delete_variable(key: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.studio_secrets.delete_variable(ctx, key)
+
+    @app.post("/v1/studio/variables/{key}/resolve")
+    def studio_resolve_variable(key: str, ctx: AuthContext = Depends(auth)) -> dict:
+        return runtime.studio_secrets.resolve(ctx, key)
 
     @app.get("/v1/automation/bindings")
     def automation_bindings(ctx: AuthContext = Depends(auth)) -> dict:

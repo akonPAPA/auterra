@@ -47,6 +47,7 @@ SCOPE_CATALOG: dict[str, tuple[str, str]] = {
     "brain.approve": ("Согласования", "Согласование действий"), "brain.approve.high": ("Согласования", "Согласование высокого риска"),
     "brain.automation.read": ("Автоматизация", "Просмотр автоматизаций"), "brain.automation.manage": ("Автоматизация", "Режимы автономности"),
     "automation.studio": ("Автоматизация", "Вход в AUTERRA Studio"), "automation.manage": ("Автоматизация", "Включение и запуск сценариев"),
+    "studio.secrets.execute": ("Автоматизация", "Чтение секретов AUTERRA Studio сценариями"),
     "analytics.read": ("Аналитика", "Просмотр KPI и отчётов"), "analytics.write": ("Аналитика", "Запись бизнес-метрик"),
     "dashboards.manage": ("Аналитика", "Шаблоны дашбордов ролей"),
     "erp.reserve": ("Интеграции", "Резервирование в ERP"), "integrations.manage": ("Интеграции", "Управление интеграциями"),

@@ -27,7 +27,6 @@ export default function StudioPage() {
   const [src] = useState(() => (params.get("workflow") ? `/studio/workflow/${encodeURIComponent(params.get("workflow")!)}` : "/studio/"))
   const [workflowId, setWorkflowId] = useState<string | null>(() => params.get("workflow"))
   const [notice, setNotice] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -64,13 +63,10 @@ export default function StudioPage() {
   const status = health.data?.status ?? (health.error ? "DOWN" : "NOT_CONFIGURED")
   const wf = workflow.data
   return (
-    <div className="flex h-screen flex-col bg-[#080d18]">
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-white/10 bg-[#0d1627]/95 px-3 text-sidebar-foreground shadow-[0_10px_35px_rgba(0,0,0,.22)] backdrop-blur">
+    <div className="flex h-screen flex-col bg-background">
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b bg-sidebar px-3 text-sidebar-foreground">
         <Button size="sm" variant="ghost" className="text-sidebar-foreground hover:bg-white/10" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/automation"))}><ArrowLeft /> Назад</Button>
-        <div className="flex items-center gap-2.5 border-l border-white/10 pl-3">
-          <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-orange-400 to-orange-600 text-white shadow-lg shadow-orange-950/30"><Workflow className="size-4" /></span>
-          <span className="flex flex-col leading-tight"><span className="text-sm font-bold tracking-tight">AUTERRA Studio</span><span className="text-[10px] uppercase tracking-[.16em] text-slate-400">Automation workspace</span></span>
-        </div>
+        <div className="flex items-center gap-2 border-l border-white/10 pl-3 text-sm font-semibold"><Workflow className="size-4 text-primary" /> AUTERRA Studio</div>
         <div className="flex items-center gap-1.5 pl-2 text-xs opacity-80" title={health.data?.detail ?? undefined}><Dot tone={HEALTH_TONE[status]} pulse={status === "UP"} /> {HEALTH_LABEL[status]}</div>
         {wf ? (
           <div className="ml-4 flex min-w-0 items-center gap-2 border-l border-white/10 pl-4 text-sm">
@@ -101,12 +97,7 @@ export default function StudioPage() {
             Администратор платформы должен задать адрес движка и ключ API на сервере. <Link className="text-primary underline" to="/automation">Центр автоматизации</Link>
           </Empty>
         </div>
-      ) : (
-        <div className="relative min-h-0 flex-1">
-          <iframe ref={frame} title="AUTERRA Studio" src={src} onLoad={() => setLoading(false)} className="h-full w-full border-0 bg-[#0a1120]" />
-          {loading ? <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#0a1120]"><div className="flex flex-col items-center gap-3 text-slate-400"><span className="size-8 animate-spin rounded-full border-2 border-orange-400/30 border-t-orange-400" /><span className="text-xs uppercase tracking-[.2em]">Opening AUTERRA Studio</span></div></div> : null}
-        </div>
-      )}
+      ) : <iframe ref={frame} title="AUTERRA Studio" src={src} className="min-h-0 w-full flex-1 border-0 bg-white" />}
     </div>
   )
 }

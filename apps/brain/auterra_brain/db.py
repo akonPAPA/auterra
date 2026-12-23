@@ -533,6 +533,20 @@ CREATE TABLE IF NOT EXISTS studio_workflow_reviews (
   decided_at TEXT
 );
 CREATE INDEX IF NOT EXISTS studio_reviews_tenant_wf_idx ON studio_workflow_reviews (tenant_id, workflow_id, created_at);
+CREATE TABLE IF NOT EXISTS automation_variables (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  key TEXT NOT NULL,
+  value_ciphertext TEXT NOT NULL,
+  key_version INTEGER NOT NULL DEFAULT 1,
+  description TEXT NOT NULL DEFAULT '',
+  scope TEXT NOT NULL DEFAULT 'tenant' CHECK (scope IN ('tenant')),
+  created_by TEXT NOT NULL,
+  updated_by TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  UNIQUE (tenant_id, key)
+);
 """
 
 SCHEMA_PG = SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")

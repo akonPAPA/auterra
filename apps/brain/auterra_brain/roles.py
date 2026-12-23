@@ -29,10 +29,10 @@ _ADMIN = frozenset({
     "documents.read", "documents.write", "documents.review", "documents.publish",
     "analytics.read", "analytics.write",
     "audit.read", "crm.read", "crm.write",
-    "roles.read", "roles.manage", "dashboards.manage", "automation.studio", "automation.manage", "integrations.manage",
+    "roles.read", "roles.manage", "dashboards.manage", "automation.studio", "automation.manage", "integrations.manage", "studio.secrets.execute",
 })
 # ADR-0001: platform-only scopes that CEO does not inherit from the admin envelope.
-_ADMIN_ONLY = {"brain.admin", "roles.manage", "automation.manage", "integrations.manage"}
+_ADMIN_ONLY = {"brain.admin", "roles.manage", "automation.manage", "integrations.manage", "studio.secrets.execute"}
 
 
 def _role(role_id: str, title: str, scopes: set[str] | frozenset[str], description: str) -> RoleDefinition:
@@ -50,7 +50,7 @@ ROLE_CATALOG: dict[str, RoleDefinition] = {
     "HR": _role("HR", "HR manager", _COMMON | {"roles.read", "brain.tasks.read_all", "brain.tasks.write_all", "brain.approve", "memory.review", "documents.review"}, "HR tasks and review; sensitive data still requires classification clearance."),
     "MARKETING": _role("MARKETING", "Marketing specialist", _COMMON, "Scoped tasks/memory/chats."),
     "SECURITY": _role("SECURITY", "Security officer", _COMMON | {"roles.read", "brain.approve", "brain.approve.high", "brain.automation.read", "brain.automation.manage", "brain.tools.invoke", "memory.review", "documents.review"}, "Security review/approval; admin UI remains separately authorized."),
-    "AI_OPERATOR": _role("AI_OPERATOR", "AI operator", _COMMON | {"brain.execute", "brain.tools.invoke", "brain.chat.read", "brain.chat.write", "brain.automation.read", "automation.studio", "automation.manage"}, "Operates agents/runs within approved scopes; cannot manage roles or approve own actions."),
+    "AI_OPERATOR": _role("AI_OPERATOR", "AI operator", _COMMON | {"brain.execute", "brain.tools.invoke", "brain.chat.read", "brain.chat.write", "brain.automation.read", "automation.studio", "automation.manage", "studio.secrets.execute"}, "Operates agents/runs within approved scopes; cannot manage roles or approve own actions."),
     "EMPLOYEE": _role("EMPLOYEE", "Employee", _COMMON, "Baseline employee scopes."),
 }
 
