@@ -49,7 +49,6 @@ services:
       N8N_RUNNERS_ENABLED: "true"
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
-      N8N_PREVIEW_MODE: "true"
       N8N_PATH: /studio/
       N8N_EDITOR_BASE_URL: http://127.0.0.1:3100/studio/
       N8N_PUSH_BACKEND: sse

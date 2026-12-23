@@ -26,8 +26,10 @@ STUDIO_ROLES = frozenset({"TRUSTED_ADMIN", "CEO", "AI_OPERATOR"})
 MAX_BODY_BYTES = 16 * 1024 * 1024
 _FORWARD_HEADERS = ("accept", "accept-language", "content-type", "x-requested-with", "push-ref", "last-event-id", "cache-control")
 _DROP_RESPONSE_HEADERS = {"set-cookie", "content-length", "transfer-encoding", "connection", "keep-alive", "x-frame-options", "strict-transport-security"}
-_DENY_ANY = re.compile(r"^(webhook|webhook-test|webhook-waiting|form|form-test|form-waiting|mcp|mcp-test|api/v\d+|rest/(login|logout|owner|invitations|ldap|sso|saml|oidc|community-packages|api-keys|mfa|forgot-password|change-password|resolve-password-token|license))(/|$)")
-_DENY_MUTATION = re.compile(r"^rest/(users|me|role|project-roles|settings|variables)(/|$)")
+_DENY_ANY = re.compile(r"^(webhook|webhook-test|webhook-waiting|form|form-test|form-waiting|mcp|mcp-test|api/v\d+|rest/(logout|owner|invitations|ldap|sso|saml|oidc|community-packages|api-keys|mfa|forgot-password|change-password|resolve-password-token|license))(/|$)")
+# GET /rest/login is n8n's "current user" session probe used by the editor. It must pass so the
+# server-held n8n cookie is recognized; only password login (POST /rest/login) is blocked.
+_DENY_MUTATION = re.compile(r"^rest/(login|users|me|role|project-roles|settings|variables)(/|$)")
 
 
 BRAND_NAME = "AUTERRA Studio"
