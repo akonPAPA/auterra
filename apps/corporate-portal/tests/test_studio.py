@@ -197,7 +197,7 @@ def test_studio_html_is_rebranded_without_breaking_n8n_config(tmp_path):
     visible = re.sub(r'<meta name="n8n:config:[^>]*>|<script[^>]*src="[^"]*"[^>]*>', "", head)
     assert "<title>AUTERRA Studio</title>" in head and head.count("<title>") == 1
     assert "n8n" not in visible.lower(), visible
-    assert 'href="/studio-brand/favicon.svg"' in head and 'href="/studio-brand/auterra.css"' in head and 'src="/studio-brand/brand.js"' in head
+    assert 'href="/studio-brand/favicon.svg"' in head and 'href="/studio-brand/auterra.css?v=' in head and 'src="/studio-brand/brand.js?v=' in head
     # Functional upstream wiring is untouched.
     assert '<meta name="n8n:config:rest-endpoint" content="cmVzdA==" />' in head and "/studio/assets/index-abc.js" in head
     assert "AUTERRA Studio requires JavaScript" in html and "Editor-UI" not in html

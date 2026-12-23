@@ -87,6 +87,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   background: rgba(12, 19, 35, .92) !important; border-bottom: 1px solid var(--auterra-border) !important; backdrop-filter: blur(14px);
 }
 header { background: rgba(12, 19, 35, .92) !important; border-bottom: 1px solid var(--auterra-border) !important; }
+[class*="_main-header_"], [class*="_mainHeader_"], [class*="_headerMain_"], [class*="_header-main_"] {
+  background: rgba(12, 19, 35, .92) !important; border-bottom: 1px solid var(--auterra-border) !important;
+}
+[class*="_sidebar_"] { background: linear-gradient(180deg, #0e1729 0%, #0b1220 100%) !important; border-right: 1px solid var(--auterra-border) !important; }
+[class*="_sidebar_"] a:hover, [class*="_sidebar_"] button:hover { background: rgba(148,163,184,.08) !important; }
+[class*="_logsContainer_"], [class*="_logsDetails_"], [class*="_logsOverview_"], [class*="_logs_8mfox_"], [class*="_logs_1i4fh_"] {
+  background: #0b1324 !important; color: var(--auterra-text) !important; border-top: 1px solid var(--auterra-border) !important;
+}
+.auterra-rail { background: linear-gradient(180deg, #0e1729 0%, #0b1220 100%) !important; border-right: 1px solid var(--auterra-border) !important; }
+.auterra-rail button:hover { background: rgba(249,115,22,.14) !important; }
+[role="tablist"] { background: #0b1324 !important; border: 1px solid var(--auterra-border) !important; border-radius: 10px !important; }
+[role="tab"] { background: transparent !important; color: #93a4bc !important; border-radius: 8px !important; }
+[role="tab"][aria-selected="true"] { background: rgba(249,115,22,.14) !important; color: #fdba74 !important; box-shadow: none !important; }
 button[data-test-id*="publish"], [data-test-id*="publish"] button { background: linear-gradient(135deg, #f97316, #ea580c) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 6px 20px rgba(249,115,22,.22); }
 [data-test-id="workflow-header"], [data-test-id*="workflow-header"] { background: #0c1424 !important; border-bottom: 1px solid var(--auterra-border) !important; }
 [role="menu"], [role="listbox"] { background: #111c30 !important; border: 1px solid var(--auterra-border-strong) !important; border-radius: 12px !important; box-shadow: 0 24px 60px rgba(0,0,0,.45) !important; padding: 6px !important; }
@@ -131,4 +144,21 @@ input::placeholder, textarea::placeholder { color: #6b7c96 !important; }
 
 /* Utility polish and motion */
 .auterra-hidden { display: none !important; }
+
+/* AUTERRA welcome replaces the n8n Assistant first-run promotion. */
+[data-auterra-welcome] { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 28px; pointer-events: none; }
+[data-auterra-welcome] .auterra-welcome-card {
+  pointer-events: auto; width: min(560px, calc(100vw - 56px)); padding: 30px; border-radius: 20px;
+  background: radial-gradient(circle at 12% 0%, rgba(249,115,22,.16), transparent 46%), linear-gradient(145deg, #111c31, #0b1324);
+  border: 1px solid rgba(148,163,184,.22); box-shadow: 0 30px 90px rgba(0,0,0,.5); color: var(--auterra-text);
+}
+[data-auterra-welcome] .auterra-welcome-mark { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: linear-gradient(135deg,#fb923c,#ea580c); color: #fff; font-weight: 800; margin-bottom: 16px; }
+[data-auterra-welcome] h1 { margin: 0 0 8px; font-size: 25px; letter-spacing: -.03em; color: #f8fafc; }
+[data-auterra-welcome] p { margin: 0 0 22px; line-height: 1.55; color: #9fb0c7; font-size: 14px; }
+[data-auterra-welcome] .auterra-welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+[data-auterra-welcome] .auterra-welcome-primary { border: 0; border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; color: #fff; background: linear-gradient(135deg,#f97316,#ea580c); box-shadow: 0 10px 26px rgba(234,88,12,.28); }
+[data-auterra-welcome] .auterra-welcome-primary:hover { filter: brightness(1.08); }
+[data-auterra-welcome] .auterra-welcome-primary:disabled { opacity: .65; cursor: wait; }
+[data-auterra-welcome] .auterra-welcome-secondary { color: #fdba74; font-size: 13px; text-decoration: none; padding: 10px 4px; }
+[data-auterra-welcome] .auterra-welcome-error { margin: 12px 0 0; color: #fb7185; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

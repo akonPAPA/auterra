@@ -40,10 +40,11 @@ _BRAND_FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
 _THEME_DIR = Path(__file__).resolve().with_name("studio_theme")
 _BRAND_CSS = (_THEME_DIR / "auterra.css").read_text(encoding="utf-8")
 _BRAND_JS = (_THEME_DIR / "brand.js").read_text(encoding="utf-8")
+_BRAND_VER = hashlib.sha256((_BRAND_CSS + _BRAND_JS).encode("utf-8")).hexdigest()[:12]
 BRAND_ASSETS = {"auterra.css": (_BRAND_CSS, "text/css"), "brand.js": (_BRAND_JS, "text/javascript"), "favicon.svg": (_BRAND_FAVICON, "image/svg+xml")}
 _HEAD_STRIP = re.compile(rb"""<link[^>]+rel=["'](?:shortcut icon|icon|apple-touch-icon|mask-icon|manifest)["'][^>]*>|<meta[^>]+(?:name|property)=["'](?:description|application-name|apple-mobile-web-app-title|og:[^"']*|twitter:[^"']*)["'][^>]*>""", re.I)
 _BRAND_HEAD = (f'<title>{BRAND_NAME}</title><meta name="application-name" content="{BRAND_NAME}"><link rel="icon" href="/studio-brand/favicon.svg" type="image/svg+xml">'
-               '<link rel="stylesheet" href="/studio-brand/auterra.css"><script src="/studio-brand/brand.js" defer></script></head>').encode()
+               f'<link rel="stylesheet" href="/studio-brand/auterra.css?v={_BRAND_VER}"><script src="/studio-brand/brand.js?v={_BRAND_VER}" defer></script></head>').encode()
 
 
 def rebrand_html(body: bytes) -> bytes:
