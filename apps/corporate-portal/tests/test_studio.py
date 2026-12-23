@@ -141,7 +141,8 @@ def test_studio_mutations_are_same_origin_and_refresh_cookie(tmp_path):
     assert cross.status_code == 403 and cross.json()["error"]["code"] == "CSRF_REJECTED" and upstream.requests == []
     ok = client.post("/studio/rest/workflows", json={"name": "x"}, headers={"origin": "http://127.0.0.1:3100", "sec-fetch-site": "same-origin"})
     assert ok.status_code == 200
-    assert upstream.requests[-1].headers["origin"] == "http://n8n.internal:5678"
+    assert upstream.requests[-1].headers["origin"] == "http://127.0.0.1:3100"
+    assert upstream.requests[-1].headers["x-forwarded-host"] == "127.0.0.1:3100"
     client.get("/studio/rest/workflows")
     assert upstream.requests[-1].headers["cookie"] == "n8n-auth=jwt-2"
 
@@ -180,6 +181,10 @@ def test_studio_streams_sse_and_rewrites_redirects(tmp_path):
     with client.stream("GET", "/studio/rest/push?pushRef=abc") as stream:
         assert stream.headers["content-type"].startswith("text/event-stream") and stream.headers["cache-control"] == "no-cache"
         assert b"heartbeat" in b"".join(stream.iter_raw())
+    push_request = upstream.requests[-1]
+    assert push_request.headers["origin"] == "http://127.0.0.1:3100"
+    assert push_request.headers["x-forwarded-host"] == "127.0.0.1:3100"
+    assert push_request.headers["x-forwarded-proto"] == "http"
     r = client.get("/studio/redirect", follow_redirects=False)
     assert r.status_code == 302 and r.headers["location"] == "/studio/home/workflows"
 

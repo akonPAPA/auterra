@@ -25,7 +25,8 @@ log = logging.getLogger("auterra.portal.studio")
 STUDIO_PATH = "/studio"
 STUDIO_ROLES = frozenset({"TRUSTED_ADMIN", "CEO", "AI_OPERATOR"})
 MAX_BODY_BYTES = 16 * 1024 * 1024
-_FORWARD_HEADERS = ("accept", "accept-language", "content-type", "x-requested-with", "push-ref", "last-event-id", "cache-control")
+_FORWARD_HEADERS = ("accept", "accept-language", "content-type", "x-requested-with", "push-ref", "last-event-id", "cache-control",
+                    "origin", "referer", "sec-fetch-site", "sec-fetch-mode", "sec-fetch-dest")
 _DROP_RESPONSE_HEADERS = {"set-cookie", "content-length", "transfer-encoding", "connection", "keep-alive", "x-frame-options", "strict-transport-security"}
 _DENY_ANY = re.compile(r"^(webhook|webhook-test|webhook-waiting|form|form-test|form-waiting|mcp|mcp-test|api/v\d+|rest/(logout|owner|invitations|ldap|sso|saml|oidc|community-packages|api-keys|mfa|forgot-password|change-password|resolve-password-token|license))(/|$)")
 # GET /rest/login is n8n's "current user" session probe used by the editor. It must pass so the
@@ -152,8 +153,14 @@ def register_studio(app: FastAPI, *, cookie_name: str, store, sessions: StudioSe
 
         headers = {h: request.headers[h] for h in _FORWARD_HEADERS if h in request.headers}
         headers["accept-encoding"] = "identity"
-        if "origin" in request.headers:
-            headers["origin"] = upstream
+        # n8n's SSE push endpoint validates Origin against the host it believes the browser
+        # used. Keep the real Portal origin and tell n8n the external host/proto through the
+        # standard forwarding headers. Rewriting Origin to the internal upstream made every
+        # /rest/push request fail with 500 "Invalid origin" and broke live canvas updates.
+        client_host = request.headers.get("host") or request.url.netloc
+        headers["origin"] = request.headers.get("origin") or f"{request.url.scheme}://{client_host}"
+        headers["x-forwarded-host"] = client_host
+        headers["x-forwarded-proto"] = request.url.scheme
         streaming = rel.startswith("rest/push")
         timeout = httpx.Timeout(10.0, read=None) if streaming else httpx.Timeout(60.0, connect=5.0)
         # n8n serves its API/static assets at the origin root, while N8N_PATH=/studio/
