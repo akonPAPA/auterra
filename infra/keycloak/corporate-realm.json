@@ -45,7 +45,7 @@
       "secret": "__CORPORATE_CLIENT_SECRET__",
       "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
-      "directAccessGrantsEnabled": false,
+"directAccessGrantsEnabled": true,
       "serviceAccountsEnabled": false,
       "redirectUris": ["http://127.0.0.1:3100/auth/callback", "http://localhost:3100/auth/callback"],
       "webOrigins": ["http://127.0.0.1:3100", "http://localhost:3100"],

@@ -16,6 +16,7 @@ from jsonschema.exceptions import ValidationError as JsonSchemaValidationError
 from .db import Database
 from .errors import BrainError, Conflict, Forbidden, NotFound, Unavailable, ValidationFailure
 from .memory import MemoryService
+from .pagination import clamp_limit, decode_cursor, page
 from .registry import AgentRegistry
 from .runs import RunService
 from .security import AuthContext
@@ -298,6 +299,25 @@ class ToolService:
                     if run and run["state"] == "WAITING_APPROVAL":
                         self.runs._transition(conn, inv["run_id"], {"WAITING_APPROVAL"}, "RUNNING", now=now)
             return _approval(conn.execute("SELECT * FROM approvals WHERE id=?", (approval_id,)).fetchone(), conn)
+
+    def page_approvals(self, ctx: AuthContext, *, state: str | None = "PENDING", limit: int | None = None, cursor: str | None = None) -> dict:
+        """Approver inbox: tool name, agent and risk only; tool arguments stay behind the single-approval read."""
+        ctx.require("brain.approve")
+        if state is not None and state not in {"PENDING", "APPROVED", "REJECTED", "EXPIRED", "CANCELLED"}:
+            raise ValidationFailure("Unknown approval state")
+        size = clamp_limit(limit)
+        after = decode_cursor(cursor, 2, (str, str))
+        sql = ("SELECT a.id, a.risk_class, a.required_count, a.state, a.requested_by, a.expires_at, a.created_at, i.tool_name, i.agent_id, i.run_id, "
+               "(SELECT COUNT(*) FROM approval_votes v WHERE v.approval_id=a.id AND v.decision='APPROVE') AS approvals "
+               "FROM approvals a JOIN tool_invocations i ON i.id=a.invocation_id WHERE a.tenant_id=?")
+        params: list = [ctx.principal.tenant_id]
+        if state:
+            sql, params = sql + " AND a.state=?", params + [state]
+        if after:
+            sql, params = sql + " AND (a.created_at<? OR (a.created_at=? AND a.id<?))", params + [after[0], after[0], after[1]]
+        with self.db.read() as conn:
+            rows = [dict(r) for r in conn.execute(sql + " ORDER BY a.created_at DESC, a.id DESC LIMIT ?", (*params, size + 1)).fetchall()]
+        return page(rows, size, lambda r: (r["created_at"], r["id"]))
 
     def get_approval(self, ctx: AuthContext, approval_id: str) -> dict:
         with self.db.read() as conn:

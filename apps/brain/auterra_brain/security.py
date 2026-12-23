@@ -23,6 +23,8 @@ class Principal:
     scopes: frozenset[str] = field(default_factory=frozenset)
     clearance: str = "internal"
     active: bool = True
+    # Canonical corporate roles from the verified token; used for presentation defaults only, never for authorization.
+    roles: tuple[str, ...] = ()
 
     def has(self, scope: str) -> bool:
         return self.active and scope in self.scopes

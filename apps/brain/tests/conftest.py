@@ -33,6 +33,7 @@ OWNER_SCOPES = frozenset({
     "documents.read", "documents.write", "documents.review", "documents.publish",
     "analytics.read", "analytics.write",
     "audit.read",
+    "crm.read", "crm.write",
 })
 BASE_SCOPES = frozenset({"brain.run", "brain.execute", "brain.tools.invoke", "memory.read"})
 APPROVER_SCOPES = frozenset({"brain.approve", "brain.approve.high", "memory.read", "brain.run", "brain.tools.invoke"})

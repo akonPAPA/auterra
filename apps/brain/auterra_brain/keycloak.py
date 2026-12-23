@@ -77,6 +77,7 @@ class OidcJwtAuthenticator:
         principal = Principal(
             id=subject, tenant_id=tenant, department_ids=tuple(str(d) for d in departments if isinstance(d, str)),
             scopes=scopes, clearance=clearance, active=claims.get("email_verified", True) is not False,
+            roles=tuple(sorted(set(canonical))),
         )
         step_up_roles = claims.get("step_up_scopes", [])
         step_supported = set(canonical) & {"TRUSTED_ADMIN", "SECURITY"}

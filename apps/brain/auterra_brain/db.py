@@ -172,6 +172,8 @@ CREATE TABLE IF NOT EXISTS tasks (
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS tasks_scope_idx ON tasks (tenant_id, status, assignee_id, department_id);
+CREATE INDEX IF NOT EXISTS tasks_page_idx ON tasks (tenant_id, created_at, id);
+CREATE INDEX IF NOT EXISTS conversations_page_idx ON conversations (tenant_id, updated_at, id);
 
 CREATE TABLE IF NOT EXISTS task_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -181,6 +183,7 @@ CREATE TABLE IF NOT EXISTS task_events (
   detail_json TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS task_events_task_idx ON task_events (task_id, id);
 
 CREATE TABLE IF NOT EXISTS automation_settings (
   tenant_id TEXT NOT NULL,
@@ -250,6 +253,7 @@ CREATE TABLE IF NOT EXISTS documents (
   CHECK (scope <> 'department' OR department_id IS NOT NULL)
 );
 CREATE INDEX IF NOT EXISTS documents_scope_idx ON documents (tenant_id, status, scope, classification);
+CREATE INDEX IF NOT EXISTS documents_page_idx ON documents (tenant_id, updated_at, id);
 
 CREATE TABLE IF NOT EXISTS document_versions (
   id TEXT PRIMARY KEY,
@@ -302,6 +306,132 @@ CREATE TABLE IF NOT EXISTS automation_inbox (
   UNIQUE (tenant_id, event_id)
 );
 
+CREATE TABLE IF NOT EXISTS automation_templates (
+  tenant_id TEXT NOT NULL,
+  template_key TEXT NOT NULL,
+  version TEXT NOT NULL,
+  sha256 TEXT NOT NULL,
+  workflow_id TEXT NOT NULL,
+  webhook_path TEXT,
+  status TEXT NOT NULL CHECK (status IN ('REGISTERED','QUARANTINED')),
+  installed_by TEXT NOT NULL,
+  installed_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, template_key),
+  UNIQUE (tenant_id, workflow_id)
+);
+
+CREATE TABLE IF NOT EXISTS automation_bindings (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  event TEXT NOT NULL,
+  workflow_id TEXT NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 1,
+  created_by TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE (tenant_id, event, workflow_id)
+);
+
+CREATE TABLE IF NOT EXISTS role_change_requests (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  target_user_id TEXT NOT NULL,
+  target_label TEXT NOT NULL,
+  role TEXT NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('GRANT','REVOKE')),
+  status TEXT NOT NULL CHECK (status IN ('PENDING','APPROVED','APPLIED','REJECTED','FAILED')),
+  reason TEXT NOT NULL,
+  requested_by TEXT NOT NULL,
+  decided_by TEXT,
+  decision_reason TEXT,
+  created_at TEXT NOT NULL,
+  decided_at TEXT,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS role_change_requests_idx ON role_change_requests (tenant_id, status, created_at);
+
+CREATE TABLE IF NOT EXISTS dashboard_layouts (
+  tenant_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  layout_json TEXT NOT NULL,
+  version INTEGER NOT NULL CHECK (version > 0),
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS dashboard_templates (
+  tenant_id TEXT NOT NULL,
+  role TEXT NOT NULL,
+  layout_json TEXT NOT NULL,
+  updated_by TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, role)
+);
+
+CREATE TABLE IF NOT EXISTS user_preferences (
+  tenant_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  settings_json TEXT NOT NULL,
+  version INTEGER NOT NULL CHECK (version > 0),
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS tenant_settings (
+  tenant_id TEXT PRIMARY KEY,
+  settings_json TEXT NOT NULL,
+  version INTEGER NOT NULL CHECK (version > 0),
+  updated_by TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS kpi_targets (
+  tenant_id TEXT NOT NULL,
+  kpi_id TEXT NOT NULL,
+  period TEXT NOT NULL CHECK (period IN ('day','week','month')),
+  target REAL NOT NULL CHECK (target >= 0),
+  updated_by TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, kpi_id, period)
+);
+CREATE INDEX IF NOT EXISTS tasks_due_idx ON tasks (tenant_id, status, due_at);
+CREATE INDEX IF NOT EXISTS runs_tenant_state_idx ON runs (tenant_id, state, updated_at);
+
+CREATE TABLE IF NOT EXISTS integration_connections (
+  tenant_id TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  state TEXT NOT NULL CHECK (state IN ('DISABLED','ENABLED','ERROR')),
+  config_json TEXT NOT NULL DEFAULT '{}',
+  last_check_at TEXT,
+  last_check_ok INTEGER,
+  last_success_at TEXT,
+  last_error_code TEXT,
+  version INTEGER NOT NULL CHECK (version > 0),
+  updated_by TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, provider)
+);
+
+CREATE TABLE IF NOT EXISTS integration_inbox (
+  tenant_id TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  external_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  payload_hash TEXT NOT NULL,
+  data_json TEXT NOT NULL,
+  received_at TEXT NOT NULL,
+  forwarded_at TEXT,
+  PRIMARY KEY (tenant_id, provider, external_id)
+);
+CREATE INDEX IF NOT EXISTS integration_inbox_forward_idx ON integration_inbox (forwarded_at, received_at);
+CREATE INDEX IF NOT EXISTS jobs_name_state_idx ON jobs (tenant_id, job_name, state, updated_at);
+
+CREATE TABLE IF NOT EXISTS automation_watermarks (
+  name TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tenant_id TEXT NOT NULL,
@@ -328,9 +458,63 @@ CREATE TABLE IF NOT EXISTS document_archive_exports (
   created_at TEXT NOT NULL,
   UNIQUE (document_id, archive_name)
 );
+
+CREATE TABLE IF NOT EXISTS crm_leads (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  contact TEXT NOT NULL DEFAULT '',
+  source TEXT NOT NULL DEFAULT 'manual',
+  notes TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL CHECK (status IN ('NEW','CONTACTED','QUALIFIED','CONVERTED','DISQUALIFIED')),
+  version INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS crm_leads_tenant_idx ON crm_leads (tenant_id, status);
+
+CREATE TABLE IF NOT EXISTS crm_clients (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  contact TEXT NOT NULL DEFAULT '',
+  notes TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL CHECK (status IN ('ACTIVE','INACTIVE')),
+  converted_from_lead_id TEXT,
+  version INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS crm_clients_tenant_idx ON crm_clients (tenant_id, status);
+
+CREATE TABLE IF NOT EXISTS crm_deals (
+  id TEXT PRIMARY KEY,
+  tenant_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  lead_id TEXT,
+  client_id TEXT,
+  title TEXT NOT NULL,
+  amount_minor INTEGER NOT NULL DEFAULT 0,
+  currency TEXT NOT NULL DEFAULT 'KZT',
+  stage TEXT NOT NULL CHECK (stage IN ('NEW','QUALIFIED','PROPOSAL','NEGOTIATION','WON','LOST')),
+  notes TEXT NOT NULL DEFAULT '',
+  version INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS crm_deals_tenant_idx ON crm_deals (tenant_id, stage);
 """
 
 SCHEMA_PG = SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "BIGSERIAL PRIMARY KEY")
+
+# Columns added after first release: applied idempotently to existing databases on every migrate().
+ADDITIVE_COLUMNS: tuple[tuple[str, str, str], ...] = (
+    ("conversations", "paused_at", "TEXT"),
+    ("conversations", "last_read_seq", "INTEGER NOT NULL DEFAULT 0"),
+    ("tasks", "source_kind", "TEXT NOT NULL DEFAULT 'MANUAL' CHECK (source_kind IN ('MANUAL','AGENT','AUTOMATION'))"),
+)
 
 TRIGGERS_SQLITE = """
 CREATE TRIGGER IF NOT EXISTS audit_log_no_update BEFORE UPDATE ON audit_log BEGIN SELECT RAISE(ABORT, 'AUTERRA_AUDIT_APPEND_ONLY'); END;
@@ -410,6 +594,8 @@ class Database:
             return _PgConnection(self.dsn)
         conn = sqlite3.connect(str(self.path), timeout=10.0)
         conn.row_factory = sqlite3.Row
+        # Built-in SQLite LOWER folds ASCII only; match PostgreSQL's Unicode-aware LOWER (Cyrillic search).
+        conn.create_function("LOWER", 1, lambda s: s.lower() if isinstance(s, str) else s, deterministic=True)
         conn.execute("PRAGMA foreign_keys=ON")
         conn.execute("PRAGMA busy_timeout=5000")
         return conn
@@ -430,12 +616,17 @@ $$""")
                 conn.execute("DROP TRIGGER IF EXISTS audit_log_no_delete ON audit_log")
                 conn.execute("CREATE TRIGGER audit_log_no_update BEFORE UPDATE ON audit_log FOR EACH ROW EXECUTE FUNCTION audit_reject_mutation()")
                 conn.execute("CREATE TRIGGER audit_log_no_delete BEFORE DELETE ON audit_log FOR EACH ROW EXECUTE FUNCTION audit_reject_mutation()")
+                for table, column, ddl in ADDITIVE_COLUMNS:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {column} {ddl}")
             finally:
                 conn.close()
             return
         with self.connect() as conn:
             conn.executescript(SCHEMA)
             conn.executescript(TRIGGERS_SQLITE)
+            for table, column, ddl in ADDITIVE_COLUMNS:
+                if column not in {r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
             conn.commit()
 
     @contextmanager

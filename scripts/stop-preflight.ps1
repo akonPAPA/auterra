@@ -1,7 +1,7 @@
 param([switch]$IncludePostgres)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$statePath = Join-Path $root 'data\preflight\state.json'
+$statePath = Join-Path $root '.runtime-preflight\state-runtime.json'
 if (-not (Test-Path $statePath)) { Write-Host 'No recorded preflight services to stop.'; exit 0 }
 $loaded = Get-Content $statePath -Raw | ConvertFrom-Json
 $state = @{}

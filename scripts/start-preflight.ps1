@@ -2,9 +2,9 @@ param([switch]$NoAutomation, [switch]$EnableInference)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
-$pidDir = Join-Path $root 'data\preflight'
+$pidDir = Join-Path $root '.runtime-preflight'
 New-Item -ItemType Directory -Path $pidDir -Force | Out-Null
-$statePath = Join-Path $pidDir 'state.json'
+$statePath = Join-Path $pidDir 'state-runtime.json'
 $state = @{}
 if (Test-Path $statePath) {
     try {
@@ -17,6 +17,14 @@ function Get-Owner([int]$port) {
     $c = Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($c) { return [int]$c.OwningProcess }
     return $null
+}
+function Test-Port([int]$port) {
+    $client = New-Object System.Net.Sockets.TcpClient
+    try {
+        $task = $client.ConnectAsync('127.0.0.1', $port)
+        if ($task.Wait(700)) { return $client.Connected }
+    } catch { } finally { $client.Close() }
+    return $false
 }
 function Wait-Port([int]$port, [int]$timeoutSec = 60, [int]$a = 1, [int]$b = 1) {
     $deadline = (Get-Date).AddSeconds($timeoutSec)
@@ -80,10 +88,12 @@ function Start-NodeService([string]$name, [string]$script, [string[]]$argsList, 
 }
 
 Write-Host 'AUTERRA local preflight — loopback only, AI inference forced OFF'
-if (-not (Get-Owner 55432)) {
+if (-not (Test-Port 55432)) {
     Write-Host '  PostgreSQL is not running; starting local cluster...'
     $pg = Start-Process -FilePath 'node.exe' -ArgumentList 'scripts/postgres.mjs', 'start' -WorkingDirectory $root -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $pidDir 'postgres.log') -RedirectStandardError (Join-Path $pidDir 'postgres.err.log')
-    if (-not (Wait-Port 55432 60)) { throw 'PostgreSQL did not start; see data\preflight\postgres.log' }
+    $pgDeadline = (Get-Date).AddSeconds(60); $pgReady = $false
+    while ((Get-Date) -lt $pgDeadline) { if (Test-Port 55432) { $pgReady = $true; break }; Start-Sleep -Milliseconds 500 }
+    if (-not $pgReady) { throw 'PostgreSQL did not start; see .runtime-preflight\postgres.log' }
     Write-Host '  PostgreSQL ready on 127.0.0.1:55432'
 }
 if (-not (Get-Owner 8080)) {
@@ -164,7 +174,7 @@ if (-not $NoAutomation) {
         $env:DB_TYPE = 'postgresdb'; $env:DB_POSTGRESDB_HOST = '127.0.0.1'; $env:DB_POSTGRESDB_PORT = '55432'; $env:DB_POSTGRESDB_DATABASE = 'auterra_n8n_queue_test'; $env:DB_POSTGRESDB_USER = 'auterra'; $env:DB_POSTGRESDB_PASSWORD = $cfg.password
         $env:N8N_ENCRYPTION_KEY = $encKey; $env:N8N_DIAGNOSTICS_ENABLED = 'false'; $env:N8N_VERSION_NOTIFICATIONS_ENABLED = 'false'; $env:N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS = 'false'; $env:EXECUTIONS_MODE = 'queue'; $env:QUEUE_BULL_REDIS_HOST = '127.0.0.1'; $env:QUEUE_BULL_REDIS_PORT = '56379'; $env:N8N_HOST = '127.0.0.1'; $env:N8N_PORT = '5678'; $env:N8N_LISTEN_ADDRESS = '127.0.0.1'; $env:N8N_PUBLIC_API_DISABLED = 'true'; $env:N8N_DIAGNOSTICS_ENABLED = 'false'
         New-Item -ItemType Directory -Path $mainHome -Force | Out-Null
-        $env:N8N_USER_FOLDER = $mainHome; $env:N8N_RUNNERS_BROKER_PORT = '5679'; $env:N8N_RUNNERS_BROKER_LISTEN_ADDRESS = '127.0.0.1'; $env:N8N_PREVIEW_MODE = 'true'
+        $env:N8N_USER_FOLDER = $mainHome; $env:N8N_RUNNERS_BROKER_PORT = '5679'; $env:N8N_RUNNERS_BROKER_LISTEN_ADDRESS = '127.0.0.1'; $env:N8N_PREVIEW_MODE = 'true'; $env:N8N_PATH = '/studio/'; $env:N8N_EDITOR_BASE_URL = 'http://127.0.0.1:3100/studio/'; $env:WEBHOOK_URL = 'http://127.0.0.1:5678/studio/'; $env:N8N_PUSH_BACKEND = 'sse'
         Start-NodeService 'n8n-main' $n8nEntry @('start') $n8nDir 5678 120
         if (-not (Get-Owner 5678)) { throw 'n8n main is not ready; owner setup skipped' }
         if (-not (Wait-Http 'http://127.0.0.1:5678/rest/settings' 90)) { throw 'n8n main REST API did not become ready; see data\preflight\n8n-main.log' }

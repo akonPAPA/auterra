@@ -12,6 +12,7 @@ from typing import Callable, Protocol, runtime_checkable
 
 from .db import Database
 from .errors import BrainError, Conflict, Forbidden, NotFound, Unavailable, ValidationFailure
+from .pagination import clamp_limit, decode_cursor, encode_cursor
 from .security import AuthContext
 from .util import new_id, now_utc, sha256_text, to_iso, from_iso, tokens_for_search
 
@@ -233,6 +234,42 @@ class DocumentService:
         with self.db.read() as conn:
             rows = conn.execute("SELECT * FROM documents WHERE tenant_id=? ORDER BY updated_at DESC LIMIT ?", (ctx.principal.tenant_id, limit)).fetchall()
         return [_doc(r) for r in rows if self._visible(ctx, _doc(r), now)]
+
+    def page_documents(self, ctx: AuthContext, *, limit: int | None = None, cursor: str | None = None, max_scan: int = 1000) -> dict:
+        """Visibility is evaluated per row, so scan bounded batches until the page is full."""
+        ctx.require("documents.read")
+        size = clamp_limit(limit)
+        after = decode_cursor(cursor, 2, (str, str))
+        now = self.clock()
+        items: list[dict] = []
+        scanned = 0
+        last_key = after
+        exhausted = False
+        with self.db.read() as conn:
+            while len(items) <= size and scanned < max_scan:
+                sql, params = "SELECT * FROM documents WHERE tenant_id=?", [ctx.principal.tenant_id]
+                if last_key:
+                    sql += " AND (updated_at<? OR (updated_at=? AND id<?))"
+                    params += [last_key[0], last_key[0], last_key[1]]
+                rows = conn.execute(sql + " ORDER BY updated_at DESC, id DESC LIMIT ?", (*params, size * 2)).fetchall()
+                if not rows:
+                    exhausted = True
+                    break
+                for row in rows:
+                    scanned += 1
+                    d = _doc(row)
+                    last_key = (d["updated_at"], d["id"])
+                    if self._visible(ctx, d, now):
+                        items.append(d)
+                        if len(items) > size:
+                            break
+                if len(rows) < size * 2 and len(items) <= size:
+                    exhausted = True
+                    break
+        if len(items) > size:
+            items = items[:size]
+            return {"items": items, "next_cursor": encode_cursor(items[-1]["updated_at"], items[-1]["id"])}
+        return {"items": items, "next_cursor": None if exhausted or last_key is None else encode_cursor(*last_key)}
 
     def get_content(self, ctx: AuthContext, doc_id: str) -> bytes:
         d = self.get_document(ctx, doc_id)
