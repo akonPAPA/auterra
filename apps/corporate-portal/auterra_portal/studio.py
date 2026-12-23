@@ -140,6 +140,17 @@ def register_studio(app: FastAPI, *, cookie_name: str, store, sessions: StudioSe
             return error(403, "CSRF_REJECTED", "Cross-site studio request rejected")
         if sessions is None:
             return error(503, "STUDIO_UNAVAILABLE", "Automation studio is not configured")
+        # n8n's own sign-in/account pages are never part of the AUTERRA product: the only
+        # identity entry point is Corporate Portal (Keycloak). Keep direct navigation to
+        # those UI routes closed; GET /rest/login above is only the session probe.
+        if request.method in ("GET", "HEAD") and rel.strip("/").split("/")[0] in {"signin", "signup", "forgot-password", "setup", "signout"}:
+            return Response(
+                "<!doctype html><html lang='ru'><head><meta charset='utf-8'><title>AUTERRA Studio</title></head>"
+                "<body style='font:15px system-ui;background:#111827;color:#e5e7eb;padding:40px'>"
+                "<h1>Вход в n8n отключён</h1><p>Единый вход — только через Corporate Portal и Keycloak.</p>"
+                "<p><a style='color:#fb923c' href='/app/studio'>Открыть AUTERRA Studio через Portal</a></p></body></html>",
+                status_code=403, media_type="text/html",
+            )
         body = await request.body()
         if len(body) > MAX_BODY_BYTES:
             return error(413, "PAYLOAD_TOO_LARGE", "Studio request body is too large")

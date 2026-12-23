@@ -157,6 +157,8 @@ def test_studio_blocks_ingress_and_account_management(tmp_path):
     assert upstream.requests == []
     probe = client.get("/studio/rest/login")
     assert probe.status_code == 200 and probe.json()["path"] == "/rest/login"
+    signin = client.get("/studio/signin")
+    assert signin.status_code == 403 and "Вход в n8n отключён" in signin.text
     assert client.get("/studio/rest/users").status_code == 200
 
 
